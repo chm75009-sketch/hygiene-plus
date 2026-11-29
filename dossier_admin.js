@@ -630,7 +630,7 @@
       + '<div style="border-bottom:2px solid #111;padding-bottom:6px;margin-bottom:10px;font-size:12px"><b style="font-size:15px">' + esc(soc.nom || '') + '</b><br>' + esc(soc.adresse || '') + (soc.ids ? ' · ' + esc(soc.ids) : '') + '</div>'
       + '<h2 style="text-align:center;font-size:18px;margin:6px 0 2px">RELEVÉ MENSUEL DES HEURES</h2><div style="text-align:center;margin-bottom:10px">à remplir avant l\'établissement du bulletin de paie · <b>' + esc(moisLong(mois)) + '</b></div>'
       + '<table style="width:100%;border-collapse:collapse;margin-bottom:10px">'
-      + tr('Salarié', '<b>' + esc(((s.prenom || '') + ' ' + (s.nom || '')).trim()) + '</b>') + tr('Poste', esc(s.poste || '')) + tr('Contrat', esc([s.contrat, s.heures_hebdo ? s.heures_hebdo + ' h par semaine' : ''].filter(Boolean).join(' · ')))
+      + tr('Salarié', '<b>' + esc(((s.prenom || '') + ' ' + (s.nom || '')).trim()) + '</b>') + tr('Poste', esc(s.poste || '')) + tr('Contrat', esc([s.contrat, s.heures_hebdo && !/\d\s*h/i.test(s.contrat || '') ? s.heures_hebdo + ' h par semaine' : ''].filter(Boolean).join(' · ')))
       + '</table><b>Heures</b><table style="width:100%;border-collapse:collapse;margin:4px 0 10px">'
       + tr('Heures prévues au contrat', hc != null ? '<b>' + fmtH(hc) + ' h</b>' : val(null, ' h'))
       + tr('Heures réellement effectuées', val(d.heures, ' h'))
@@ -638,7 +638,8 @@
       + tr(mot + ' faites ?', box(d.hs === 'non') + ' Non &nbsp; ' + box(d.hs === 'oui') + ' Oui — nombre : ' + val(d.hs === 'oui' ? d.hs_nb : null, ' h'))
       + '</table><b>Absences du mois</b><table style="width:100%;border-collapse:collapse;margin:4px 0 10px">'
       + tr('Aucune absence', box(d.aucune_absence)) + tr('Congés payés', val(d.cp, ' jours')) + tr('Maladie / accident', val(d.maladie, ' jours')) + tr('Absence non justifiée', val(d.injustifiee, ' jours'))
-      + tr('Repas pris sur place', val(d.repas, ''))
+      + '</table><b>Repas</b><table style="width:100%;border-collapse:collapse;margin:4px 0 10px">'
+      + tr('Nombre de repas pris sur place pendant le mois', val(d.repas, ' repas'))
       + (d.commentaire ? tr('Remarque', esc(d.commentaire)) : '')
       + '</table><p style="margin:10px 0">« Je certifie que ce relevé correspond aux heures que j\'ai réellement effectuées. »</p>'
       + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px"><div style="border-top:1px solid #999;padding-top:6px;min-height:110px">Le salarié<br>Date : ' + (r && r.signe_le ? esc(new Date(r.signe_le).toLocaleDateString('fr-FR')) : '___/___/______') + '<br>Signature :'
