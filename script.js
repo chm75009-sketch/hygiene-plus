@@ -2,7 +2,7 @@
 // SW-7 — Jeton de version unique côté application. DOIT correspondre au nom de
 // cache du Service Worker (sw.js : 'haccp-pro-vXX'). Centralisé ici pour éviter
 // des numéros de version désynchronisés affichés dans l'app.
-var APP_BUILD = 'v567';
+var APP_BUILD = 'v568';
 try { if (window.history && 'scrollRestoration' in window.history) window.history.scrollRestoration = 'manual'; } catch(e){}
 // MISE À JOUR FIABLE & UNIVERSELLE — on lit la version RÉELLEMENT déployée (ver.txt,
 // sans cache) et on compare à la version qui tourne. Si l'appareil est sur un vieux
@@ -22461,6 +22461,24 @@ function testEffacerDonnees() {
       // (vérifié côté serveur, enregistré chiffré : admin_da_definir_code).
       window.adminDaCode = function(code, nom) {
         if (!window._supabase) return;
+        // Code nominatif (associé, comptable…) : chaque action du dossier est notée à son nom
+        var pour = prompt('Dossier administratif de « ' + (nom || code) + ' »\n\nPour qui est ce code ?\n• Laissez VIDE pour le code principal du Président\n• Ou tapez le nom de la personne (ex. : Associé Karim, Comptable)');
+        if (pour === null) return;
+        pour = String(pour).trim();
+        if (pour) {
+          var pinP = prompt('Code à 6 chiffres pour « ' + pour + ' »\n\n(laissez vide pour SUPPRIMER le code de cette personne)');
+          if (pinP === null) return;
+          pinP = String(pinP).trim();
+          if (pinP && !/^[0-9]{6}$/.test(pinP)) { alert('Le code doit contenir exactement 6 chiffres.'); return; }
+          if (pinP) { var pinP2 = prompt('Retapez le code pour confirmer :'); if (pinP2 === null) return; if (String(pinP2).trim() !== pinP) { alert('Les deux codes sont différents. Rien n\'a été enregistré.'); return; } }
+          window._supabase.rpc('admin_da_code_personne', { p_pwd: _adminPwd, p_code: code, p_nom: pour, p_pin: pinP || null }).then(function(res) {
+            if (res.error) { alert(/admin_da_code_personne/.test(res.error.message || '') ? 'Fonction pas encore activée dans la base (SQL de l\'historique).' : 'Erreur : ' + res.error.message); return; }
+            var d = res.data || {};
+            if (d.ok !== true) { alert({ code_deja_utilise: 'Ce code est déjà utilisé par une autre personne : choisissez-en un autre.', nom_invalide: 'Nom invalide.', code_6_chiffres: 'Le code doit contenir 6 chiffres.' }[d.raison] || ('Code non enregistré (' + (d.raison || 'erreur') + ').')); return; }
+            alert(d.supprime ? '🗑️ Code de « ' + pour + ' » supprimé.' : '✅ Code enregistré pour « ' + pour + ' ».\n\nToutes ses actions dans le dossier seront notées à son nom.');
+          }, function() { alert('Erreur réseau.'); });
+          return;
+        }
         var pin = prompt('Code secret du Dossier administratif pour « ' + (nom || code) + ' »\n\n6 chiffres, à donner uniquement au Président.');
         if (pin === null) return;
         pin = String(pin).trim();

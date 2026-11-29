@@ -11,7 +11,7 @@
   'use strict';
   var VERROU_MS = 5 * 60 * 1000;
   var deverrouilleJusqua = 0;
-  var pinSession = '';
+  var pinSession = '', quiSession = '';
   var cacheSalaries = null;
 
   var POLES = [
@@ -106,6 +106,8 @@
     if (x === 'bloque') return 'Trop d\'essais. Réessayez dans 15 minutes.';
     if (x === 'code_incorrect') return 'Code incorrect.';
     if (x === 'acces_refuse') return 'Compte non reconnu. Reconnectez-vous à l\'application.';
+    if (x === 'reserve_president') return 'Réservé au Président (code principal).';
+    if (r && r.code === 'PGRST202') return 'Fonction pas encore activée dans la base.';
     return 'Accès impossible. Vérifiez la connexion internet.';
   }
 
@@ -158,12 +160,12 @@
     return o;
   }
   function fermer() { var o = document.getElementById('daOverlay'); if (o) o.remove(); }
-  function verrouiller() { deverrouilleJusqua = 0; pinSession = ''; cacheSalaries = null; fermer(); }
+  function verrouiller() { deverrouilleJusqua = 0; pinSession = ''; quiSession = ''; cacheSalaries = null; fermer(); }
   function entete(retour) {
     return '<div class="da-top">'
       + (retour ? '<button class="da-btn" type="button" data-da="' + retour + '">← Retour</button>' : '<button class="da-btn" type="button" data-da="fermer">← Accueil</button>')
       + '<button class="da-btn" type="button" data-da="verrou" style="margin-left:auto">🔒 Verrouiller</button></div>'
-      + '<div class="da-head"><span style="font-size:28px">🗂️</span><span><b>Dossier administratif</b><small>Réservé au Président · se verrouille après 5 minutes</small></span></div>';
+      + '<div class="da-head"><span style="font-size:28px">🗂️</span><span><b>Dossier administratif</b><small>' + (quiSession ? 'Ouvert par : ' + esc(quiSession) : 'Réservé au Président') + ' · se verrouille après 5 minutes</small></span></div>';
   }
   function brancher(o) {
     o.querySelectorAll('[data-da]').forEach(function (b) {
@@ -191,6 +193,7 @@
         else if (a === 'affichages') vueAffichages();
         else if (a.indexOf('lien:') === 0) lienFiche(a.slice(5) || null, b);
         else if (a === 'releves') vueReleves();
+        else if (a === 'journal') vueJournal();
         else if (a.indexOf('relweb:') === 0) lienReleve(a.slice(7), b);
         else if (a.indexOf('relimp:') === 0) vueReleveApercu(a.slice(7));
         else if (a.indexOf('relvoir:') === 0) vueReleveVoir(a.slice(8));
@@ -222,6 +225,7 @@
       + '<button class="da-item" type="button" data-da="import" style="border-color:#93c5fd"><span class="i">📥</span><span><b>Importer des documents</b><small>Plusieurs fichiers d\'un coup : contrats, DPAE, titres de séjour, statuts…</small></span><span class="ch">›</span></button>'
       + '<button class="da-item" type="button" data-da="releves" style="border-color:#93c5fd"><span class="i">🕒</span><span><b>Relevés d\'heures du mois</b><small>Avant la paie : à imprimer et faire signer</small></span><span class="ch">›</span></button>'
       + '<button class="da-item" type="button" data-da="registre" style="border-color:#93c5fd"><span class="i">📒</span><span><b>Registre unique du personnel</b><small>Tous les salariés, entrées et sorties · imprimer, exporter</small></span><span class="ch">›</span></button>';
+    if (!quiSession || /^Président/.test(quiSession)) h += '<button class="da-item" type="button" data-da="journal"><span class="i">🕵️</span><span><b>Historique des modifications</b><small>Qui a fait quoi, quand, adresse IP et appareil · réservé au Président</small></span><span class="ch">›</span></button>';
     POLES.forEach(function (p) {
       h += '<button class="da-item" type="button" data-da="' + p.id + '"><span class="i">' + p.ico + '</span><span><b>' + esc(p.titre) + '</b><small>' + esc(p.sous) + '</small></span><span class="ch">›</span></button>';
     });
@@ -786,6 +790,55 @@
         vueReleves();
       }, function () { msg.style.color = '#b91c1c'; msg.textContent = 'Pas de connexion internet : rien n\'a été enregistré.'; });
     });
+  }
+
+  // ══ Historique des modifications (qui, quand, adresse IP, appareil, avant → après) ══
+  var LIB_JOURNAL = { categorie: 'Type', titre: 'Titre', pole: 'Pôle', salarie_id: 'Salarié', archive: 'Archivé', statut: 'Statut', mois: 'Mois',
+    source: 'Source', signe_le: 'Signé le', type: 'Type', date_lettre: 'Date de la lettre', date_entretien: 'Entretien', date_doc: 'Date du document',
+    nom_fichier: 'Fichier', type_mime: 'Format', donnees: 'Relevé', lettre: 'Lettre', signature: 'Signature' };
+  function libJournal(k) { if (LIB_JOURNAL[k]) return LIB_JOURNAL[k]; var c = CHAMPS.filter(function (x) { return x[0] === k; })[0]; return c ? c[1].replace(/ \(.*\)$/, '') : k; }
+  function valJournal(k, v) {
+    if (v == null || v === '') return '(vide)';
+    if (k === 'salarie_id') return nomSalarie(v) || 'salarié';
+    if (k === 'donnees' && typeof v === 'object') return (v.heures != null ? fmtH(v.heures) + ' h' : '') + (v.hs === 'oui' ? ', +' + fmtH(v.hs_nb) + ' h sup.' : '');
+    if (Array.isArray(v)) return v.join(' / ');
+    if (typeof v === 'object') return JSON.stringify(v).slice(0, 80);
+    if (typeof v === 'boolean') return v ? 'oui' : 'non';
+    if (/^\d{4}-\d{2}-\d{2}/.test(String(v))) return dateFr(v);
+    return String(v);
+  }
+  function appareilCourt(ua) {
+    ua = String(ua || ''); if (!ua) return '';
+    var os = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'PC Windows' : /Macintosh|Mac OS/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : 'appareil';
+    var nav = /Edg\//.test(ua) ? 'Edge' : /Firefox\//.test(ua) ? 'Firefox' : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : '';
+    return os + (nav ? ' · ' + nav : '');
+  }
+  function vueJournal() {
+    if (!encoreOuvert()) return;
+    var o = overlay();
+    o.innerHTML = '<div class="da-wrap">' + entete('menu') + '<p class="da-note">Chargement…</p></div>'; brancher(o);
+    chargerSalariesSiBesoin().then(function () { return rpc('da_journal_liste', { p_code: codeCompte(), p_pin: pinSession, p_limite: 300 }); }).then(function (r) {
+      if (!r || r.ok !== true) { o.innerHTML = '<div class="da-wrap">' + entete('menu') + '<p class="da-err">' + esc(messageRefus(r)) + '</p></div>'; brancher(o); return; }
+      var L = r.journal || [];
+      var h = '<div class="da-wrap">' + entete('menu')
+        + '<div class="da-item" style="cursor:default"><span class="i">🕵️</span><span><b>Historique des modifications</b><small>Les 300 dernières actions · chaque code est nominatif</small></span></div>';
+      if (!L.length) h += '<p class="da-note">Aucune action enregistrée pour l\'instant.</p>';
+      L.forEach(function (e) {
+        var couleur = e.action === 'Suppression' || e.action === 'Code incorrect' ? '#b91c1c' : (e.action === 'Création' ? '#15803d' : (e.action === 'Modification' ? '#b45309' : '#4338ca'));
+        var det = '';
+        if (e.details && typeof e.details === 'object') {
+          det = Object.keys(e.details).map(function (k) {
+            var v = e.details[k];
+            if (v && typeof v === 'object' && ('avant' in v || 'apres' in v)) return '<div>• <b>' + esc(libJournal(k)) + '</b> : <s style="color:#9a3412">' + esc(valJournal(k, v.avant)) + '</s> → <b style="color:#166534">' + esc(valJournal(k, v.apres)) + '</b></div>';
+            return '<div>• ' + esc(libJournal(k)) + ' : ' + esc(valJournal(k, v)) + '</div>';
+          }).join('');
+        }
+        h += '<div class="da-form" style="gap:4px;font-size:13.5px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b style="color:' + couleur + '">' + esc(e.action) + '</b><span class="da-note" style="margin:0">' + esc(new Date(e.quand).toLocaleString('fr-FR')) + '</span></div>'
+          + '<div><b>' + esc(e.objet || '') + '</b></div>' + (det ? '<div style="background:#f7f8fc;border-radius:8px;padding:6px 8px">' + det + '</div>' : '')
+          + '<div class="da-note" style="margin:0">👤 ' + esc(e.qui || '?') + (e.ip ? ' · 🌐 IP ' + esc(e.ip) : '') + (e.appareil ? ' · 📱 ' + esc(appareilCourt(e.appareil)) : '') + '</div></div>';
+      });
+      o.innerHTML = h + '</div>'; brancher(o); o.scrollTop = 0;
+    }, function () { o.innerHTML = '<div class="da-wrap">' + entete('menu') + '<p class="da-err">Pas de connexion internet.</p></div>'; brancher(o); });
   }
 
   // ── Archiver / supprimer un salarié ──
@@ -1708,7 +1761,7 @@
       var err = o.querySelector('#daErr');
       err.style.color = '#5b5e78'; err.textContent = 'Vérification…';
       rpc('da_ouvrir', { p_code: codeCompte(), p_pin: code }).then(function (r) {
-        if (r && r.ok === true) { pinSession = code; actif(); vueMenu(); synchroApp(); return; }
+        if (r && r.ok === true) { pinSession = code; quiSession = r.qui || ''; actif(); vueMenu(); synchroApp(); return; }
         err.style.color = '#b91c1c'; err.textContent = messageRefus(r); code = ''; maj();
       }, function () { err.style.color = '#b91c1c'; err.textContent = 'Pas de connexion internet.'; code = ''; maj(); });
     }
