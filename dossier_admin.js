@@ -18,7 +18,7 @@
     { id: 'personnel', ico: '👥', titre: 'Dossier du personnel', sous: 'Salariés, embauche, paie, procédures',
       rub: [
         ['Salariés', 'Une fiche par salarié : identité, contrat, horaires, salaire, période d\'essai', 'salaries'],
-        ['Relevés d\'heures mensuels', 'Avant chaque paie : heures, heures sup., absences, repas, signature', 'releves'],
+        ['Relevés d\'heures mensuels', 'Avant chaque paie : heures, heures sup., absences, repas, signature (à imprimer)', 'releves'],
         ['Embauche', 'Contrats, avenants, déclarations d\'embauche, pièces d\'identité, titres de séjour'],
         ['Paie', 'Bulletins de salaire'],
         ['Santé et formation', 'Visites médicales, formations hygiène'],
@@ -220,7 +220,7 @@
     var h = '<div class="da-wrap">' + entete(null)
       + '<button class="da-item" type="button" data-da="coffre" style="border-color:#93c5fd"><span class="i">🗄️</span><span><b>Coffre-fort</b><small>Documents reçus et manquants : société et chaque salarié</small></span><span class="ch">›</span></button>'
       + '<button class="da-item" type="button" data-da="import" style="border-color:#93c5fd"><span class="i">📥</span><span><b>Importer des documents</b><small>Plusieurs fichiers d\'un coup : contrats, DPAE, titres de séjour, statuts…</small></span><span class="ch">›</span></button>'
-      + '<button class="da-item" type="button" data-da="releves" style="border-color:#93c5fd"><span class="i">🕒</span><span><b>Relevés d\'heures du mois</b><small>Avant la paie : à imprimer ou à envoyer par WhatsApp</small></span><span class="ch">›</span></button>'
+      + '<button class="da-item" type="button" data-da="releves" style="border-color:#93c5fd"><span class="i">🕒</span><span><b>Relevés d\'heures du mois</b><small>Avant la paie : à imprimer et faire signer</small></span><span class="ch">›</span></button>'
       + '<button class="da-item" type="button" data-da="registre" style="border-color:#93c5fd"><span class="i">📒</span><span><b>Registre unique du personnel</b><small>Tous les salariés, entrées et sorties · imprimer, exporter</small></span><span class="ch">›</span></button>';
     POLES.forEach(function (p) {
       h += '<button class="da-item" type="button" data-da="' + p.id + '"><span class="i">' + p.ico + '</span><span><b>' + esc(p.titre) + '</b><small>' + esc(p.sous) + '</small></span><span class="ch">›</span></button>';
@@ -651,8 +651,27 @@
     var o = overlay();
     o.innerHTML = '<div class="da-wrap">' + entete('personnel') + '<p class="da-note">Chargement…</p></div>'; brancher(o);
     chargerSalariesSiBesoin().then(function () { return rpc('da_releves_liste', { p_code: codeCompte(), p_pin: pinSession, p_mois: moisReleve }); }).then(function (res) {
-      if (!res || res.ok !== true) { o.innerHTML = '<div class="da-wrap">' + entete('personnel') + '<p class="da-err">' + esc(res && res.code === 'PGRST202' ? 'Fonction pas encore activée dans la base.' : messageRefus(res)) + '</p></div>'; brancher(o); return; }
-      cacheReleves = res.releves || [];
+      // Sans les tables en base : mode « impression seule » (fiches à imprimer et à faire signer)
+      var impSeule = !!(res && res.code === 'PGRST202');
+      if (!impSeule && (!res || res.ok !== true)) { o.innerHTML = '<div class="da-wrap">' + entete('personnel') + '<p class="da-err">' + esc(messageRefus(res)) + '</p></div>'; brancher(o); return; }
+      cacheReleves = impSeule ? [] : (res.releves || []);
+      if (impSeule) {
+        var act = (cacheSalaries || []).filter(function (s) { return s.statut !== 'ancien'; });
+        var hi = '<div class="da-wrap">' + entete('personnel')
+          + '<div class="da-item" style="cursor:default"><span class="i">🕒</span><span><b>Relevés d\'heures mensuels</b><small>À imprimer et faire signer avant la paie</small></span></div>'
+          + '<label class="da-form" for="daRelMois" style="gap:4px">Mois<input id="daRelMois" type="month" value="' + esc(moisReleve) + '"></label>'
+          + '<button class="da-main" type="button" id="daRelVierges">🖨️ Imprimer les relevés de tous les salariés (une page chacun)</button>';
+        act.forEach(function (s) {
+          hi += '<div class="da-rub"><span><b>' + esc(((s.prenom || '') + ' ' + (s.nom || '')).trim()) + '</b><small>' + esc([s.poste, heuresMois(s) != null ? fmtH(heuresMois(s)) + ' h prévues' : ''].filter(Boolean).join(' · ')) + '</small></span>'
+            + '<button class="da-btn" type="button" data-da="relimp:' + esc(s.id) + '">🖨️ Imprimer</button></div>';
+        });
+        o.innerHTML = hi + '</div>'; brancher(o); o.scrollTop = 0;
+        o.querySelector('#daRelMois').addEventListener('change', function () { if (this.value) vueReleves(this.value); });
+        o.querySelector('#daRelVierges').addEventListener('click', function () {
+          imprimer(act.map(function (s) { return releveHTML(s, null, moisReleve); }).join('<div style="page-break-after:always"></div>'), 'Relevés d\'heures ' + moisLong(moisReleve));
+        });
+        return;
+      }
       var actifs = (cacheSalaries || []).filter(function (s) { return s.statut !== 'ancien'; });
       var faits = actifs.filter(function (s) { var r = releveDe(s.id); return r && r.signe_le; }).length;
       var h = '<div class="da-wrap">' + entete('personnel')
