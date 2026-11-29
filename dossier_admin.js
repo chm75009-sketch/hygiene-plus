@@ -638,8 +638,6 @@
       + tr(mot + ' faites ?', box(d.hs === 'non') + ' Non &nbsp; ' + box(d.hs === 'oui') + ' Oui — nombre : ' + val(d.hs === 'oui' ? d.hs_nb : null, ' h'))
       + '</table><b>Absences du mois</b><table style="width:100%;border-collapse:collapse;margin:4px 0 10px">'
       + tr('Aucune absence', box(d.aucune_absence)) + tr('Congés payés', val(d.cp, ' jours')) + tr('Maladie / accident', val(d.maladie, ' jours')) + tr('Absence non justifiée', val(d.injustifiee, ' jours'))
-      + '</table><b>Repas</b><table style="width:100%;border-collapse:collapse;margin:4px 0 10px">'
-      + tr('Nombre de repas pris sur place pendant le mois', val(d.repas, ' repas'))
       + (d.commentaire ? tr('Remarque', esc(d.commentaire)) : '')
       + '</table><p style="margin:10px 0">« Je certifie que ce relevé correspond aux heures que j\'ai réellement effectuées. »</p>'
       + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px"><div style="border-top:1px solid #999;padding-top:6px;min-height:110px">Le salarié<br>Date : ' + (r && r.signe_le ? esc(new Date(r.signe_le).toLocaleDateString('fr-FR')) : '___/___/______') + '<br>Signature :'
@@ -682,7 +680,7 @@
         var r = releveDe(s.id), d = (r && r.donnees) || {};
         var etat = r && r.signe_le ? '<span class="da-go" style="background:#e8f6ed;color:#15803d">✓ signé' + (r.source === 'whatsapp' ? ' (WhatsApp)' : '') + '</span>'
           : (r ? '<span class="da-warn" style="margin:0">saisi, non signé</span>' : '<span class="da-warn" style="margin:0">à faire</span>');
-        var resume = r ? fmtH(d.heures) + ' h' + (d.hs === 'oui' ? ' · +' + fmtH(d.hs_nb) + ' h sup.' : '') + (d.repas != null ? ' · ' + d.repas + ' repas' : '') : '';
+        var resume = r ? fmtH(d.heures) + ' h' + (d.hs === 'oui' ? ' · +' + fmtH(d.hs_nb) + ' h sup.' : '') : '';
         h += '<div class="da-form" style="gap:8px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>' + esc(((s.prenom || '') + ' ' + (s.nom || '')).trim()) + '</b>' + etat + '</div>'
           + (resume ? '<small class="da-note" style="margin:0">' + esc(resume) + '</small>' : '')
           + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">'
@@ -767,7 +765,6 @@
       + '<div id="rs_hsw"' + (d.hs === 'oui' ? '' : ' hidden') + '>' + num('rs_hsnb', 'Nombre d\'' + mot, d.hs_nb) + '</div>'
       + '<label for="rs_aucune" style="flex-direction:row;gap:8px;align-items:center"><input id="rs_aucune" type="checkbox"' + (d.aucune_absence ? ' checked' : '') + ' style="width:20px;height:20px"> Aucune absence</label>'
       + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">' + num('rs_cp', 'Congés payés (j)', d.cp) + num('rs_mal', 'Maladie (j)', d.maladie) + num('rs_inj', 'Non justifiée (j)', d.injustifiee) + '</div>'
-      + num('rs_repas', 'Repas pris sur place', d.repas)
       + '<label for="rs_com">Remarque<input id="rs_com" value="' + esc(d.commentaire || '') + '"></label>'
       + '<label for="rs_signe" style="flex-direction:row;gap:8px;align-items:center"><input id="rs_signe" type="checkbox"' + (r && r.signe_le ? ' checked' : '') + ' style="width:20px;height:20px"> Le salarié a signé le relevé papier</label>'
       + '<p class="da-err" id="rs_msg"></p><button class="da-main" type="submit">💾 Enregistrer</button></form></div>';
@@ -782,7 +779,7 @@
       var msg = $('rs_msg');
       if (nb('rs_h') == null) { msg.textContent = 'Indiquez les heures effectuées.'; return; }
       var don = { heures_contrat: hc, heures: nb('rs_h'), hs: $('rs_hs').value, hs_nb: $('rs_hs').value === 'oui' ? nb('rs_hsnb') : 0, aucune_absence: $('rs_aucune').checked,
-        cp: nb('rs_cp'), maladie: nb('rs_mal'), injustifiee: nb('rs_inj'), repas: nb('rs_repas'), commentaire: $('rs_com').value.trim(), signe_papier: $('rs_signe').checked };
+        cp: nb('rs_cp'), maladie: nb('rs_mal'), injustifiee: nb('rs_inj'), commentaire: $('rs_com').value.trim(), signe_papier: $('rs_signe').checked };
       msg.style.color = '#5b5e78'; msg.textContent = 'Enregistrement…';
       rpc('da_releve_enregistrer', { p_code: codeCompte(), p_pin: pinSession, p_r: { salarie_id: salId, mois: moisReleve, donnees: don } }).then(function (res) {
         if (!res || res.ok !== true) { msg.style.color = '#b91c1c'; msg.textContent = messageRefus(res); return; }

@@ -78,7 +78,6 @@
       + '<h2>Absences du mois</h2>'
       + '<label class="coche" for="c_aucune"><input id="c_aucune" type="checkbox"><span>Aucune absence</span></label>'
       + '<div class="trois" id="w_abs"><label for="c_cp">Congés payés (jours)<input id="c_cp" type="number" min="0" inputmode="numeric"></label><label for="c_maladie">Maladie (jours)<input id="c_maladie" type="number" min="0" inputmode="numeric"></label><label for="c_injust">Non justifiée (jours)<input id="c_injust" type="number" min="0" inputmode="numeric"></label></div>'
-      + '<h2>Repas pris sur place</h2><label for="c_repas">Nombre de repas<input id="c_repas" type="number" min="0" inputmode="numeric"></label>'
       + '<label for="c_com">Remarque (facultatif)<textarea id="c_com" rows="2"></textarea></label>'
       + '<h2>Signature</h2>'
       + '<label class="coche" for="c_cert"><input id="c_cert" type="checkbox"><span>Je certifie que ce relevé correspond aux heures que j\'ai réellement effectuées. <span class="et">*</span></span></label>'
@@ -133,7 +132,7 @@
       if (!signe) { err.textContent = 'Signez dans le cadre avec votre doigt.'; return; }
       var n = function (id) { var v = nombre($(id).value); return v == null || isNaN(v) ? null : v; };
       var r = { heures_contrat: hc, heures: heures, hs: hs, hs_nb: hsNb, aucune_absence: $('c_aucune').checked, cp: n('c_cp'), maladie: n('c_maladie'), injustifiee: n('c_injust'),
-        repas: n('c_repas'), commentaire: $('c_com').value.trim().slice(0, 500), certifie: true };
+        commentaire: $('c_com').value.trim().slice(0, 500), certifie: true };
       btn.disabled = true; btn.textContent = 'Envoi en cours…';
       rpc('releve_envoyer', { p_jeton: jeton, p_r: r, p_signature: signatureReduite() }).then(function (res) {
         if (res && res.ok) { message('✅', 'Merci, votre relevé est envoyé', 'Il a été transmis signé à ' + (info.societe || 'votre employeur') + '. Vous pouvez fermer cette page.'); return; }
