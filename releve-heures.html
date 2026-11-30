@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Relevé d'heures</title>
+<style>
+  :root { --enc:#1e3a5f; --txt:#1c1f2e; --gris:#5b5e78; --bord:#d9dbe8; --fond:#f4f5fa; --rouge:#b91c1c; --vert:#15803d; --orange:#b45309; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--fond); color:var(--txt); font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif; font-size:16px; line-height:1.45; }
+  .wrap { max-width:560px; margin:0 auto; padding:16px 16px 48px; }
+  .head { background:linear-gradient(135deg,#0f172a,#1e3a5f); color:#fff; border-radius:16px; padding:16px; margin-bottom:14px; }
+  .head b { display:block; font-size:19px; }
+  .head small { opacity:.85; }
+  form, .carte { background:#fff; border:1px solid var(--bord); border-radius:16px; padding:16px; display:flex; flex-direction:column; gap:12px; }
+  h2 { font-size:15px; margin:8px 0 0; color:var(--enc); text-transform:uppercase; letter-spacing:.03em; }
+  label { display:flex; flex-direction:column; gap:4px; font-weight:600; font-size:14px; }
+  .et { color:var(--rouge); }
+  input[type=number], input[type=text], textarea { font:inherit; padding:11px 12px; border:1px solid var(--bord); border-radius:10px; background:#fafbff; width:100%; }
+  input:focus, textarea:focus { outline:2px solid #4338ca; border-color:#4338ca; }
+  .ligne { display:flex; justify-content:space-between; align-items:center; gap:10px; background:#f7f8fc; border-radius:10px; padding:10px 12px; font-size:15px; }
+  .choix { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .choix button { font:inherit; font-weight:800; padding:12px; border-radius:12px; border:2px solid var(--bord); background:#fff; color:var(--txt); cursor:pointer; }
+  .choix button[aria-pressed=true] { border-color:#4338ca; background:#eef0ff; color:#312e81; }
+  .ecart { font-size:14px; font-weight:700; }
+  .trois { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
+  .trois label { font-size:13px; }
+  .coche { flex-direction:row; align-items:flex-start; gap:10px; font-weight:700; }
+  .coche input { width:22px; height:22px; flex-shrink:0; margin-top:1px; }
+  canvas { width:100%; height:170px; border:2px dashed var(--bord); border-radius:12px; background:#fff; touch-action:none; }
+  .note { font-size:13px; color:var(--gris); font-weight:400; margin:0; }
+  button.go { font:inherit; font-weight:800; border:none; border-radius:12px; padding:14px; background:#4338ca; color:#fff; cursor:pointer; font-size:16px; }
+  button.go:disabled { opacity:.6; }
+  .petit { font:inherit; font-size:13px; font-weight:700; border:1px solid var(--bord); background:#fff; border-radius:10px; padding:6px 12px; cursor:pointer; align-self:flex-end; }
+  .err { color:var(--rouge); font-weight:700; font-size:14px; min-height:1em; margin:0; }
+  .grand { font-size:40px; text-align:center; margin:4px 0; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="carte"><p class="note">Chargement…</p></div></div>
+<script>
+(function () {
+  var URL_SB = 'https://kiknaxuzpovvivkjqzss.supabase.co';
+  var CLE = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtpa25heHV6cG92dml2a2pxenNzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY4NjQ3OTcsImV4cCI6MjA5MjQ0MDc5N30._LY5my720EJOo-9byuA65zVbUv7PsGeXUK_R2kzkxHA';
+  var app = document.getElementById('app');
+  var jeton = (new URLSearchParams(location.search).get('t') || '').replace(/[^a-f0-9]/gi, '');
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function rpc(nom, p) {
+    return fetch(URL_SB + '/rest/v1/rpc/' + nom, { method: 'POST', headers: { apikey: CLE, Authorization: 'Bearer ' + CLE, 'Content-Type': 'application/json' }, body: JSON.stringify(p) })
+      .then(function (r) { return r.json(); });
+  }
+  function message(ico, titre, texte) {
+    app.innerHTML = '<div class="carte"><p class="grand">' + ico + '</p><b style="font-size:18px;text-align:center">' + esc(titre) + '</b><p class="note" style="text-align:center">' + esc(texte) + '</p></div>';
+  }
+  var RAISONS = {
+    lien_inconnu: ['⚠️', 'Lien non valable', 'Ce lien n\'existe pas. Demandez un nouveau lien à votre employeur.'],
+    deja_rempli: ['✅', 'Relevé déjà envoyé', 'Ce relevé a déjà été signé. Pour corriger, adressez-vous à votre employeur.'],
+    expire: ['⌛', 'Lien expiré', 'Ce lien n\'est plus valable. Demandez un nouveau lien à votre employeur.']
+  };
+  function moisLong(m) { var p = String(m || '').split('-'); return p.length === 2 ? new Date(+p[0], +p[1] - 1, 1).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }) : ''; }
+  function fmt(n) { return String(Math.round(Number(n) * 100) / 100).replace('.', ','); }
+  function nombre(v) { var x = String(v || '').replace(',', '.').trim(); return x === '' ? null : Number(x); }
+
+  function formulaire(info) {
+    var hh = Number(info.heures_hebdo) || 0, hc = hh ? Math.round(hh * 52 / 12 * 100) / 100 : null, partiel = hh > 0 && hh < 35;
+    var motHS = partiel ? 'heures complémentaires' : 'heures supplémentaires';
+    var h = '<div class="head"><b>Relevé d\'heures — ' + esc(moisLong(info.mois)) + '</b><small>' + esc(info.societe || '') + ' · ' + esc(((info.prenom || '') + ' ' + (info.nom || '')).trim()) + (info.poste ? ' · ' + esc(info.poste) : '') + '</small></div>'
+      + '<form id="f" novalidate><p class="note">À remplir avant l\'établissement de votre bulletin de paie. Les champs <span class="et">*</span> sont obligatoires.</p>'
+      + '<h2>Heures du mois</h2>'
+      + (hc ? '<div class="ligne"><span>Heures prévues au contrat</span><b>' + fmt(hc) + ' h</b></div>' : '')
+      + '<label for="c_heures"><span>Heures réellement effectuées <span class="et">*</span></span><input id="c_heures" type="text" inputmode="decimal" value="' + (hc ? fmt(hc) : '') + '"></label>'
+      + '<span class="ecart" id="ecart"></span>'
+      + '<h2>' + esc(motHS.charAt(0).toUpperCase() + motHS.slice(1)) + '</h2>'
+      + '<span style="font-weight:600;font-size:14px">Avez-vous fait des ' + esc(motHS) + ' ? <span class="et">*</span></span>'
+      + '<div class="choix"><button type="button" data-hs="non" aria-pressed="false">Non</button><button type="button" data-hs="oui" aria-pressed="false">Oui</button></div>'
+      + '<label for="c_hs_nb" id="w_hs" hidden>Nombre d\'' + esc(motHS) + '<input id="c_hs_nb" type="text" inputmode="decimal"></label>'
+      + '<h2>Absences du mois</h2>'
+      + '<label class="coche" for="c_aucune"><input id="c_aucune" type="checkbox"><span>Aucune absence</span></label>'
+      + '<div class="trois" id="w_abs"><label for="c_cp">Congés payés (jours)<input id="c_cp" type="number" min="0" inputmode="numeric"></label><label for="c_maladie">Maladie (jours)<input id="c_maladie" type="number" min="0" inputmode="numeric"></label><label for="c_injust">Non justifiée (jours)<input id="c_injust" type="number" min="0" inputmode="numeric"></label></div>'
+      + '<label for="c_com">Remarque (facultatif)<textarea id="c_com" rows="2"></textarea></label>'
+      + '<h2>Signature</h2>'
+      + '<label class="coche" for="c_cert"><input id="c_cert" type="checkbox"><span>Je certifie que ce relevé correspond aux heures que j\'ai réellement effectuées. <span class="et">*</span></span></label>'
+      + '<span style="font-weight:600;font-size:14px">Signez avec le doigt dans le cadre <span class="et">*</span></span><canvas id="sig" aria-label="Zone de signature"></canvas><button type="button" class="petit" id="effacer">Effacer la signature</button>'
+      + '<p class="err" id="err" role="alert"></p><button type="submit" class="go" id="go">📤 Envoyer mon relevé signé</button></form>';
+    app.innerHTML = h;
+    var $ = function (id) { return document.getElementById(id); }, hs = '';
+    function majEcart() {
+      var v = nombre($('c_heures').value), e = $('ecart');
+      if (!hc || v == null || isNaN(v)) { e.textContent = ''; return; }
+      var d = Math.round((v - hc) * 100) / 100;
+      e.style.color = d === 0 ? 'var(--vert)' : 'var(--orange)';
+      e.textContent = d === 0 ? '✓ Correspond au contrat' : (d > 0 ? '⚠ ' + fmt(d) + ' h de plus que le contrat' : '⚠ ' + fmt(-d) + ' h de moins que le contrat');
+    }
+    $('c_heures').addEventListener('input', majEcart); majEcart();
+    document.querySelectorAll('[data-hs]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        hs = b.getAttribute('data-hs');
+        document.querySelectorAll('[data-hs]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        $('w_hs').hidden = hs !== 'oui'; if (hs === 'oui') $('c_hs_nb').focus();
+      });
+    });
+    $('c_aucune').addEventListener('change', function () { var on = this.checked; ['c_cp', 'c_maladie', 'c_injust'].forEach(function (k) { $(k).disabled = on; if (on) $(k).value = ''; }); });
+    // Signature au doigt
+    var cv = $('sig'), ctx, dessin = false, signe = false;
+    function taille() {
+      var r = cv.getBoundingClientRect(), k = window.devicePixelRatio || 1;
+      cv.width = Math.round(r.width * k); cv.height = Math.round(r.height * k);
+      ctx = cv.getContext('2d'); ctx.scale(k, k); ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#111';
+      signe = false;
+    }
+    taille();
+    function pos(e) { var r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+    cv.addEventListener('pointerdown', function (e) { e.preventDefault(); dessin = true; try { cv.setPointerCapture(e.pointerId); } catch (x) {} var p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+    cv.addEventListener('pointermove', function (e) { if (!dessin) return; e.preventDefault(); var p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); signe = true; });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) { cv.addEventListener(ev, function () { dessin = false; }); });
+    $('effacer').addEventListener('click', taille);
+    function signatureReduite() {
+      var c = document.createElement('canvas'), k = Math.min(1, 500 / cv.width); c.width = Math.round(cv.width * k); c.height = Math.round(cv.height * k);
+      var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(cv, 0, 0, c.width, c.height);
+      return c.toDataURL('image/png');
+    }
+    $('f').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var err = $('err'), btn = $('go'); err.textContent = '';
+      var heures = nombre($('c_heures').value);
+      if (heures == null || isNaN(heures) || heures < 0 || heures > 400) { err.textContent = 'Indiquez le nombre d\'heures effectuées.'; $('c_heures').focus(); return; }
+      if (!hs) { err.textContent = 'Répondez à la question sur les ' + motHS + '.'; return; }
+      var hsNb = hs === 'oui' ? nombre($('c_hs_nb').value) : 0;
+      if (hs === 'oui' && (hsNb == null || isNaN(hsNb) || hsNb <= 0)) { err.textContent = 'Indiquez le nombre d\'' + motHS + '.'; $('c_hs_nb').focus(); return; }
+      if (!$('c_cert').checked) { err.textContent = 'Cochez la case de certification.'; $('c_cert').focus(); return; }
+      if (!signe) { err.textContent = 'Signez dans le cadre avec votre doigt.'; return; }
+      var n = function (id) { var v = nombre($(id).value); return v == null || isNaN(v) ? null : v; };
+      var r = { heures_contrat: hc, heures: heures, hs: hs, hs_nb: hsNb, aucune_absence: $('c_aucune').checked, cp: n('c_cp'), maladie: n('c_maladie'), injustifiee: n('c_injust'),
+        commentaire: $('c_com').value.trim().slice(0, 500), certifie: true };
+      btn.disabled = true; btn.textContent = 'Envoi en cours…';
+      rpc('releve_envoyer', { p_jeton: jeton, p_r: r, p_signature: signatureReduite() }).then(function (res) {
+        if (res && res.ok) { message('✅', 'Merci, votre relevé est envoyé', 'Il a été transmis signé à ' + (info.societe || 'votre employeur') + '. Vous pouvez fermer cette page.'); return; }
+        var rs = res && RAISONS[res.raison]; if (rs) { message(rs[0], rs[1], rs[2]); return; }
+        throw new Error('envoi');
+      }).catch(function () { btn.disabled = false; btn.textContent = '📤 Envoyer mon relevé signé'; err.textContent = 'L\'envoi n\'a pas abouti. Vérifiez votre connexion internet et réessayez.'; });
+    });
+  }
+  if (!jeton) { message('⚠️', 'Lien incomplet', 'Ouvrez le lien complet reçu de votre employeur.'); return; }
+  rpc('releve_ouvrir', { p_jeton: jeton }).then(function (r) {
+    if (r && r.ok) return formulaire(r);
+    var rs = r && RAISONS[r.raison];
+    if (rs) message(rs[0], rs[1], rs[2]); else message('⚠️', 'Relevé indisponible', 'Réessayez dans quelques instants.');
+  }, function () { message('📶', 'Pas de connexion', 'Vérifiez votre connexion internet puis rechargez la page.'); });
+})();
+</script>
+</body>
+</html>

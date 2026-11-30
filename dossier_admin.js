@@ -11,13 +11,14 @@
   'use strict';
   var VERROU_MS = 5 * 60 * 1000;
   var deverrouilleJusqua = 0;
-  var pinSession = '';
+  var pinSession = '', quiSession = '';
   var cacheSalaries = null;
 
   var POLES = [
     { id: 'personnel', ico: '👥', titre: 'Dossier du personnel', sous: 'Salariés, embauche, paie, procédures',
       rub: [
         ['Salariés', 'Une fiche par salarié : identité, contrat, horaires, salaire, période d\'essai', 'salaries'],
+        ['Relevés d\'heures mensuels', 'Avant chaque paie : heures, heures sup., absences, repas, signature (à imprimer)', 'releves'],
         ['Embauche', 'Contrats, avenants, déclarations d\'embauche, pièces d\'identité, titres de séjour'],
         ['Paie', 'Bulletins de salaire'],
         ['Santé et formation', 'Visites médicales, formations hygiène'],
@@ -105,6 +106,8 @@
     if (x === 'bloque') return 'Trop d\'essais. Réessayez dans 15 minutes.';
     if (x === 'code_incorrect') return 'Code incorrect.';
     if (x === 'acces_refuse') return 'Compte non reconnu. Reconnectez-vous à l\'application.';
+    if (x === 'reserve_president') return 'Réservé au Président (code principal).';
+    if (r && r.code === 'PGRST202') return 'Fonction pas encore activée dans la base.';
     return 'Accès impossible. Vérifiez la connexion internet.';
   }
 
@@ -157,12 +160,12 @@
     return o;
   }
   function fermer() { var o = document.getElementById('daOverlay'); if (o) o.remove(); }
-  function verrouiller() { deverrouilleJusqua = 0; pinSession = ''; cacheSalaries = null; fermer(); }
+  function verrouiller() { deverrouilleJusqua = 0; pinSession = ''; quiSession = ''; cacheSalaries = null; fermer(); }
   function entete(retour) {
     return '<div class="da-top">'
       + (retour ? '<button class="da-btn" type="button" data-da="' + retour + '">← Retour</button>' : '<button class="da-btn" type="button" data-da="fermer">← Accueil</button>')
       + '<button class="da-btn" type="button" data-da="verrou" style="margin-left:auto">🔒 Verrouiller</button></div>'
-      + '<div class="da-head"><span style="font-size:28px">🗂️</span><span><b>Dossier administratif</b><small>Réservé au Président · se verrouille après 5 minutes</small></span></div>';
+      + '<div class="da-head"><span style="font-size:28px">🗂️</span><span><b>Dossier administratif</b><small>' + (quiSession ? 'Ouvert par : ' + esc(quiSession) : 'Réservé au Président') + ' · se verrouille après 5 minutes</small></span></div>';
   }
   function brancher(o) {
     o.querySelectorAll('[data-da]').forEach(function (b) {
@@ -189,6 +192,13 @@
         else if (a === 'registre') vueRegistre();
         else if (a === 'affichages') vueAffichages();
         else if (a.indexOf('lien:') === 0) lienFiche(a.slice(5) || null, b);
+        else if (a === 'releves') vueReleves();
+        else if (a === 'journal') vueJournal();
+        else if (a.indexOf('relweb:') === 0) lienReleve(a.slice(7), b);
+        else if (a.indexOf('relimp:') === 0) vueReleveApercu(a.slice(7));
+        else if (a.indexOf('relvoir:') === 0) vueReleveVoir(a.slice(8));
+        else if (a.indexOf('relsaisie:') === 0) vueReleveSaisie(a.slice(10));
+        else if (a.indexOf('relsuppr:') === 0) supprimerReleve(a.slice(9), b);
         else if (a.indexOf('voirrub:') === 0) { var q5 = a.split(':'); docCourant = { pole: q5[1], i: +q5[2] }; voirDocument(q5[3]); }
         else if (a.indexOf('procmod:') === 0) vueProcNouvelle((cacheProcs || []).filter(function (x) { return x.id === a.slice(8); })[0]);
         else if (a.indexOf('procarch:') === 0) archiverProc(a.slice(9));
@@ -213,7 +223,9 @@
     var h = '<div class="da-wrap">' + entete(null)
       + '<button class="da-item" type="button" data-da="coffre" style="border-color:#93c5fd"><span class="i">🗄️</span><span><b>Coffre-fort</b><small>Documents reçus et manquants : société et chaque salarié</small></span><span class="ch">›</span></button>'
       + '<button class="da-item" type="button" data-da="import" style="border-color:#93c5fd"><span class="i">📥</span><span><b>Importer des documents</b><small>Plusieurs fichiers d\'un coup : contrats, DPAE, titres de séjour, statuts…</small></span><span class="ch">›</span></button>'
+      + '<button class="da-item" type="button" data-da="releves" style="border-color:#93c5fd"><span class="i">🕒</span><span><b>Relevés d\'heures du mois</b><small>Avant la paie : à imprimer et faire signer</small></span><span class="ch">›</span></button>'
       + '<button class="da-item" type="button" data-da="registre" style="border-color:#93c5fd"><span class="i">📒</span><span><b>Registre unique du personnel</b><small>Tous les salariés, entrées et sorties · imprimer, exporter</small></span><span class="ch">›</span></button>';
+    if (!quiSession || /^Président/.test(quiSession)) h += '<button class="da-item" type="button" data-da="journal"><span class="i">🕵️</span><span><b>Historique des modifications</b><small>Qui a fait quoi, quand, adresse IP et appareil · réservé au Président</small></span><span class="ch">›</span></button>';
     POLES.forEach(function (p) {
       h += '<button class="da-item" type="button" data-da="' + p.id + '"><span class="i">' + p.ico + '</span><span><b>' + esc(p.titre) + '</b><small>' + esc(p.sous) + '</small></span><span class="ch">›</span></button>';
     });
@@ -601,6 +613,232 @@
       box.querySelector('#daLienCopier').addEventListener('click', copier);
       copier();
     }, function () { if (btn) { btn.disabled = false; btn.textContent = lbl; } box.innerHTML = '<p class="da-err">Pas de connexion internet.</p>'; });
+  }
+
+  // ══ Relevé mensuel des heures (avant la paie) : imprimé ou par lien WhatsApp signé au doigt ══
+  var cacheReleves = [], moisReleve = null;
+  function moisDefaut() { var d = new Date(); if (d.getDate() < 15) d.setMonth(d.getMonth() - 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
+  function moisLong(m) { var p = String(m || '').split('-'); return p.length === 2 ? new Date(+p[0], +p[1] - 1, 1).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }) : ''; }
+  function heuresMois(s) { var h = Number(s && s.heures_hebdo); return h ? Math.round(h * 52 / 12 * 100) / 100 : null; }
+  function fmtH(n) { return n == null || n === '' || isNaN(Number(n)) ? '' : String(Math.round(Number(n) * 100) / 100).replace('.', ','); }
+  function releveDe(salId) { return (cacheReleves || []).filter(function (r) { return r.salarie_id === salId; })[0] || null; }
+  // Fiche imprimable (vierge si r est vide)
+  function releveHTML(s, r, mois) {
+    var soc = enteteSociete(), d = (r && r.donnees) || {}, hc = d.heures_contrat != null ? d.heures_contrat : heuresMois(s);
+    var partiel = Number(s.heures_hebdo) > 0 && Number(s.heures_hebdo) < 35, mot = partiel ? 'Heures complémentaires' : 'Heures supplémentaires';
+    var box = function (on) { return '<span style="font-size:15px">' + (on ? '☑' : '☐') + '</span>'; };
+    var val = function (x, unite) { return x != null && x !== '' ? '<b>' + esc(fmtH(x)) + '</b>' + (unite || '') : '<span style="display:inline-block;min-width:60px;border-bottom:1px dotted #555">&nbsp;</span>' + (unite || ''); };
+    var ecart = (d.heures != null && hc != null) ? Math.round((d.heures - hc) * 100) / 100 : null;
+    var tr = function (a, b) { return '<tr><td style="padding:7px 8px;border:1px solid #bbb">' + a + '</td><td style="padding:7px 8px;border:1px solid #bbb">' + b + '</td></tr>'; };
+    return '<div style="font-family:Arial,Helvetica,sans-serif;color:#111;font-size:13px;line-height:1.45">'
+      + '<div style="border-bottom:2px solid #111;padding-bottom:6px;margin-bottom:10px;font-size:12px"><b style="font-size:15px">' + esc(soc.nom || '') + '</b><br>' + esc(soc.adresse || '') + (soc.ids ? ' · ' + esc(soc.ids) : '') + '</div>'
+      + '<h2 style="text-align:center;font-size:18px;margin:6px 0 2px">RELEVÉ MENSUEL DES HEURES</h2><div style="text-align:center;margin-bottom:10px">à remplir avant l\'établissement du bulletin de paie · <b>' + esc(moisLong(mois)) + '</b></div>'
+      + '<table style="width:100%;border-collapse:collapse;margin-bottom:10px">'
+      + tr('Salarié', '<b>' + esc(((s.prenom || '') + ' ' + (s.nom || '')).trim()) + '</b>') + tr('Poste', esc(s.poste || '')) + tr('Contrat', esc([s.contrat, s.heures_hebdo && !/\d\s*h/i.test(s.contrat || '') ? s.heures_hebdo + ' h par semaine' : ''].filter(Boolean).join(' · ')))
+      + '</table><b>Heures</b><table style="width:100%;border-collapse:collapse;margin:4px 0 10px">'
+      + tr('Heures prévues au contrat', hc != null ? '<b>' + fmtH(hc) + ' h</b>' : val(null, ' h'))
+      + tr('Heures réellement effectuées', val(d.heures, ' h'))
+      + tr('Correspond au contrat ?', box(ecart === 0) + ' Oui &nbsp; ' + box(ecart != null && ecart !== 0) + ' Non' + (ecart ? ' (écart : ' + (ecart > 0 ? '+' : '') + fmtH(ecart) + ' h)' : ''))
+      + tr(mot + ' faites ?', box(d.hs === 'non') + ' Non &nbsp; ' + box(d.hs === 'oui') + ' Oui — nombre : ' + val(d.hs === 'oui' ? d.hs_nb : null, ' h'))
+      + '</table><b>Absences du mois</b><table style="width:100%;border-collapse:collapse;margin:4px 0 10px">'
+      + tr('Aucune absence', box(d.aucune_absence)) + tr('Congés payés', val(d.cp, ' jours')) + tr('Maladie / accident', val(d.maladie, ' jours')) + tr('Absence non justifiée', val(d.injustifiee, ' jours'))
+      + (d.commentaire ? tr('Remarque', esc(d.commentaire)) : '')
+      + '</table><p style="margin:10px 0">« Je certifie que ce relevé correspond aux heures que j\'ai réellement effectuées. »</p>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px"><div style="border-top:1px solid #999;padding-top:6px;min-height:110px">Le salarié<br>Date : ' + (r && r.signe_le ? esc(new Date(r.signe_le).toLocaleDateString('fr-FR')) : '___/___/______') + '<br>Signature :'
+      + (r && r.signature ? '<br><img src="' + esc(r.signature) + '" alt="Signature du salarié" style="max-width:220px;max-height:90px">' + (r.source === 'whatsapp' ? '<br><small>signé électroniquement le ' + esc(new Date(r.signe_le).toLocaleString('fr-FR')) + '</small>' : '') : '') + '</div>'
+      + '<div style="border-top:1px solid #999;padding-top:6px;min-height:110px">Pour la société<br>' + esc(soc.signataire || 'Le Président') + '<br>Signature :</div></div></div>';
+  }
+  function vueReleves(mois) {
+    if (!encoreOuvert()) return;
+    moisReleve = mois || moisReleve || moisDefaut();
+    var o = overlay();
+    o.innerHTML = '<div class="da-wrap">' + entete('personnel') + '<p class="da-note">Chargement…</p></div>'; brancher(o);
+    chargerSalariesSiBesoin().then(function () { return rpc('da_releves_liste', { p_code: codeCompte(), p_pin: pinSession, p_mois: moisReleve }); }).then(function (res) {
+      // Sans les tables en base : mode « impression seule » (fiches à imprimer et à faire signer)
+      var impSeule = !!(res && res.code === 'PGRST202');
+      if (!impSeule && (!res || res.ok !== true)) { o.innerHTML = '<div class="da-wrap">' + entete('personnel') + '<p class="da-err">' + esc(messageRefus(res)) + '</p></div>'; brancher(o); return; }
+      cacheReleves = impSeule ? [] : (res.releves || []);
+      if (impSeule) {
+        var act = (cacheSalaries || []).filter(function (s) { return s.statut !== 'ancien'; });
+        var hi = '<div class="da-wrap">' + entete('personnel')
+          + '<div class="da-item" style="cursor:default"><span class="i">🕒</span><span><b>Relevés d\'heures mensuels</b><small>À imprimer et faire signer avant la paie</small></span></div>'
+          + '<label class="da-form" for="daRelMois" style="gap:4px">Mois<input id="daRelMois" type="month" style="width:100%;min-width:0;max-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none" value="' + esc(moisReleve) + '"></label>'
+          + '<button class="da-main" type="button" id="daRelVierges">🖨️ Imprimer les relevés de tous les salariés (une page chacun)</button>';
+        act.forEach(function (s) {
+          hi += '<div class="da-rub"><span><b>' + esc(((s.prenom || '') + ' ' + (s.nom || '')).trim()) + '</b><small>' + esc([s.poste, heuresMois(s) != null ? fmtH(heuresMois(s)) + ' h prévues' : ''].filter(Boolean).join(' · ')) + '</small></span>'
+            + '<button class="da-btn" type="button" data-da="relimp:' + esc(s.id) + '">🖨️ Imprimer</button></div>';
+        });
+        o.innerHTML = hi + '</div>'; brancher(o); o.scrollTop = 0;
+        o.querySelector('#daRelMois').addEventListener('change', function () { if (this.value) vueReleves(this.value); });
+        o.querySelector('#daRelVierges').addEventListener('click', function () { vueReleveApercu('tous'); });
+        return;
+      }
+      var actifs = (cacheSalaries || []).filter(function (s) { return s.statut !== 'ancien'; });
+      var faits = actifs.filter(function (s) { var r = releveDe(s.id); return r && r.signe_le; }).length;
+      var h = '<div class="da-wrap">' + entete('personnel')
+        + '<div class="da-item" style="cursor:default"><span class="i">🕒</span><span><b>Relevés d\'heures mensuels</b><small>À remplir et signer avant la paie : imprimé ou par WhatsApp</small></span></div>'
+        + '<label class="da-form" for="daRelMois" style="gap:4px">Mois<input id="daRelMois" type="month" style="width:100%;min-width:0;max-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none" value="' + esc(moisReleve) + '"></label>'
+        + '<p class="da-note" style="margin:0;font-weight:700;color:' + (faits === actifs.length && actifs.length ? '#15803d' : '#b45309') + '">' + faits + ' / ' + actifs.length + ' relevés signés pour ' + esc(moisLong(moisReleve)) + '</p>'
+        + '<button class="da-btn" type="button" id="daRelVierges">🖨️ Imprimer les fiches vierges de tous les salariés</button><div id="daLienBox"></div>';
+      actifs.forEach(function (s) {
+        var r = releveDe(s.id), d = (r && r.donnees) || {};
+        var etat = r && r.signe_le ? '<span class="da-go" style="background:#e8f6ed;color:#15803d">✓ signé' + (r.source === 'whatsapp' ? ' (WhatsApp)' : '') + '</span>'
+          : (r ? '<span class="da-warn" style="margin:0">saisi, non signé</span>' : '<span class="da-warn" style="margin:0">à faire</span>');
+        var resume = r ? fmtH(d.heures) + ' h' + (d.hs === 'oui' ? ' · +' + fmtH(d.hs_nb) + ' h sup.' : '') : '';
+        h += '<div class="da-form" style="gap:8px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>' + esc(((s.prenom || '') + ' ' + (s.nom || '')).trim()) + '</b>' + etat + '</div>'
+          + (resume ? '<small class="da-note" style="margin:0">' + esc(resume) + '</small>' : '')
+          + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">'
+          + '<button class="da-btn" type="button" data-da="relweb:' + esc(s.id) + '" style="background:#25d366;color:#fff;border-color:#25d366">WhatsApp</button>'
+          + '<button class="da-btn" type="button" data-da="relimp:' + esc(s.id) + '">🖨️ Imprimer</button>'
+          + '<button class="da-btn" type="button" data-da="' + (r ? 'relvoir:' : 'relsaisie:') + esc(s.id) + '">' + (r ? 'Voir' : '✏️ Saisir') + '</button></div></div>';
+      });
+      h += '</div>';
+      o.innerHTML = h; brancher(o); o.scrollTop = 0;
+      o.querySelector('#daRelMois').addEventListener('change', function () { if (this.value) vueReleves(this.value); });
+      o.querySelector('#daRelVierges').addEventListener('click', function () { vueReleveApercu('tous'); });
+    }, function () { o.innerHTML = '<div class="da-wrap">' + entete('personnel') + '<p class="da-err">Pas de connexion internet.</p></div>'; brancher(o); });
+  }
+  function salDe(id) { return (cacheSalaries || []).filter(function (x) { return x.id === id; })[0] || {}; }
+  // Aperçu avant impression ou enregistrement en PDF (un salarié, ou tous)
+  function vueReleveApercu(cible) {
+    if (!encoreOuvert()) return;
+    var liste = cible === 'tous' ? (cacheSalaries || []).filter(function (s) { return s.statut !== 'ancien'; }) : [salDe(cible)];
+    var titre = cible === 'tous' ? 'Relevés d\'heures ' + moisLong(moisReleve) : 'Relevé d\'heures ' + ((liste[0].prenom || '') + ' ' + (liste[0].nom || '')).trim() + ' ' + moisLong(moisReleve);
+    var pages = liste.map(function (s) { return releveHTML(s, cible === 'tous' ? null : releveDe(s.id), moisReleve); });
+    var o = overlay();
+    o.innerHTML = '<div class="da-wrap">' + entete('releves') + '<b style="font-size:17px">Aperçu — ' + esc(titre) + '</b>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="da-main" type="button" id="daApImp">🖨️ Imprimer</button><button class="da-main" type="button" id="daApPdf" style="background:#15803d">📄 Enregistrer en PDF</button></div>'
+      + pages.map(function (p) { return '<div class="da-apercu" style="background:#fff;border-radius:8px;padding:16px;box-shadow:0 6px 24px rgba(0,0,0,.12);overflow-x:auto">' + p + '</div>'; }).join('')
+      + '</div>';
+    brancher(o); o.scrollTop = 0;
+    o.querySelector('#daApImp').addEventListener('click', function () { imprimer(pages.join('<div style="page-break-after:always"></div>'), titre); });
+    o.querySelector('#daApPdf').addEventListener('click', function () {
+      var el = document.createElement('div'); el.style.cssText = 'background:#fff;padding:12px';
+      el.innerHTML = pages.join('<div style="page-break-after:always;height:0"></div>');
+      var nom = sansAccent(titre).trim().replace(/ /g, '-') + '.pdf';
+      if (typeof window._packEnvoyerPDF === 'function') window._packEnvoyerPDF(el, nom, this);
+      else imprimer(pages.join('<div style="page-break-after:always"></div>'), titre);
+    });
+  }
+  function imprimerReleve(salId) { var s = salDe(salId); imprimer(releveHTML(s, releveDe(salId), moisReleve), 'Relevé d\'heures ' + ((s.prenom || '') + ' ' + (s.nom || '')).trim()); }
+  function lienReleve(salId, btn) {
+    if (!encoreOuvert()) return;
+    var box = document.getElementById('daLienBox'); if (!box) return;
+    var s = salDe(salId), lbl = btn ? btn.textContent : ''; if (btn) { btn.disabled = true; btn.textContent = '…'; }
+    rpc('da_lien_releve_creer', { p_code: codeCompte(), p_pin: pinSession, p_salarie_id: salId, p_mois: moisReleve }).then(function (r) {
+      if (btn) { btn.disabled = false; btn.textContent = lbl; }
+      if (!r || r.ok !== true || !r.jeton) { box.innerHTML = '<p class="da-err">' + esc(r && r.code === 'PGRST202' ? 'Fonction pas encore activée dans la base.' : messageRefus(r)) + '</p>'; return; }
+      var url = new URL('releve-heures.html?t=' + r.jeton, location.href).href;
+      var texte = 'Bonjour' + (s.prenom ? ' ' + s.prenom : '') + ', merci de remplir et signer votre relevé d\'heures de ' + moisLong(moisReleve) + ' avant la paie (lien valable 10 jours) : ' + url;
+      box.innerHTML = '<div class="da-form" style="border-color:#86efac;background:#f0fdf4;gap:8px"><b style="color:#15803d">✓ Lien pour ' + esc(((s.prenom || '') + ' ' + (s.nom || '')).trim()) + ' (' + esc(moisLong(moisReleve)) + ')</b>'
+        + '<input readonly value="' + esc(url) + '" style="font-size:12px" aria-label="Lien du relevé">'
+        + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="da-btn" type="button" id="daLienCopier">📋 Copier le lien</button>'
+        + '<a class="da-btn" style="text-align:center;text-decoration:none;background:#25d366;color:#fff;border-color:#25d366" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(texte) + '">Envoyer par WhatsApp</a></div>'
+        + '<span class="da-note">Le salarié remplit et signe avec le doigt : le relevé arrive ici, signé.</span></div>';
+      box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      box.querySelector('#daLienCopier').addEventListener('click', function () {
+        var b = this; try { navigator.clipboard.writeText(texte).then(function () { b.textContent = '✓ Copié'; }); } catch (e) { box.querySelector('input').select(); try { document.execCommand('copy'); b.textContent = '✓ Copié'; } catch (x) {} }
+      });
+    }, function () { if (btn) { btn.disabled = false; btn.textContent = lbl; } box.innerHTML = '<p class="da-err">Pas de connexion internet.</p>'; });
+  }
+  function vueReleveVoir(salId) {
+    if (!encoreOuvert()) return;
+    var s = salDe(salId), r = releveDe(salId), o = overlay();
+    o.innerHTML = '<div class="da-wrap">' + entete('releves') + '<b style="font-size:17px">' + esc(((s.prenom || '') + ' ' + (s.nom || '')).trim()) + ' — ' + esc(moisLong(moisReleve)) + '</b>'
+      + '<div style="background:#fff;border-radius:8px;padding:16px;box-shadow:0 6px 24px rgba(0,0,0,.12);overflow-x:auto">' + releveHTML(s, r, moisReleve) + '</div>'
+      + '<button class="da-main" type="button" data-da="relimp:' + esc(salId) + '">🖨️ Imprimer</button>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="da-btn" type="button" data-da="relsaisie:' + esc(salId) + '">✏️ Modifier</button>'
+      + '<button class="da-btn" type="button" data-da="relsuppr:' + esc(salId) + '" style="color:#b91c1c">🗑️ Supprimer</button></div>'
+      + (r && r.source === 'whatsapp' ? '<p class="da-note">Modifier un relevé signé par WhatsApp retire la signature électronique : faites alors signer la version imprimée.</p>' : '') + '</div>';
+    brancher(o); o.scrollTop = 0;
+  }
+  function supprimerReleve(salId, btn) {
+    if (!encoreOuvert()) return;
+    if (btn.getAttribute('data-confirme') !== '1') { btn.setAttribute('data-confirme', '1'); btn.textContent = 'Confirmer ?'; return; }
+    rpc('da_releve_supprimer', { p_code: codeCompte(), p_pin: pinSession, p_salarie_id: salId, p_mois: moisReleve }).then(function () { vueReleves(); });
+  }
+  function vueReleveSaisie(salId) {
+    if (!encoreOuvert()) return;
+    var s = salDe(salId), r = releveDe(salId), d = (r && r.donnees) || {}, hc = heuresMois(s), o = overlay();
+    var partiel = Number(s.heures_hebdo) > 0 && Number(s.heures_hebdo) < 35, mot = partiel ? 'heures complémentaires' : 'heures supplémentaires';
+    var num = function (id, lab, v) { return '<label for="' + id + '">' + lab + '<input id="' + id + '" type="text" inputmode="decimal" value="' + esc(v == null ? '' : fmtH(v)) + '"></label>'; };
+    o.innerHTML = '<div class="da-wrap">' + entete('releves') + '<form class="da-form" id="daRel"><b style="font-size:17px">' + esc(((s.prenom || '') + ' ' + (s.nom || '')).trim()) + ' — ' + esc(moisLong(moisReleve)) + '</b>'
+      + '<p class="da-note" style="margin:0">Pour recopier un relevé papier signé. Heures prévues au contrat : <b>' + (hc != null ? fmtH(hc) + ' h' : 'à compléter dans la fiche') + '</b></p>'
+      + num('rs_h', 'Heures réellement effectuées', d.heures != null ? d.heures : hc) + '<span id="rs_ecart" style="font-weight:700;font-size:13px"></span>'
+      + '<label for="rs_hs">' + esc(mot.charAt(0).toUpperCase() + mot.slice(1)) + ' ?<select id="rs_hs"><option value="non">Non</option><option value="oui"' + (d.hs === 'oui' ? ' selected' : '') + '>Oui</option></select></label>'
+      + '<div id="rs_hsw"' + (d.hs === 'oui' ? '' : ' hidden') + '>' + num('rs_hsnb', 'Nombre d\'' + mot, d.hs_nb) + '</div>'
+      + '<label for="rs_aucune" style="flex-direction:row;gap:8px;align-items:center"><input id="rs_aucune" type="checkbox"' + (d.aucune_absence ? ' checked' : '') + ' style="width:20px;height:20px"> Aucune absence</label>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">' + num('rs_cp', 'Congés payés (j)', d.cp) + num('rs_mal', 'Maladie (j)', d.maladie) + num('rs_inj', 'Non justifiée (j)', d.injustifiee) + '</div>'
+      + '<label for="rs_com">Remarque<input id="rs_com" value="' + esc(d.commentaire || '') + '"></label>'
+      + '<label for="rs_signe" style="flex-direction:row;gap:8px;align-items:center"><input id="rs_signe" type="checkbox"' + (r && r.signe_le ? ' checked' : '') + ' style="width:20px;height:20px"> Le salarié a signé le relevé papier</label>'
+      + '<p class="da-err" id="rs_msg"></p><button class="da-main" type="submit">💾 Enregistrer</button></form></div>';
+    brancher(o); o.scrollTop = 0;
+    var $ = function (id) { return o.querySelector('#' + id); };
+    var nb = function (id) { var x = String($(id).value || '').replace(',', '.').trim(); return x === '' || isNaN(Number(x)) ? null : Number(x); };
+    function ecart() { var v = nb('rs_h'), e = $('rs_ecart'); if (hc == null || v == null) { e.textContent = ''; return; } var dd = Math.round((v - hc) * 100) / 100; e.style.color = dd === 0 ? '#15803d' : '#b45309'; e.textContent = dd === 0 ? '✓ Correspond au contrat' : '⚠ Écart : ' + (dd > 0 ? '+' : '') + fmtH(dd) + ' h'; }
+    $('rs_h').addEventListener('input', ecart); ecart();
+    $('rs_hs').addEventListener('change', function () { $('rs_hsw').hidden = this.value !== 'oui'; });
+    $('daRel').addEventListener('submit', function (e) {
+      e.preventDefault(); if (!encoreOuvert()) return;
+      var msg = $('rs_msg');
+      if (nb('rs_h') == null) { msg.textContent = 'Indiquez les heures effectuées.'; return; }
+      var don = { heures_contrat: hc, heures: nb('rs_h'), hs: $('rs_hs').value, hs_nb: $('rs_hs').value === 'oui' ? nb('rs_hsnb') : 0, aucune_absence: $('rs_aucune').checked,
+        cp: nb('rs_cp'), maladie: nb('rs_mal'), injustifiee: nb('rs_inj'), commentaire: $('rs_com').value.trim(), signe_papier: $('rs_signe').checked };
+      msg.style.color = '#5b5e78'; msg.textContent = 'Enregistrement…';
+      rpc('da_releve_enregistrer', { p_code: codeCompte(), p_pin: pinSession, p_r: { salarie_id: salId, mois: moisReleve, donnees: don } }).then(function (res) {
+        if (!res || res.ok !== true) { msg.style.color = '#b91c1c'; msg.textContent = messageRefus(res); return; }
+        vueReleves();
+      }, function () { msg.style.color = '#b91c1c'; msg.textContent = 'Pas de connexion internet : rien n\'a été enregistré.'; });
+    });
+  }
+
+  // ══ Historique des modifications (qui, quand, adresse IP, appareil, avant → après) ══
+  var LIB_JOURNAL = { categorie: 'Type', titre: 'Titre', pole: 'Pôle', salarie_id: 'Salarié', archive: 'Archivé', statut: 'Statut', mois: 'Mois',
+    source: 'Source', signe_le: 'Signé le', type: 'Type', date_lettre: 'Date de la lettre', date_entretien: 'Entretien', date_doc: 'Date du document',
+    nom_fichier: 'Fichier', type_mime: 'Format', donnees: 'Relevé', lettre: 'Lettre', signature: 'Signature' };
+  function libJournal(k) { if (LIB_JOURNAL[k]) return LIB_JOURNAL[k]; var c = CHAMPS.filter(function (x) { return x[0] === k; })[0]; return c ? c[1].replace(/ \(.*\)$/, '') : k; }
+  function valJournal(k, v) {
+    if (v == null || v === '') return '(vide)';
+    if (k === 'salarie_id') return nomSalarie(v) || 'salarié';
+    if (k === 'donnees' && typeof v === 'object') return (v.heures != null ? fmtH(v.heures) + ' h' : '') + (v.hs === 'oui' ? ', +' + fmtH(v.hs_nb) + ' h sup.' : '');
+    if (Array.isArray(v)) return v.join(' / ');
+    if (typeof v === 'object') return JSON.stringify(v).slice(0, 80);
+    if (typeof v === 'boolean') return v ? 'oui' : 'non';
+    if (/^\d{4}-\d{2}-\d{2}/.test(String(v))) return dateFr(v);
+    return String(v);
+  }
+  function appareilCourt(ua) {
+    ua = String(ua || ''); if (!ua) return '';
+    var os = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'PC Windows' : /Macintosh|Mac OS/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : 'appareil';
+    var nav = /Edg\//.test(ua) ? 'Edge' : /Firefox\//.test(ua) ? 'Firefox' : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : '';
+    return os + (nav ? ' · ' + nav : '');
+  }
+  function vueJournal() {
+    if (!encoreOuvert()) return;
+    var o = overlay();
+    o.innerHTML = '<div class="da-wrap">' + entete('menu') + '<p class="da-note">Chargement…</p></div>'; brancher(o);
+    chargerSalariesSiBesoin().then(function () { return rpc('da_journal_liste', { p_code: codeCompte(), p_pin: pinSession, p_limite: 300 }); }).then(function (r) {
+      if (!r || r.ok !== true) { o.innerHTML = '<div class="da-wrap">' + entete('menu') + '<p class="da-err">' + esc(messageRefus(r)) + '</p></div>'; brancher(o); return; }
+      var L = r.journal || [];
+      var h = '<div class="da-wrap">' + entete('menu')
+        + '<div class="da-item" style="cursor:default"><span class="i">🕵️</span><span><b>Historique des modifications</b><small>Les 300 dernières actions · chaque code est nominatif</small></span></div>';
+      if (!L.length) h += '<p class="da-note">Aucune action enregistrée pour l\'instant.</p>';
+      L.forEach(function (e) {
+        var couleur = e.action === 'Suppression' || e.action === 'Code incorrect' ? '#b91c1c' : (e.action === 'Création' ? '#15803d' : (e.action === 'Modification' ? '#b45309' : '#4338ca'));
+        var det = '';
+        if (e.details && typeof e.details === 'object') {
+          det = Object.keys(e.details).map(function (k) {
+            var v = e.details[k];
+            if (v && typeof v === 'object' && ('avant' in v || 'apres' in v)) return '<div>• <b>' + esc(libJournal(k)) + '</b> : <s style="color:#9a3412">' + esc(valJournal(k, v.avant)) + '</s> → <b style="color:#166534">' + esc(valJournal(k, v.apres)) + '</b></div>';
+            return '<div>• ' + esc(libJournal(k)) + ' : ' + esc(valJournal(k, v)) + '</div>';
+          }).join('');
+        }
+        h += '<div class="da-form" style="gap:4px;font-size:13.5px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b style="color:' + couleur + '">' + esc(e.action) + '</b><span class="da-note" style="margin:0">' + esc(new Date(e.quand).toLocaleString('fr-FR')) + '</span></div>'
+          + '<div><b>' + esc(e.objet || '') + '</b></div>' + (det ? '<div style="background:#f7f8fc;border-radius:8px;padding:6px 8px">' + det + '</div>' : '')
+          + '<div class="da-note" style="margin:0">👤 ' + esc(e.qui || '?') + (e.ip ? ' · 🌐 IP ' + esc(e.ip) : '') + (e.appareil ? ' · 📱 ' + esc(appareilCourt(e.appareil)) : '') + '</div></div>';
+      });
+      o.innerHTML = h + '</div>'; brancher(o); o.scrollTop = 0;
+    }, function () { o.innerHTML = '<div class="da-wrap">' + entete('menu') + '<p class="da-err">Pas de connexion internet.</p></div>'; brancher(o); });
   }
 
   // ── Archiver / supprimer un salarié ──
@@ -1523,7 +1761,7 @@
       var err = o.querySelector('#daErr');
       err.style.color = '#5b5e78'; err.textContent = 'Vérification…';
       rpc('da_ouvrir', { p_code: codeCompte(), p_pin: code }).then(function (r) {
-        if (r && r.ok === true) { pinSession = code; actif(); vueMenu(); synchroApp(); return; }
+        if (r && r.ok === true) { pinSession = code; quiSession = r.qui || ''; actif(); vueMenu(); synchroApp(); return; }
         err.style.color = '#b91c1c'; err.textContent = messageRefus(r); code = ''; maj();
       }, function () { err.style.color = '#b91c1c'; err.textContent = 'Pas de connexion internet.'; code = ''; maj(); });
     }
