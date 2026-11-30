@@ -2,7 +2,7 @@
 // SW-7 — Jeton de version unique côté application. DOIT correspondre au nom de
 // cache du Service Worker (sw.js : 'haccp-pro-vXX'). Centralisé ici pour éviter
 // des numéros de version désynchronisés affichés dans l'app.
-var APP_BUILD = 'v569';
+var APP_BUILD = 'v570';
 try { if (window.history && 'scrollRestoration' in window.history) window.history.scrollRestoration = 'manual'; } catch(e){}
 // MISE À JOUR FIABLE & UNIVERSELLE — on lit la version RÉELLEMENT déployée (ver.txt,
 // sans cache) et on compare à la version qui tourne. Si l'appareil est sur un vieux
@@ -24892,18 +24892,26 @@ function _peuplerListeRapports(content, attenteCloud) {
     btn.setAttribute('aria-label', 'Mes rapports de contrôle');
     btn.title = 'Mes rapports';
     btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>';
-    // v563 : FAB rond 52px empilé juste au-dessus du chatbot (qui est à
-    // bottom 16px + env). On laisse ~60px d'écart pour le safe-area et un
-    // petit espace visuel entre les deux ronds.
-    btn.style.cssText = 'position:fixed;right:16px;' +
-      'bottom:calc(84px + env(safe-area-inset-bottom,0px));' +
-      'z-index:9000;display:none;align-items:center;justify-content:center;' +
+    // v570 : FAB rond 52px empilé juste au-dessus du chatbot. Utilise la
+    // même formule right:calc(50% - 232px) que .pr-chatbot-fab pour rester
+    // aligné avec le bord droit de la vue mobile centrée sur desktop (sinon
+    // il flottait au bord droit du viewport). Media query mobile géré via
+    // la règle CSS complémentaire injectée en même temps.
+    btn.style.cssText = 'position:fixed;right:calc(50% - 232px);' +
+      'bottom:calc(140px + env(safe-area-inset-bottom,0px));' +
+      'z-index:95;display:none;align-items:center;justify-content:center;' +
       'width:52px;height:52px;border-radius:50%;' +
       'background:linear-gradient(135deg,var(--accent,#0f766e) 0%,#115e59 100%);color:#fff;border:none;' +
       'font-family:inherit;cursor:pointer;' +
       'box-shadow:0 10px 24px -4px rgba(15,118,110,.45),inset 0 1px 0 rgba(255,255,255,.18);' +
       'transition:transform .18s cubic-bezier(.22,.6,.36,1),box-shadow .18s;' +
       '-webkit-tap-highlight-color:transparent';
+    // Règle CSS complémentaire : passe à right:18px sous 520px (comme le chatbot).
+    if (!document.getElementById('btnMesRapportsCSS')) {
+      var st = document.createElement('style'); st.id = 'btnMesRapportsCSS';
+      st.textContent = '@media(max-width:520px){#btnMesRapports{right:18px !important}}';
+      document.head.appendChild(st);
+    }
     btn.onmouseover = function(){ this.style.transform = 'translateY(-2px)'; this.style.boxShadow = '0 14px 30px -4px rgba(15,118,110,.55),inset 0 1px 0 rgba(255,255,255,.22)'; };
     btn.onmouseout = function(){ this.style.transform = ''; this.style.boxShadow = '0 10px 24px -4px rgba(15,118,110,.45),inset 0 1px 0 rgba(255,255,255,.18)'; };
     btn.onclick = ouvrirMesRapports;
