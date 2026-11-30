@@ -1894,19 +1894,19 @@ body{background:#fff}
 #clientWelcomeScreen .wk-rail-live,
 #clientWelcomeScreen .wk-foot-link,
 #clientWelcomeScreen .wk-foot-sep{display:none !important}
-#clientWelcomeScreen .wk-mid{display:flex;flex-direction:column;flex:1;min-height:0;gap:14px}
+#clientWelcomeScreen .wk-mid{display:flex;flex-direction:column;flex:1;min-height:0;gap:14px;justify-content:center}
 #clientWelcomeScreen .wk-grid{
-  display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr auto;
+  display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;
   grid-template-areas:"infos decor" "incl incl";
-  gap:14px;flex:1;min-height:0;
+  gap:18px 20px;align-items:center;align-content:center;
 }
-#clientWelcomeScreen .wk-grid > .wk-card{grid-area:infos;min-width:0;min-height:0;overflow:hidden}
-#clientWelcomeScreen .wk-grid > .wk-card-decor{grid-area:decor;min-width:0;min-height:0;overflow:hidden}
+#clientWelcomeScreen .wk-grid > .wk-card{grid-area:infos;min-width:0;overflow:hidden}
+#clientWelcomeScreen .wk-grid > .wk-card-decor{grid-area:decor;min-width:0;overflow:hidden}
 #clientWelcomeScreen .wk-grid > .wk-card-incl{grid-area:incl;min-width:0;overflow:hidden}
 @media(max-width:860px){
   #clientWelcomeScreen .wk-grid{
     grid-template-columns:1fr;grid-template-rows:auto auto auto;
-    grid-template-areas:"decor" "infos" "incl";
+    grid-template-areas:"decor" "infos" "incl";gap:14px;
   }
 }
 /* Cache toutes les barres parasites quand la welcome est visible */
@@ -2075,24 +2075,24 @@ body:has(#clientWelcomeScreen[style*="flex"]){padding-bottom:0 !important}
 #clientWelcomeScreen .wk-card-decor{
   position:relative;background:transparent;
   border:none;border-radius:0;
-  padding:12px;overflow:hidden;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  padding:8px 8px;overflow:hidden;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
   box-shadow:none;
   opacity:0;animation:wkRise .55s var(--wk-ease) .34s forwards;
-  text-align:center;
+  text-align:center;min-height:240px;
 }
 #clientWelcomeScreen .wk-card-decor::before{content:"";position:absolute;top:-10%;right:-10%;width:70%;padding-bottom:70%;border-radius:50%;background:radial-gradient(circle,rgba(15,118,110,.14),transparent 70%);pointer-events:none}
 #clientWelcomeScreen .wk-card-decor::after{content:"";position:absolute;bottom:-15%;left:-15%;width:55%;padding-bottom:55%;border-radius:50%;background:radial-gradient(circle,rgba(200,155,43,.1),transparent 70%);pointer-events:none}
 #clientWelcomeScreen .wk-card-decor > *{position:relative;z-index:1}
-#clientWelcomeScreen .wk-cd-rings{position:absolute;inset:-20%;width:140%;height:140%;pointer-events:none;z-index:0;opacity:.55}
+#clientWelcomeScreen .wk-cd-rings{position:absolute;top:50%;left:50%;width:min(260px,90%);height:min(260px,90%);transform:translate(-50%,-50%);pointer-events:none;z-index:0;opacity:.5}
 #clientWelcomeScreen .wk-cd-rings circle{fill:none;stroke-width:1;stroke:rgba(15,118,110,.25)}
 #clientWelcomeScreen .wk-cd-rings .wk-ring-active{stroke:var(--wk-teal);stroke-dasharray:4 8;stroke-width:1.2;animation:wkRingSpin 60s linear infinite;transform-origin:center}
 #clientWelcomeScreen .wk-cd-num{
   font-family:'Instrument Serif',Georgia,serif;font-weight:400;
-  font-size:clamp(5rem,14vw,9rem);line-height:.9;letter-spacing:-.045em;
+  font-size:clamp(4rem,9vw,6.5rem);line-height:.92;letter-spacing:-.045em;
   background:linear-gradient(180deg,var(--wk-teal-dk),var(--wk-teal));
   -webkit-background-clip:text;background-clip:text;color:transparent;
-  margin:0;
+  margin:0;padding:2px 0;
 }
 #clientWelcomeScreen .wk-cd-label{
   font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--wk-ink);line-height:1;
