@@ -2,7 +2,7 @@
 // SW-7 — Jeton de version unique côté application. DOIT correspondre au nom de
 // cache du Service Worker (sw.js : 'haccp-pro-vXX'). Centralisé ici pour éviter
 // des numéros de version désynchronisés affichés dans l'app.
-var APP_BUILD = 'v562';
+var APP_BUILD = 'v563';
 try { if (window.history && 'scrollRestoration' in window.history) window.history.scrollRestoration = 'manual'; } catch(e){}
 // MISE À JOUR FIABLE & UNIVERSELLE — on lit la version RÉELLEMENT déployée (ver.txt,
 // sans cache) et on compare à la version qui tourne. Si l'appareil est sur un vieux
@@ -24860,9 +24860,10 @@ function _peuplerListeRapports(content, attenteCloud) {
     var act = document.querySelector('.page.active');
     var actId = act ? act.id : '';
     var connecte = (typeof ETAB_ID !== 'undefined' && ETAB_ID);
-    // Bouton flottant visible uniquement sur les pages d'accueil (guidé + expert)
-    var estAccueil = (actId === 'page-guide' || actId === 'page-home');
-    btn.style.display = (connecte && estAccueil) ? 'flex' : 'none';
+    // v563 : bouton flottant visible uniquement sur page-home (mode guidé
+    // supprimé).
+    var estAccueil = (actId === 'page-home');
+    btn.style.display = (connecte && estAccueil) ? 'inline-flex' : 'none';
   }
 
   function injecterBoutonRapports() {
@@ -24870,12 +24871,23 @@ function _peuplerListeRapports(content, attenteCloud) {
     var btn = document.createElement('button');
     btn.id = 'btnMesRapports';
     btn.type = 'button';
-    btn.innerHTML = '📂 Mes rapports';
-    btn.style.cssText = 'position:fixed;right:16px;top:calc(76px + env(safe-area-inset-top,0px));z-index:9000;' +
-      'display:none;align-items:center;gap:6px;' +
-      'background:linear-gradient(135deg,#1e1b4b,#4338ca);color:#fff;border:none;' +
-      'border-radius:30px;padding:13px 18px;font-size:14px;font-weight:800;' +
-      'font-family:inherit;cursor:pointer;box-shadow:0 6px 20px rgba(30,27,75,.35)';
+    btn.setAttribute('aria-label', 'Mes rapports de contrôle');
+    btn.title = 'Mes rapports';
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>';
+    // v563 : FAB rond 52px empilé juste au-dessus du chatbot (qui est à
+    // bottom 16px + env). On laisse ~60px d'écart pour le safe-area et un
+    // petit espace visuel entre les deux ronds.
+    btn.style.cssText = 'position:fixed;right:16px;' +
+      'bottom:calc(84px + env(safe-area-inset-bottom,0px));' +
+      'z-index:9000;display:none;align-items:center;justify-content:center;' +
+      'width:52px;height:52px;border-radius:50%;' +
+      'background:linear-gradient(135deg,var(--accent,#0f766e) 0%,#115e59 100%);color:#fff;border:none;' +
+      'font-family:inherit;cursor:pointer;' +
+      'box-shadow:0 10px 24px -4px rgba(15,118,110,.45),inset 0 1px 0 rgba(255,255,255,.18);' +
+      'transition:transform .18s cubic-bezier(.22,.6,.36,1),box-shadow .18s;' +
+      '-webkit-tap-highlight-color:transparent';
+    btn.onmouseover = function(){ this.style.transform = 'translateY(-2px)'; this.style.boxShadow = '0 14px 30px -4px rgba(15,118,110,.55),inset 0 1px 0 rgba(255,255,255,.22)'; };
+    btn.onmouseout = function(){ this.style.transform = ''; this.style.boxShadow = '0 10px 24px -4px rgba(15,118,110,.45),inset 0 1px 0 rgba(255,255,255,.18)'; };
     btn.onclick = ouvrirMesRapports;
     document.body.appendChild(btn);
     majVisibiliteBoutonRapports();
