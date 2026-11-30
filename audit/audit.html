@@ -1832,11 +1832,17 @@ body{background:#fff}
   --wk-ease:cubic-bezier(.22,.61,.36,1);
   position:fixed;inset:0;background:var(--wk-bg);overflow:hidden;
   font-family:'Inter',system-ui,-apple-system,sans-serif;color:var(--wk-ink);
-  padding:16px 16px calc(14px + env(safe-area-inset-bottom,0px));
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:18px 16px calc(16px + env(safe-area-inset-bottom,0px));
+  display:flex;flex-direction:column;align-items:stretch;justify-content:stretch;
   z-index:5;
 }
-#clientWelcomeScreen .wk-stage{max-height:100%;overflow:hidden}
+#clientWelcomeScreen .wk-stage{
+  position:relative;z-index:1;width:100%;max-width:560px;margin:0 auto;
+  height:100%;display:flex;flex-direction:column;
+}
+#clientWelcomeScreen .wk-top{flex-shrink:0}
+#clientWelcomeScreen .wk-mid{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:16px}
+#clientWelcomeScreen .wk-bot{flex-shrink:0;display:flex;flex-direction:column;gap:10px}
 /* ═══ FOND VIVANT ═══ */
 /* Grille de points subtile (statique) */
 #clientWelcomeScreen::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
@@ -1920,7 +1926,6 @@ body{background:#fff}
   100%{transform:translate(0,0)}
 }
 
-#clientWelcomeScreen .wk-stage{position:relative;z-index:1;width:100%;max-width:520px;margin:0 auto}
 /* Respect préférence utilisateur */
 @media(prefers-reduced-motion:reduce){
   #clientWelcomeScreen::after,
@@ -1928,17 +1933,30 @@ body{background:#fff}
   #clientWelcomeScreen .wk-beam,
   #clientWelcomeScreen .wk-dust{animation:none!important}
 }
-#clientWelcomeScreen .wk-rail{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:14px;
-  opacity:0;animation:wkRise .55s var(--wk-ease) .05s forwards}
-#clientWelcomeScreen .wk-rail-mark{width:24px;height:24px;border-radius:7px;flex-shrink:0;
+#clientWelcomeScreen .wk-rail{display:flex;align-items:center;justify-content:center;gap:9px;margin-bottom:0;
+  opacity:0;animation:wkRise .55s var(--wk-ease) .05s forwards;position:relative}
+#clientWelcomeScreen .wk-rail-mark{width:26px;height:26px;border-radius:8px;flex-shrink:0;
   background:var(--wk-teal-ink);color:#fff;display:flex;align-items:center;justify-content:center;
-  box-shadow:0 2px 6px rgba(8,58,54,.3)}
-#clientWelcomeScreen .wk-rail-mark svg{width:12px;height:12px}
+  box-shadow:0 4px 12px -2px rgba(8,58,54,.35);position:relative;overflow:hidden}
+#clientWelcomeScreen .wk-rail-mark::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-120%);animation:wkShine 4.5s ease-in-out infinite}
+@keyframes wkShine{0%,70%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
+#clientWelcomeScreen .wk-rail-mark svg{width:13px;height:13px;position:relative;z-index:1}
 #clientWelcomeScreen .wk-rail-txt{font-size:10.5px;font-weight:600;letter-spacing:.14em;color:var(--wk-ink-2);text-transform:uppercase}
 #clientWelcomeScreen .wk-rail-txt em{font-style:normal;color:var(--wk-ink-4);margin-left:2px}
+#clientWelcomeScreen .wk-rail-live{display:inline-flex;align-items:center;gap:5px;margin-left:auto;padding:3px 10px 3px 8px;background:rgba(15,118,110,.08);border:1px solid rgba(15,118,110,.18);border-radius:999px;font-size:9.5px;font-weight:600;color:var(--wk-teal-dk);letter-spacing:.08em;text-transform:uppercase;position:absolute;right:0;top:50%;transform:translateY(-50%)}
+#clientWelcomeScreen .wk-rail-live-dot{width:6px;height:6px;border-radius:50%;background:var(--wk-teal);position:relative}
+#clientWelcomeScreen .wk-rail-live-dot::before{content:"";position:absolute;inset:-2px;border-radius:50%;background:var(--wk-teal);opacity:.3;animation:wkLivePulse 1.8s ease-in-out infinite}
+@keyframes wkLivePulse{0%,100%{transform:scale(1);opacity:.35}50%{transform:scale(2.2);opacity:0}}
 
-/* Hero éditorial — compact */
-#clientWelcomeScreen .wk-hero{text-align:center;margin-bottom:14px}
+/* Hero éditorial — titre avec underline animé */
+#clientWelcomeScreen .wk-hero{text-align:center;margin-bottom:0;position:relative}
+#clientWelcomeScreen .wk-h1-line{position:relative;display:inline-block}
+#clientWelcomeScreen .wk-h1-underline{position:absolute;left:4%;right:4%;bottom:-6px;height:2px;
+  background:linear-gradient(90deg,transparent,var(--wk-teal),var(--wk-gold),transparent);
+  transform-origin:center;transform:scaleX(0);
+  animation:wkUnderline 1.4s cubic-bezier(.65,0,.35,1) .35s forwards,wkUnderBreath 4s ease-in-out 1.8s infinite}
+@keyframes wkUnderline{to{transform:scaleX(1)}}
+@keyframes wkUnderBreath{0%,100%{opacity:1}50%{opacity:.55}}
 #clientWelcomeScreen .wk-eyebrow{
   display:inline-flex;align-items:center;gap:7px;
   font-size:9.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--wk-teal-dk);
@@ -1970,28 +1988,41 @@ body{background:#fff}
 #clientWelcomeScreen .wk-status::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--wk-teal);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;position:relative}
 #clientWelcomeScreen .wk-status[style*="inline-flex"]{display:inline-flex!important}
 
-/* Carte éditoriale — compacte */
+/* Carte éditoriale — hauteur extensible */
 #clientWelcomeScreen .wk-card{
-  position:relative;background:var(--wk-paper);border:1px solid var(--wk-line);border-radius:16px;
+  position:relative;background:var(--wk-paper);border:1px solid var(--wk-line);border-radius:18px;
   padding:16px 16px 14px;
   box-shadow:0 1px 2px rgba(11,14,13,.02),0 16px 40px -22px rgba(11,14,13,.16),0 40px 80px -40px rgba(11,14,13,.1);
   opacity:0;animation:wkRise .55s var(--wk-ease) .34s forwards;
   overflow:hidden;
+  flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0;
 }
 #clientWelcomeScreen .wk-card::before{content:"";position:absolute;top:0;left:16px;right:16px;height:1px;
   background:linear-gradient(90deg,transparent,rgba(11,14,13,.08),transparent)}
+/* Reflet « scan » qui traverse lentement la carte */
+#clientWelcomeScreen .wk-card-shine{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+#clientWelcomeScreen .wk-card-shine::before{content:"";position:absolute;top:-30%;left:-30%;width:40%;height:160%;
+  background:linear-gradient(115deg,transparent 40%,rgba(15,118,110,.08) 50%,transparent 60%);
+  transform:rotate(12deg);animation:wkScan 9s ease-in-out 1.5s infinite}
+@keyframes wkScan{0%,100%{transform:translateX(-10%) rotate(12deg);opacity:0}30%{opacity:1}70%{opacity:1}100%{transform:translateX(400%) rotate(12deg);opacity:0}}
+#clientWelcomeScreen .wk-card > *:not(.wk-card-shine){position:relative;z-index:1}
 #clientWelcomeScreen .wk-card-head{
-  display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;flex-wrap:wrap;
 }
-#clientWelcomeScreen .wk-card-eye{font-size:9.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--wk-ink-3)}
+#clientWelcomeScreen .wk-card-eye{display:inline-flex;align-items:center;gap:7px;font-size:9.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--wk-ink-3)}
 #clientWelcomeScreen .wk-card-eye b{color:var(--wk-ink);font-weight:600}
+#clientWelcomeScreen .wk-card-eye-pulse{width:5px;height:5px;border-radius:50%;background:var(--wk-teal);flex-shrink:0;position:relative}
+#clientWelcomeScreen .wk-card-eye-pulse::before{content:"";position:absolute;inset:-3px;border-radius:50%;background:var(--wk-teal);opacity:.3;animation:wkCardPulse 2s ease-in-out infinite}
+@keyframes wkCardPulse{0%,100%{transform:scale(1);opacity:.35}50%{transform:scale(2.4);opacity:0}}
 #clientWelcomeScreen .wk-card-ref{display:inline-flex;align-items:center;gap:5px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:9.5px;color:var(--wk-ink-3);padding:2px 7px;background:rgba(11,14,13,.04);border-radius:5px;letter-spacing:.05em}
 #clientWelcomeScreen .wk-card-ref svg{width:9px;height:9px}
 
-/* Grille d'infos éditoriale — compacte */
-#clientWelcomeScreen .wk-info{display:grid;grid-template-columns:1fr 1fr;gap:9px 14px;margin-bottom:12px}
+/* Grille d'infos éditoriale — adaptative */
+#clientWelcomeScreen .wk-info{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin:auto 0;padding:4px 0}
 #clientWelcomeScreen .wk-info:empty{display:none}
-#clientWelcomeScreen .wk-info-row{display:flex;gap:8px;min-width:0;opacity:0;animation:wkRise .4s var(--wk-ease) forwards}
+#clientWelcomeScreen .wk-info-row{display:flex;gap:10px;min-width:0;opacity:0;animation:wkRise .4s var(--wk-ease) forwards;transition:transform .2s var(--wk-ease)}
+#clientWelcomeScreen .wk-info-row:hover{transform:translateY(-2px)}
+#clientWelcomeScreen .wk-info-row:hover .wk-info-ico{background:rgba(15,118,110,.14);color:var(--wk-teal)}
 #clientWelcomeScreen .wk-info-row:nth-child(1){animation-delay:.4s}
 #clientWelcomeScreen .wk-info-row:nth-child(2){animation-delay:.44s}
 #clientWelcomeScreen .wk-info-row:nth-child(3){animation-delay:.48s}
@@ -2128,80 +2159,93 @@ body{background:#fff}
     <div class="wk-dust wk-dust-5"></div>
   </div>
   <div class="wk-stage">
-    <!-- En-tête rail : logo + marque -->
-    <div class="wk-rail">
-      <span class="wk-rail-mark">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-      </span>
-      <span class="wk-rail-txt">Nomos <em>· ExpertAudit</em></span>
+    <!-- ZONE HAUT : rail logo + marque + live indicator -->
+    <div class="wk-top">
+      <div class="wk-rail">
+        <span class="wk-rail-mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </span>
+        <span class="wk-rail-txt">Nomos <em>· ExpertAudit</em></span>
+        <span class="wk-rail-live">
+          <span class="wk-rail-live-dot"></span>
+          <span>en ligne</span>
+        </span>
+      </div>
     </div>
 
-    <!-- Hero éditorial -->
-    <div class="wk-hero">
-      <h1 class="wk-h1">Bienvenue<span class="wk-dot">.</span></h1>
-      <p class="wk-estab"><span id="welcomeClientName"></span></p>
-      <span id="welcomeCodeBadge" class="wk-status" style="display:none"></span>
+    <!-- ZONE MILIEU : hero + carte, prend tout l'espace vertical -->
+    <div class="wk-mid">
+      <div class="wk-hero">
+        <h1 class="wk-h1">
+          <span class="wk-h1-line">Bienvenue<span class="wk-dot">.</span></span>
+          <span class="wk-h1-underline" aria-hidden="true"></span>
+        </h1>
+        <p class="wk-estab"><span id="welcomeClientName"></span></p>
+        <span id="welcomeCodeBadge" class="wk-status" style="display:none"></span>
+      </div>
+
+      <div class="wk-card">
+        <span class="wk-card-shine" aria-hidden="true"></span>
+        <div class="wk-card-head">
+          <div class="wk-card-eye">
+            <span class="wk-card-eye-pulse"></span>
+            Fiche <b>établissement</b>
+          </div>
+          <div class="wk-card-ref">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V7a3 3 0 0 1 6 0v4"/><rect x="5" y="11" width="14" height="10" rx="2"/></svg>
+            Session sécurisée
+          </div>
+        </div>
+
+        <div id="welcomeClientInfo" class="wk-info"></div>
+
+        <!-- Accès inclus — visible si code full -->
+        <div id="welcomeBtnFull" style="display:none">
+          <div class="wk-sep"></div>
+          <div class="wk-incl">
+            <div class="wk-incl-t">Votre accès inclut</div>
+            <div class="wk-incl-item">
+              <span class="wk-incl-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+              <div class="wk-incl-body"><b>Audit HACCP</b><span>complet, 101 points</span></div>
+            </div>
+            <div class="wk-incl-item">
+              <span class="wk-incl-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+              <div class="wk-incl-body"><b>Documents réglementaires</b><span>PMS, Nettoyage, Document Unique</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <!-- Carte éditoriale -->
-    <div class="wk-card">
-      <div class="wk-card-head">
-        <div class="wk-card-eye">Fiche <b>établissement</b></div>
-        <div class="wk-card-ref">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V7a3 3 0 0 1 6 0v4"/><rect x="5" y="11" width="14" height="10" rx="2"/></svg>
-          Session sécurisée
-        </div>
-      </div>
-
-      <!-- Grille infos (peuplée par JS) -->
-      <div id="welcomeClientInfo" class="wk-info"></div>
-
-      <div class="wk-sep"></div>
-
-      <!-- Accès inclus — visible si code full -->
-      <div id="welcomeBtnFull" style="display:none">
-        <div class="wk-incl">
-          <div class="wk-incl-t">Votre accès inclut</div>
-          <div class="wk-incl-item">
-            <span class="wk-incl-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
-            <div class="wk-incl-body"><b>Audit HACCP</b><span>complet, 101 points</span></div>
-          </div>
-          <div class="wk-incl-item">
-            <span class="wk-incl-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
-            <div class="wk-incl-body"><b>Documents réglementaires</b><span>PMS, Nettoyage, Document Unique</span></div>
-          </div>
-        </div>
-        <button onclick="demarrerAuditClient()" class="wk-cta" type="button">
-          Accéder à mon espace
-          <span class="wk-cta-arr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
-        </button>
-      </div>
-
+    <!-- ZONE BAS : CTA + footer -->
+    <div class="wk-bot">
+      <!-- CTA Full (code full) -->
+      <button id="welcomeBtnFullCta" onclick="demarrerAuditClient()" class="wk-cta" type="button" style="display:none">
+        Accéder à mon espace personnel
+        <span class="wk-cta-arr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+      </button>
       <!-- CTA Audit seul -->
       <button id="welcomeBtnAudit" onclick="demarrerAuditClient()" class="wk-cta" type="button" style="display:none">
         Commencer mon audit
         <span class="wk-cta-arr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
       </button>
-
       <!-- CTA Documents seul -->
       <button id="welcomeBtnDocs" onclick="voirPourquoiDocs()" class="wk-cta wk-cta-gold" type="button" style="display:none">
         Accéder à mes documents
         <span class="wk-cta-arr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
       </button>
 
-    </div>
-
-    <!-- Footer liens -->
-    <div class="wk-foot">
-      <button onclick="window.location.href='index.html'" class="wk-foot-link" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
-        Retour à l'accueil
-      </button>
-      <span class="wk-foot-sep"></span>
-      <button onclick="logout()" class="wk-foot-link" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-        Se déconnecter
-      </button>
+      <div class="wk-foot">
+        <button onclick="window.location.href='index.html'" class="wk-foot-link" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+          Retour à l'accueil
+        </button>
+        <span class="wk-foot-sep"></span>
+        <button onclick="logout()" class="wk-foot-link" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Se déconnecter
+        </button>
+      </div>
     </div>
   </div>
 </div>
@@ -6347,24 +6391,26 @@ function showClientWelcome() {
   }
 
   // Boutons selon type de code
-  var btnAudit = document.getElementById('welcomeBtnAudit');
-  var btnDocs  = document.getElementById('welcomeBtnDocs');
-  var btnFull  = document.getElementById('welcomeBtnFull');
+  var btnAudit   = document.getElementById('welcomeBtnAudit');
+  var btnDocs    = document.getElementById('welcomeBtnDocs');
+  var btnFull    = document.getElementById('welcomeBtnFull');
+  var btnFullCta = document.getElementById('welcomeBtnFullCta');
 
   if (codeType === 'full') {
-    // Code FULL : un seul bouton "Accéder à mon espace"
-    if (btnFull)  btnFull.style.display  = 'block';
-    if (btnAudit) btnAudit.style.display = 'none';
-    if (btnDocs)  btnDocs.style.display  = 'none';
+    if (btnFull)    btnFull.style.display    = 'block';
+    if (btnFullCta) btnFullCta.style.display = 'flex';
+    if (btnAudit)   btnAudit.style.display   = 'none';
+    if (btnDocs)    btnDocs.style.display    = 'none';
   } else if (codeType === 'docs') {
-    if (btnFull)  btnFull.style.display  = 'none';
-    if (btnAudit) btnAudit.style.display = 'none';
-    if (btnDocs)  btnDocs.style.display  = 'flex';
+    if (btnFull)    btnFull.style.display    = 'none';
+    if (btnFullCta) btnFullCta.style.display = 'none';
+    if (btnAudit)   btnAudit.style.display   = 'none';
+    if (btnDocs)    btnDocs.style.display    = 'flex';
   } else {
-    // Code HACCP audit seul
-    if (btnFull)  btnFull.style.display  = 'none';
-    if (btnAudit) btnAudit.style.display = 'flex';
-    if (btnDocs)  btnDocs.style.display  = 'none';
+    if (btnFull)    btnFull.style.display    = 'none';
+    if (btnFullCta) btnFullCta.style.display = 'none';
+    if (btnAudit)   btnAudit.style.display   = 'flex';
+    if (btnDocs)    btnDocs.style.display    = 'none';
   }
 
   // Enregistrer la connexion client pour le suivi admin
