@@ -1894,7 +1894,7 @@ body{background:#fff}
 #clientWelcomeScreen .wk-rail-live,
 #clientWelcomeScreen .wk-foot-link,
 #clientWelcomeScreen .wk-foot-sep{display:none !important}
-#clientWelcomeScreen .wk-mid{display:flex;flex-direction:column;flex:1;min-height:0;gap:10px;justify-content:center}
+#clientWelcomeScreen .wk-mid{display:flex;flex-direction:column;flex:1;min-height:0;gap:12px;justify-content:center;overflow:hidden}
 #clientWelcomeScreen .wk-grid{
   display:grid;grid-template-columns:1fr;grid-template-rows:auto auto auto;
   grid-template-areas:"decor" "infos" "incl";
@@ -2307,18 +2307,19 @@ body:has(#clientWelcomeScreen[style*="flex"]){padding-bottom:0 !important}
           </div>
         </div>
 
-        <!-- Cadre 3 : Votre accès inclut (bas full width — code full uniquement) -->
-        <div id="welcomeBtnFull" class="wk-card-incl" style="display:none">
-          <div class="wk-incl">
-            <div class="wk-incl-t">Votre accès inclut</div>
-            <div class="wk-incl-item">
-              <span class="wk-incl-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
-              <div class="wk-incl-body"><b>Audit HACCP</b><span>complet, 101 points</span></div>
-            </div>
-            <div class="wk-incl-item">
-              <span class="wk-incl-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
-              <div class="wk-incl-body"><b>Documents réglementaires</b><span>PMS, Nettoyage, Document Unique</span></div>
-            </div>
+      </div>
+
+      <!-- Votre accès inclut — placé juste au-dessus du CTA, hors grille -->
+      <div id="welcomeBtnFull" class="wk-card-incl" style="display:none">
+        <div class="wk-incl">
+          <div class="wk-incl-t">Votre accès inclut</div>
+          <div class="wk-incl-item">
+            <span class="wk-incl-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+            <div class="wk-incl-body"><b>Audit HACCP</b><span>complet, 101 points</span></div>
+          </div>
+          <div class="wk-incl-item">
+            <span class="wk-incl-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+            <div class="wk-incl-body"><b>Documents réglementaires</b><span>PMS, Nettoyage, Document Unique</span></div>
           </div>
         </div>
       </div>
