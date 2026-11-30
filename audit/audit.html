@@ -1172,71 +1172,289 @@ body{background:#fff}
     </div>
   </div>
 
-  <!-- LISTE CLIENTS EXISTANTS -->
-  <div id="adminClientExistantScreen" style="display:none;background:#f5f2ea;min-height:calc(100vh - 58px);padding:24px 16px">
-    <div style="max-width:700px;margin:0 auto">
-      <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
-        <button onclick="showAdminChoix()" style="background:#fff;border:1px solid #dfe6e0;border-radius:8px;padding:8px 14px;font-family:'Inter',system-ui,sans-serif;font-size:.82rem;color:#65716b;cursor:pointer">← Retour</button>
-        <h2 style="font-family:'Instrument Serif',Georgia,serif;font-size:1.3rem;color:#153e35">Client existant</h2>
+  <!-- LISTE CLIENTS EXISTANTS — v7 Nomos -->
+  <style>
+  #adminClientExistantScreen{
+    --ce-bg:#faf8f3;--ce-cream:#f5f2ea;--ce-line:#e9e9e7;--ce-line-soft:#efece4;
+    --ce-ink:#0a0a0a;--ce-ink-2:#4a4a4a;--ce-ink-3:#8a8a8a;
+    --ce-teal:#0f766e;--ce-teal-dk:#115e59;--ce-teal-soft:#eefaf6;
+    --ce-gold:#d2ad46;--ce-gold-dk:#8b6f1d;
+    --ce-purple:#6b3fa0;--ce-purple-dk:#4d2a76;
+    --ce-orange:#b7410e;--ce-orange-dk:#8b2f05;
+    background:var(--ce-bg)!important;position:relative;overflow-x:hidden;
+  }
+  #adminClientExistantScreen::before{content:"";position:absolute;inset:0;background:
+    radial-gradient(900px 500px at 85% 0%,rgba(15,118,110,.07),transparent 55%);pointer-events:none;z-index:0}
+  #adminClientExistantScreen .ce-wrap{position:relative;z-index:1;max-width:760px;margin:0 auto}
+  #adminClientExistantScreen .ce-head{display:flex;align-items:center;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+  #adminClientExistantScreen .ce-back{
+    display:inline-flex;align-items:center;gap:7px;
+    background:#fff;border:1px solid var(--ce-line);color:var(--ce-ink);
+    font-family:inherit;font-size:13px;font-weight:500;
+    padding:8px 14px 8px 11px;border-radius:999px;cursor:pointer;
+    transition:background .18s;
+  }
+  #adminClientExistantScreen .ce-back:hover{background:var(--ce-cream)}
+  #adminClientExistantScreen .ce-back svg{width:14px;height:14px}
+  #adminClientExistantScreen .ce-h1{font-family:'Instrument Serif',Georgia,serif;font-size:1.5rem;color:var(--ce-ink);margin:0;letter-spacing:-.01em;line-height:1.1}
+  #adminClientExistantScreen .ce-card{
+    background:#fff;border:1px solid var(--ce-line);border-radius:18px;
+    padding:22px;box-shadow:0 20px 50px -24px rgba(10,10,10,.08),0 2px 6px rgba(10,10,10,.03);
+  }
+  #adminClientExistantScreen .ce-fld{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+  #adminClientExistantScreen .ce-fld label{font-size:.68rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--ce-ink-3)}
+  #adminClientExistantScreen .ce-fld select{
+    padding:10px 12px;border:1px solid var(--ce-line);border-radius:10px;
+    background:var(--ce-bg);color:var(--ce-ink);
+    font-family:inherit;font-size:.86rem;width:100%;
+    transition:border-color .18s,background .18s,box-shadow .18s;
+  }
+  #adminClientExistantScreen .ce-fld select:focus{outline:none;border-color:var(--ce-teal);background:#fff;box-shadow:0 0 0 3px rgba(15,118,110,.14)}
+  #adminClientExistantScreen .ce-info{display:none;background:var(--ce-teal-soft);border:1px solid rgba(15,118,110,.22);border-radius:12px;padding:12px 16px;margin-bottom:14px;font-size:.82rem;color:#0e3c37;line-height:1.75}
+  #adminClientExistantScreen .ce-info b{color:var(--ce-ink);font-weight:600}
+  #adminClientExistantScreen .ce-edit{
+    display:none;width:100%;margin-bottom:14px;
+    padding:11px;background:#fff;border:1px solid var(--ce-line);
+    color:var(--ce-ink);border-radius:999px;cursor:pointer;
+    font-family:inherit;font-size:.85rem;font-weight:500;
+    align-items:center;justify-content:center;gap:7px;
+    transition:background .18s,border-color .18s;
+  }
+  #adminClientExistantScreen .ce-edit:hover{background:var(--ce-cream);border-color:var(--ce-teal)}
+  #adminClientExistantScreen .ce-edit svg{width:14px;height:14px}
+  #adminClientExistantScreen .ce-docs{
+    display:none;margin-bottom:14px;background:var(--ce-cream);
+    border:1px solid var(--ce-line-soft);border-radius:14px;padding:16px;
+  }
+  #adminClientExistantScreen .ce-sec-t{
+    display:flex;align-items:center;gap:8px;
+    font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;
+    color:var(--ce-teal-dk);margin-bottom:12px;
+  }
+  #adminClientExistantScreen .ce-sec-ico{
+    width:24px;height:24px;border-radius:7px;flex-shrink:0;
+    background:var(--ce-teal-soft);color:var(--ce-teal);
+    display:flex;align-items:center;justify-content:center;
+  }
+  #adminClientExistantScreen .ce-sec-ico svg{width:13px;height:13px}
+  #adminClientExistantScreen .ce-all-docs{
+    width:100%;margin-bottom:10px;padding:12px;
+    background:linear-gradient(135deg,var(--ce-teal),var(--ce-teal-dk));
+    color:#fff;border:none;border-radius:999px;cursor:pointer;
+    font-family:inherit;font-size:.86rem;font-weight:600;letter-spacing:-.005em;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    box-shadow:0 8px 20px -10px rgba(15,118,110,.55);
+    transition:transform .12s,box-shadow .18s;
+  }
+  #adminClientExistantScreen .ce-all-docs:hover{transform:translateY(-1px);box-shadow:0 12px 28px -10px rgba(15,118,110,.65)}
+  #adminClientExistantScreen .ce-all-docs svg{width:15px;height:15px}
+  #adminClientExistantScreen .ce-docs-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  #adminClientExistantScreen .ce-doc{
+    display:flex;align-items:center;gap:10px;
+    padding:10px 12px;background:#fff;border:1px solid var(--ce-line);
+    border-radius:10px;cursor:pointer;
+    font-family:inherit;font-size:.78rem;color:var(--ce-ink);font-weight:500;
+    text-align:left;letter-spacing:-.005em;
+    transition:border-color .18s,background .18s,transform .12s;
+  }
+  #adminClientExistantScreen .ce-doc:hover{border-color:var(--ce-teal);background:var(--ce-teal-soft);transform:translateY(-1px)}
+  #adminClientExistantScreen .ce-doc-ico{
+    width:28px;height:28px;border-radius:8px;flex-shrink:0;
+    background:var(--ce-cream);color:var(--ce-teal-dk);
+    display:flex;align-items:center;justify-content:center;
+    transition:background .18s,color .18s;
+  }
+  #adminClientExistantScreen .ce-doc:hover .ce-doc-ico{background:#fff;color:var(--ce-teal)}
+  #adminClientExistantScreen .ce-doc-ico svg{width:14px;height:14px}
+  #adminClientExistantScreen .ce-doc-body{flex:1;min-width:0;line-height:1.25}
+  #adminClientExistantScreen .ce-doc-ext{font-size:.65rem;color:var(--ce-teal);font-weight:600;margin-left:2px}
+  #adminClientExistantScreen .ce-audits-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  #adminClientExistantScreen .ce-reload{
+    display:inline-flex;align-items:center;gap:5px;
+    background:none;border:1px solid var(--ce-line);color:var(--ce-ink-3);
+    border-radius:999px;padding:5px 12px;cursor:pointer;
+    font-family:inherit;font-size:.72rem;font-weight:500;
+    transition:background .18s,color .18s;
+  }
+  #adminClientExistantScreen .ce-reload:hover{background:var(--ce-cream);color:var(--ce-ink)}
+  #adminClientExistantScreen .ce-reload svg{width:11px;height:11px}
+  #adminClientExistantScreen .ce-launch{
+    display:none;width:100%;margin-bottom:10px;padding:15px;
+    background:linear-gradient(135deg,var(--ce-teal),var(--ce-teal-dk));
+    color:#fff;border:none;border-radius:999px;cursor:pointer;
+    font-family:inherit;font-size:.98rem;font-weight:600;letter-spacing:-.005em;
+    align-items:center;justify-content:center;gap:9px;
+    box-shadow:0 12px 28px -10px rgba(15,118,110,.55);
+    transition:transform .12s,box-shadow .18s;
+  }
+  #adminClientExistantScreen .ce-launch:hover{transform:translateY(-1px);box-shadow:0 16px 36px -10px rgba(15,118,110,.65)}
+  #adminClientExistantScreen .ce-launch svg{width:18px;height:18px}
+  #adminClientExistantScreen .ce-actions-row1{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:6px}
+  #adminClientExistantScreen .ce-actions-row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  #adminClientExistantScreen .ce-cta{
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+    padding:13px 10px;border:none;border-radius:14px;cursor:pointer;
+    font-family:inherit;font-size:.8rem;font-weight:600;letter-spacing:-.005em;
+    color:#fff;transition:transform .12s,box-shadow .18s,filter .18s;
+    text-align:center;line-height:1.25;
+  }
+  #adminClientExistantScreen .ce-cta:hover{transform:translateY(-2px);filter:brightness(1.05)}
+  #adminClientExistantScreen .ce-cta:active{transform:translateY(0) scale(.99)}
+  #adminClientExistantScreen .ce-cta small{font-size:.7rem;font-weight:500;opacity:.85}
+  #adminClientExistantScreen .ce-cta .ce-cta-ico{
+    width:28px;height:28px;border-radius:8px;
+    background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;
+    margin-bottom:2px;
+  }
+  #adminClientExistantScreen .ce-cta .ce-cta-ico svg{width:14px;height:14px}
+  #adminClientExistantScreen .ce-cta-teal{background:linear-gradient(135deg,var(--ce-teal),var(--ce-teal-dk));box-shadow:0 8px 20px -12px rgba(15,118,110,.5)}
+  #adminClientExistantScreen .ce-cta-ink{background:linear-gradient(135deg,#0a0a0a,#262626);box-shadow:0 8px 20px -12px rgba(10,10,10,.4)}
+  #adminClientExistantScreen .ce-cta-purple{background:linear-gradient(135deg,var(--ce-purple),var(--ce-purple-dk));box-shadow:0 8px 20px -12px rgba(107,63,160,.4)}
+  #adminClientExistantScreen .ce-cta-orange{background:linear-gradient(135deg,var(--ce-orange),var(--ce-orange-dk));box-shadow:0 8px 20px -12px rgba(183,65,14,.4)}
+  #adminClientExistantScreen .ce-cta-gold{background:linear-gradient(135deg,var(--ce-gold),var(--ce-gold-dk));color:#2b1f03;box-shadow:0 8px 20px -12px rgba(210,173,70,.5)}
+  #adminClientExistantScreen .ce-cta-gold .ce-cta-ico{background:rgba(43,31,3,.14);color:#2b1f03}
+  @media(max-width:600px){
+    #adminClientExistantScreen .ce-docs-grid{grid-template-columns:1fr}
+    #adminClientExistantScreen .ce-actions-row1{grid-template-columns:1fr}
+    #adminClientExistantScreen .ce-actions-row2{grid-template-columns:1fr}
+  }
+  </style>
+  <div id="adminClientExistantScreen" style="display:none;min-height:calc(100vh - 58px);padding:24px 16px">
+    <div class="ce-wrap">
+      <div class="ce-head">
+        <button onclick="showAdminChoix()" class="ce-back" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+          Retour
+        </button>
+        <h2 class="ce-h1">Client existant</h2>
       </div>
-      <div class="admin-section">
-        <div class="gen-field" style="margin-bottom:14px">
+      <div class="ce-card">
+        <div class="ce-fld">
           <label>Sélectionner un client</label>
-          <select id="existant_client_sel" onchange="onExistantClientChange(this)" style="padding:9px 12px;border:1.5px solid #dfe6e0;border-radius:7px;font-family:'Inter',system-ui,sans-serif;font-size:.85rem;color:#153e35;background:#fafbfd;width:100%">
+          <select id="existant_client_sel" onchange="onExistantClientChange(this)">
             <option value="">-- Choisir un client --</option>
           </select>
         </div>
         <!-- Fiche client sélectionné -->
-        <div id="existantClientInfo" style="display:none;background:#f0faf8;border-radius:8px;padding:12px 16px;margin-bottom:14px;font-size:.8rem;color:#2d4a3e;line-height:1.8;border:1px solid rgba(0,168,150,.2)"></div>
-        <button id="btnEditClient" onclick="openEditModal()" style="display:none;width:100%;margin-bottom:14px;padding:9px;background:#fff;border:1.5px solid #2d6f60;border-radius:8px;font-family:'Inter',system-ui,sans-serif;font-size:.82rem;color:#2d6f60;font-weight:600;cursor:pointer">✏️ Modifier les informations de ce client</button>
+        <div id="existantClientInfo" class="ce-info"></div>
+        <button id="btnEditClient" onclick="openEditModal()" class="ce-edit" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          Modifier les informations de ce client
+        </button>
 
-        <!-- 8 Documents réglementaires — zone FIXE jamais écrasée par JS -->
-        <div id="existantDocsBlock" style="display:none;margin-bottom:14px;background:#f5f2ea;border-radius:10px;padding:14px 16px">
-          <div style="font-size:.73rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#153e35;margin-bottom:10px">
-            <span style="background:#153e35;color:#fff;border-radius:50%;width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;font-size:.65rem;margin-right:6px">📄</span>Documents réglementaires — Word pré-rempli
+        <!-- Documents réglementaires -->
+        <div id="existantDocsBlock" class="ce-docs">
+          <div class="ce-sec-t">
+            <span class="ce-sec-ico">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </span>
+            Documents réglementaires — Word pré-rempli
           </div>
-          <button onclick="existantGenAllDocs()" style="width:100%;margin-bottom:10px;padding:10px;background:linear-gradient(135deg,#153e35,#2d6f60);color:#fff;border:none;border-radius:8px;font-family:'Inter',system-ui,sans-serif;font-size:.82rem;font-weight:700;cursor:pointer">📦 Télécharger tous les documents (11)</button>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
-            <button onclick="existantGenDoc('pms')" style="padding:8px 10px;background:#fff;border:1px solid #dfe6e0;border-radius:7px;cursor:pointer;font-family:'Inter',system-ui,sans-serif;font-size:.75rem;color:#153e35;font-weight:600;text-align:left">📋 Plan de Maîtrise Sanitaire (PMS) <span style="color:#2d6f60;font-size:.68rem">⬇ .docx</span></button>
-            <button onclick="existantGenDoc('pnd')" style="padding:8px 10px;background:#fff;border:1px solid #dfe6e0;border-radius:7px;cursor:pointer;font-family:'Inter',system-ui,sans-serif;font-size:.75rem;color:#153e35;font-weight:600;text-align:left">🧹 Plan de Nettoyage &amp; Désinfection <span style="color:#2d6f60;font-size:.68rem">⬇ .docx</span></button>
-            <button onclick="existantGenDoc('duerp')" style="padding:8px 10px;background:#fff;border:1px solid #dfe6e0;border-radius:7px;cursor:pointer;font-family:'Inter',system-ui,sans-serif;font-size:.75rem;color:#153e35;font-weight:600;text-align:left">⚠️ Document Unique <span style="color:#2d6f60;font-size:.68rem">⬇ .docx</span></button>
-            <button onclick="existantGenDoc('temperatures')" style="padding:8px 10px;background:#fff;border:1px solid #dfe6e0;border-radius:7px;cursor:pointer;font-family:'Inter',system-ui,sans-serif;font-size:.75rem;color:#153e35;font-weight:600;text-align:left">🌡️ Relevé des Températures <span style="color:#2d6f60;font-size:.68rem">⬇ .docx</span></button>
-            <button onclick="existantGenDoc('reception')" style="padding:8px 10px;background:#fff;border:1px solid #dfe6e0;border-radius:7px;cursor:pointer;font-family:'Inter',system-ui,sans-serif;font-size:.75rem;color:#153e35;font-weight:600;text-align:left">📦 Fiche de Réception <span style="color:#2d6f60;font-size:.68rem">⬇ .docx</span></button>
-            <button onclick="existantGenDoc('tracabilite')" style="padding:8px 10px;background:#fff;border:1px solid #dfe6e0;border-radius:7px;cursor:pointer;font-family:'Inter',system-ui,sans-serif;font-size:.75rem;color:#153e35;font-weight:600;text-align:left">🔍 Traçabilité <span style="color:#2d6f60;font-size:.68rem">⬇ .docx</span></button>
-            <button onclick="existantGenDoc('allergenes')" style="padding:8px 10px;background:#fff;border:1px solid #dfe6e0;border-radius:7px;cursor:pointer;font-family:'Inter',system-ui,sans-serif;font-size:.75rem;color:#153e35;font-weight:600;text-align:left">🌾 Allergènes <span style="color:#2d6f60;font-size:.68rem">⬇ .docx</span></button>
-            <button onclick="existantGenDoc('nonconformites')" style="padding:8px 10px;background:#fff;border:1px solid #dfe6e0;border-radius:7px;cursor:pointer;font-family:'Inter',system-ui,sans-serif;font-size:.75rem;color:#153e35;font-weight:600;text-align:left">❌ Gestion des Non-Conformités <span style="color:#2d6f60;font-size:.68rem">⬇ .docx</span></button>
-            <button onclick="existantGenDoc('etiquette')" style="padding:8px 10px;background:#fff;border:1px solid #dfe6e0;border-radius:7px;cursor:pointer;font-family:'Inter',system-ui,sans-serif;font-size:.75rem;color:#153e35;font-weight:600;text-align:left">🏷️ Étiquettes Traçabilité Interne <span style="color:#2d6f60;font-size:.68rem">⬇ .docx</span></button>
-            <button onclick="existantGenDoc('lavagemains')" style="padding:8px 10px;background:#fff;border:1px solid #dfe6e0;border-radius:7px;cursor:pointer;font-family:'Inter',system-ui,sans-serif;font-size:.75rem;color:#153e35;font-weight:600;text-align:left">🖐️ Affiche Lavage des Mains <span style="color:#2d6f60;font-size:.68rem">⬇ .docx</span></button>
-            <button onclick="existantGenDoc('huiles')" style="padding:8px 10px;background:#fff;border:1px solid #dfe6e0;border-radius:7px;cursor:pointer;font-family:'Inter',system-ui,sans-serif;font-size:.75rem;color:#153e35;font-weight:600;text-align:left">🍟 Contrôle Huiles de Friture <span style="color:#2d6f60;font-size:.68rem">⬇ .docx</span></button>
+          <button onclick="existantGenAllDocs()" class="ce-all-docs" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+            Télécharger tous les documents (11)
+          </button>
+          <div class="ce-docs-grid">
+            <button onclick="existantGenDoc('pms')" class="ce-doc" type="button">
+              <span class="ce-doc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M8 2v4"/><path d="M16 2v4"/><path d="M3 10h18"/></svg></span>
+              <span class="ce-doc-body">Plan de Maîtrise Sanitaire (PMS) <span class="ce-doc-ext">.docx</span></span>
+            </button>
+            <button onclick="existantGenDoc('pnd')" class="ce-doc" type="button">
+              <span class="ce-doc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M7 21V6a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3v15"/></svg></span>
+              <span class="ce-doc-body">Plan de Nettoyage &amp; Désinfection <span class="ce-doc-ext">.docx</span></span>
+            </button>
+            <button onclick="existantGenDoc('duerp')" class="ce-doc" type="button">
+              <span class="ce-doc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
+              <span class="ce-doc-body">Document Unique <span class="ce-doc-ext">.docx</span></span>
+            </button>
+            <button onclick="existantGenDoc('temperatures')" class="ce-doc" type="button">
+              <span class="ce-doc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0z"/></svg></span>
+              <span class="ce-doc-body">Relevé des Températures <span class="ce-doc-ext">.docx</span></span>
+            </button>
+            <button onclick="existantGenDoc('reception')" class="ce-doc" type="button">
+              <span class="ce-doc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></span>
+              <span class="ce-doc-body">Fiche de Réception <span class="ce-doc-ext">.docx</span></span>
+            </button>
+            <button onclick="existantGenDoc('tracabilite')" class="ce-doc" type="button">
+              <span class="ce-doc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+              <span class="ce-doc-body">Traçabilité <span class="ce-doc-ext">.docx</span></span>
+            </button>
+            <button onclick="existantGenDoc('allergenes')" class="ce-doc" type="button">
+              <span class="ce-doc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3"/><path d="M12 19v3"/><path d="M4.22 4.22l2.12 2.12"/><path d="M17.66 17.66l2.12 2.12"/><path d="M2 12h3"/><path d="M19 12h3"/><path d="M4.22 19.78l2.12-2.12"/><path d="M17.66 6.34l2.12-2.12"/></svg></span>
+              <span class="ce-doc-body">Allergènes <span class="ce-doc-ext">.docx</span></span>
+            </button>
+            <button onclick="existantGenDoc('nonconformites')" class="ce-doc" type="button">
+              <span class="ce-doc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></span>
+              <span class="ce-doc-body">Gestion des non-conformités <span class="ce-doc-ext">.docx</span></span>
+            </button>
+            <button onclick="existantGenDoc('etiquette')" class="ce-doc" type="button">
+              <span class="ce-doc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg></span>
+              <span class="ce-doc-body">Étiquettes traçabilité interne <span class="ce-doc-ext">.docx</span></span>
+            </button>
+            <button onclick="existantGenDoc('lavagemains')" class="ce-doc" type="button">
+              <span class="ce-doc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg></span>
+              <span class="ce-doc-body">Affiche lavage des mains <span class="ce-doc-ext">.docx</span></span>
+            </button>
+            <button onclick="existantGenDoc('huiles')" class="ce-doc" type="button">
+              <span class="ce-doc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12l-1 4h-10z"/><path d="M5 6h14l-1.5 15a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2z"/></svg></span>
+              <span class="ce-doc-body">Contrôle huiles de friture <span class="ce-doc-ext">.docx</span></span>
+            </button>
           </div>
         </div>
 
-        <!-- Audits sauvegardés — zone rechargeable séparée -->
+        <!-- Audits sauvegardés -->
         <div id="existantAuditsBlock" style="display:none;margin-bottom:14px">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
-            <div style="font-size:.73rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#153e35">
-              <span style="background:#153e35;color:#fff;border-radius:50%;width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;font-size:.65rem;margin-right:6px">📊</span>Audits sauvegardés
+          <div class="ce-audits-head">
+            <div class="ce-sec-t" style="margin-bottom:0">
+              <span class="ce-sec-ico">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+              </span>
+              Audits sauvegardés
             </div>
-            <button onclick="loadAuditsExistant()" style="background:none;border:1px solid #dfe6e0;border-radius:6px;padding:3px 9px;font-family:'Inter',system-ui,sans-serif;font-size:.72rem;color:#65716b;cursor:pointer">🔄 Rafraîchir</button>
+            <button onclick="loadAuditsExistant()" class="ce-reload" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              Rafraîchir
+            </button>
           </div>
           <div id="existantAuditsWrap">
-            <div style="font-size:.82rem;color:#8a9e95;text-align:center;padding:12px">Chargement en cours...</div>
+            <div style="font-size:.82rem;color:var(--ce-ink-3);text-align:center;padding:12px">Chargement en cours…</div>
           </div>
         </div>
 
         <!-- Bouton principal : lancer l'audit pour ce client -->
-        <button id="btnLancerAuditExistant" onclick="auditerClientExistant()" style="display:none;width:100%;margin-bottom:10px;padding:14px;background:linear-gradient(135deg,#2d6f60,#153e35);color:#fff;border:none;border-radius:10px;cursor:pointer;font-family:'Inter',system-ui,sans-serif;font-size:.95rem;font-weight:700">
-          🚀 Lancer l'audit pour ce client
+        <button id="btnLancerAuditExistant" onclick="auditerClientExistant()" class="ce-launch" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>
+          Lancer l'audit pour ce client
         </button>
 
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
-          <button class="gen-btn" id="btnAuditerExistant" onclick="auditerClientExistant()" style="padding:11px;font-size:.82rem;background:#2d6f60;display:none">🧪 Audit par nous-mêmes<br><small style="font-weight:400;opacity:.8">300 €</small></button>
-          <button class="gen-btn" id="btnRenouvelerExistant" onclick="renouvelerCodeExistant()" style="padding:11px;font-size:.82rem;background:#1f5649;display:none">🔑 Code Audit client<br><small style="font-weight:400;opacity:.8">200 €</small></button>
-          <button class="gen-btn" id="btnDocsExistant" onclick="genererCodeDocsExistant()" style="padding:11px;font-size:.82rem;background:#6b3fa0;display:none">📄 Code Docs<br><small style="font-weight:400;opacity:.8">250 €</small></button>
+        <div class="ce-actions-row1">
+          <button class="ce-cta ce-cta-teal" id="btnAuditerExistant" onclick="auditerClientExistant()" type="button">
+            <span class="ce-cta-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6.5L4 20a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-6-10.5V3"/></svg></span>
+            <span>Audit par nous-mêmes</span>
+            <small>300 €</small>
+          </button>
+          <button class="ce-cta ce-cta-ink" id="btnRenouvelerExistant" onclick="renouvelerCodeExistant()" type="button">
+            <span class="ce-cta-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="m10.85 12.15 7.15-7.15"/><path d="m18 5 3 3"/><path d="m15 8 3 3"/></svg></span>
+            <span>Code audit client</span>
+            <small>200 €</small>
+          </button>
+          <button class="ce-cta ce-cta-purple" id="btnDocsExistant" onclick="genererCodeDocsExistant()" type="button">
+            <span class="ce-cta-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>
+            <span>Code docs</span>
+            <small>250 €</small>
+          </button>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
-          <button class="gen-btn" id="btnFullExistant" onclick="genererCodeFullExistant('full_client')" style="padding:11px;font-size:.82rem;background:#b7410e;display:none">🎯 Code Full client<br><small style="font-weight:400;opacity:.8">350 €</small></button>
-          <button class="gen-btn" id="btnFullAdminExistant" onclick="genererCodeFullExistant('full_admin')" style="padding:11px;font-size:.82rem;background:#5c3d8f;display:none">⭐ Code Full premium<br><small style="font-weight:400;opacity:.8">450 €</small></button>
+        <div class="ce-actions-row2">
+          <button class="ce-cta ce-cta-orange" id="btnFullExistant" onclick="genererCodeFullExistant('full_client')" type="button">
+            <span class="ce-cta-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span>
+            <span>Code full client</span>
+            <small>350 €</small>
+          </button>
+          <button class="ce-cta ce-cta-gold" id="btnFullAdminExistant" onclick="genererCodeFullExistant('full_admin')" type="button">
+            <span class="ce-cta-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
+            <span>Code full premium</span>
+            <small>450 €</small>
+          </button>
         </div>
       </div>
     </div>
@@ -5047,7 +5265,7 @@ function onExistantClientChange(sel) {
   window._existantClientInfo = info;
 
   if (box) {
-    var html = '<div style="color:#00796b;font-weight:700;font-size:.73rem;text-transform:uppercase;margin-bottom:8px">📋 ' + ((info.etab)||chosen.client) + '</div>';
+    var html = '<div style="color:#0f766e;font-weight:700;font-size:.73rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">' + ((info.etab)||chosen.client) + '</div>';
     html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:2px 16px">';
     if(info.resp)    html += '<div><b>Responsable :</b> ' + info.resp + '</div>';
     if(info.adresse) html += '<div><b>Adresse :</b> ' + info.adresse + '</div>';
