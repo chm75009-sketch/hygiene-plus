@@ -644,59 +644,197 @@ body{background:#fff}
 
 </div><!-- /authScreen -->
 
-<div id="modalAdminProfile" style="display:none;position:fixed;inset:0;background:rgba(8,17,15,.6);backdrop-filter:blur(6px);z-index:10000;align-items:center;justify-content:center;padding:16px">
-  <div style="width:min(520px,100%);background:#fff;border-radius:20px;padding:0;box-shadow:0 28px 80px rgba(0,0,0,.22);overflow:hidden">
-    <div style="padding:20px 24px 16px;border-bottom:1px solid #dfe6e0;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#153e35,#1f5649)">
-      <div>
-        <div style="font-size:.72rem;color:rgba(255,255,255,.6);font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px">Compte administrateur</div>
-        <h3 style="font-family:'Instrument Serif',Georgia,serif;font-size:1.4rem;color:#fff;margin:0">👤 Profil Admin</h3>
+<!-- ══ MODAL PROFIL ADMIN — v7 Nomos ══ -->
+<style>
+#modalAdminProfile{
+  --ap-bg:#faf8f3;--ap-cream:#f5f2ea;--ap-line:#e9e9e7;--ap-line-soft:#efece4;
+  --ap-ink:#0a0a0a;--ap-ink-2:#4a4a4a;--ap-ink-3:#8a8a8a;
+  --ap-teal:#0f766e;--ap-teal-dk:#115e59;--ap-teal-soft:#eefaf6;
+  --ap-gold:#d2ad46;--ap-gold-dk:#8b6f1d;--ap-gold-soft:#fdf6df;
+  position:fixed;inset:0;background:rgba(10,10,10,.5);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  z-index:10000;padding:16px;
+  font-family:'Inter',system-ui,-apple-system,sans-serif;color:var(--ap-ink);
+}
+#modalAdminProfile .ap-card{
+  width:min(540px,100%);max-height:calc(100vh - 40px);overflow-y:auto;
+  background:#fff;border:1px solid var(--ap-line);border-radius:20px;
+  padding:0;box-shadow:0 30px 70px -20px rgba(10,10,10,.3);overflow:hidden;
+  animation:apIn .32s cubic-bezier(.22,.61,.36,1);
+  display:flex;flex-direction:column;
+}
+@keyframes apIn{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+#modalAdminProfile .ap-head{
+  position:relative;padding:22px 24px;
+  background:linear-gradient(135deg,var(--ap-teal),var(--ap-teal-dk));
+  display:flex;align-items:center;justify-content:space-between;gap:12px;overflow:hidden;
+}
+#modalAdminProfile .ap-head::after{content:"";position:absolute;inset:0;background:
+  radial-gradient(400px 220px at 100% 0%,rgba(210,173,70,.22),transparent 60%);pointer-events:none}
+#modalAdminProfile .ap-head-l{display:flex;align-items:center;gap:13px;position:relative;z-index:1}
+#modalAdminProfile .ap-head-ico{
+  width:42px;height:42px;border-radius:12px;flex-shrink:0;
+  background:rgba(255,255,255,.14);color:#fff;
+  border:1px solid rgba(255,255,255,.18);
+  display:flex;align-items:center;justify-content:center;
+}
+#modalAdminProfile .ap-head-ico svg{width:20px;height:20px}
+#modalAdminProfile .ap-head-txt{display:flex;flex-direction:column}
+#modalAdminProfile .ap-head-eye{font-size:.68rem;color:rgba(255,255,255,.72);font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px}
+#modalAdminProfile .ap-head-h{font-family:'Instrument Serif',Georgia,serif;font-size:1.35rem;color:#fff;margin:0;letter-spacing:-.01em}
+#modalAdminProfile .ap-close{
+  position:relative;z-index:1;
+  width:34px;height:34px;flex-shrink:0;
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.18);
+  border-radius:10px;color:#fff;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:background .18s;
+}
+#modalAdminProfile .ap-close:hover{background:rgba(255,255,255,.24)}
+#modalAdminProfile .ap-close svg{width:14px;height:14px}
+#modalAdminProfile .ap-body{padding:22px 24px}
+#modalAdminProfile .ap-sec{margin-bottom:16px}
+#modalAdminProfile .ap-sec:last-child{margin-bottom:0}
+#modalAdminProfile .ap-sec-t{
+  display:flex;align-items:center;gap:8px;
+  font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--ap-teal-dk);margin-bottom:9px;
+}
+#modalAdminProfile .ap-sec-t svg{width:13px;height:13px;flex-shrink:0;color:var(--ap-teal)}
+#modalAdminProfile .ap-info-card{
+  background:var(--ap-cream);border:1px solid var(--ap-line);
+  border-radius:14px;padding:14px 16px;
+}
+#modalAdminProfile .ap-info-t{font-weight:600;color:var(--ap-ink);font-size:.9rem;letter-spacing:-.01em;margin-bottom:6px;display:flex;align-items:center;gap:7px}
+#modalAdminProfile .ap-info-t svg{width:14px;height:14px;color:var(--ap-teal);flex-shrink:0}
+#modalAdminProfile .ap-info-p{font-size:.8rem;color:var(--ap-ink-2);line-height:1.7}
+#modalAdminProfile .ap-input{
+  width:100%;padding:11px 14px;
+  border:1px solid var(--ap-line);border-radius:10px;
+  background:var(--ap-bg);color:var(--ap-ink);
+  font-family:inherit;font-size:.86rem;
+  box-sizing:border-box;margin-bottom:8px;
+  transition:border-color .18s,background .18s,box-shadow .18s;
+}
+#modalAdminProfile .ap-input:focus{outline:none;border-color:var(--ap-teal);background:#fff;box-shadow:0 0 0 3px rgba(15,118,110,.15)}
+#modalAdminProfile .ap-row{display:flex;gap:8px;flex-wrap:wrap}
+#modalAdminProfile .ap-row .ap-input{flex:1;min-width:0;margin-bottom:0}
+#modalAdminProfile .ap-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:10px 18px;border:none;border-radius:999px;cursor:pointer;
+  font-family:inherit;font-size:.85rem;font-weight:500;
+  transition:transform .12s,box-shadow .18s,background .18s;
+}
+#modalAdminProfile .ap-btn svg{width:14px;height:14px;flex-shrink:0}
+#modalAdminProfile .ap-btn:hover{transform:translateY(-1px)}
+#modalAdminProfile .ap-btn:active{transform:translateY(0) scale(.99)}
+#modalAdminProfile .ap-btn-primary{background:linear-gradient(135deg,var(--ap-teal),var(--ap-teal-dk));color:#fff;box-shadow:0 8px 18px -8px rgba(15,118,110,.55)}
+#modalAdminProfile .ap-btn-primary:hover{box-shadow:0 12px 24px -8px rgba(15,118,110,.65)}
+#modalAdminProfile .ap-btn-outline{background:#fff;color:var(--ap-ink);border:1px solid var(--ap-line)}
+#modalAdminProfile .ap-btn-outline:hover{background:var(--ap-cream)}
+#modalAdminProfile .ap-btn-dark{background:var(--ap-ink);color:#fff}
+#modalAdminProfile .ap-btn-dark:hover{background:#262626}
+#modalAdminProfile .ap-backup{
+  background:var(--ap-gold-soft);border:1px solid rgba(210,173,70,.4);
+  border-radius:14px;padding:14px 16px;
+}
+#modalAdminProfile .ap-backup-t{display:flex;align-items:center;gap:8px;color:var(--ap-ink);font-weight:600;font-size:.84rem;margin-bottom:5px}
+#modalAdminProfile .ap-backup-t svg{width:14px;height:14px;color:var(--ap-gold-dk);flex-shrink:0}
+#modalAdminProfile .ap-backup-p{font-size:.74rem;color:var(--ap-ink-2);line-height:1.55;margin-bottom:11px}
+#modalAdminProfile .ap-backup-row{display:flex;gap:8px;flex-wrap:wrap}
+#modalAdminProfile .ap-backup-row .ap-btn{flex:1;min-width:140px}
+#modalAdminProfile .ap-foot{padding:14px 24px;border-top:1px solid var(--ap-line-soft);background:var(--ap-bg);display:flex;justify-content:flex-end}
+#modalAdminProfile .ap-foot .ap-btn{padding:10px 22px}
+#modalAdminProfile #profile_msg{display:none;padding:10px 12px;border-radius:10px;font-size:.84rem;margin-top:10px;line-height:1.5}
+</style>
+<div id="modalAdminProfile" style="display:none;align-items:center;justify-content:center">
+  <div class="ap-card">
+    <div class="ap-head">
+      <div class="ap-head-l">
+        <div class="ap-head-ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><circle cx="12" cy="10" r="3"/><path d="M8 18c.5-2 2-3 4-3s3.5 1 4 3"/></svg>
+        </div>
+        <div class="ap-head-txt">
+          <div class="ap-head-eye">Compte administrateur</div>
+          <h3 class="ap-head-h">Profil admin</h3>
+        </div>
       </div>
-      <button onclick="closeAdminProfile()" style="width:36px;height:36px;border:none;border-radius:10px;background:rgba(255,255,255,.15);cursor:pointer;font-size:1rem;color:#fff">✕</button>
+      <button onclick="closeAdminProfile()" class="ap-close" type="button" aria-label="Fermer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
     </div>
-    <div style="padding:20px 24px">
+    <div class="ap-body">
 
       <!-- Infos société -->
-      <div style="background:#f5f2ea;border-radius:12px;padding:14px;margin-bottom:18px;border:1px solid rgba(21,62,53,.1)">
-        <div style="font-weight:700;color:#153e35;font-size:.9rem;margin-bottom:8px">🏢 RTH NETGOCE — Nomos</div>
-        <div style="font-size:.82rem;color:#65716b;line-height:1.8">
-          49 Rue de Douai, 75009 Paris<br>
-          SIRET : 44424477600019 — TVA : FR27444244776<br>
-          Tél : 06 61 47 61 65
+      <div class="ap-sec">
+        <div class="ap-info-card">
+          <div class="ap-info-t">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9h.01"/><path d="M9 13h.01"/><path d="M9 17h.01"/></svg>
+            RTH NETGOCE — Nomos
+          </div>
+          <div class="ap-info-p">
+            49 Rue de Douai, 75009 Paris<br>
+            SIRET : 44424477600019 — TVA : FR27444244776<br>
+            Tél : 06 61 47 61 65
+          </div>
         </div>
       </div>
 
       <!-- Changer mot de passe -->
-      <div style="margin-bottom:16px">
-        <label style="font-size:.82rem;font-weight:700;color:#153e35;display:block;margin-bottom:6px">🔐 Changer le mot de passe</label>
-        <input type="password" id="profile_pwd_new" placeholder="Nouveau mot de passe" style="width:100%;padding:10px 12px;border:1.5px solid #dfe6e0;border-radius:8px;font-family:'Inter',system-ui,sans-serif;font-size:.88rem;box-sizing:border-box;margin-bottom:8px">
-        <input type="password" id="profile_pwd_confirm" placeholder="Confirmer le mot de passe" style="width:100%;padding:10px 12px;border:1.5px solid #dfe6e0;border-radius:8px;font-family:'Inter',system-ui,sans-serif;font-size:.88rem;box-sizing:border-box;margin-bottom:8px">
-        <button onclick="changerMotDePasseAdmin()" style="padding:9px 18px;background:linear-gradient(135deg,#2d6f60,#153e35);color:#fff;border:none;border-radius:999px;cursor:pointer;font-weight:700;font-size:.85rem;font-family:'Inter',system-ui,sans-serif">💾 Enregistrer le mot de passe</button>
+      <div class="ap-sec">
+        <div class="ap-sec-t">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Changer le mot de passe
+        </div>
+        <input type="password" id="profile_pwd_new" placeholder="Nouveau mot de passe" class="ap-input">
+        <input type="password" id="profile_pwd_confirm" placeholder="Confirmer le mot de passe" class="ap-input">
+        <button onclick="changerMotDePasseAdmin()" class="ap-btn ap-btn-primary" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          Enregistrer le mot de passe
+        </button>
       </div>
 
       <!-- Email admin -->
-      <div style="margin-bottom:16px">
-        <label style="font-size:.82rem;font-weight:700;color:#153e35;display:block;margin-bottom:6px">📧 Email de notification admin</label>
-        <div style="display:flex;gap:8px">
-          <input type="email" id="profile_email" placeholder="votre@email.com" style="flex:1;padding:10px 12px;border:1.5px solid #dfe6e0;border-radius:8px;font-family:'Inter',system-ui,sans-serif;font-size:.88rem">
-          <button onclick="sauverEmailAdmin()" style="padding:9px 16px;background:linear-gradient(135deg,#2d6f60,#153e35);color:#fff;border:none;border-radius:999px;cursor:pointer;font-weight:700;font-size:.85rem;font-family:'Inter',system-ui,sans-serif">💾 Sauver</button>
+      <div class="ap-sec">
+        <div class="ap-sec-t">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 5L2 7"/></svg>
+          Email de notification admin
+        </div>
+        <div class="ap-row">
+          <input type="email" id="profile_email" placeholder="votre@email.com" class="ap-input">
+          <button onclick="sauverEmailAdmin()" class="ap-btn ap-btn-primary" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            Sauver
+          </button>
         </div>
       </div>
 
       <!-- Sauvegarde / Restauration -->
-      <div style="margin-bottom:16px;background:#fff8e1;border:1px solid rgba(183,144,41,.35);border-radius:12px;padding:14px">
-        <label style="font-size:.82rem;font-weight:700;color:#153e35;display:block;margin-bottom:4px">🛡️ Sauvegarde des données (clients + historique)</label>
-        <div style="font-size:.74rem;color:#65716b;line-height:1.5;margin-bottom:10px">Exporter régulièrement un fichier de sauvegarde et conservez-le. Après une réinstallation ou un changement d'appareil, réimportez-le pour tout récupérer.</div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button onclick="exportBackup()" style="flex:1;min-width:150px;padding:10px 14px;background:linear-gradient(135deg,#2d6f60,#153e35);color:#fff;border:none;border-radius:999px;cursor:pointer;font-weight:700;font-size:.85rem;font-family:'Inter',system-ui,sans-serif">💾 Exporter la sauvegarde</button>
-          <button onclick="document.getElementById('restoreFile').click()" style="flex:1;min-width:150px;padding:10px 14px;background:#fff;color:#153e35;border:1.5px solid #2d6f60;border-radius:999px;cursor:pointer;font-weight:700;font-size:.85rem;font-family:'Inter',system-ui,sans-serif">📥 Restaurer un fichier</button>
+      <div class="ap-sec">
+        <div class="ap-backup">
+          <div class="ap-backup-t">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Sauvegarde des données (clients + historique)
+          </div>
+          <div class="ap-backup-p">Exportez régulièrement un fichier de sauvegarde et conservez-le. Après une réinstallation ou un changement d'appareil, réimportez-le pour tout récupérer.</div>
+          <div class="ap-backup-row">
+            <button onclick="exportBackup()" class="ap-btn ap-btn-dark" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Exporter la sauvegarde
+            </button>
+            <button onclick="document.getElementById('restoreFile').click()" class="ap-btn ap-btn-outline" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Restaurer un fichier
+            </button>
+          </div>
+          <input type="file" id="restoreFile" accept="application/json,.json" style="display:none" onchange="importBackup(this)">
         </div>
-        <input type="file" id="restoreFile" accept="application/json,.json" style="display:none" onchange="importBackup(this)">
       </div>
 
-      <div id="profile_msg" style="display:none;padding:10px;border-radius:8px;font-size:.84rem;margin-top:8px"></div>
+      <div id="profile_msg"></div>
     </div>
-    <div style="padding:14px 24px;border-top:1px solid #dfe6e0;background:#f9f8f4">
-      <button onclick="closeAdminProfile()" style="padding:10px 24px;background:#f5f2ea;color:#153e35;border:1px solid rgba(21,62,53,.15);border-radius:999px;cursor:pointer;font-weight:700;font-size:.88rem;font-family:'Inter',system-ui,sans-serif">Fermer</button>
+    <div class="ap-foot">
+      <button onclick="closeAdminProfile()" class="ap-btn ap-btn-outline" type="button">Fermer</button>
     </div>
   </div>
 </div>
