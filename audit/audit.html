@@ -2740,7 +2740,7 @@ function toggleDocAuth(code) {
   auths[code] = found.docsUnlocked;
   saveDocAuths(auths);
   refreshAdminTable();
-  toast(found.docsUnlocked ? '✅ Documents débloqués pour ce client.' : '🔒 Documents verrouillés.', found.docsUnlocked ? 'ok' : 'inf');
+  toast(found.docsUnlocked ? 'Documents débloqués pour ce client.' : 'Documents verrouillés.', found.docsUnlocked ? 'ok' : 'inf');
 }
 
 function isDocAuthorized(code) {
@@ -2791,7 +2791,7 @@ function downloadBlob(blob, filename) {
 // ─── Génération PMS Word complet ───
 function genDocsPMS(code) {
   if (!isDocAuthorized(code)) {
-    toast('🔒 Non autorisé. L\'administrateur doit débloquer ce document.', 'err');
+    toast('Non autorisé. L\'administrateur doit débloquer ce document.', 'err');
     alert('Ce document n\'est pas encore autorisé par l\'administrateur.\nDemandez à votre auditeur de débloquer vos documents.');
     return;
   }
@@ -2803,7 +2803,7 @@ function genDocsPMS(code) {
   try {
     var d = window.docx;
     if (!d || !d.Document) {
-      toast('❌ Bibliothèque Word non chargée. Recharger la page.', 'err');
+      toast('Bibliothèque Word non chargée. Recharger la page.', 'err');
       alert('La bibliothèque de génération Word n\'est pas disponible.\nVérifiez votre connexion et rechargez la page (F5).');
       return;
     }
@@ -3369,7 +3369,7 @@ function genDocsPMS(code) {
 
     d.Packer.toBlob(doc).then(function(blob) {
       downloadBlob(blob, 'PMS_'+info.etab.replace(/\s+/g,'_')+'_'+today.replace(/\//g,'-')+'.docx');
-      toast('✅ PMS Word téléchargé ! ('+info.etab+')', 'ok');
+      toast('PMS Word téléchargé ! ('+info.etab+')', 'ok');
     }).catch(function(e){ toast('Erreur génération PMS : '+e.message,'err'); });
 
   } catch(e) { toast('Erreur : '+e.message,'err'); console.error(e); }
@@ -3378,7 +3378,7 @@ function genDocsPMS(code) {
 // ─── Plan nettoyage Word ───
 function genDocsNettoyage(code) {
   if (!isDocAuthorized(code)) {
-    toast('🔒 Non autorisé. L\'administrateur doit débloquer ce document.', 'err');
+    toast('Non autorisé. L\'administrateur doit débloquer ce document.', 'err');
     alert('Ce document n\'est pas encore autorisé par l\'administrateur.\nDemandez à votre auditeur de débloquer vos documents.');
     return;
   }
@@ -3471,14 +3471,14 @@ function genDocsNettoyage(code) {
   });
   d.Packer.toBlob(doc).then(function(blob){
     downloadBlob(blob,'PlanNettoyage_'+info.etab.replace(/\s+/g,'_')+'_'+today.replace(/\//g,'-')+'.docx');
-    toast('✅ Plan de nettoyage Word téléchargé !','ok');
+    toast('Plan de nettoyage Word téléchargé !','ok');
   }).catch(function(e){toast('Erreur : '+e.message,'err');});
 }
 
 // ─── DUERP Word ───
 function genDocsDUERP(code) {
   if (!isDocAuthorized(code)) {
-    toast('🔒 Non autorisé. L\'administrateur doit débloquer ce document.', 'err');
+    toast('Non autorisé. L\'administrateur doit débloquer ce document.', 'err');
     alert('Ce document n\'est pas encore autorisé par l\'administrateur.\nDemandez à votre auditeur de débloquer vos documents.');
     return;
   }
@@ -3611,7 +3611,7 @@ function genDocsDUERP(code) {
   });
   d.Packer.toBlob(doc).then(function(blob){
     downloadBlob(blob,'Document_Unique_'+info.etab.replace(/\s+/g,'_')+'_'+today.replace(/\//g,'-')+'.docx');
-    toast('✅ Document Unique Word téléchargé !','ok');
+    toast('Document Unique Word téléchargé !','ok');
   }).catch(function(e){toast('Erreur : '+e.message,'err');});
 }
 
@@ -3736,7 +3736,7 @@ function genDocsTemperatures(code) {
     children.push(p('Document établi le '+today+' — '+info.etab+' — Généré par ExpertAudit HACCP',{italic:true,size:16,color:'888888'}));
 
     var doc = new d.Document({styles:{default:{document:{run:{font:'Arial',size:20}}}},sections:[{properties:{page:{size:{width:16838,height:11906},margin:{top:720,right:720,bottom:720,left:720}}},headers:{default:new d.Header({children:[new d.Paragraph({border:{bottom:{style:d.BorderStyle.SINGLE,size:4,color:'2d6f60'}},spacing:{after:80},children:[new d.TextRun({text:'Relevé Températures — '+info.etab+' — SIRET : '+(info.siret||'—'),font:'Arial',size:18,color:'666666'})]})]})} ,children:children}]});
-    d.Packer.toBlob(doc).then(function(blob){downloadBlob(blob,'Temperatures_'+info.etab.replace(/\s+/g,'_')+'_'+today.replace(/\//g,'-')+'.docx');toast('✅ Fiche Températures téléchargée !','ok');}).catch(function(e){toast('Erreur : '+e.message,'err');});
+    d.Packer.toBlob(doc).then(function(blob){downloadBlob(blob,'Temperatures_'+info.etab.replace(/\s+/g,'_')+'_'+today.replace(/\//g,'-')+'.docx');toast('Fiche Températures téléchargée !','ok');}).catch(function(e){toast('Erreur : '+e.message,'err');});
   } catch(e){toast('Erreur : '+e.message,'err');console.error(e);}
 }
 
@@ -3808,7 +3808,7 @@ function genDocsReception(code) {
     children.push(p('Document établi le '+today+' — '+info.etab+' — Généré par ExpertAudit HACCP',{italic:true,size:16,color:'888888'}));
 
     var doc = new d.Document({styles:{default:{document:{run:{font:'Arial',size:20}}}},sections:[{properties:{page:{size:{width:16838,height:11906},margin:{top:720,right:720,bottom:720,left:720}}},footers:{default:new d.Footer({children:[new d.Paragraph({border:{top:{style:d.BorderStyle.SINGLE,size:2,color:'2d6f60'}},spacing:{before:60},children:[new d.TextRun({text:'Nomos — ExpertAudit HACCP — '+info.etab+' — ',font:'Arial',size:14,color:'888888'}),new d.TextRun({children:[d.PageNumber.CURRENT],font:'Arial',size:14,color:'888888'}),new d.TextRun({text:'/',font:'Arial',size:14,color:'888888'}),new d.TextRun({children:[d.PageNumber.TOTAL_PAGES],font:'Arial',size:14,color:'888888'}),new d.TextRun({text:' — Généré le '+today,font:'Arial',size:14,color:'888888'})]})]})},children:children}]});
-    d.Packer.toBlob(doc).then(function(blob){downloadBlob(blob,'Reception_Marchandises_'+info.etab.replace(/\s+/g,'_')+'_'+today.replace(/\//g,'-')+'.docx');toast('✅ Fiche Réception téléchargée !','ok');}).catch(function(e){toast('Erreur : '+e.message,'err');});
+    d.Packer.toBlob(doc).then(function(blob){downloadBlob(blob,'Reception_Marchandises_'+info.etab.replace(/\s+/g,'_')+'_'+today.replace(/\//g,'-')+'.docx');toast('Fiche Réception téléchargée !','ok');}).catch(function(e){toast('Erreur : '+e.message,'err');});
   } catch(e){toast('Erreur : '+e.message,'err');console.error(e);}
 }
 
@@ -3872,7 +3872,7 @@ function genDocsTracabilite(code) {
     children.push(p('Document établi le '+today+' — '+info.etab+' — Généré par ExpertAudit HACCP',{italic:true,size:16,color:'888888'}));
 
     var doc = new d.Document({styles:{default:{document:{run:{font:'Arial',size:20}}}},sections:[{properties:{page:{size:{width:16838,height:11906},margin:{top:720,right:720,bottom:720,left:720}}},footers:{default:new d.Footer({children:[new d.Paragraph({border:{top:{style:d.BorderStyle.SINGLE,size:2,color:'2d6f60'}},spacing:{before:60},children:[new d.TextRun({text:'Nomos — ExpertAudit HACCP — '+info.etab+' — ',font:'Arial',size:14,color:'888888'}),new d.TextRun({children:[d.PageNumber.CURRENT],font:'Arial',size:14,color:'888888'}),new d.TextRun({text:'/',font:'Arial',size:14,color:'888888'}),new d.TextRun({children:[d.PageNumber.TOTAL_PAGES],font:'Arial',size:14,color:'888888'}),new d.TextRun({text:' — Généré le '+today,font:'Arial',size:14,color:'888888'})]})]})},children:children}]});
-    d.Packer.toBlob(doc).then(function(blob){downloadBlob(blob,'Tracabilite_'+info.etab.replace(/\s+/g,'_')+'_'+today.replace(/\//g,'-')+'.docx');toast('✅ Registre Traçabilité téléchargé !','ok');}).catch(function(e){toast('Erreur : '+e.message,'err');});
+    d.Packer.toBlob(doc).then(function(blob){downloadBlob(blob,'Tracabilite_'+info.etab.replace(/\s+/g,'_')+'_'+today.replace(/\//g,'-')+'.docx');toast('Registre Traçabilité téléchargé !','ok');}).catch(function(e){toast('Erreur : '+e.message,'err');});
   } catch(e){toast('Erreur : '+e.message,'err');console.error(e);}
 }
 
@@ -3939,7 +3939,7 @@ function genDocsAllergenes(code) {
     children.push(p('Document établi le '+today+' — '+info.etab+' — Généré par ExpertAudit HACCP',{italic:true,size:16,color:'888888'}));
 
     var doc = new d.Document({styles:{default:{document:{run:{font:'Arial',size:20}}}},sections:[{properties:{page:{size:{width:16838,height:11906},margin:{top:720,right:720,bottom:720,left:720}}},footers:{default:new d.Footer({children:[new d.Paragraph({border:{top:{style:d.BorderStyle.SINGLE,size:2,color:'2d6f60'}},spacing:{before:60},children:[new d.TextRun({text:'Nomos — ExpertAudit HACCP — '+info.etab+' — ',font:'Arial',size:14,color:'888888'}),new d.TextRun({children:[d.PageNumber.CURRENT],font:'Arial',size:14,color:'888888'}),new d.TextRun({text:'/',font:'Arial',size:14,color:'888888'}),new d.TextRun({children:[d.PageNumber.TOTAL_PAGES],font:'Arial',size:14,color:'888888'}),new d.TextRun({text:' — Généré le '+today,font:'Arial',size:14,color:'888888'})]})]})},children:children}]});
-    d.Packer.toBlob(doc).then(function(blob){downloadBlob(blob,'Allergenes_'+info.etab.replace(/\s+/g,'_')+'_'+today.replace(/\//g,'-')+'.docx');toast('✅ Fiche Allergènes téléchargée !','ok');}).catch(function(e){toast('Erreur : '+e.message,'err');});
+    d.Packer.toBlob(doc).then(function(blob){downloadBlob(blob,'Allergenes_'+info.etab.replace(/\s+/g,'_')+'_'+today.replace(/\//g,'-')+'.docx');toast('Fiche Allergènes téléchargée !','ok');}).catch(function(e){toast('Erreur : '+e.message,'err');});
   } catch(e){toast('Erreur : '+e.message,'err');console.error(e);}
 }
 
@@ -3998,7 +3998,7 @@ function genDocsNonConformites(code) {
     children.push(p('Document établi le '+today+' — '+info.etab+' — Généré par ExpertAudit HACCP',{italic:true,size:16,color:'888888'}));
 
     var doc = new d.Document({styles:{default:{document:{run:{font:'Arial',size:20}}}},sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:1134,right:1134,bottom:1134,left:1134}}},footers:{default:new d.Footer({children:[new d.Paragraph({border:{top:{style:d.BorderStyle.SINGLE,size:2,color:'2d6f60'}},spacing:{before:60},children:[new d.TextRun({text:'Nomos — ExpertAudit HACCP — '+info.etab+' — ',font:'Arial',size:14,color:'888888'}),new d.TextRun({children:[d.PageNumber.CURRENT],font:'Arial',size:14,color:'888888'}),new d.TextRun({text:'/',font:'Arial',size:14,color:'888888'}),new d.TextRun({children:[d.PageNumber.TOTAL_PAGES],font:'Arial',size:14,color:'888888'}),new d.TextRun({text:' — Généré le '+today,font:'Arial',size:14,color:'888888'})]})]})},children:children}]});
-    d.Packer.toBlob(doc).then(function(blob){downloadBlob(blob,'NonConformites_'+info.etab.replace(/\s+/g,'_')+'_'+today.replace(/\//g,'-')+'.docx');toast('✅ Fiche Non-Conformités téléchargée !','ok');}).catch(function(e){toast('Erreur : '+e.message,'err');});
+    d.Packer.toBlob(doc).then(function(blob){downloadBlob(blob,'NonConformites_'+info.etab.replace(/\s+/g,'_')+'_'+today.replace(/\//g,'-')+'.docx');toast('Fiche Non-Conformités téléchargée !','ok');}).catch(function(e){toast('Erreur : '+e.message,'err');});
   } catch(e){toast('Erreur : '+e.message,'err');console.error(e);}
 }
 
@@ -4150,7 +4150,7 @@ function prepEmail(code) {
     'Cordialement,\n' + (info.auditeur || 'L\'auditeur') + '\n\n---\nExpertAudit HACCP — Audit réalisé le ' + today
   );
   window.location.href = 'mailto:' + (info.email||'') + '?subject=' + subject + '&body=' + body;
-  toast('📧 Email préparé — joignez les fichiers .docx téléchargés !', 'inf');
+  toast('Email préparé — joignez les fichiers .docx téléchargés !', 'inf');
 }
 
 // ─── Bouton Documents côté client ───
@@ -4406,12 +4406,12 @@ function finaliserCreationCode(codeObj, opts) {
     if (typeof refreshAdminTable === 'function') refreshAdminTable();
     if (res.ok) {
       if (opts.emailLabel) envoyerCodeParEmail(info, codeObj.code, opts.emailLabel);
-      alert('✅ Code ' + (opts.label ? opts.label + ' ' : '') + 'créé ET synchronisé : ' + codeObj.code +
+      alert('Code ' + (opts.label ? opts.label + ' ' : '') + 'créé ET synchronisé : ' + codeObj.code +
             '\n\nCopié dans le presse-papier.' +
             (info.email ? '\n📧 Email envoyé à : ' + info.email : '\nAucun email renseigné — transmettez le code manuellement.') +
             (opts.extra ? '\n\n' + opts.extra : ''));
     } else {
-      alert('⚠️ Code NON synchronisé — rese connecter à internet, le code ne marchera pas encore.\n\n' +
+      alert('Code NON synchronisé — rese connecter à internet, le code ne marchera pas encore.\n\n' +
             'Code : ' + codeObj.code + '\nClient : ' + (info.etab || '') +
             '\n\nIl est enregistré localement et sera envoyé automatiquement dès le retour de la connexion (ou via le bouton « Synchroniser maintenant » dans l\'admin). N\'envoyez PAS le code au client tant qu\'il n\'est pas synchronisé.\n\n(Détail technique : ' + (res.error || 'connexion indisponible') + ')');
     }
@@ -4475,8 +4475,8 @@ function manualSync() {
   flushPendingQueue(function(ok, fail){
     updateSyncIndicator();
     refreshAdminTable();
-    if (fail > 0)      { if (typeof toast==='function') toast('⚠️ ' + fail + ' code(s) toujours non synchronisé(s). Vérifier votre connexion.', 'err'); }
-    else if (ok > 0)   { if (typeof toast==='function') toast('✅ ' + ok + ' code(s) synchronisé(s).', 'ok'); }
+    if (fail > 0)      { if (typeof toast==='function') toast('' + fail + ' code(s) toujours non synchronisé(s). Vérifier votre connexion.', 'err'); }
+    else if (ok > 0)   { if (typeof toast==='function') toast('' + ok + ' code(s) synchronisé(s).', 'ok'); }
     else               { if (typeof toast==='function') toast('Rien à synchroniser.', 'ok'); }
   });
 }
@@ -4630,7 +4630,7 @@ function genDocCode() {
   refreshAdminTable();
 
   if (navigator.clipboard) navigator.clipboard.writeText(code).catch(function(){});
-  alert('✅ Code Documents généré : ' + code + '\n\nCopié dans le presse-papier.\nLe transmettre à : ' + existing.client + '\n\n⚠️ Ce code donne accès aux documents uniquement, sans audit.');
+  alert('Code Documents généré : ' + code + '\n\nCopié dans le presse-papier.\nLe transmettre à : ' + existing.client + '\n\nCe code donne accès aux documents uniquement, sans audit.');
 }
 
 // ── Tabs auth ──
@@ -4812,7 +4812,7 @@ function toggleFaq(btn) {
       email:    em.value.trim(),
       code:     code
     }).then(function() {
-      alert('✅ Code renvoyé à ' + em.value.trim());
+      alert('Code renvoyé à ' + em.value.trim());
     }, function() {
       alert('Erreur lors du renvoi. Vérifier votre adresse email.');
     });
@@ -5029,7 +5029,7 @@ function exportBackup() {
     var n = countBackupClients(data);
     var nh = 0; try { nh = JSON.parse(data['hh'] || '[]').length; } catch(e) {}
     showProfileMsg('✅ Sauvegarde téléchargée (' + n + ' client(s), ' + nh + ' audit(s)) : ' + name, 'ok');
-    if (typeof toast === 'function') toast('✅ Sauvegarde exportée.', 'ok');
+    if (typeof toast === 'function') toast('Sauvegarde exportée.', 'ok');
   } catch (e) {
     showProfileMsg('❌ Erreur lors de l\'export : ' + e.message, 'err');
   }
@@ -5048,7 +5048,7 @@ function importBackup(input) {
         input.value = ''; return;
       }
       Object.keys(data).forEach(function(k) { try { localStorage.setItem(k, data[k]); } catch(e) {} });
-      alert('✅ Restauration réussie — ' + n + ' client(s) restauré(s).\nL\'application va se recharger.');
+      alert('Restauration réussie — ' + n + ' client(s) restauré(s).\nL\'application va se recharger.');
       location.reload();
     } catch (e) {
       showProfileMsg('❌ Fichier de sauvegarde illisible : ' + e.message, 'err');
@@ -5091,10 +5091,10 @@ function envoyerCodeParEmail(info, code, serviceLabel) {
     lien_site: lienSite,
     business: info.etab
   }).then(function() {
-    toast('📧 Code envoyé par email à ' + info.email, 'ok');
+    toast('Code envoyé par email à ' + info.email, 'ok');
   }, function(err) {
     console.warn('EmailJS envoi code:', err);
-    toast('⚠️ Email non envoyé (vérifiez l\'adresse) — Code : ' + code, 'err');
+    toast('Email non envoyé (vérifiez l\'adresse) — Code : ' + code, 'err');
   });
 }
 
@@ -5583,7 +5583,7 @@ function genererCodeDocsExistant() {
   persistNewCode(allCodes[0]);
   refreshAdminTable();
   if (navigator.clipboard) navigator.clipboard.writeText(code).catch(function(){});
-  alert('✅ Code Documents généré : '+code+'\n\nCopié dans le presse-papier.\nLe transmettre à : '+(chosen.client||'')+'\n\n📄 Ce code donne accès à tous les documents (200 €)');
+  alert('Code Documents généré : '+code+'\n\nCopié dans le presse-papier.\nLe transmettre à : '+(chosen.client||'')+'\n\nCe code donne accès à tous les documents (200 €)');
 }
 
 function creerCodeDocsSeulement() {
@@ -5642,7 +5642,7 @@ function genererCodeFullExistant(typeService) {
   refreshAdminTable();
   if (navigator.clipboard) navigator.clipboard.writeText(code).catch(function(){});
   var label = codeType === 'full_admin' ? '⭐ Full premium — 450 €' : '🎯 Full client — 350 €';
-  alert('✅ Code Full généré : '+code+'\n\nCopié dans le presse-papier.\nLe transmettre à : '+(chosen.client||'')+'\n\n'+label);
+  alert('Code Full généré : '+code+'\n\nCopié dans le presse-papier.\nLe transmettre à : '+(chosen.client||'')+'\n\n'+label);
 }
 
 function auditerClientExistant() {
@@ -5693,7 +5693,7 @@ function creerEtAuditer() {
   // Stocker dans la session pour pré-remplissage
   var sess = getSession();
   if (sess) { sess.auditClientInfo = info; setSession(sess); }
-  toast('✅ Client créé — code : '+code, 'ok');
+  toast('Client créé — code : '+code, 'ok');
   showApp('admin');
 }
 
@@ -5775,7 +5775,7 @@ function prefillNouveauClient() {
   set('ci_secteur', m.secteur || 'BOULANGERIE');
   set('ci_visite', m.visite || '');
   set('ci_eau', m.eau || 'oui');
-  if (typeof toast === 'function') toast('📋 Établissement « ' + m.etab + ' » pré-rempli — vérifiez puis générez le code.', 'ok');
+  if (typeof toast === 'function') toast('Établissement « ' + m.etab + ' » pré-rempli — vérifiez puis générez le code.', 'ok');
 }
 
 // ── Audit libre (admin) : saisie libre, sans création ni envoi de code client ──
@@ -5797,7 +5797,7 @@ function auditLibre() {
       if (el) { el.removeAttribute('readonly'); el.style.background=''; el.style.color=''; el.style.cursor=''; }
     });
     injectLibreClientPicker();
-    if (typeof toast === 'function') toast('📝 Audit libre — saisie libre, ou chargez un client existant ci-dessus.', 'inf');
+    if (typeof toast === 'function') toast('Audit libre — saisie libre, ou chargez un client existant ci-dessus.', 'inf');
   }, 450);
 }
 
@@ -5856,7 +5856,7 @@ function onLibreClientPick(val) {
   set('m-resp', info.resp || '');
   set('m-aud',  info.auditeur || '');
   if (info.visite) set('m-vis', info.visite);
-  if (typeof toast === 'function') toast('👥 Client « ' + (info.etab || c.client) + ' » chargé — modifiable.', 'ok');
+  if (typeof toast === 'function') toast('Client « ' + (info.etab || c.client) + ' » chargé — modifiable.', 'ok');
   // Reprise : si un audit a déjà été commencé pour CE client (brouillon rangé
   // sous « etab:<nom> »), proposer de le récupérer au lieu de repartir à vide.
   // Indispensable en audit libre : on peut quitter puis re-sélectionner le
@@ -6327,7 +6327,7 @@ function demanderDocs() {
     'Merci de valider cette commande et d\'envoyer le code d\'accès au client.'
   );
   window.location.href = 'mailto:?subject='+subject+'&body='+body;
-  toast('📧 Demande envoyée ! L\'admin va vous transmettre votre code.', 'ok');
+  toast('Demande envoyée ! L\'admin va vous transmettre votre code.', 'ok');
   setTimeout(function(){ retourWelcome(); }, 2000);
 }
 
@@ -6536,16 +6536,16 @@ function genCode() {
       // Envoyer le code par email au client (uniquement si bien synchronisé)
       var serviceLabel = '🔑 Audit client — 200 €';
       envoyerCodeParEmail(newCodeObj.info, code, serviceLabel);
-      alert('✅ Code généré ET synchronisé : ' + code + '\n\nCe code a été copié dans le presse-papier.\nUn email a été envoyé à : ' + email + '\nLe transmettre aussi à : ' + resp + ' (' + etab + ')');
+      alert('Code généré ET synchronisé : ' + code + '\n\nCe code a été copié dans le presse-papier.\nUn email a été envoyé à : ' + email + '\nLe transmettre aussi à : ' + resp + ' (' + etab + ')');
     } else {
-      alert('⚠️ Code non synchronisé — rese connecter à internet, le code ne marchera pas encore.\n\nCode : ' + code + '\nClient : ' + resp + ' (' + etab + ')\n\nIl est enregistré localement et sera envoyé automatiquement dès le retour de la connexion (ou via le bouton « Synchroniser maintenant »). N\'envoyez le code au client qu\'une fois synchronisé.\n\n(Détail technique : ' + (res.error || 'connexion indisponible') + ')');
+      alert('Code non synchronisé — rese connecter à internet, le code ne marchera pas encore.\n\nCode : ' + code + '\nClient : ' + resp + ' (' + etab + ')\n\nIl est enregistré localement et sera envoyé automatiquement dès le retour de la connexion (ou via le bouton « Synchroniser maintenant »). N\'envoyez le code au client qu\'une fois synchronisé.\n\n(Détail technique : ' + (res.error || 'connexion indisponible') + ')');
     }
   });
 }
 
 function saveAdminEmailFromInput() {
   var v = (document.getElementById('adminEmailInput').value||'').trim();
-  if (v) { saveAdminEmail(v); toast('✅ Email admin sauvegardé.','ok'); }
+  if (v) { saveAdminEmail(v); toast('Email admin sauvegardé.','ok'); }
   else   { alert('Saisir une adresse email.'); }
 }
 
@@ -6650,7 +6650,7 @@ function genererCodeDepuisDemande(idx, type) {
 
   // Protection anti-doublon : demande déjà traitée
   if (d.statut === 'traite' && d.codeGenere) {
-    alert('⚠️ Un code a déjà été envoyé à ce client :\n' + d.codeGenere + '\n\nSupprimez la demande si elle est obsolète.');
+    alert('Un code a déjà été envoyé à ce client :\n' + d.codeGenere + '\n\nSupprimez la demande si elle est obsolète.');
     genererCodeDepuisDemande._enCours = false;
     return;
   }
@@ -6718,10 +6718,10 @@ function genererCodeDepuisDemande(idx, type) {
       business:  info.etab,
       lien_site: window.location.origin + window.location.pathname
     }).then(function() {
-      toast('📧 Confirmation envoyée à ' + info.email, 'ok');
+      toast('Confirmation envoyée à ' + info.email, 'ok');
     }, function(err) {
       console.warn('EmailJS confirmation expert:', err);
-      toast('⚠️ Email non envoyé — ' + info.email, 'err');
+      toast('Email non envoyé — ' + info.email, 'err');
     });
   } else if (type === 'full_admin') {
     // Full premium : expert fait l'audit sur site + client reçoit code DOCS pour ses documents
@@ -6742,7 +6742,7 @@ function genererCodeDepuisDemande(idx, type) {
 
   // Message de confirmation final
   setTimeout(function() {
-    alert('✅ Code généré : ' + code + '\n\nÀ transmettre à : ' + d.etab + ' (' + d.email + ')\n\n' + (labels[type] || type));
+    alert('Code généré : ' + code + '\n\nÀ transmettre à : ' + d.etab + ' (' + d.email + ')\n\n' + (labels[type] || type));
     genererCodeDepuisDemande._enCours = false;
   }, 500);
 }
@@ -6790,20 +6790,20 @@ function deleteSelectedCodes() {
   saveCodes(getCodes().filter(function(c){ return !selSet[c.code]; }));
   refreshAdminTable();
   Promise.all(sel.map(function(code){ return deleteCode_remote(code).catch(function(e){ console.error('Supabase delete code:', code, e); }); }))
-    .then(function(){ toast('✓ ' + sel.length + ' code(s) supprimé(s).', 'ok'); refreshAdminTable(); });
+    .then(function(){ toast('' + sel.length + ' code(s) supprimé(s).', 'ok'); refreshAdminTable(); });
 }
 
 // Supprime TOUS les codes d'accès (cloud + local).
 function deleteAllCodes() {
   var codes = getCodes();
   if (!codes.length) { toast('Aucun code à supprimer.', 'err'); return; }
-  if (!confirm('⚠️ Supprimer TOUS les ' + codes.length + ' codes d\'accès,\nsur le cloud ET sur cet appareil ?\n\nAction irréversible.')) return;
+  if (!confirm('Supprimer TOUS les ' + codes.length + ' codes d\'accès,\nsur le cloud ET sur cet appareil ?\n\nAction irréversible.')) return;
   saveCodes([]);
   refreshAdminTable();
   if (typeof deleteCode_remote === 'function') {
     toast('Suppression des codes en cours…', 'inf');
     Promise.all(codes.map(function(c){ return deleteCode_remote(c.code); }))
-      .then(function(){ toast('✓ Tous les codes ont été supprimés.', 'ok'); })
+      .then(function(){ toast('Tous les codes ont été supprimés.', 'ok'); })
       .catch(function(e){ console.warn('[Codes] suppression', e && e.message); toast('Local vidé. Erreur côté cloud.', 'err'); })
       .then(function(){ refreshAdminTable(); });
   } else {
@@ -6835,7 +6835,7 @@ function renewCode(oldCode) {
   refreshAdminTable();
 
   if (navigator.clipboard) navigator.clipboard.writeText(newCode).catch(function(){});
-  alert('✅ Nouveau code généré : ' + newCode + '\n\nCopié dans le presse-papier.\nLe transmettre à : ' + (original.client||''));
+  alert('Nouveau code généré : ' + newCode + '\n\nCopié dans le presse-papier.\nLe transmettre à : ' + (original.client||''));
 }
 
 function copyCode(code) {
@@ -7395,7 +7395,7 @@ function switchSecteur() {
 function onChange(sel) {
   calcScore();
   if (sel.value === '0' && +sel.closest('.ar').dataset.w === 3) {
-    toast('⚠ Alerte Critique — Action corrective immédiate !', 'err');
+    toast('Alerte Critique — Action corrective immédiate !', 'err');
   }
   saveDraftDebounced();
 }
@@ -8197,7 +8197,7 @@ function restoreDraft(d) {
     }
     if (typeof calcScore === 'function') calcScore(); // réapplique aussi les couleurs des réponses
     var _ph = (d.photos && d.photos.length) ? (' (' + d.photos.length + ' photo' + (d.photos.length>1?'s':'') + ')') : (d.photosOmises ? ' (photos non récupérées — trop volumineuses)' : '');
-    if (typeof toast === 'function') toast('🔄 Audit repris là où vous l\'aviez laissé' + _ph + '.', 'ok');
+    if (typeof toast === 'function') toast('Audit repris là où vous l\'aviez laissé' + _ph + '.', 'ok');
   }, 350);
 }
 function maybeOfferDraftRecovery() {
@@ -8288,9 +8288,9 @@ function saveHist() {
         try { localStorage.setItem('hh', JSON.stringify(h)); break; } catch(e2) {}
       }
     }
-    toast('✓ Audit sauvegardé.', 'ok');
+    toast('Audit sauvegardé.', 'ok');
   } catch(e) {
-    toast('✓ Audit envoyé (historique local indisponible).', 'ok');
+    toast('Audit envoyé (historique local indisponible).', 'ok');
   }
   var _k = currentAuditKey(); if (_k) clearDraft(_k); // audit validé → brouillon effacé
 }
@@ -8850,11 +8850,11 @@ function existantGenAllDocs() {
   var total = docs.length;
   var idx = 0;
 
-  toast('📦 Génération de ' + total + ' documents en cours...', 'inf');
+  toast('Génération de ' + total + ' documents en cours...', 'inf');
 
   function next() {
     if (idx >= total) {
-      toast('✅ ' + total + ' documents téléchargés !', 'ok');
+      toast('' + total + ' documents téléchargés !', 'ok');
       return;
     }
     var type = docs[idx];
@@ -9107,7 +9107,7 @@ function showDocPreview(a, type, info) {
       try {
         if (type === 'rapport') _genRapportWord(a, info);
         else _genAuditWord(a, info);
-        if (typeof toast === 'function') toast('✓ Document téléchargé.', 'ok');
+        if (typeof toast === 'function') toast('Document téléchargé.', 'ok');
       } catch(e) { console.error('Téléchargement:', e); alert('Erreur lors du téléchargement.'); }
     };
   }
@@ -10038,7 +10038,7 @@ function editAuditFromCloud(idx) {
     set('obs1', a.obs1 || '');
     set('obs2', a.obs2 || '');
     if (typeof calcScore === 'function') calcScore();
-    if (typeof toast === 'function') toast('✏️ Audit chargé pour modification. Modifier puis « 💾 Sauvegarder » — une nouvelle version sera enregistrée.', 'inf');
+    if (typeof toast === 'function') toast('Audit chargé pour modification. Modifier puis « Sauvegarder » — une nouvelle version sera enregistrée.', 'inf');
   }, 400);
 }
 
@@ -10124,7 +10124,7 @@ function loadAudit(id) {
     document.getElementById('obs2').value = a.obs2 || '';
     if (typeof calcScore === 'function') calcScore();
     closeHist();
-    toast('✓ Audit chargé.', 'inf');
+    toast('Audit chargé.', 'inf');
 
     // V2.1 — Si le rapport complet est sauvegardé, l'afficher automatiquement
     if (a.rapportHtml && a.rapportHtml.length > 50) {
@@ -10133,7 +10133,7 @@ function loadAudit(id) {
       if (rptBody && ovRpt) {
         rptBody.innerHTML = a.rapportHtml;
         ovRpt.classList.add('open');
-        toast('📄 Rapport complet restauré.', 'ok');
+        toast('Rapport complet restauré.', 'ok');
       }
     } else {
       // Pas de rapport sauvegardé → régénérer depuis les réponses
@@ -10685,7 +10685,7 @@ function syncTeamDatalist(){
 // d'audit étant stockées en base64 dans la colonne rapport_html de la table
 // « audits », supprimer ces lignes supprime bien les photos.
 function viderHistoriqueAudits(){
-  if(!confirm('⚠️ Effacer TOUS les audits enregistrés (rapports + photos),\nsur le cloud ET sur cet appareil ?\n\n• Votre équipe d\'auditeurs est conservée.\n• Action irréversible.\n\nContinuer ?')) return;
+  if(!confirm('Effacer TOUS les audits enregistrés (rapports + photos),\nsur le cloud ET sur cet appareil ?\n\n• Votre équipe d\'auditeurs est conservée.\n• Action irréversible.\n\nContinuer ?')) return;
   // 1) Copies locales (historique + brouillons)
   try{ localStorage.removeItem('hh'); }catch(e){}
   try{
