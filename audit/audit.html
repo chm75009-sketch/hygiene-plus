@@ -599,7 +599,7 @@ body{background:#fff}
 </style>
 </head>
 <body>
-<div style="background:rgba(250,248,243,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:10px 24px;border-bottom:1px solid #efece4;position:sticky;top:0;z-index:9999;font-family:'Inter',system-ui,sans-serif">
+<div id="auditPublicNav" style="background:rgba(250,248,243,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:10px 24px;border-bottom:1px solid #efece4;position:sticky;top:0;z-index:9999;font-family:'Inter',system-ui,sans-serif">
   <div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:14px">
     <a href="index.html" style="display:inline-flex;align-items:center;gap:7px;color:#0a0a0a;font-weight:500;font-size:13px;text-decoration:none;padding:7px 14px;background:#fff;border:1px solid #e7e3d9;border-radius:999px">← Audit</a>
     <span style="font-size:13px;color:#8a8a8a;display:inline-flex;align-items:center;gap:6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>ExpertAudit HACCP</span>
@@ -1852,6 +1852,7 @@ body:has(#clientWelcomeScreen[style*="flex"]) #siteNavbar,
 body:has(#clientWelcomeScreen[style*="flex"]) #pwaInstallBtn,
 body:has(#clientWelcomeScreen[style*="flex"]) #globalBackBtn,
 body:has(#clientWelcomeScreen[style*="flex"]) #nvBuildTag,
+body:has(#clientWelcomeScreen[style*="flex"]) #auditPublicNav,
 body:has(#clientWelcomeScreen[style*="flex"]) .admin-topbar{display:none !important}
 body:has(#clientWelcomeScreen[style*="flex"]){padding-bottom:0 !important}
 #clientWelcomeScreen .wk-mid{flex:1;min-height:0;display:flex;flex-direction:column;gap:22px}
@@ -6317,7 +6318,7 @@ function showClientWelcome() {
   var w = document.getElementById('clientWelcomeScreen');
   w.style.display = 'flex';
   // Cache les barres parasites globales (fallback pour les navigateurs sans :has())
-  ['nomosBar','siteNavbar','pwaInstallBtn','globalBackBtn','nvBuildTag'].forEach(function(id){
+  ['nomosBar','siteNavbar','pwaInstallBtn','globalBackBtn','nvBuildTag','auditPublicNav'].forEach(function(id){
     var el = document.getElementById(id); if(el) el.setAttribute('data-cw-hidden','1'), el.style.display='none';
   });
   document.body.style.paddingBottom = '0';
@@ -6328,7 +6329,7 @@ function showClientWelcome() {
     if (document.getElementById('clientWelcomeScreen').style.display !== 'flex') {
       clearInterval(window._cwHideInt); window._cwHideInt = null; return;
     }
-    ['globalBackBtn','nvBuildTag','nomosBar','siteNavbar','pwaInstallBtn'].forEach(function(id){
+    ['globalBackBtn','nvBuildTag','nomosBar','siteNavbar','pwaInstallBtn','auditPublicNav'].forEach(function(id){
       var el = document.getElementById(id); if(el) el.style.display='none';
     });
   }, 300);
@@ -6588,7 +6589,7 @@ function enregistrerConnexionClient(sess) {
 
 function _cwRestoreBars(){
   if (window._cwHideInt) { clearInterval(window._cwHideInt); window._cwHideInt = null; }
-  ['nomosBar','siteNavbar','pwaInstallBtn','globalBackBtn','nvBuildTag'].forEach(function(id){
+  ['nomosBar','siteNavbar','pwaInstallBtn','globalBackBtn','nvBuildTag','auditPublicNav'].forEach(function(id){
     var el = document.getElementById(id);
     if(el && el.getAttribute('data-cw-hidden')){ el.style.display=''; el.removeAttribute('data-cw-hidden'); }
   });
