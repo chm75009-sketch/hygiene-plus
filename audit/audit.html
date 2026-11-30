@@ -1891,10 +1891,46 @@ body{background:#fff}
 #clientWelcomeScreen .wk-decor-chart span:nth-child(8){height:40%;animation-delay:.7s}
 @keyframes wkBar{0%,100%{transform:scaleY(.85)}50%{transform:scaleY(1)}}
 
+/* Décor compact mobile (affiché seulement <960px) */
+#clientWelcomeScreen .wk-decor-mobile{display:none}
 @media(max-width:960px){
-  #clientWelcomeScreen{flex-direction:column;align-items:center;padding:calc(22px + env(safe-area-inset-top,0px)) 18px calc(18px + env(safe-area-inset-bottom,0px));gap:0}
+  #clientWelcomeScreen{flex-direction:column;align-items:center;padding:calc(20px + env(safe-area-inset-top,0px)) 18px calc(16px + env(safe-area-inset-bottom,0px));gap:0}
   #clientWelcomeScreen .wk-stage{flex:1;max-width:580px;width:100%}
   #clientWelcomeScreen .wk-decor{display:none}
+  #clientWelcomeScreen .wk-decor-mobile{
+    display:flex;align-items:center;gap:16px;
+    background:linear-gradient(135deg,var(--wk-paper),var(--wk-teal-soft));
+    border:1px solid rgba(15,118,110,.18);border-radius:18px;
+    padding:14px 18px;
+    box-shadow:0 1px 2px rgba(11,14,13,.02),0 12px 30px -16px rgba(15,118,110,.2);
+    opacity:0;animation:wkRise .55s var(--wk-ease) .22s forwards;
+    position:relative;overflow:hidden;
+  }
+  #clientWelcomeScreen .wk-decor-mobile::after{content:"";position:absolute;top:-30%;right:-20%;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(15,118,110,.15),transparent 70%);pointer-events:none}
+  #clientWelcomeScreen .wk-decor-m-left{display:flex;flex-direction:column;align-items:center;gap:6px;flex-shrink:0;position:relative;z-index:1}
+  #clientWelcomeScreen .wk-decor-m-num{
+    font-family:'Instrument Serif',Georgia,serif;font-weight:400;
+    font-size:3.8rem;line-height:.9;letter-spacing:-.04em;
+    background:linear-gradient(180deg,var(--wk-teal-dk),var(--wk-teal));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  #clientWelcomeScreen .wk-decor-m-chart{display:flex;gap:2px;align-items:flex-end;height:18px}
+  #clientWelcomeScreen .wk-decor-m-chart span{width:3px;background:linear-gradient(180deg,var(--wk-teal),var(--wk-teal-dk));border-radius:1.5px 1.5px 0 0;transform-origin:bottom;animation:wkBar 2.4s var(--wk-ease) infinite}
+  #clientWelcomeScreen .wk-decor-m-chart span:nth-child(1){height:30%;animation-delay:0s}
+  #clientWelcomeScreen .wk-decor-m-chart span:nth-child(2){height:55%;animation-delay:.1s}
+  #clientWelcomeScreen .wk-decor-m-chart span:nth-child(3){height:80%;animation-delay:.2s}
+  #clientWelcomeScreen .wk-decor-m-chart span:nth-child(4){height:45%;animation-delay:.3s;background:linear-gradient(180deg,var(--wk-gold),#9b7520)}
+  #clientWelcomeScreen .wk-decor-m-chart span:nth-child(5){height:70%;animation-delay:.4s}
+  #clientWelcomeScreen .wk-decor-m-chart span:nth-child(6){height:60%;animation-delay:.5s}
+  #clientWelcomeScreen .wk-decor-m-chart span:nth-child(7){height:95%;animation-delay:.6s;background:linear-gradient(180deg,var(--wk-gold),#9b7520)}
+  #clientWelcomeScreen .wk-decor-m-chart span:nth-child(8){height:40%;animation-delay:.7s}
+  #clientWelcomeScreen .wk-decor-m-right{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1;position:relative;z-index:1}
+  #clientWelcomeScreen .wk-decor-m-right strong{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--wk-ink);line-height:1}
+  #clientWelcomeScreen .wk-decor-m-sub{font-size:11px;color:var(--wk-ink-3);line-height:1.3;margin-bottom:5px}
+  #clientWelcomeScreen .wk-decor-m-badges{display:flex;flex-wrap:wrap;gap:5px}
+  #clientWelcomeScreen .wk-decor-m-badges .wk-decor-badge{padding:3px 9px 3px 6px;font-size:9.5px;letter-spacing:.06em;background:rgba(255,255,255,.7);border-color:rgba(15,118,110,.2)}
+  #clientWelcomeScreen .wk-decor-m-badges .wk-decor-badge svg{width:9px;height:9px}
+  #clientWelcomeScreen .wk-mid{gap:12px}
 }
 #clientWelcomeScreen .wk-top,
 #clientWelcomeScreen .wk-foot,
@@ -2049,12 +2085,21 @@ body:has(#clientWelcomeScreen[style*="flex"]){padding-bottom:0 !important}
 @keyframes wkPulse{0%,100%{box-shadow:0 0 0 3px rgba(15,118,110,.16)}50%{box-shadow:0 0 0 6px rgba(15,118,110,.08)}}
 #clientWelcomeScreen .wk-status[style*="inline-flex"]{display:inline-flex!important}
 
-/* Carte éditoriale — devient une liste de rangées pleine largeur */
+/* Carte 1 : Fiche établissement — cadre paper */
 #clientWelcomeScreen .wk-card{
-  position:relative;background:transparent;border:none;border-radius:0;
-  padding:0;box-shadow:none;
+  position:relative;background:var(--wk-paper);border:1px solid var(--wk-line);border-radius:18px;
+  padding:18px 18px 14px;
+  box-shadow:0 1px 2px rgba(11,14,13,.02),0 12px 30px -16px rgba(11,14,13,.12);
   opacity:0;animation:wkRise .55s var(--wk-ease) .28s forwards;
-  flex:1;display:flex;flex-direction:column;min-height:0;
+  flex:1 1 auto;display:flex;flex-direction:column;min-height:0;
+}
+/* Carte 2 : Votre accès inclut — cadre teal-soft séparé */
+#clientWelcomeScreen .wk-card-incl{
+  position:relative;background:linear-gradient(180deg,var(--wk-teal-soft),var(--wk-paper));
+  border:1px solid rgba(15,118,110,.2);border-radius:18px;
+  padding:14px 18px;flex:0 0 auto;
+  box-shadow:0 1px 2px rgba(11,14,13,.02),0 12px 30px -16px rgba(15,118,110,.18);
+  opacity:0;animation:wkRise .55s var(--wk-ease) .4s forwards;
 }
 #clientWelcomeScreen .wk-card-shine,
 #clientWelcomeScreen .wk-card::before{display:none}
@@ -2075,14 +2120,14 @@ body:has(#clientWelcomeScreen[style*="flex"]){padding-bottom:0 !important}
 #clientWelcomeScreen .wk-info{display:flex;flex-direction:column;flex:1;min-height:0;margin:0;padding:0;justify-content:space-between;gap:0}
 #clientWelcomeScreen .wk-info:empty{display:none}
 #clientWelcomeScreen .wk-info-row{
-  display:flex;align-items:center;gap:16px;min-width:0;
-  padding:14px 0;border-bottom:1px solid var(--wk-line-soft);
+  display:flex;align-items:center;gap:14px;min-width:0;
+  padding:10px 0;border-bottom:1px solid var(--wk-line-soft);
   opacity:0;animation:wkRise .4s var(--wk-ease) forwards;
   transition:transform .22s var(--wk-ease),padding-left .22s var(--wk-ease);
-  position:relative;flex:1;
+  position:relative;flex:1 1 0;
 }
-#clientWelcomeScreen .wk-info-row:first-child{padding-top:10px}
-#clientWelcomeScreen .wk-info-row:last-child{border-bottom:none;padding-bottom:10px}
+#clientWelcomeScreen .wk-info-row:first-child{padding-top:6px}
+#clientWelcomeScreen .wk-info-row:last-child{border-bottom:none;padding-bottom:4px}
 #clientWelcomeScreen .wk-info-row::before{
   content:"";position:absolute;left:-12px;top:50%;width:3px;height:0;
   background:linear-gradient(180deg,var(--wk-teal),var(--wk-gold));border-radius:3px;
@@ -2219,6 +2264,32 @@ body:has(#clientWelcomeScreen[style*="flex"]){padding-bottom:0 !important}
         <span id="welcomeCodeBadge" class="wk-status" style="display:none"></span>
       </div>
 
+      <!-- Décor compact (affiché en mobile uniquement) -->
+      <div class="wk-decor-mobile" aria-hidden="true">
+        <div class="wk-decor-m-left">
+          <div class="wk-decor-m-num">101</div>
+          <div class="wk-decor-m-chart">
+            <span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+        <div class="wk-decor-m-right">
+          <strong>Points de contrôle</strong>
+          <span class="wk-decor-m-sub">Rapport hiérarchisé en 3 niveaux</span>
+          <div class="wk-decor-m-badges">
+            <span class="wk-decor-badge">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+              HACCP
+            </span>
+            <span class="wk-decor-badge">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              CE 852/2004
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cadre 1 : Fiche établissement -->
       <div class="wk-card">
         <span class="wk-card-shine" aria-hidden="true"></span>
         <div class="wk-card-head">
@@ -2231,22 +2302,20 @@ body:has(#clientWelcomeScreen[style*="flex"]){padding-bottom:0 !important}
             Session sécurisée
           </div>
         </div>
-
         <div id="welcomeClientInfo" class="wk-info"></div>
+      </div>
 
-        <!-- Accès inclus — visible si code full -->
-        <div id="welcomeBtnFull" style="display:none">
-          <div class="wk-sep"></div>
-          <div class="wk-incl">
-            <div class="wk-incl-t">Votre accès inclut</div>
-            <div class="wk-incl-item">
-              <span class="wk-incl-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
-              <div class="wk-incl-body"><b>Audit HACCP</b><span>complet, 101 points</span></div>
-            </div>
-            <div class="wk-incl-item">
-              <span class="wk-incl-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
-              <div class="wk-incl-body"><b>Documents réglementaires</b><span>PMS, Nettoyage, Document Unique</span></div>
-            </div>
+      <!-- Cadre 2 : Votre accès inclut (code full uniquement) -->
+      <div id="welcomeBtnFull" class="wk-card-incl" style="display:none">
+        <div class="wk-incl">
+          <div class="wk-incl-t">Votre accès inclut</div>
+          <div class="wk-incl-item">
+            <span class="wk-incl-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+            <div class="wk-incl-body"><b>Audit HACCP</b><span>complet, 101 points</span></div>
+          </div>
+          <div class="wk-incl-item">
+            <span class="wk-incl-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+            <div class="wk-incl-body"><b>Documents réglementaires</b><span>PMS, Nettoyage, Document Unique</span></div>
           </div>
         </div>
       </div>
