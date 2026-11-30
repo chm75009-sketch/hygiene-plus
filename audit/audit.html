@@ -1915,7 +1915,7 @@ body:has(#clientWelcomeScreen[style*="flex"]){padding-bottom:0 !important}
 /* Finitions : titre « Votre accès inclut » devient discret */
 #clientWelcomeScreen .wk-card-incl .wk-incl-t{color:var(--wk-teal-dk);font-size:10px;letter-spacing:.16em;margin-bottom:8px}
 #clientWelcomeScreen .wk-mid{flex:1;min-height:0;display:flex;flex-direction:column;gap:22px}
-#clientWelcomeScreen .wk-bot{flex-shrink:0}
+#clientWelcomeScreen .wk-bot{flex-shrink:0;display:flex;flex-direction:column;gap:12px}
 /* ═══ FOND VIVANT ═══ */
 /* Grille de points subtile (statique) */
 #clientWelcomeScreen::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
@@ -2308,8 +2308,11 @@ body:has(#clientWelcomeScreen[style*="flex"]){padding-bottom:0 !important}
         </div>
 
       </div>
+    </div>
 
-      <!-- Votre accès inclut — placé juste au-dessus du CTA, hors grille -->
+    <!-- ZONE BAS : « accès inclut » + CTA + footer -->
+    <div class="wk-bot">
+      <!-- Votre accès inclut — toujours au-dessus du CTA -->
       <div id="welcomeBtnFull" class="wk-card-incl" style="display:none">
         <div class="wk-incl">
           <div class="wk-incl-t">Votre accès inclut</div>
@@ -2323,10 +2326,6 @@ body:has(#clientWelcomeScreen[style*="flex"]){padding-bottom:0 !important}
           </div>
         </div>
       </div>
-    </div>
-
-    <!-- ZONE BAS : CTA + footer -->
-    <div class="wk-bot">
       <!-- CTA Full (code full) -->
       <button id="welcomeBtnFullCta" onclick="demarrerAuditClient()" class="wk-cta" type="button" style="display:none">
         Accéder à mon espace personnel
