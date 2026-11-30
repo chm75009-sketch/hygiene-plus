@@ -1813,106 +1813,278 @@ body{background:#fff}
   </div>
 </div>
 
-<!-- ══ ÉCRAN ACCUEIL CLIENT — v7 Nomos ══ -->
+<!-- ══ ÉCRAN ACCUEIL CLIENT — Éditorial premium ══ -->
 <style>
-/* v7 Nomos — Écran de bienvenue client audit */
 #clientWelcomeScreen{
-  --wk-bg:#faf8f3;--wk-cream:#f5f2ea;--wk-line:#e9e9e7;--wk-line-soft:#efece4;
-  --wk-ink:#0a0a0a;--wk-ink-2:#4a4a4a;--wk-ink-3:#8a8a8a;
-  --wk-teal:#0f766e;--wk-teal-dk:#115e59;--wk-teal-soft:#eefaf6;
-  --wk-gold:#d2ad46;--wk-gold-dk:#8b6f1d;
+  --wk-bg:#f7f3ec;
+  --wk-paper:#fdfbf6;
+  --wk-ink:#0b0e0d;
+  --wk-ink-2:#4a4e4c;
+  --wk-ink-3:#8a8e8c;
+  --wk-ink-4:#b5b8b6;
+  --wk-line:#e8e2d6;
+  --wk-line-soft:#efe9dd;
+  --wk-teal:#0f766e;
+  --wk-teal-dk:#0b4e49;
+  --wk-teal-ink:#083a36;
+  --wk-teal-soft:#edf5f3;
+  --wk-gold:#c89b2b;
+  --wk-ease:cubic-bezier(.22,.61,.36,1);
   min-height:100vh;background:var(--wk-bg);position:relative;overflow-x:hidden;
-  display:flex;align-items:center;justify-content:center;
   font-family:'Inter',system-ui,-apple-system,sans-serif;color:var(--wk-ink);
-  padding:28px 18px;
+  padding:28px 18px 32px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
 }
+/* Fond : grain subtil + halos décoratifs */
 #clientWelcomeScreen::before{content:"";position:absolute;inset:0;background:
-  radial-gradient(900px 500px at 85% 0%,rgba(15,118,110,.12),transparent 55%),
-  radial-gradient(700px 400px at 10% 100%,rgba(210,173,70,.09),transparent 55%);pointer-events:none;z-index:0}
+  radial-gradient(1200px 600px at 85% -10%,rgba(15,118,110,.09),transparent 60%),
+  radial-gradient(900px 500px at 10% 110%,rgba(200,155,43,.06),transparent 55%);
+  pointer-events:none;z-index:0}
+#clientWelcomeScreen::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    radial-gradient(circle at 25% 15%,rgba(11,14,13,.03) 1px,transparent 1.5px),
+    radial-gradient(circle at 75% 55%,rgba(11,14,13,.025) 1px,transparent 1.5px);
+  background-size:140px 140px,180px 180px;
+  opacity:.5;
+}
+#clientWelcomeScreen .wk-stage{position:relative;z-index:1;width:100%;max-width:520px;margin:0 auto}
+#clientWelcomeScreen .wk-rail{display:flex;align-items:center;justify-content:center;gap:9px;margin-bottom:28px;
+  opacity:0;animation:wkRise .7s var(--wk-ease) .05s forwards}
+#clientWelcomeScreen .wk-rail-mark{width:28px;height:28px;border-radius:8px;flex-shrink:0;
+  background:var(--wk-teal-ink);color:#fff;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 2px 6px rgba(8,58,54,.3)}
+#clientWelcomeScreen .wk-rail-mark svg{width:14px;height:14px}
+#clientWelcomeScreen .wk-rail-txt{font-size:11px;font-weight:600;letter-spacing:.14em;color:var(--wk-ink-2);text-transform:uppercase}
+#clientWelcomeScreen .wk-rail-txt em{font-style:normal;color:var(--wk-ink-4);margin-left:2px}
+
+/* Hero éditorial */
+#clientWelcomeScreen .wk-hero{text-align:center;margin-bottom:28px}
+#clientWelcomeScreen .wk-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--wk-teal-dk);
+  background:rgba(15,118,110,.08);padding:5px 12px;border-radius:999px;margin-bottom:22px;
+  opacity:0;animation:wkRise .7s var(--wk-ease) .12s forwards;
+}
+#clientWelcomeScreen .wk-eyebrow::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--wk-teal);box-shadow:0 0 0 3px rgba(15,118,110,.15);animation:wkPulse 2.2s ease-in-out infinite}
+@keyframes wkPulse{0%,100%{box-shadow:0 0 0 3px rgba(15,118,110,.15)}50%{box-shadow:0 0 0 6px rgba(15,118,110,.08)}}
+#clientWelcomeScreen .wk-h1{
+  font-family:'Instrument Serif',Georgia,serif;font-weight:400;
+  font-size:clamp(3rem,10vw,4.2rem);line-height:.98;letter-spacing:-.025em;
+  color:var(--wk-ink);margin:0 0 12px;
+  opacity:0;animation:wkRise .8s var(--wk-ease) .22s forwards;
+}
+#clientWelcomeScreen .wk-h1 .wk-dot{color:var(--wk-teal);display:inline-block;transform:translateY(.08em)}
+#clientWelcomeScreen .wk-h1 em{font-style:italic;color:var(--wk-teal-dk);display:block;font-size:.5em;font-weight:400;margin-top:8px;letter-spacing:-.01em}
+#clientWelcomeScreen .wk-estab{
+  font-size:14px;color:var(--wk-ink-3);font-weight:500;line-height:1.5;margin:0 auto;max-width:360px;
+  opacity:0;animation:wkRise .7s var(--wk-ease) .32s forwards;
+}
+#clientWelcomeScreen .wk-estab b{color:var(--wk-ink);font-weight:600}
+
+/* Pastille statut de session */
+#clientWelcomeScreen .wk-status{
+  display:none;align-items:center;gap:7px;margin:18px auto 0;
+  background:#fff;border:1px solid var(--wk-line);border-radius:999px;padding:5px 14px 5px 7px;
+  font-size:11.5px;font-weight:500;color:var(--wk-ink-2);letter-spacing:.02em;
+  animation:wkRise .7s var(--wk-ease) .4s both;
+}
+#clientWelcomeScreen .wk-status::before{content:"";width:16px;height:16px;border-radius:50%;background:var(--wk-teal);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;position:relative}
+#clientWelcomeScreen .wk-status[style*="inline-flex"]{display:inline-flex!important}
+
+/* Carte éditoriale */
 #clientWelcomeScreen .wk-card{
-  position:relative;z-index:1;background:#fff;border:1px solid var(--wk-line);
-  border-radius:20px;padding:32px 26px 26px;width:100%;max-width:460px;
-  box-shadow:0 30px 70px -28px rgba(10,10,10,.18),0 2px 10px rgba(10,10,10,.04);
-  animation:wkFade .4s cubic-bezier(.22,.61,.36,1);
+  position:relative;background:var(--wk-paper);border:1px solid var(--wk-line);border-radius:20px;
+  padding:26px 24px 20px;
+  box-shadow:0 1px 2px rgba(11,14,13,.02),0 24px 60px -30px rgba(11,14,13,.18),0 60px 120px -60px rgba(11,14,13,.1);
+  opacity:0;animation:wkRise .8s var(--wk-ease) .46s forwards;
+  overflow:hidden;
 }
-@keyframes wkFade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
-#clientWelcomeScreen .wk-ico{
-  width:56px;height:56px;border-radius:16px;margin:0 auto 14px;
-  background:linear-gradient(135deg,var(--wk-teal),var(--wk-teal-dk));
-  display:flex;align-items:center;justify-content:center;color:#fff;
-  box-shadow:0 10px 24px -8px rgba(15,118,110,.45);
+#clientWelcomeScreen .wk-card::before{content:"";position:absolute;top:0;left:20px;right:20px;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(11,14,13,.08),transparent)}
+#clientWelcomeScreen .wk-card-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px;flex-wrap:wrap;
 }
-#clientWelcomeScreen .wk-ico svg{width:26px;height:26px}
-#clientWelcomeScreen .wk-title{font-family:'Instrument Serif',Georgia,serif;font-size:1.75rem;line-height:1.1;color:var(--wk-ink);text-align:center;margin-bottom:4px;letter-spacing:-.01em}
-#clientWelcomeScreen .wk-sub{text-align:center;font-size:.86rem;color:var(--wk-teal);font-weight:600;margin-bottom:12px}
-#clientWelcomeScreen .wk-badge{display:none;text-align:center;font-size:.72rem;font-weight:700;padding:4px 12px;border-radius:999px;margin:0 auto 16px;letter-spacing:.04em;text-transform:uppercase}
-#clientWelcomeScreen .wk-info{background:var(--wk-cream);border:1px solid var(--wk-line);border-radius:12px;padding:14px 16px;margin-bottom:18px;font-size:.8rem;color:var(--wk-ink-2);line-height:1.6;text-align:left}
-#clientWelcomeScreen .wk-full-note{background:linear-gradient(180deg,#fff,var(--wk-teal-soft));border:1px solid rgba(15,118,110,.18);border-radius:12px;padding:12px 14px;margin-bottom:12px;text-align:left}
-#clientWelcomeScreen .wk-full-note-t{display:flex;align-items:center;gap:7px;font-size:.78rem;color:var(--wk-teal-dk);font-weight:700;margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em}
-#clientWelcomeScreen .wk-full-note-t svg{width:13px;height:13px;flex-shrink:0}
-#clientWelcomeScreen .wk-full-note-p{font-size:.78rem;color:var(--wk-ink-2);line-height:1.5;margin:0}
-#clientWelcomeScreen .wk-full-note-p b{color:var(--wk-ink);font-weight:600}
-#clientWelcomeScreen .wk-btn{
-  width:100%;display:inline-flex;align-items:center;justify-content:center;gap:9px;
-  padding:14px 18px;border:none;border-radius:999px;cursor:pointer;
-  font-family:inherit;font-size:.92rem;font-weight:600;letter-spacing:-.005em;
-  transition:transform .12s,box-shadow .18s,background .18s;margin-bottom:9px;
+#clientWelcomeScreen .wk-card-eye{font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--wk-ink-3)}
+#clientWelcomeScreen .wk-card-eye b{color:var(--wk-ink);font-weight:600}
+#clientWelcomeScreen .wk-card-ref{display:inline-flex;align-items:center;gap:6px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:10.5px;color:var(--wk-ink-3);padding:3px 9px;background:rgba(11,14,13,.04);border-radius:6px;letter-spacing:.05em}
+#clientWelcomeScreen .wk-card-ref svg{width:10px;height:10px}
+
+/* Grille d'infos éditoriale */
+#clientWelcomeScreen .wk-info{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px;margin-bottom:22px}
+#clientWelcomeScreen .wk-info:empty{display:none}
+#clientWelcomeScreen .wk-info-row{display:flex;gap:11px;min-width:0;opacity:0;animation:wkRise .55s var(--wk-ease) forwards}
+#clientWelcomeScreen .wk-info-row:nth-child(1){animation-delay:.56s}
+#clientWelcomeScreen .wk-info-row:nth-child(2){animation-delay:.62s}
+#clientWelcomeScreen .wk-info-row:nth-child(3){animation-delay:.68s}
+#clientWelcomeScreen .wk-info-row:nth-child(4){animation-delay:.74s}
+#clientWelcomeScreen .wk-info-row:nth-child(5){animation-delay:.8s}
+#clientWelcomeScreen .wk-info-ico{
+  width:28px;height:28px;flex-shrink:0;border-radius:8px;
+  background:rgba(15,118,110,.08);color:var(--wk-teal-dk);
+  display:flex;align-items:center;justify-content:center;margin-top:1px;
 }
-#clientWelcomeScreen .wk-btn svg{width:17px;height:17px;flex-shrink:0}
-#clientWelcomeScreen .wk-btn:hover{transform:translateY(-1px)}
-#clientWelcomeScreen .wk-btn:active{transform:translateY(0) scale(.99)}
-#clientWelcomeScreen .wk-btn-primary{background:linear-gradient(135deg,var(--wk-teal),var(--wk-teal-dk));color:#fff;box-shadow:0 10px 24px -10px rgba(15,118,110,.55)}
-#clientWelcomeScreen .wk-btn-primary:hover{box-shadow:0 14px 30px -10px rgba(15,118,110,.6)}
-#clientWelcomeScreen .wk-btn-gold{background:linear-gradient(135deg,var(--wk-gold),var(--wk-gold-dk));color:#2b1f03;box-shadow:0 10px 24px -10px rgba(210,173,70,.55)}
-#clientWelcomeScreen .wk-btn-gold:hover{box-shadow:0 14px 30px -10px rgba(210,173,70,.6)}
-#clientWelcomeScreen .wk-btn-ghost{background:transparent;color:var(--wk-ink-3);font-size:.78rem;font-weight:500;padding:8px}
-#clientWelcomeScreen .wk-btn-ghost:hover{color:var(--wk-ink);background:var(--wk-line-soft)}
-#clientWelcomeScreen .wk-btn-outline{background:#fff;color:var(--wk-ink-2);border:1px solid var(--wk-line);font-size:.8rem;font-weight:500;padding:10px}
-#clientWelcomeScreen .wk-btn-outline:hover{background:var(--wk-cream);color:var(--wk-ink)}
-#clientWelcomeScreen .wk-foot{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+#clientWelcomeScreen .wk-info-ico svg{width:14px;height:14px}
+#clientWelcomeScreen .wk-info-body{flex:1;min-width:0}
+#clientWelcomeScreen .wk-info-l{font-size:10.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--wk-ink-3);line-height:1;margin-bottom:5px}
+#clientWelcomeScreen .wk-info-v{font-size:13.5px;font-weight:500;color:var(--wk-ink);line-height:1.35;letter-spacing:-.003em;overflow-wrap:break-word;word-break:break-word}
+
+/* Séparateur fin */
+#clientWelcomeScreen .wk-sep{height:1px;background:var(--wk-line-soft);margin:4px -4px 18px;position:relative}
+#clientWelcomeScreen .wk-sep::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;border-radius:50%;background:var(--wk-paper);border:1px solid var(--wk-line);transform:translate(-50%,-50%)}
+
+/* Section « votre accès inclut » */
+#clientWelcomeScreen .wk-incl{display:flex;flex-direction:column;gap:9px;margin-bottom:22px}
+#clientWelcomeScreen .wk-incl-t{font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--wk-ink-3);margin-bottom:4px}
+#clientWelcomeScreen .wk-incl-item{display:flex;align-items:center;gap:11px;opacity:0;animation:wkRise .55s var(--wk-ease) forwards}
+#clientWelcomeScreen .wk-incl-item:nth-child(2){animation-delay:.88s}
+#clientWelcomeScreen .wk-incl-item:nth-child(3){animation-delay:.94s}
+#clientWelcomeScreen .wk-incl-check{
+  width:20px;height:20px;flex-shrink:0;border-radius:50%;
+  background:var(--wk-teal);color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 10px -4px rgba(15,118,110,.55);
+}
+#clientWelcomeScreen .wk-incl-check svg{width:11px;height:11px}
+#clientWelcomeScreen .wk-incl-body{font-size:13.5px;color:var(--wk-ink);letter-spacing:-.005em;line-height:1.35}
+#clientWelcomeScreen .wk-incl-body b{font-weight:600}
+#clientWelcomeScreen .wk-incl-body span{color:var(--wk-ink-3);font-weight:400;margin-left:4px}
+
+/* CTA principal — « magic link » */
+#clientWelcomeScreen .wk-cta{
+  position:relative;display:flex;align-items:center;justify-content:center;gap:10px;
+  width:100%;padding:16px 22px;border:none;border-radius:14px;cursor:pointer;
+  background:linear-gradient(180deg,#0f766e,#0b4e49);
+  color:#fff;font-family:inherit;font-size:15px;font-weight:600;letter-spacing:-.005em;
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.14) inset,
+    0 -1px 0 rgba(0,0,0,.2) inset,
+    0 14px 30px -14px rgba(15,118,110,.55),
+    0 40px 60px -30px rgba(11,14,13,.25);
+  overflow:hidden;
+  transition:transform .14s var(--wk-ease),box-shadow .22s var(--wk-ease);
+  opacity:0;animation:wkRise .7s var(--wk-ease) 1s forwards;
+}
+#clientWelcomeScreen .wk-cta::before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 20%,rgba(255,255,255,.18) 45%,transparent 70%);transform:translateX(-120%);transition:transform .9s var(--wk-ease)}
+#clientWelcomeScreen .wk-cta:hover::before{transform:translateX(120%)}
+#clientWelcomeScreen .wk-cta:hover{transform:translateY(-2px);box-shadow:
+  0 1px 0 rgba(255,255,255,.14) inset,
+  0 -1px 0 rgba(0,0,0,.2) inset,
+  0 20px 40px -14px rgba(15,118,110,.65),
+  0 50px 70px -30px rgba(11,14,13,.3)}
+#clientWelcomeScreen .wk-cta:active{transform:translateY(0) scale(.99)}
+#clientWelcomeScreen .wk-cta .wk-cta-arr{display:inline-flex;transition:transform .22s var(--wk-ease)}
+#clientWelcomeScreen .wk-cta:hover .wk-cta-arr{transform:translateX(4px)}
+#clientWelcomeScreen .wk-cta svg{width:16px;height:16px;flex-shrink:0}
+#clientWelcomeScreen .wk-cta-gold{background:linear-gradient(180deg,#d4a73c,#9b7520);color:#fff;
+  box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 -1px 0 rgba(0,0,0,.2) inset,0 14px 30px -14px rgba(200,155,43,.55),0 40px 60px -30px rgba(11,14,13,.25)}
+#clientWelcomeScreen .wk-cta-gold:hover{box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 -1px 0 rgba(0,0,0,.2) inset,0 20px 40px -14px rgba(200,155,43,.65),0 50px 70px -30px rgba(11,14,13,.3)}
+
+/* Hint sous CTA */
+#clientWelcomeScreen .wk-hint{text-align:center;font-size:11.5px;color:var(--wk-ink-4);margin-top:12px;letter-spacing:.02em;
+  opacity:0;animation:wkRise .7s var(--wk-ease) 1.08s forwards}
+
+/* Footer liens discrets */
+#clientWelcomeScreen .wk-foot{
+  margin-top:28px;display:flex;align-items:center;justify-content:center;gap:16px;
+  opacity:0;animation:wkRise .7s var(--wk-ease) 1.16s forwards;
+}
+#clientWelcomeScreen .wk-foot-link{
+  display:inline-flex;align-items:center;gap:6px;background:none;border:none;cursor:pointer;
+  font-family:inherit;font-size:12px;color:var(--wk-ink-3);font-weight:500;padding:4px 2px;letter-spacing:.01em;
+  transition:color .18s var(--wk-ease);
+}
+#clientWelcomeScreen .wk-foot-link:hover{color:var(--wk-ink)}
+#clientWelcomeScreen .wk-foot-link svg{width:12px;height:12px;flex-shrink:0;opacity:.7;transition:opacity .18s}
+#clientWelcomeScreen .wk-foot-link:hover svg{opacity:1}
+#clientWelcomeScreen .wk-foot-sep{width:3px;height:3px;background:var(--wk-ink-4);border-radius:50%;flex-shrink:0;opacity:.5}
+
+/* Animations */
+@keyframes wkRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+@media(max-width:520px){
+  #clientWelcomeScreen{padding:22px 14px 28px}
+  #clientWelcomeScreen .wk-h1{font-size:clamp(2.6rem,11vw,3.4rem)}
+  #clientWelcomeScreen .wk-card{padding:22px 20px 18px}
+  #clientWelcomeScreen .wk-info{gap:14px 14px}
+  #clientWelcomeScreen .wk-foot{gap:12px}
+}
 </style>
 <div id="clientWelcomeScreen" style="display:none">
-  <div class="wk-card">
-    <div class="wk-ico">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+  <div class="wk-stage">
+    <!-- En-tête rail : logo + marque -->
+    <div class="wk-rail">
+      <span class="wk-rail-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </span>
+      <span class="wk-rail-txt">Nomos <em>· ExpertAudit</em></span>
     </div>
-    <h1 class="wk-title">Bienvenue</h1>
-    <div id="welcomeClientName" class="wk-sub"></div>
-    <div id="welcomeCodeBadge" class="wk-badge"></div>
-    <div id="welcomeClientInfo" class="wk-info"></div>
 
-    <!-- Bouton unique FULL : audit + documents -->
-    <div id="welcomeBtnFull" style="display:none;margin-bottom:6px">
-      <div class="wk-full-note">
-        <div class="wk-full-note-t">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
-          Votre accès complet inclut
+    <!-- Hero éditorial -->
+    <div class="wk-hero">
+      <span class="wk-eyebrow">Session audit · Accès personnel</span>
+      <h1 class="wk-h1">Bienvenue<span class="wk-dot">.</span></h1>
+      <p class="wk-estab"><span id="welcomeClientName"></span></p>
+      <span id="welcomeCodeBadge" class="wk-status" style="display:none"></span>
+    </div>
+
+    <!-- Carte éditoriale -->
+    <div class="wk-card">
+      <div class="wk-card-head">
+        <div class="wk-card-eye">Fiche <b>établissement</b></div>
+        <div class="wk-card-ref">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V7a3 3 0 0 1 6 0v4"/><rect x="5" y="11" width="14" height="10" rx="2"/></svg>
+          Session sécurisée
         </div>
-        <p class="wk-full-note-p"><b>Audit HACCP</b> &nbsp;·&nbsp; <b>Documents réglementaires</b> (PMS, Nettoyage, Document Unique)</p>
       </div>
-      <button onclick="demarrerAuditClient()" class="wk-btn wk-btn-primary">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>
-        Accéder à mon espace
+
+      <!-- Grille infos (peuplée par JS) -->
+      <div id="welcomeClientInfo" class="wk-info"></div>
+
+      <div class="wk-sep"></div>
+
+      <!-- Accès inclus — visible si code full -->
+      <div id="welcomeBtnFull" style="display:none">
+        <div class="wk-incl">
+          <div class="wk-incl-t">Votre accès inclut</div>
+          <div class="wk-incl-item">
+            <span class="wk-incl-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+            <div class="wk-incl-body"><b>Audit HACCP</b><span>complet, 101 points</span></div>
+          </div>
+          <div class="wk-incl-item">
+            <span class="wk-incl-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+            <div class="wk-incl-body"><b>Documents réglementaires</b><span>PMS, Nettoyage, Document Unique</span></div>
+          </div>
+        </div>
+        <button onclick="demarrerAuditClient()" class="wk-cta" type="button">
+          Accéder à mon espace
+          <span class="wk-cta-arr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+        </button>
+      </div>
+
+      <!-- CTA Audit seul -->
+      <button id="welcomeBtnAudit" onclick="demarrerAuditClient()" class="wk-cta" type="button" style="display:none">
+        Commencer mon audit
+        <span class="wk-cta-arr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
       </button>
+
+      <!-- CTA Documents seul -->
+      <button id="welcomeBtnDocs" onclick="voirPourquoiDocs()" class="wk-cta wk-cta-gold" type="button" style="display:none">
+        Accéder à mes documents
+        <span class="wk-cta-arr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+      </button>
+
+      <p class="wk-hint">Vos données restent privées, synchronisées en temps réel.</p>
     </div>
 
-    <!-- Bouton Audit seul (code HACCP) -->
-    <button id="welcomeBtnAudit" onclick="demarrerAuditClient()" class="wk-btn wk-btn-primary">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11-6 6v3h3l6-6"/><path d="m22 6-3 3"/><path d="M11 14 20 5a2.828 2.828 0 1 0-4-4L7 10"/></svg>
-      Mon audit et mes documents
-    </button>
-    <!-- Bouton Documents seul (code DOCS) -->
-    <button id="welcomeBtnDocs" onclick="voirPourquoiDocs()" class="wk-btn wk-btn-gold">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/></svg>
-      Mes documents réglementaires
-    </button>
+    <!-- Footer liens -->
     <div class="wk-foot">
-      <button onclick="window.location.href='index.html'" class="wk-btn wk-btn-outline">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+      <button onclick="window.location.href='index.html'" class="wk-foot-link" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
         Retour à l'accueil
       </button>
-      <button onclick="logout()" class="wk-btn wk-btn-ghost">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      <span class="wk-foot-sep"></span>
+      <button onclick="logout()" class="wk-foot-link" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
         Se déconnecter
       </button>
     </div>
@@ -6024,14 +6196,26 @@ function showClientWelcome() {
 
   var infoEl = document.getElementById('welcomeClientInfo');
   if(infoEl) {
+    function wkEsc(s){ var d=document.createElement('div'); d.textContent=String(s||''); return d.innerHTML; }
+    var _ICOS = {
+      resp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+      adr:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>',
+      siret:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg>',
+      sect: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9h.01"/><path d="M9 13h.01"/><path d="M9 17h.01"/></svg>',
+      aud:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><circle cx="12" cy="10" r="3"/></svg>'
+    };
+    function _row(ico, label, val){
+      if(!val) return '';
+      return '<div class="wk-info-row"><span class="wk-info-ico">'+ico+'</span><div class="wk-info-body"><div class="wk-info-l">'+label+'</div><div class="wk-info-v">'+wkEsc(val)+'</div></div></div>';
+    }
     var html = '';
-    if(info.resp)    html += '<div><b>Responsable :</b> '+info.resp+'</div>';
-    if(info.adresse) html += '<div><b>Adresse :</b> '+info.adresse+'</div>';
-    if(info.siret)   html += '<div><b>SIRET :</b> '+info.siret+'</div>';
-    if(info.secteur) html += '<div><b>Secteur :</b> '+info.secteur.replace('_',' ')+'</div>';
-    if(info.auditeur)html += '<div><b>Auditeur :</b> '+info.auditeur+'</div>';
+    html += _row(_ICOS.resp,  'Responsable',       info.resp);
+    html += _row(_ICOS.adr,   'Adresse',           info.adresse);
+    html += _row(_ICOS.siret, 'SIRET',             info.siret);
+    html += _row(_ICOS.sect,  'Secteur',           info.secteur ? String(info.secteur).replace(/_/g,' ').toLowerCase().replace(/\b\w/g,function(c){return c.toUpperCase();}) : '');
+    html += _row(_ICOS.aud,   'Auditeur',          info.auditeur);
     infoEl.innerHTML = html;
-    infoEl.style.display = html ? 'block' : 'none';
+    infoEl.style.display = html ? 'grid' : 'none';
   }
 
   // Badge type de code
@@ -6039,15 +6223,12 @@ function showClientWelcome() {
   var badgeEl = document.getElementById('welcomeCodeBadge');
   if (badgeEl) {
     var badgeInfo = {
-      'audit': { txt:'🔑 Accès Audit — 200 €',               bg:'#f5f2ea', color:'#153e35' },
-      'docs':  { txt:'📄 Accès Documents — 250 €',           bg:'#f5f2ea', color:'#153e35' },
-      'full':  { txt:'🎯 Accès Complet Audit + Documents',   bg:'#f5f2ea', color:'#153e35' }
-    }[codeType] || { txt:'', bg:'#f5f2ea', color:'#153e35' };
+      'audit': { txt:'Accès audit' },
+      'docs':  { txt:'Accès documents' },
+      'full':  { txt:'Accès complet' }
+    }[codeType] || { txt:'' };
     badgeEl.textContent = badgeInfo.txt;
-    badgeEl.style.background = badgeInfo.bg;
-    badgeEl.style.color = badgeInfo.color;
-    badgeEl.style.border = '1px solid rgba(21,62,53,.15)';
-    badgeEl.style.display = badgeInfo.txt ? 'block' : 'none';
+    badgeEl.style.display = badgeInfo.txt ? 'inline-flex' : 'none';
   }
 
   // Boutons selon type de code
@@ -6063,11 +6244,11 @@ function showClientWelcome() {
   } else if (codeType === 'docs') {
     if (btnFull)  btnFull.style.display  = 'none';
     if (btnAudit) btnAudit.style.display = 'none';
-    if (btnDocs)  btnDocs.style.display  = 'block';
+    if (btnDocs)  btnDocs.style.display  = 'flex';
   } else {
     // Code HACCP audit seul
     if (btnFull)  btnFull.style.display  = 'none';
-    if (btnAudit) btnAudit.style.display = 'block';
+    if (btnAudit) btnAudit.style.display = 'flex';
     if (btnDocs)  btnDocs.style.display  = 'none';
   }
 
