@@ -184,14 +184,35 @@ if ('serviceWorker' in navigator) {
   display:none; min-height:100vh; background:#f5f2ea; font-family:'DM Sans',sans-serif;
 }
 .admin-topbar {
-  background:#153e35; color:#fff; padding:0 20px;
+  background:linear-gradient(135deg,#0f766e,#115e59); color:#fff; padding:0 20px;
   display:flex; align-items:center; justify-content:space-between;
-  min-height:58px; box-shadow:0 2px 16px rgba(0,0,0,.2);
+  min-height:58px; box-shadow:0 2px 16px rgba(10,10,10,.15);
+  position:relative; overflow:hidden;
 }
+.admin-topbar::after{content:"";position:absolute;inset:0;background:
+  radial-gradient(500px 220px at 100% 0%,rgba(210,173,70,.18),transparent 60%);pointer-events:none}
+.admin-topbar > *{position:relative;z-index:1}
 .admin-topbar .brand {
-  font-family:'Instrument Serif',Georgia,serif; font-size:1.1rem;
-  display:flex; align-items:center; gap:8px; color:#fff;
+  font-family:'Instrument Serif',Georgia,serif; font-size:1.15rem;
+  display:flex; align-items:center; gap:10px; color:#fff;letter-spacing:-.005em;
 }
+.admin-topbar .brand .pr-brand-mark{
+  width:28px;height:28px;border-radius:8px;flex-shrink:0;
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);
+  display:inline-flex;align-items:center;justify-content:center;
+}
+.admin-topbar .brand .pr-brand-mark svg{width:14px;height:14px}
+.admin-topbar .ap-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:7px 13px;border-radius:999px;border:none;cursor:pointer;
+  font-family:'Inter',system-ui,sans-serif;font-size:.78rem;font-weight:500;
+  transition:background .18s,color .18s;white-space:nowrap;
+}
+.admin-topbar .ap-pill svg{width:13px;height:13px;flex-shrink:0}
+.admin-topbar .ap-pill-admin{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.2)}
+.admin-topbar .ap-pill-admin:hover{background:rgba(255,255,255,.22)}
+.admin-topbar .ap-pill-logout{background:rgba(216,79,67,.22);color:#ffd1cd;border:1px solid rgba(216,79,67,.32)}
+.admin-topbar .ap-pill-logout:hover{background:rgba(216,79,67,.36);color:#fff}
 .admin-wrap { max-width:900px; margin:0 auto; padding:28px 16px; }
 .admin-section {
   background:#fff; border-radius:12px; padding:24px;
@@ -839,102 +860,313 @@ body{background:#fff}
   </div>
 </div>
 
-<!-- ══ PANEL ADMIN ══ -->
+<!-- ══ PANEL ADMIN — v7 Nomos ══ -->
+<style>
+/* Écran de choix admin v7 */
+#adminChoixScreen{
+  --ac-bg:#faf8f3;--ac-cream:#f5f2ea;--ac-line:#e9e9e7;--ac-line-soft:#efece4;
+  --ac-ink:#0a0a0a;--ac-ink-2:#4a4a4a;--ac-ink-3:#8a8a8a;
+  --ac-teal:#0f766e;--ac-teal-dk:#115e59;--ac-teal-soft:#eefaf6;
+  --ac-gold:#d2ad46;--ac-gold-dk:#8b6f1d;--ac-gold-soft:#fdf6df;
+  background:var(--ac-bg)!important;position:relative;overflow-x:hidden;
+}
+#adminChoixScreen::before{content:"";position:absolute;inset:0;background:
+  radial-gradient(900px 500px at 85% 0%,rgba(15,118,110,.09),transparent 55%),
+  radial-gradient(700px 400px at 10% 100%,rgba(210,173,70,.07),transparent 55%);pointer-events:none;z-index:0}
+#adminChoixScreen .ac-wrap{position:relative;z-index:1;max-width:760px;width:100%;margin:0 auto}
+#adminChoixScreen .ac-head{text-align:center;margin-bottom:28px}
+#adminChoixScreen .ac-eye{
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:11px;font-weight:600;color:var(--ac-teal);
+  background:var(--ac-teal-soft);padding:5px 12px;border-radius:999px;
+  text-transform:uppercase;letter-spacing:.07em;margin-bottom:14px;
+}
+#adminChoixScreen .ac-eye svg{width:12px;height:12px}
+#adminChoixScreen .ac-h1{font-family:'Instrument Serif',Georgia,serif;font-size:1.9rem;color:var(--ac-ink);letter-spacing:-.015em;line-height:1.1;margin-bottom:8px}
+#adminChoixScreen .ac-sub{color:var(--ac-ink-3);font-size:.9rem;line-height:1.5}
+#adminChoixScreen .ac-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:22px}
+#adminChoixScreen .ac-card{
+  background:#fff;border:1px solid var(--ac-line);border-radius:16px;
+  padding:22px 20px;cursor:pointer;
+  box-shadow:0 2px 6px rgba(10,10,10,.03);
+  transition:transform .22s cubic-bezier(.22,.61,.36,1),box-shadow .22s,border-color .22s;
+  display:flex;flex-direction:column;align-items:flex-start;gap:12px;text-align:left;
+}
+#adminChoixScreen .ac-card:hover{transform:translateY(-3px);box-shadow:0 18px 40px -18px rgba(10,10,10,.12);border-color:rgba(15,118,110,.25)}
+#adminChoixScreen .ac-card-full{grid-column:1/-1}
+#adminChoixScreen .ac-ico{
+  width:44px;height:44px;border-radius:12px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--ac-teal),var(--ac-teal-dk));
+  color:#fff;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 8px 18px -8px rgba(15,118,110,.5);
+}
+#adminChoixScreen .ac-ico svg{width:22px;height:22px}
+#adminChoixScreen .ac-card-gold .ac-ico{background:linear-gradient(135deg,var(--ac-gold),var(--ac-gold-dk));box-shadow:0 8px 18px -8px rgba(210,173,70,.5)}
+#adminChoixScreen .ac-card-dark .ac-ico{background:linear-gradient(135deg,#0a0a0a,#262626);box-shadow:0 8px 18px -8px rgba(10,10,10,.4)}
+#adminChoixScreen .ac-title{font-size:1.02rem;font-weight:600;color:var(--ac-ink);letter-spacing:-.01em;margin:0}
+#adminChoixScreen .ac-p{font-size:.82rem;color:var(--ac-ink-3);line-height:1.5;margin:0}
+#adminChoixScreen .ac-arrow{color:var(--ac-ink-3);align-self:flex-end;margin-top:-6px;transition:color .18s,transform .18s}
+#adminChoixScreen .ac-arrow svg{width:16px;height:16px}
+#adminChoixScreen .ac-card:hover .ac-arrow{color:var(--ac-teal);transform:translateX(3px)}
+#adminChoixScreen .ac-foot{text-align:center}
+#adminChoixScreen .ac-foot button{
+  display:inline-flex;align-items:center;gap:7px;
+  background:#fff;border:1px solid var(--ac-line);color:var(--ac-ink-2);
+  border-radius:999px;padding:10px 18px;cursor:pointer;
+  font-family:inherit;font-size:.82rem;font-weight:500;
+  transition:background .18s,color .18s;
+}
+#adminChoixScreen .ac-foot button:hover{background:var(--ac-cream);color:var(--ac-ink)}
+#adminChoixScreen .ac-foot button svg{width:14px;height:14px}
+@media(max-width:600px){
+  #adminChoixScreen .ac-grid{grid-template-columns:1fr}
+  #adminChoixScreen .ac-h1{font-size:1.5rem}
+}
+</style>
 <div id="adminPanel" style="display:none">
   <div class="admin-topbar">
-    <div class="brand"><span style="width:8px;height:8px;background:#2d6f60;border-radius:50%;box-shadow:0 0 8px #2d6f60;display:inline-block"></span>&nbsp;ExpertAudit <em style="font-style:normal;color:rgba(255,255,255,.4);font-size:.82rem;margin-left:4px">Administration</em></div>
+    <div class="brand">
+      <span class="pr-brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </span>
+      ExpertAudit <em style="font-style:normal;color:rgba(255,255,255,.55);font-size:.82rem;margin-left:2px;font-family:'Inter',system-ui,sans-serif;font-weight:400">Administration</em>
+    </div>
     <div style="display:flex;gap:8px;align-items:center">
-      <span class="session-badge admin-badge" onclick="showAdminProfile()" style="cursor:pointer" title="Profil administrateur">👤 Admin</span>
-      <button class="tb tb-new" onclick="logout()" style="padding:7px 13px">⏻ Déconnexion</button>
+      <button class="ap-pill ap-pill-admin" onclick="showAdminProfile()" title="Profil administrateur" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Admin
+      </button>
+      <button class="ap-pill ap-pill-logout" onclick="logout()" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Déconnexion
+      </button>
     </div>
   </div>
 
   <!-- ÉCRAN DE CHOIX ADMIN -->
-  <div id="adminChoixScreen" style="display:none;min-height:calc(100vh - 58px);background:#f5f2ea;align-items:center;justify-content:center;padding:30px 16px">
-    <div style="max-width:700px;width:100%">
-      <h1 style="font-family:'Instrument Serif',Georgia,serif;font-size:1.6rem;color:#153e35;text-align:center;margin-bottom:6px">Que souhaitez-vous faire ?</h1>
-      <p style="text-align:center;color:#65716b;font-size:.85rem;margin-bottom:28px">Choisir une action pour commencer</p>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px">
+  <div id="adminChoixScreen" style="display:none;min-height:calc(100vh - 58px);align-items:center;justify-content:center;padding:36px 16px">
+    <div class="ac-wrap">
+      <div class="ac-head">
+        <div class="ac-eye">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Tableau de bord auditeur
+        </div>
+        <h1 class="ac-h1">Que souhaitez-vous faire ?</h1>
+        <p class="ac-sub">Choisissez une action pour commencer</p>
+      </div>
+      <div class="ac-grid">
         <!-- Nouveau client -->
-        <div onclick="showNouveauClient()" style="background:#fff;border-radius:14px;padding:28px 24px;box-shadow:0 4px 24px rgba(26,35,50,.08);border:2px solid transparent;cursor:pointer;transition:all .2s;text-align:center" onmouseover="this.style.borderColor='#2d6f60'" onmouseout="this.style.borderColor='transparent'">
-          <div style="font-size:2.5rem;margin-bottom:12px">➕</div>
-          <h3 style="font-size:1rem;font-weight:700;color:#153e35;margin-bottom:6px">Nouveau client</h3>
-          <p style="font-size:.8rem;color:#65716b;line-height:1.5">Créer une fiche client et démarrer un audit</p>
+        <div onclick="showNouveauClient()" class="ac-card" role="button" tabindex="0">
+          <div class="ac-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+          </div>
+          <h3 class="ac-title">Nouveau client</h3>
+          <p class="ac-p">Créer une fiche client et démarrer un audit</p>
+          <span class="ac-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
         </div>
         <!-- Client existant -->
-        <div onclick="showClientExistant()" style="background:#fff;border-radius:14px;padding:28px 24px;box-shadow:0 4px 24px rgba(26,35,50,.08);border:2px solid transparent;cursor:pointer;transition:all .2s;text-align:center" onmouseover="this.style.borderColor='#2d6f60'" onmouseout="this.style.borderColor='transparent'">
-          <div style="font-size:2.5rem;margin-bottom:12px">📋</div>
-          <h3 style="font-size:1rem;font-weight:700;color:#153e35;margin-bottom:6px">Client existant</h3>
-          <p style="font-size:.8rem;color:#65716b;line-height:1.5">Choisir un client et démarrer ou reprendre un audit</p>
+        <div onclick="showClientExistant()" class="ac-card" role="button" tabindex="0">
+          <div class="ac-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <h3 class="ac-title">Client existant</h3>
+          <p class="ac-p">Choisir un client et démarrer ou reprendre un audit</p>
+          <span class="ac-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
         </div>
-        <!-- Audit libre (sans code client) -->
-        <div onclick="auditLibre()" style="background:#fff;border-radius:14px;padding:28px 24px;box-shadow:0 4px 24px rgba(26,35,50,.08);border:2px solid transparent;cursor:pointer;transition:all .2s;text-align:center;grid-column:1/-1" onmouseover="this.style.borderColor='#2d6f60'" onmouseout="this.style.borderColor='transparent'">
-          <div style="font-size:2.5rem;margin-bottom:12px">📝</div>
-          <h3 style="font-size:1rem;font-weight:700;color:#153e35;margin-bottom:6px">Audit libre</h3>
-          <p style="font-size:.8rem;color:#65716b;line-height:1.5">Démarrer un audit directement, saisie libre des informations — sans créer ni envoyer de code client</p>
+        <!-- Audit libre -->
+        <div onclick="auditLibre()" class="ac-card ac-card-full ac-card-gold" role="button" tabindex="0">
+          <div class="ac-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          </div>
+          <h3 class="ac-title">Audit libre</h3>
+          <p class="ac-p">Démarrer un audit directement, saisie libre des informations — sans créer ni envoyer de code client</p>
+          <span class="ac-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
         </div>
         <!-- Mon équipe -->
-        <div onclick="showTeam()" style="background:#fff;border-radius:14px;padding:28px 24px;box-shadow:0 4px 24px rgba(26,35,50,.08);border:2px solid transparent;cursor:pointer;transition:all .2s;text-align:center;grid-column:1/-1" onmouseover="this.style.borderColor='#2d6f60'" onmouseout="this.style.borderColor='transparent'">
-          <div style="font-size:2.5rem;margin-bottom:12px">👥</div>
-          <h3 style="font-size:1rem;font-weight:700;color:#153e35;margin-bottom:6px">Mon équipe</h3>
-          <p style="font-size:.8rem;color:#65716b;line-height:1.5">Créer l'équipe d'auditeurs et choisir qui réalise l'audit — synchronisé sur tous vos appareils</p>
+        <div onclick="showTeam()" class="ac-card ac-card-full ac-card-dark" role="button" tabindex="0">
+          <div class="ac-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <h3 class="ac-title">Mon équipe</h3>
+          <p class="ac-p">Créer l'équipe d'auditeurs et choisir qui réalise l'audit — synchronisé sur tous vos appareils</p>
+          <span class="ac-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
         </div>
       </div>
-      <div style="text-align:center">
-        <button onclick="showAdminPanel()" style="background:none;border:1px solid #dfe6e0;border-radius:8px;padding:10px 20px;font-family:'Inter',system-ui,sans-serif;font-size:.83rem;color:#65716b;cursor:pointer">⚙️ Panneau d'administration</button>
+      <div class="ac-foot">
+        <button onclick="showAdminPanel()" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Panneau d'administration
+        </button>
       </div>
     </div>
   </div>
 
-  <!-- FORMULAIRE NOUVEAU CLIENT -->
-  <div id="adminNouveauClientScreen" style="display:none;background:#f5f2ea;min-height:calc(100vh - 58px);padding:24px 16px">
-    <div style="max-width:700px;margin:0 auto">
-      <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
-        <button onclick="showAdminChoix()" style="background:#fff;border:1px solid #dfe6e0;border-radius:8px;padding:8px 14px;font-family:'Inter',system-ui,sans-serif;font-size:.82rem;color:#65716b;cursor:pointer">← Retour</button>
-        <h2 style="font-family:'Instrument Serif',Georgia,serif;font-size:1.3rem;color:#153e35">Nouveau client</h2>
-        <button onclick="prefillNouveauClient()" title="Pré-remplir le formulaire avec une fiche établissement enregistrée" style="margin-left:auto;background:#f0faf8;border:1px solid rgba(31,86,73,.25);border-radius:8px;padding:8px 14px;font-family:'Inter',system-ui,sans-serif;font-size:.8rem;color:#1f5649;font-weight:700;cursor:pointer">📋 Pré-remplir</button>
+  <!-- FORMULAIRE NOUVEAU CLIENT — v7 Nomos -->
+  <style>
+  #adminNouveauClientScreen{
+    --nc-bg:#faf8f3;--nc-cream:#f5f2ea;--nc-line:#e9e9e7;--nc-line-soft:#efece4;
+    --nc-ink:#0a0a0a;--nc-ink-2:#4a4a4a;--nc-ink-3:#8a8a8a;
+    --nc-teal:#0f766e;--nc-teal-dk:#115e59;--nc-teal-soft:#eefaf6;
+    --nc-gold:#d2ad46;--nc-gold-dk:#8b6f1d;--nc-gold-soft:#fdf6df;
+    --nc-purple:#6b3fa0;--nc-purple-dk:#4d2a76;
+    --nc-orange:#b7410e;--nc-orange-dk:#8b2f05;
+    background:var(--nc-bg)!important;position:relative;overflow-x:hidden;
+  }
+  #adminNouveauClientScreen::before{content:"";position:absolute;inset:0;background:
+    radial-gradient(900px 500px at 85% 0%,rgba(15,118,110,.07),transparent 55%);pointer-events:none;z-index:0}
+  #adminNouveauClientScreen .nc-wrap{position:relative;z-index:1;max-width:760px;margin:0 auto}
+  #adminNouveauClientScreen .nc-head{display:flex;align-items:center;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+  #adminNouveauClientScreen .nc-back{
+    display:inline-flex;align-items:center;gap:7px;
+    background:#fff;border:1px solid var(--nc-line);color:var(--nc-ink);
+    font-family:inherit;font-size:13px;font-weight:500;
+    padding:8px 14px 8px 11px;border-radius:999px;cursor:pointer;
+    transition:background .18s;
+  }
+  #adminNouveauClientScreen .nc-back:hover{background:var(--nc-cream)}
+  #adminNouveauClientScreen .nc-back svg{width:14px;height:14px}
+  #adminNouveauClientScreen .nc-h1{font-family:'Instrument Serif',Georgia,serif;font-size:1.5rem;color:var(--nc-ink);margin:0;letter-spacing:-.01em;line-height:1.1}
+  #adminNouveauClientScreen .nc-pre{
+    margin-left:auto;display:inline-flex;align-items:center;gap:7px;
+    background:var(--nc-teal-soft);border:1px solid rgba(15,118,110,.22);color:var(--nc-teal-dk);
+    border-radius:999px;padding:8px 14px 8px 11px;cursor:pointer;
+    font-family:inherit;font-size:.78rem;font-weight:600;
+    transition:background .18s;
+  }
+  #adminNouveauClientScreen .nc-pre:hover{background:#dcf5ee}
+  #adminNouveauClientScreen .nc-pre svg{width:13px;height:13px}
+  #adminNouveauClientScreen .nc-card{
+    background:#fff;border:1px solid var(--nc-line);border-radius:18px;
+    padding:22px;box-shadow:0 20px 50px -24px rgba(10,10,10,.08),0 2px 6px rgba(10,10,10,.03);
+  }
+  #adminNouveauClientScreen .nc-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  #adminNouveauClientScreen .nc-fld{display:flex;flex-direction:column;gap:5px}
+  #adminNouveauClientScreen .nc-fld label{
+    font-size:.68rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;
+    color:var(--nc-ink-3);
+  }
+  #adminNouveauClientScreen .nc-fld input,
+  #adminNouveauClientScreen .nc-fld select{
+    padding:10px 12px;border:1px solid var(--nc-line);border-radius:10px;
+    background:var(--nc-bg);color:var(--nc-ink);
+    font-family:inherit;font-size:.86rem;
+    transition:border-color .18s,background .18s,box-shadow .18s;
+  }
+  #adminNouveauClientScreen .nc-fld input:focus,
+  #adminNouveauClientScreen .nc-fld select:focus{outline:none;border-color:var(--nc-teal);background:#fff;box-shadow:0 0 0 3px rgba(15,118,110,.14)}
+  #adminNouveauClientScreen .nc-actions{margin-top:20px}
+  #adminNouveauClientScreen .nc-actions-t{
+    font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;
+    color:var(--nc-ink-3);margin-bottom:10px;
+  }
+  #adminNouveauClientScreen .nc-actions-row1{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px}
+  #adminNouveauClientScreen .nc-actions-row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  #adminNouveauClientScreen .nc-cta{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+    padding:14px 10px;border:none;border-radius:14px;cursor:pointer;
+    font-family:inherit;font-size:.82rem;font-weight:600;letter-spacing:-.005em;
+    color:#fff;transition:transform .12s,box-shadow .18s,filter .18s;
+    text-align:center;line-height:1.25;
+  }
+  #adminNouveauClientScreen .nc-cta:hover{transform:translateY(-2px);filter:brightness(1.05)}
+  #adminNouveauClientScreen .nc-cta:active{transform:translateY(0) scale(.99)}
+  #adminNouveauClientScreen .nc-cta small{font-size:.72rem;font-weight:500;opacity:.85;letter-spacing:.02em}
+  #adminNouveauClientScreen .nc-cta .nc-cta-ico{
+    width:30px;height:30px;border-radius:9px;
+    background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;
+    margin-bottom:2px;
+  }
+  #adminNouveauClientScreen .nc-cta .nc-cta-ico svg{width:15px;height:15px}
+  #adminNouveauClientScreen .nc-cta-teal{background:linear-gradient(135deg,var(--nc-teal),var(--nc-teal-dk));box-shadow:0 10px 24px -12px rgba(15,118,110,.5)}
+  #adminNouveauClientScreen .nc-cta-ink{background:linear-gradient(135deg,#0a0a0a,#262626);box-shadow:0 10px 24px -12px rgba(10,10,10,.4)}
+  #adminNouveauClientScreen .nc-cta-purple{background:linear-gradient(135deg,var(--nc-purple),var(--nc-purple-dk));box-shadow:0 10px 24px -12px rgba(107,63,160,.4)}
+  #adminNouveauClientScreen .nc-cta-orange{background:linear-gradient(135deg,var(--nc-orange),var(--nc-orange-dk));box-shadow:0 10px 24px -12px rgba(183,65,14,.4)}
+  #adminNouveauClientScreen .nc-cta-gold{background:linear-gradient(135deg,var(--nc-gold),var(--nc-gold-dk));color:#2b1f03;box-shadow:0 10px 24px -12px rgba(210,173,70,.5)}
+  #adminNouveauClientScreen .nc-cta-gold .nc-cta-ico{background:rgba(43,31,3,.14);color:#2b1f03}
+  @media(max-width:600px){
+    #adminNouveauClientScreen .nc-grid{grid-template-columns:1fr}
+    #adminNouveauClientScreen .nc-actions-row1{grid-template-columns:1fr}
+    #adminNouveauClientScreen .nc-actions-row2{grid-template-columns:1fr}
+  }
+  </style>
+  <div id="adminNouveauClientScreen" style="display:none;min-height:calc(100vh - 58px);padding:24px 16px">
+    <div class="nc-wrap">
+      <div class="nc-head">
+        <button onclick="showAdminChoix()" class="nc-back" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+          Retour
+        </button>
+        <h2 class="nc-h1">Nouveau client</h2>
+        <button onclick="prefillNouveauClient()" class="nc-pre" title="Pré-remplir avec une fiche établissement enregistrée" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M19 5h-2a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z"/></svg>
+          Pré-remplir
+        </button>
       </div>
-      <div class="admin-section">
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-          <div class="gen-field"><label>👤 Nom du responsable *</label><input type="text" id="ci_resp" placeholder="Ex : Jean Dupont"></div>
-          <div class="gen-field"><label>🏢 Nom de l'établissement *</label><input type="text" id="ci_etab" placeholder="Ex : Restaurant La Belle Vue"></div>
-          <div class="gen-field"><label>📍 Adresse</label><input type="text" id="ci_adresse" placeholder="Ex : 12 rue du Marché, 75001 Paris"></div>
-          <div class="gen-field"><label>📞 Téléphone</label><input type="text" id="ci_tel" placeholder="Ex : 01 23 45 67 89"></div>
-          <div class="gen-field"><label>✉️ Email</label><input type="email" id="ci_email" placeholder="Ex : contact@restaurant.fr"></div>
-          <div class="gen-field"><label>🔢 SIRET</label><input type="text" id="ci_siret" placeholder="Ex : 123 456 789 00012"></div>
-          <div class="gen-field"><label>🔢 SIREN</label><input type="text" id="ci_siren" placeholder="Ex : 123 456 789"></div>
-          <div class="gen-field"><label>👥 Effectif</label><input type="number" id="ci_effectif" placeholder="Ex : 8" min="1"></div>
-          <div class="gen-field"><label>🍽 Repas / jour</label><input type="number" id="ci_repas" placeholder="Ex : 80" min="1"></div>
-          <div class="gen-field"><label>⚖️ Représentant légal</label><input type="text" id="ci_legal" placeholder="Ex : Jean Dupont (Gérant)"></div>
-          <div class="gen-field"><label>🍽 Secteur d'activité</label>
+      <div class="nc-card">
+        <div class="nc-grid">
+          <div class="nc-fld"><label>Nom du responsable *</label><input type="text" id="ci_resp" placeholder="Ex : Jean Dupont"></div>
+          <div class="nc-fld"><label>Nom de l'établissement *</label><input type="text" id="ci_etab" placeholder="Ex : Restaurant La Belle Vue"></div>
+          <div class="nc-fld"><label>Adresse</label><input type="text" id="ci_adresse" placeholder="Ex : 12 rue du Marché, 75001 Paris"></div>
+          <div class="nc-fld"><label>Téléphone</label><input type="text" id="ci_tel" placeholder="Ex : 01 23 45 67 89"></div>
+          <div class="nc-fld"><label>Email</label><input type="email" id="ci_email" placeholder="Ex : contact@restaurant.fr"></div>
+          <div class="nc-fld"><label>SIRET</label><input type="text" id="ci_siret" placeholder="Ex : 123 456 789 00012"></div>
+          <div class="nc-fld"><label>SIREN</label><input type="text" id="ci_siren" placeholder="Ex : 123 456 789"></div>
+          <div class="nc-fld"><label>Effectif</label><input type="number" id="ci_effectif" placeholder="Ex : 8" min="1"></div>
+          <div class="nc-fld"><label>Repas / jour</label><input type="number" id="ci_repas" placeholder="Ex : 80" min="1"></div>
+          <div class="nc-fld"><label>Représentant légal</label><input type="text" id="ci_legal" placeholder="Ex : Jean Dupont (Gérant)"></div>
+          <div class="nc-fld"><label>Secteur d'activité</label>
             <select id="ci_secteur">
-              <option value="RESTAURATION">🍽 Restauration Traditionnelle</option>
-              <option value="RESTAURATION_RAPIDE">🍔 Restauration Rapide</option>
-              <option value="BOULANGERIE">🥖 Boulangerie / Pâtisserie</option>
-              <option value="BOUCHERIE">🥩 Boucherie / Charcuterie</option>
+              <option value="RESTAURATION">Restauration traditionnelle</option>
+              <option value="RESTAURATION_RAPIDE">Restauration rapide</option>
+              <option value="BOULANGERIE">Boulangerie / Pâtisserie</option>
+              <option value="BOUCHERIE">Boucherie / Charcuterie</option>
             </select>
           </div>
-          <div class="gen-field"><label>🕵️ Nom de l'auditeur *</label><input type="text" id="ci_auditeur" placeholder="Ex : Marie Martin"></div>
-          <div class="gen-field"><label>📅 Expiration du code</label><input type="date" id="newCodeExp"></div>
-          <div class="gen-field"><label>📋 Type de visite</label>
+          <div class="nc-fld"><label>Nom de l'auditeur *</label><input type="text" id="ci_auditeur" placeholder="Ex : Marie Martin"></div>
+          <div class="nc-fld"><label>Expiration du code</label><input type="date" id="newCodeExp"></div>
+          <div class="nc-fld"><label>Type de visite</label>
             <select id="ci_visite">
               <option value="">-- Sélectionner --</option>
               <option>1ère visite</option><option>Visite de suivi</option>
               <option>Visite inopinée</option><option>Contrôle DDPP</option>
             </select>
           </div>
-          <div class="gen-field"><label>💧 Eau potable réseau public</label>
+          <div class="nc-fld"><label>Eau potable réseau public</label>
             <select id="ci_eau"><option value="oui">Oui</option><option value="non">Non</option></select>
           </div>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:16px">
-          <button class="gen-btn" onclick="creerEtAuditer()" style="padding:11px;font-size:.82rem;background:#2d6f60">🧪 Audit par nous-mêmes<br><small style="font-weight:400;opacity:.8">300 €</small></button>
-          <button class="gen-btn" onclick="creerCodeSeulement()" style="padding:11px;font-size:.82rem;background:#1f5649">🔑 Code Audit client<br><small style="font-weight:400;opacity:.8">200 €</small></button>
-          <button class="gen-btn" onclick="creerCodeDocsSeulement()" style="padding:11px;font-size:.82rem;background:#6b3fa0">📄 Code Docs<br><small style="font-weight:400;opacity:.8">250 €</small></button>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
-          <button class="gen-btn" onclick="creerCodeFullSeulement('full_client')" style="padding:11px;font-size:.82rem;background:#b7410e">🎯 Code Full client<br><small style="font-weight:400;opacity:.8">350 €</small></button>
-          <button class="gen-btn" onclick="creerCodeFullSeulement('full_admin')" style="padding:11px;font-size:.82rem;background:#5c3d8f">⭐ Code Full premium<br><small style="font-weight:400;opacity:.8">450 €</small></button>
+
+        <div class="nc-actions">
+          <div class="nc-actions-t">Choisir le type de prestation</div>
+          <div class="nc-actions-row1">
+            <button class="nc-cta nc-cta-teal" onclick="creerEtAuditer()" type="button">
+              <span class="nc-cta-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6.5L4 20a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-6-10.5V3"/></svg></span>
+              <span>Audit par nous-mêmes</span>
+              <small>300 €</small>
+            </button>
+            <button class="nc-cta nc-cta-ink" onclick="creerCodeSeulement()" type="button">
+              <span class="nc-cta-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="m10.85 12.15 7.15-7.15"/><path d="m18 5 3 3"/><path d="m15 8 3 3"/></svg></span>
+              <span>Code audit client</span>
+              <small>200 €</small>
+            </button>
+            <button class="nc-cta nc-cta-purple" onclick="creerCodeDocsSeulement()" type="button">
+              <span class="nc-cta-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>
+              <span>Code docs</span>
+              <small>250 €</small>
+            </button>
+          </div>
+          <div class="nc-actions-row2">
+            <button class="nc-cta nc-cta-orange" onclick="creerCodeFullSeulement('full_client')" type="button">
+              <span class="nc-cta-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span>
+              <span>Code full client</span>
+              <small>350 €</small>
+            </button>
+            <button class="nc-cta nc-cta-gold" onclick="creerCodeFullSeulement('full_admin')" type="button">
+              <span class="nc-cta-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
+              <span>Code full premium</span>
+              <small>450 €</small>
+            </button>
+          </div>
         </div>
       </div>
     </div>
