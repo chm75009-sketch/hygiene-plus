@@ -1238,27 +1238,191 @@ body{background:#fff}
   </div>
 </div>
 
-<div id="pourquoiDocsScreen" style="display:none;min-height:100vh;background:#f5f2ea;font-family:'Inter',system-ui,sans-serif;padding:24px 16px">
-  <div style="max-width:640px;margin:0 auto">
-    <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
-      <button onclick="retourWelcome()" style="background:#fff;border:1px solid #dfe6e0;border-radius:8px;padding:8px 14px;font-family:'Inter',system-ui,sans-serif;font-size:.82rem;color:#65716b;cursor:pointer">← Retour</button>
-      <h2 style="font-family:'Instrument Serif',Georgia,serif;font-size:1.3rem;color:#153e35">Documents réglementaires</h2>
+<!-- ══ ÉCRAN DOCUMENTS RÉGLEMENTAIRES — v7 Nomos ══ -->
+<style>
+#pourquoiDocsScreen{
+  --pd-bg:#faf8f3;--pd-cream:#f5f2ea;--pd-line:#e9e9e7;--pd-line-soft:#efece4;
+  --pd-ink:#0a0a0a;--pd-ink-2:#4a4a4a;--pd-ink-3:#8a8a8a;
+  --pd-teal:#0f766e;--pd-teal-dk:#115e59;--pd-teal-soft:#eefaf6;
+  --pd-gold:#d2ad46;--pd-gold-dk:#8b6f1d;--pd-gold-soft:#fdf6df;
+  --pd-danger:#d84f43;--pd-danger-dk:#9f2f24;--pd-danger-soft:#fdecea;
+  min-height:100vh;background:var(--pd-bg);position:relative;overflow-x:hidden;
+  font-family:'Inter',system-ui,-apple-system,sans-serif;color:var(--pd-ink);
+  padding:22px 16px 40px;
+}
+#pourquoiDocsScreen::before{content:"";position:absolute;inset:0;background:
+  radial-gradient(900px 500px at 85% 0%,rgba(15,118,110,.08),transparent 55%),
+  radial-gradient(700px 400px at 10% 100%,rgba(210,173,70,.06),transparent 55%);pointer-events:none;z-index:0}
+#pourquoiDocsScreen .pd-wrap{position:relative;z-index:1;max-width:640px;margin:0 auto}
+#pourquoiDocsScreen .pd-head{display:flex;align-items:center;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+#pourquoiDocsScreen .pd-back{
+  display:inline-flex;align-items:center;gap:7px;
+  background:#fff;border:1px solid var(--pd-line);color:var(--pd-ink);
+  font-family:inherit;font-size:13px;font-weight:500;
+  padding:8px 14px 8px 11px;border-radius:999px;cursor:pointer;
+  transition:background .18s,color .18s;
+}
+#pourquoiDocsScreen .pd-back:hover{background:var(--pd-cream)}
+#pourquoiDocsScreen .pd-back svg{width:14px;height:14px}
+#pourquoiDocsScreen .pd-h1{font-family:'Instrument Serif',Georgia,serif;font-size:1.6rem;color:var(--pd-ink);margin:0;letter-spacing:-.01em;line-height:1.1}
+#pourquoiDocsScreen .pd-card{
+  background:#fff;border:1px solid var(--pd-line);border-radius:18px;
+  padding:22px;margin-bottom:14px;
+  box-shadow:0 20px 50px -24px rgba(10,10,10,.1),0 2px 6px rgba(10,10,10,.03);
+}
+#pourquoiDocsScreen .pd-sec-t{
+  display:flex;align-items:center;gap:9px;
+  font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--pd-teal-dk);margin-bottom:14px;
+}
+#pourquoiDocsScreen .pd-sec-t .pd-sec-ico{
+  width:26px;height:26px;border-radius:7px;flex-shrink:0;
+  background:var(--pd-teal-soft);color:var(--pd-teal);
+  display:flex;align-items:center;justify-content:center;
+}
+#pourquoiDocsScreen .pd-sec-t .pd-sec-ico svg{width:14px;height:14px}
+#pourquoiDocsScreen .pd-reason{display:flex;flex-direction:column;gap:13px;font-size:.84rem;color:var(--pd-ink-2);line-height:1.55}
+#pourquoiDocsScreen .pd-reason-item{display:flex;gap:11px}
+#pourquoiDocsScreen .pd-reason-bullet{
+  width:30px;height:30px;border-radius:9px;flex-shrink:0;
+  background:var(--pd-cream);color:var(--pd-teal-dk);
+  border:1px solid var(--pd-line);
+  display:flex;align-items:center;justify-content:center;
+}
+#pourquoiDocsScreen .pd-reason-bullet svg{width:15px;height:15px}
+#pourquoiDocsScreen .pd-reason-item strong{color:var(--pd-ink);font-weight:600}
+#pourquoiDocsScreen .pd-sanc-card{
+  background:var(--pd-danger-soft);border:1px solid rgba(216,79,67,.28);
+  border-radius:16px;padding:16px 18px;margin-bottom:14px;
+}
+#pourquoiDocsScreen .pd-sanc-t{
+  display:flex;align-items:center;gap:8px;
+  font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--pd-danger-dk);margin-bottom:10px;
+}
+#pourquoiDocsScreen .pd-sanc-t svg{width:14px;height:14px;flex-shrink:0}
+#pourquoiDocsScreen .pd-sanc-list{font-size:.82rem;color:#6a2820;line-height:1.75}
+#pourquoiDocsScreen .pd-sanc-list strong{color:var(--pd-danger-dk);font-weight:600}
+#pourquoiDocsScreen .pd-tarif-card{
+  background:#fff;border:1px solid var(--pd-line);border-radius:18px;
+  padding:24px 22px 22px;box-shadow:0 20px 50px -24px rgba(10,10,10,.1),0 2px 6px rgba(10,10,10,.03);
+  text-align:center;
+}
+#pourquoiDocsScreen .pd-tarif-eyebrow{
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:11px;font-weight:600;color:var(--pd-teal);
+  background:var(--pd-teal-soft);padding:5px 12px;border-radius:999px;
+  text-transform:uppercase;letter-spacing:.06em;margin-bottom:16px;
+}
+#pourquoiDocsScreen .pd-tarif-eyebrow svg{width:12px;height:12px}
+#pourquoiDocsScreen .pd-tarif-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+#pourquoiDocsScreen .pd-price{border-radius:14px;padding:18px 14px;text-align:center;transition:transform .18s,box-shadow .18s}
+#pourquoiDocsScreen .pd-price:hover{transform:translateY(-2px);box-shadow:0 10px 24px -16px rgba(10,10,10,.2)}
+#pourquoiDocsScreen .pd-price-main{background:linear-gradient(180deg,#fff,var(--pd-teal-soft));border:1px solid rgba(15,118,110,.3)}
+#pourquoiDocsScreen .pd-price-alt{background:linear-gradient(180deg,#fff,var(--pd-gold-soft));border:1px solid rgba(210,173,70,.35)}
+#pourquoiDocsScreen .pd-price-n{font-size:1.9rem;font-weight:700;letter-spacing:-.025em;line-height:1}
+#pourquoiDocsScreen .pd-price-main .pd-price-n{color:var(--pd-teal-dk)}
+#pourquoiDocsScreen .pd-price-alt .pd-price-n{color:var(--pd-gold-dk)}
+#pourquoiDocsScreen .pd-price-l{font-size:.78rem;color:var(--pd-ink);margin-top:6px;font-weight:600}
+#pourquoiDocsScreen .pd-price-s{font-size:.72rem;color:var(--pd-ink-3);margin-top:3px}
+#pourquoiDocsScreen .pd-format{font-size:.8rem;color:var(--pd-ink-3);margin-bottom:14px;text-align:center}
+#pourquoiDocsScreen .pd-incl{
+  display:flex;flex-direction:column;gap:9px;font-size:.84rem;color:var(--pd-ink-2);
+  text-align:left;background:var(--pd-cream);border-radius:12px;padding:14px 16px;
+  margin-bottom:14px;border:1px solid var(--pd-line-soft);
+}
+#pourquoiDocsScreen .pd-incl-row{display:flex;align-items:flex-start;gap:9px}
+#pourquoiDocsScreen .pd-incl-check{
+  width:18px;height:18px;border-radius:50%;flex-shrink:0;
+  background:var(--pd-teal);color:#fff;
+  display:flex;align-items:center;justify-content:center;margin-top:1px;
+}
+#pourquoiDocsScreen .pd-incl-check svg{width:11px;height:11px}
+#pourquoiDocsScreen .pd-sanc2{
+  background:var(--pd-gold-soft);border:1px solid rgba(210,173,70,.4);
+  border-radius:14px;padding:14px 16px;margin-bottom:14px;text-align:left;
+}
+#pourquoiDocsScreen .pd-sanc2-t{
+  display:flex;align-items:center;gap:7px;
+  font-weight:600;color:#6a5118;font-size:.8rem;margin-bottom:9px;
+  text-transform:uppercase;letter-spacing:.05em;
+}
+#pourquoiDocsScreen .pd-sanc2-t svg{width:13px;height:13px;flex-shrink:0;color:var(--pd-gold-dk)}
+#pourquoiDocsScreen .pd-sanc2-l{font-size:.78rem;color:#6a5118;line-height:1.75}
+#pourquoiDocsScreen .pd-sanc2-l strong{color:#3b2c05;font-weight:600}
+#pourquoiDocsScreen .pd-warn{
+  background:var(--pd-cream);border:1px solid var(--pd-line);
+  border-left:3px solid var(--pd-gold);border-radius:12px;
+  padding:14px 16px;margin-bottom:16px;text-align:left;
+}
+#pourquoiDocsScreen .pd-warn-t{display:flex;align-items:center;gap:7px;color:var(--pd-ink);font-weight:600;font-size:.82rem;margin-bottom:6px}
+#pourquoiDocsScreen .pd-warn-t svg{width:14px;height:14px;color:var(--pd-gold-dk);flex-shrink:0}
+#pourquoiDocsScreen .pd-warn-p{font-size:.78rem;color:var(--pd-ink-2);line-height:1.6}
+#pourquoiDocsScreen .pd-warn-p strong{color:var(--pd-ink);font-weight:600}
+#pourquoiDocsScreen .pd-cta{
+  width:100%;display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  padding:14px 18px;border:none;border-radius:999px;cursor:pointer;
+  font-family:inherit;font-size:.94rem;font-weight:600;letter-spacing:-.005em;
+  background:linear-gradient(135deg,var(--pd-teal),var(--pd-teal-dk));color:#fff;
+  box-shadow:0 10px 24px -10px rgba(15,118,110,.55);
+  transition:transform .12s,box-shadow .18s;
+}
+#pourquoiDocsScreen .pd-cta:hover{transform:translateY(-1px);box-shadow:0 14px 30px -10px rgba(15,118,110,.65)}
+#pourquoiDocsScreen .pd-cta:active{transform:translateY(0) scale(.99)}
+#pourquoiDocsScreen .pd-cta svg{width:17px;height:17px;flex-shrink:0}
+#pourquoiDocsScreen .pd-cta-note{font-size:.74rem;color:var(--pd-ink-3);margin-top:10px;line-height:1.5;text-align:center}
+@media(max-width:480px){
+  #pourquoiDocsScreen .pd-tarif-grid{grid-template-columns:1fr}
+  #pourquoiDocsScreen .pd-h1{font-size:1.4rem}
+}
+</style>
+<div id="pourquoiDocsScreen" style="display:none">
+  <div class="pd-wrap">
+    <div class="pd-head">
+      <button onclick="retourWelcome()" class="pd-back" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+        Retour
+      </button>
+      <h2 class="pd-h1">Documents réglementaires</h2>
     </div>
 
     <!-- Pourquoi -->
-    <div style="background:#fff;border-radius:12px;padding:22px;margin-bottom:14px;box-shadow:0 4px 24px rgba(26,35,50,.06);border:1px solid #dfe6e0">
-      <h3 style="font-size:.85rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#00796b;margin-bottom:14px">📋 Pourquoi ces documents sont obligatoires ?</h3>
-      <div style="display:flex;flex-direction:column;gap:12px;font-size:.84rem;color:#3a4a5c;line-height:1.6">
-        <div style="display:flex;gap:10px"><span style="font-size:1.2rem;flex-shrink:0">📄</span><div><strong>Plan de Maîtrise Sanitaire (PMS)</strong><br>Obligatoire pour tout établissement manipulant des denrées alimentaires. Règlement CE n°852/2004 — sans PMS formalisé : mise en demeure immédiate et risque de fermeture administrative.</div></div>
-        <div style="display:flex;gap:10px"><span style="font-size:1.2rem;flex-shrink:0">🧹</span><div><strong>Plan de Nettoyage & Désinfection (PND)</strong><br>Document obligatoire inclus dans le PMS. Art. L218-1 Code de la consommation — son absence entraîne une non-conformité immédiate, fermeture administrative possible + amende jusqu'à 15 000 €.</div></div>
-        <div style="display:flex;gap:10px"><span style="font-size:1.2rem;flex-shrink:0">⚠️</span><div><strong>Document Unique d'évaluation des risques professionnels</strong><br>Obligatoire dès le 1er salarié. Art. L.4121-3 Code du Travail — amende de 3 750 €. Récidive : 1 an d'emprisonnement + 9 000 €.</div></div>
+    <div class="pd-card">
+      <div class="pd-sec-t">
+        <span class="pd-sec-ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M8 2v4"/><path d="M16 2v4"/><path d="M3 10h18"/></svg>
+        </span>
+        Pourquoi ces documents sont obligatoires
+      </div>
+      <div class="pd-reason">
+        <div class="pd-reason-item">
+          <span class="pd-reason-bullet">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/></svg>
+          </span>
+          <div><strong>Plan de Maîtrise Sanitaire (PMS)</strong><br>Obligatoire pour tout établissement manipulant des denrées alimentaires. Règlement CE n°852/2004 — sans PMS formalisé : mise en demeure immédiate et risque de fermeture administrative.</div>
+        </div>
+        <div class="pd-reason-item">
+          <span class="pd-reason-bullet">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M7 21V6a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3v15"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+          </span>
+          <div><strong>Plan de Nettoyage &amp; Désinfection (PND)</strong><br>Document obligatoire inclus dans le PMS. Art. L218-1 Code de la consommation — son absence entraîne une non-conformité immédiate, fermeture administrative possible + amende jusqu'à 15 000 €.</div>
+        </div>
+        <div class="pd-reason-item">
+          <span class="pd-reason-bullet">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </span>
+          <div><strong>Document Unique d'évaluation des risques professionnels</strong><br>Obligatoire dès le 1er salarié. Art. L.4121-3 Code du Travail — amende de 3 750 €. Récidive : 1 an d'emprisonnement + 9 000 €.</div>
+        </div>
       </div>
     </div>
 
-    <!-- Sanctions -->
-    <div style="background:#fdecea;border:1px solid rgba(224,82,82,.3);border-radius:12px;padding:18px;margin-bottom:14px">
-      <h3 style="font-size:.83rem;font-weight:700;color:#c0392b;margin-bottom:10px">⚖️ Sanctions en cas de non-conformité</h3>
-      <div style="font-size:.82rem;color:#7b241c;line-height:1.7">
+    <!-- Sanctions générales -->
+    <div class="pd-sanc-card">
+      <div class="pd-sanc-t">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg>
+        Sanctions en cas de non-conformité
+      </div>
+      <div class="pd-sanc-list">
         <div>• <strong>Avertissement / Mise en demeure</strong> : non-conformité mineure</div>
         <div>• <strong>Amende administrative</strong> : jusqu'à 1 500 € (pers. physique) ou 7 500 € (pers. morale)</div>
         <div>• <strong>Fermeture administrative</strong> : risque sanitaire grave ou récidive</div>
@@ -1267,45 +1431,57 @@ body{background:#fff}
     </div>
 
     <!-- Prix et commande -->
-    <div style="background:#fff;border-radius:12px;padding:22px;box-shadow:0 4px 24px rgba(26,35,50,.06);border:1px solid #dfe6e0;text-align:center">
-      <h3 style="font-size:.85rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#65716b;margin-bottom:16px">💼 Documents Réglementaires — Tarifs</h3>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
-        <div style="background:#f0f4ff;border:2px solid #1f5649;border-radius:10px;padding:14px;text-align:center">
-          <div style="font-size:1.8rem;font-weight:700;color:#1f5649" id="prixAffiche">250 €</div>
-          <div style="font-size:.75rem;color:#65716b;margin-top:4px;font-weight:600">Pack Documents</div>
-          <div style="font-size:.72rem;color:#8a9e95;margin-top:2px">PMS + Nettoyage + Document Unique</div>
+    <div class="pd-tarif-card">
+      <div class="pd-tarif-eyebrow">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+        Documents réglementaires — Tarifs
+      </div>
+      <div class="pd-tarif-grid">
+        <div class="pd-price pd-price-main">
+          <div class="pd-price-n" id="prixAffiche">250 €</div>
+          <div class="pd-price-l">Pack Documents</div>
+          <div class="pd-price-s">PMS + Nettoyage + Document Unique</div>
         </div>
-        <div style="background:#f9f0ff;border:2px solid #6b3fa0;border-radius:10px;padding:14px;text-align:center">
-          <div style="font-size:1.8rem;font-weight:700;color:#6b3fa0" id="prixUnite">100 €</div>
-          <div style="font-size:.75rem;color:#65716b;margin-top:4px;font-weight:600">Par document</div>
-          <div style="font-size:.72rem;color:#8a9e95;margin-top:2px">À l'unité</div>
+        <div class="pd-price pd-price-alt">
+          <div class="pd-price-n" id="prixUnite">100 €</div>
+          <div class="pd-price-l">Par document</div>
+          <div class="pd-price-s">À l'unité</div>
         </div>
       </div>
-      <div style="font-size:.8rem;color:#65716b;margin-bottom:16px;text-align:center">Format Word (.docx) · Personnalisés à votre établissement</div>
-      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px;font-size:.82rem;color:#3a4a5c;text-align:left;background:#fbfaf7;border-radius:8px;padding:12px 16px">
-        <div>✅ Plan de Maîtrise Sanitaire (PMS) — complet, 18 sections</div>
-        <div>✅ Plan de Nettoyage & Désinfection — adapté à votre secteur</div>
-        <div>✅ Document Unique d'évaluation des risques professionnels — conforme Code du Travail</div>
+      <div class="pd-format">Format Word (.docx) · Personnalisés à votre établissement</div>
+      <div class="pd-incl">
+        <div class="pd-incl-row"><span class="pd-incl-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span>Plan de Maîtrise Sanitaire (PMS) — complet, 18 sections</span></div>
+        <div class="pd-incl-row"><span class="pd-incl-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span>Plan de Nettoyage &amp; Désinfection — adapté à votre secteur</span></div>
+        <div class="pd-incl-row"><span class="pd-incl-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span>Document Unique d'évaluation des risques professionnels — conforme Code du Travail</span></div>
       </div>
       <!-- Sanctions par document -->
-      <div style="background:#fff3cd;border:1px solid #ffc107;border-radius:10px;padding:14px;margin-bottom:14px;text-align:left">
-        <div style="font-weight:700;color:#856404;font-size:.8rem;margin-bottom:8px">⚖️ Sanctions en cas d'absence de documents</div>
-        <div style="font-size:.76rem;color:#856404;line-height:1.7">
-          <div><strong>📄 PMS :</strong> Mise en demeure immédiate — fermeture administrative possible — amende jusqu'à 7 500 €</div>
-          <div><strong>🧹 Plan de Nettoyage :</strong> Non-conformité immédiate DDPP — fermeture possible — amende jusqu'à 15 000 €</div>
-          <div><strong>⚠️ Document Unique :</strong> Obligatoire dès le 1er salarié — amende 3 750 € — récidive : 1 an d'emprisonnement + 9 000 €</div>
+      <div class="pd-sanc2">
+        <div class="pd-sanc2-t">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg>
+          Sanctions en cas d'absence de documents
+        </div>
+        <div class="pd-sanc2-l">
+          <div><strong>PMS :</strong> Mise en demeure immédiate — fermeture administrative possible — amende jusqu'à 7 500 €</div>
+          <div><strong>Plan de Nettoyage :</strong> Non-conformité immédiate DDPP — fermeture possible — amende jusqu'à 15 000 €</div>
+          <div><strong>Document Unique :</strong> Obligatoire dès le 1er salarié — amende 3 750 € — récidive : 1 an d'emprisonnement + 9 000 €</div>
         </div>
       </div>
       <!-- Mention base de travail -->
-      <div style="background:#fff8e1;border:1px solid rgba(183,144,41,.35);border-radius:10px;padding:14px 16px;margin-bottom:14px;text-align:left">
-        <div style="font-size:.78rem;color:#5a4000;line-height:1.7">
-          <strong style="color:#7a5c00">⚠️ Important — À lire avant utilisation</strong><br>
+      <div class="pd-warn">
+        <div class="pd-warn-t">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Important — à lire avant utilisation
+        </div>
+        <p class="pd-warn-p">
           Les documents fournis (PMS, Plan de Nettoyage &amp; Désinfection, Document Unique, etc.) constituent une <strong>base de travail</strong> adaptée à votre secteur d'activité. Ils <strong>n'ont pas valeur contractuelle</strong>.<br>
           Ils doivent impérativement être <strong>complétés, personnalisés et mis à jour</strong> par vos soins selon l'évolution de votre activité. Les tableaux de relevés (températures, nettoyage, traçabilité, etc.) doivent être <strong>remplis régulièrement</strong> et conservés pour tout contrôle officiel.
-        </div>
+        </p>
       </div>
-      <button onclick="demanderDocs()" style="width:100%;padding:14px;background:linear-gradient(135deg,#153e35,#1f5649);color:#fff;border:none;border-radius:10px;font-family:'Inter',system-ui,sans-serif;font-size:.95rem;font-weight:600;cursor:pointer">📩 Envoyer ma demande</button>
-      <p style="font-size:.74rem;color:#8a9e95;margin-top:10px">Votre demande sera transmise à votre auditeur qui vous enverra un code d'accès après validation.</p>
+      <button onclick="demanderDocs()" class="pd-cta" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2 11 12.5"/><path d="M21.5 2 15 22l-4-9.5L1.5 8.5z"/></svg>
+        Envoyer ma demande
+      </button>
+      <p class="pd-cta-note">Votre demande sera transmise à votre auditeur qui vous enverra un code d'accès après validation.</p>
     </div>
   </div>
 </div>
