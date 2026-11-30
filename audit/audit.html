@@ -1461,50 +1461,245 @@ body{background:#fff}
   </div>
 
   <!-- ÉCRAN MON ÉQUIPE (auditeurs) -->
-  <div id="adminTeamScreen" style="display:none;background:#f5f2ea;min-height:calc(100vh - 58px);padding:24px 16px">
-    <div style="max-width:700px;margin:0 auto">
-      <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
-        <button onclick="showAdminChoix()" style="background:#fff;border:1px solid #dfe6e0;border-radius:8px;padding:8px 14px;font-family:'Inter',system-ui,sans-serif;font-size:.82rem;color:#65716b;cursor:pointer">← Retour</button>
-        <h2 style="font-family:'Instrument Serif',Georgia,serif;font-size:1.3rem;color:#153e35">Mon équipe</h2>
+  <!-- ÉCRAN MON ÉQUIPE — v7 Nomos -->
+  <style>
+  #adminTeamScreen{
+    --tm-bg:#faf8f3;--tm-cream:#f5f2ea;--tm-line:#e9e9e7;--tm-line-soft:#efece4;
+    --tm-ink:#0a0a0a;--tm-ink-2:#4a4a4a;--tm-ink-3:#8a8a8a;
+    --tm-teal:#0f766e;--tm-teal-dk:#115e59;--tm-teal-soft:#eefaf6;
+    --tm-gold:#d2ad46;--tm-gold-dk:#8b6f1d;
+    --tm-danger:#d84f43;--tm-danger-dk:#9f2f24;--tm-danger-soft:#fdecea;
+    background:var(--tm-bg)!important;position:relative;overflow-x:hidden;
+  }
+  #adminTeamScreen::before{content:"";position:absolute;inset:0;background:
+    radial-gradient(900px 500px at 85% 0%,rgba(15,118,110,.07),transparent 55%);pointer-events:none;z-index:0}
+  #adminTeamScreen .tm-wrap{position:relative;z-index:1;max-width:760px;margin:0 auto}
+  #adminTeamScreen .tm-head{display:flex;align-items:center;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+  #adminTeamScreen .tm-back{
+    display:inline-flex;align-items:center;gap:7px;
+    background:#fff;border:1px solid var(--tm-line);color:var(--tm-ink);
+    font-family:inherit;font-size:13px;font-weight:500;
+    padding:8px 14px 8px 11px;border-radius:999px;cursor:pointer;
+    transition:background .18s;
+  }
+  #adminTeamScreen .tm-back:hover{background:var(--tm-cream)}
+  #adminTeamScreen .tm-back svg{width:14px;height:14px}
+  #adminTeamScreen .tm-h1{font-family:'Instrument Serif',Georgia,serif;font-size:1.5rem;color:var(--tm-ink);margin:0;letter-spacing:-.01em;line-height:1.1}
+  #adminTeamScreen .tm-card{
+    background:#fff;border:1px solid var(--tm-line);border-radius:18px;
+    padding:22px;box-shadow:0 20px 50px -24px rgba(10,10,10,.08),0 2px 6px rgba(10,10,10,.03);
+  }
+  #adminTeamScreen .tm-form-t{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--tm-ink);font-size:.95rem;margin-bottom:14px;letter-spacing:-.005em}
+  #adminTeamScreen .tm-form-t svg{width:16px;height:16px;color:var(--tm-teal);flex-shrink:0}
+  #adminTeamScreen .tm-form-row{display:flex;gap:14px;align-items:flex-start}
+  #adminTeamScreen .tm-photo-wrap{flex-shrink:0;text-align:center}
+  #adminTeamScreen .tm-photo-label{cursor:pointer;display:block}
+  #adminTeamScreen #teamPhotoPreview{
+    width:64px;height:64px;border-radius:50%;
+    background:var(--tm-teal-soft);border:2px dashed rgba(15,118,110,.3);
+    display:flex;align-items:center;justify-content:center;overflow:hidden;
+    color:var(--tm-teal);transition:background .18s,border-color .18s;
+  }
+  #adminTeamScreen #teamPhotoPreview:hover{background:#dcf5ee;border-color:var(--tm-teal)}
+  #adminTeamScreen #teamPhotoPreview svg{width:22px;height:22px}
+  #adminTeamScreen .tm-photo-label > div:last-child{font-size:.62rem;color:var(--tm-teal);font-weight:600;margin-top:5px;letter-spacing:.03em}
+  #adminTeamScreen .tm-form-fields{flex:1;display:flex;flex-direction:column;gap:9px}
+  #adminTeamScreen .tm-fld{display:flex;flex-direction:column;gap:5px}
+  #adminTeamScreen .tm-fld label{font-size:.68rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--tm-ink-3)}
+  #adminTeamScreen .tm-fld input{
+    padding:10px 12px;border:1px solid var(--tm-line);border-radius:10px;
+    background:var(--tm-bg);color:var(--tm-ink);
+    font-family:inherit;font-size:.86rem;
+    transition:border-color .18s,background .18s,box-shadow .18s;
+  }
+  #adminTeamScreen .tm-fld input:focus{outline:none;border-color:var(--tm-teal);background:#fff;box-shadow:0 0 0 3px rgba(15,118,110,.14)}
+  #adminTeamScreen .tm-save{
+    width:100%;margin-top:14px;padding:13px;
+    background:linear-gradient(135deg,var(--tm-teal),var(--tm-teal-dk));
+    color:#fff;border:none;border-radius:999px;cursor:pointer;
+    font-family:inherit;font-size:.9rem;font-weight:600;letter-spacing:-.005em;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    box-shadow:0 10px 24px -12px rgba(15,118,110,.55);
+    transition:transform .12s,box-shadow .18s;
+  }
+  #adminTeamScreen .tm-save:hover{transform:translateY(-1px);box-shadow:0 14px 30px -12px rgba(15,118,110,.65)}
+  #adminTeamScreen .tm-save svg{width:14px;height:14px}
+  #adminTeamScreen .tm-cancel{
+    display:none;width:100%;margin-top:8px;padding:10px;
+    background:#fff;border:1px solid var(--tm-line);
+    border-radius:999px;color:var(--tm-ink-2);
+    font-family:inherit;font-size:.82rem;font-weight:500;cursor:pointer;
+    transition:background .18s;
+  }
+  #adminTeamScreen .tm-cancel:hover{background:var(--tm-cream)}
+  #adminTeamScreen .tm-list-head{display:flex;align-items:center;justify-content:space-between;margin:20px 2px 10px}
+  #adminTeamScreen .tm-list-t{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--tm-ink-3)}
+  #adminTeamScreen .tm-count{font-size:.72rem;font-weight:600;color:var(--tm-teal-dk);background:var(--tm-teal-soft);padding:3px 11px;border-radius:999px}
+  #adminTeamScreen .tm-sync{
+    width:100%;margin-bottom:12px;
+    background:var(--tm-teal-soft);border:1px solid rgba(15,118,110,.22);
+    color:var(--tm-teal-dk);border-radius:999px;padding:11px;
+    font-family:inherit;font-size:.84rem;font-weight:600;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    transition:background .18s;
+  }
+  #adminTeamScreen .tm-sync:hover{background:#dcf5ee}
+  #adminTeamScreen .tm-sync svg{width:14px;height:14px}
+  #adminTeamScreen .tm-maint{margin-top:24px;padding-top:18px;border-top:1px solid var(--tm-line-soft)}
+  #adminTeamScreen .tm-maint-t{
+    display:flex;align-items:center;gap:7px;
+    font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;
+    color:var(--tm-ink-3);margin-bottom:9px;
+  }
+  #adminTeamScreen .tm-maint-t svg{width:12px;height:12px;flex-shrink:0;color:var(--tm-danger)}
+  #adminTeamScreen .tm-delete{
+    width:100%;background:var(--tm-danger-soft);border:1px solid rgba(216,79,67,.3);
+    color:var(--tm-danger-dk);border-radius:999px;padding:12px;
+    font-family:inherit;font-size:.84rem;font-weight:600;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    transition:background .18s;
+  }
+  #adminTeamScreen .tm-delete:hover{background:#fdd9d5}
+  #adminTeamScreen .tm-delete svg{width:14px;height:14px}
+  #adminTeamScreen .tm-maint-p{font-size:.72rem;color:var(--tm-ink-3);margin-top:7px;line-height:1.5}
+  </style>
+  <div id="adminTeamScreen" style="display:none;min-height:calc(100vh - 58px);padding:24px 16px">
+    <div class="tm-wrap">
+      <div class="tm-head">
+        <button onclick="showAdminChoix()" class="tm-back" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+          Retour
+        </button>
+        <h2 class="tm-h1">Mon équipe</h2>
       </div>
-      <div class="admin-section">
-        <div id="teamFormTitre" style="font-weight:700;color:#153e35;font-size:.95rem;margin-bottom:14px">➕ Ajouter un auditeur</div>
-        <div style="display:flex;gap:14px;align-items:flex-start">
-          <div style="flex-shrink:0;text-align:center">
-            <label for="teamPhotoInput" style="cursor:pointer;display:block">
-              <div id="teamPhotoPreview" style="width:64px;height:64px;border-radius:50%;background:#f0faf8;border:2px dashed rgba(45,111,96,.4);display:flex;align-items:center;justify-content:center;overflow:hidden"><span style="font-size:1.4rem">📷</span></div>
-              <div style="font-size:.62rem;color:#2d6f60;font-weight:700;margin-top:4px">Photo (option)</div>
+      <div class="tm-card">
+        <div class="tm-form-t">
+          <svg id="teamFormIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+          <span id="teamFormTitre">Ajouter un auditeur</span>
+        </div>
+        <div class="tm-form-row">
+          <div class="tm-photo-wrap">
+            <label for="teamPhotoInput" class="tm-photo-label">
+              <div id="teamPhotoPreview">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              </div>
+              <div>Photo (option)</div>
             </label>
             <input type="file" id="teamPhotoInput" accept="image/*" style="display:none" onchange="previewTeamPhoto(this)">
           </div>
-          <div style="flex:1">
-            <div class="gen-field" style="margin-bottom:10px"><label>Prénom</label><input type="text" id="teamPrenom" placeholder="Ex : Marie"></div>
-            <div class="gen-field"><label>Nom</label><input type="text" id="teamNom" placeholder="Ex : Martin"></div>
+          <div class="tm-form-fields">
+            <div class="tm-fld"><label>Prénom</label><input type="text" id="teamPrenom" placeholder="Ex : Marie"></div>
+            <div class="tm-fld"><label>Nom</label><input type="text" id="teamNom" placeholder="Ex : Martin"></div>
           </div>
         </div>
-        <button id="teamSubmitBtn" class="gen-btn" onclick="teamAdd()" style="width:100%;margin-top:14px;padding:12px;background:#2d6f60">Enregistrer</button>
-        <button id="teamCancelBtn" onclick="teamCancelEdit()" style="display:none;width:100%;margin-top:8px;padding:10px;background:#f5f2ea;border:1px solid #dfe6e0;border-radius:8px;color:#65716b;font-family:'Inter',system-ui,sans-serif;font-size:.85rem;cursor:pointer">Annuler la modification</button>
+        <button id="teamSubmitBtn" onclick="teamAdd()" class="tm-save" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          Enregistrer
+        </button>
+        <button id="teamCancelBtn" onclick="teamCancelEdit()" class="tm-cancel" type="button">Annuler la modification</button>
       </div>
 
-      <div style="display:flex;align-items:center;justify-content:space-between;margin:18px 2px 10px">
-        <div style="font-size:.7rem;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#8a9e95">Équipe d'auditeurs</div>
-        <div style="font-size:.72rem;font-weight:800;color:#2d6f60;background:#f0faf8;padding:2px 9px;border-radius:20px"><span id="teamCount">0</span> personne(s)</div>
+      <div class="tm-list-head">
+        <div class="tm-list-t">Équipe d'auditeurs</div>
+        <div class="tm-count"><span id="teamCount">0</span> personne(s)</div>
       </div>
-      <button onclick="syncTeamManual()" style="width:100%;margin-bottom:12px;background:#f0faf8;border:1px solid rgba(45,111,96,.3);color:#1f5649;border-radius:10px;padding:11px;font-size:.85rem;font-weight:700;cursor:pointer;font-family:'Inter',system-ui,sans-serif">🔄 Synchroniser sur tous mes appareils</button>
+      <button onclick="syncTeamManual()" class="tm-sync" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        Synchroniser sur tous mes appareils
+      </button>
       <div id="teamListe"></div>
 
-      <!-- Maintenance / données de test -->
-      <div style="margin-top:24px;padding-top:16px;border-top:1px solid #e6e0d4">
-        <div style="font-size:.7rem;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#8a9e95;margin-bottom:8px">🧹 Maintenance</div>
-        <button onclick="viderHistoriqueAudits()" style="width:100%;background:#fdecec;border:1px solid #f5b7b1;color:#c0392b;border-radius:10px;padding:12px;font-size:.85rem;font-weight:700;cursor:pointer;font-family:'Inter',system-ui,sans-serif">🗑 Vider toutes les photos &amp; l'historique d'audits</button>
-        <div style="font-size:.72rem;color:#8a9e95;margin-top:6px;line-height:1.4">Supprime tous les audits enregistrés (rapports + photos), sur le cloud et sur cet appareil. Votre équipe d'auditeurs est conservée.</div>
+      <!-- Maintenance -->
+      <div class="tm-maint">
+        <div class="tm-maint-t">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Maintenance
+        </div>
+        <button onclick="viderHistoriqueAudits()" class="tm-delete" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+          Vider toutes les photos &amp; l'historique d'audits
+        </button>
+        <div class="tm-maint-p">Supprime tous les audits enregistrés (rapports + photos), sur le cloud et sur cet appareil. Votre équipe d'auditeurs est conservée.</div>
       </div>
     </div>
   </div>
 
+  <!-- ══ BACK-OFFICE ADMIN — v7 Nomos ══ -->
+  <style>
+  .admin-wrap{--bo-bg:#faf8f3;--bo-cream:#f5f2ea;--bo-line:#e9e9e7;--bo-line-soft:#efece4;
+    --bo-ink:#0a0a0a;--bo-ink-2:#4a4a4a;--bo-ink-3:#8a8a8a;
+    --bo-teal:#0f766e;--bo-teal-dk:#115e59;--bo-teal-soft:#eefaf6;
+    --bo-gold:#d2ad46;--bo-gold-dk:#8b6f1d;
+    --bo-danger:#d84f43;--bo-danger-dk:#9f2f24;--bo-danger-soft:#fdecea;
+  }
+  .admin-wrap .admin-section{background:#fff;border:1px solid var(--bo-line);border-radius:18px;box-shadow:0 20px 50px -28px rgba(10,10,10,.08),0 2px 6px rgba(10,10,10,.03)}
+  .admin-wrap .admin-section h2{
+    display:flex;align-items:center;gap:10px;
+    font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:1.25rem;
+    color:var(--bo-ink);margin:0 0 16px;letter-spacing:-.01em;line-height:1.15;
+  }
+  .admin-wrap .bo-h2-ico{
+    width:30px;height:30px;border-radius:9px;flex-shrink:0;
+    background:linear-gradient(135deg,var(--bo-teal),var(--bo-teal-dk));
+    color:#fff;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 6px 14px -8px rgba(15,118,110,.5);
+  }
+  .admin-wrap .bo-h2-ico svg{width:15px;height:15px}
+  .admin-wrap .bo-h2-ico-danger{background:linear-gradient(135deg,var(--bo-danger),var(--bo-danger-dk));box-shadow:0 6px 14px -8px rgba(216,79,67,.5)}
+  .admin-wrap .bo-h2-ico-gold{background:linear-gradient(135deg,var(--bo-gold),var(--bo-gold-dk));box-shadow:0 6px 14px -8px rgba(210,173,70,.5);color:#2b1f03}
+  .admin-wrap .bo-pill{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:7px 13px;border-radius:999px;border:1px solid var(--bo-line);
+    background:#fff;color:var(--bo-ink-2);cursor:pointer;
+    font-family:inherit;font-size:.78rem;font-weight:500;
+    transition:background .18s,color .18s,border-color .18s;
+  }
+  .admin-wrap .bo-pill:hover{background:var(--bo-cream);color:var(--bo-ink)}
+  .admin-wrap .bo-pill svg{width:12px;height:12px}
+  .admin-wrap .bo-pill-teal{background:var(--bo-teal-soft);border-color:rgba(15,118,110,.22);color:var(--bo-teal-dk);font-weight:600}
+  .admin-wrap .bo-pill-teal:hover{background:#dcf5ee}
+  .admin-wrap .bo-pill-danger{background:var(--bo-danger-soft);border-color:rgba(216,79,67,.3);color:var(--bo-danger-dk);font-weight:600}
+  .admin-wrap .bo-pill-danger:hover{background:#fdd9d5}
+  .admin-wrap .bo-pill-ink{background:var(--bo-ink);border-color:var(--bo-ink);color:#fff;font-weight:500}
+  .admin-wrap .bo-pill-ink:hover{background:#262626;color:#fff}
+  .admin-wrap .bo-select{padding:8px 12px;border:1px solid var(--bo-line);border-radius:10px;font-family:inherit;font-size:.82rem;color:var(--bo-ink);background:var(--bo-bg);transition:border-color .18s,background .18s,box-shadow .18s}
+  .admin-wrap .bo-select:focus{outline:none;border-color:var(--bo-teal);background:#fff;box-shadow:0 0 0 3px rgba(15,118,110,.14)}
+  .admin-wrap .bo-row-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .admin-wrap .bo-badge-danger{background:var(--bo-danger);color:#fff;font-size:.65rem;padding:2px 8px;border-radius:999px;margin-left:6px;font-weight:600;letter-spacing:.03em}
+  .admin-wrap .bo-email-config{background:var(--bo-cream);border:1px solid var(--bo-line);border-radius:12px;padding:10px 14px;margin-bottom:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .admin-wrap .bo-email-config-l{display:inline-flex;align-items:center;gap:7px;font-size:.78rem;color:var(--bo-ink-2);font-weight:500;white-space:nowrap}
+  .admin-wrap .bo-email-config-l svg{width:13px;height:13px;color:var(--bo-teal)}
+  .admin-wrap .bo-email-config input{flex:1;min-width:140px;padding:7px 11px;border:1px solid var(--bo-line);border-radius:8px;font-family:inherit;font-size:.82rem;background:#fff;transition:border-color .18s,box-shadow .18s}
+  .admin-wrap .bo-email-config input:focus{outline:none;border-color:var(--bo-teal);box-shadow:0 0 0 3px rgba(15,118,110,.14)}
+  .admin-wrap .bo-email-config button{padding:7px 14px;background:linear-gradient(135deg,var(--bo-teal),var(--bo-teal-dk));color:#fff;border:none;border-radius:999px;cursor:pointer;font-family:inherit;font-size:.78rem;font-weight:500;display:inline-flex;align-items:center;gap:6px;transition:transform .12s,box-shadow .18s}
+  .admin-wrap .bo-email-config button:hover{transform:translateY(-1px)}
+  .admin-wrap .bo-email-config button svg{width:12px;height:12px}
+  .admin-wrap .bo-sync-indicator{font-size:.82rem;margin:0 0 12px;padding:10px 14px;background:var(--bo-cream);border:1px solid var(--bo-line);border-radius:10px;color:var(--bo-ink-2)}
+  .admin-wrap .bo-note{font-size:.8rem;color:var(--bo-ink-3);margin:6px 0 12px;line-height:1.55}
+  .admin-wrap .bo-empty{font-size:.82rem;color:var(--bo-ink-3);text-align:center;padding:16px}
+  .admin-wrap .bo-loader{display:inline-flex;align-items:center;gap:7px}
+  .admin-wrap .bo-loader svg{width:13px;height:13px;animation:boSpin 1s linear infinite}
+  @keyframes boSpin{to{transform:rotate(360deg)}}
+  .admin-wrap .bo-mdp-save{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:11px 20px;background:linear-gradient(135deg,var(--bo-teal),var(--bo-teal-dk));
+    color:#fff;border:none;border-radius:999px;cursor:pointer;
+    font-family:inherit;font-size:.86rem;font-weight:600;letter-spacing:-.005em;
+    box-shadow:0 8px 20px -10px rgba(15,118,110,.55);
+    transition:transform .12s,box-shadow .18s;margin-top:10px;
+  }
+  .admin-wrap .bo-mdp-save:hover{transform:translateY(-1px);box-shadow:0 12px 26px -10px rgba(15,118,110,.65)}
+  .admin-wrap .bo-mdp-save svg{width:14px;height:14px}
+  </style>
   <div class="admin-wrap">
+    <!-- Tableau de bord -->
     <div class="admin-section">
-      <h2><span style="background:#153e35;color:#fff;border-radius:50%;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:.7rem">📊</span>&nbsp; Tableau de bord</h2>
+      <h2>
+        <span class="bo-h2-ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        </span>
+        Tableau de bord
+      </h2>
       <div class="stats-grid">
         <div class="stat-card total"><div class="num" id="statTotal">0</div><div class="lbl">Codes générés</div></div>
         <div class="stat-card ok"><div class="num" id="statNew">0</div><div class="lbl">Codes disponibles</div></div>
@@ -1512,66 +1707,107 @@ body{background:#fff}
       </div>
     </div>
 
-    <!-- SECTION : Suivi clients -->
-    <div class="admin-section" style="border:1px solid rgba(21,62,53,.2)">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
-        <h2 style="margin:0"><span style="background:#153e35;color:#fff;border-radius:50%;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:.7rem">👥</span>&nbsp; Suivi clients</h2>
-        <div style="display:flex;gap:8px">
-          <select id="suiviClientSel" onchange="afficherSuiviClient(this.value)" style="padding:6px 10px;border:1.5px solid #dfe6e0;border-radius:8px;font-family:'Inter',system-ui,sans-serif;font-size:.82rem;color:#153e35;background:#fbfaf7">
-            <option value="">-- Sélectionner un client --</option>
-          </select>
-        </div>
+    <!-- Suivi clients -->
+    <div class="admin-section">
+      <div class="bo-row-head" style="margin-bottom:14px">
+        <h2 style="margin:0">
+          <span class="bo-h2-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </span>
+          Suivi clients
+        </h2>
+        <select id="suiviClientSel" onchange="afficherSuiviClient(this.value)" class="bo-select">
+          <option value="">-- Sélectionner un client --</option>
+        </select>
       </div>
       <div id="suiviClientWrap">
-        <div style="font-size:.82rem;color:#8a9e95;text-align:center;padding:16px">Sélectionner un client pour voir son historique.</div>
+        <div class="bo-empty">Sélectionnez un client pour voir son historique.</div>
       </div>
     </div>
 
-    <!-- SECTION : Demandes en attente -->
-    <div class="admin-section" style="border:1px solid rgba(231,76,60,.3)">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
-        <h2 style="margin:0"><span style="background:#c0392b;color:#fff;border-radius:50%;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:.7rem">📬</span>&nbsp; Demandes en attente <span id="demandesBadge" style="display:none;background:#c0392b;color:#fff;font-size:.65rem;padding:2px 7px;border-radius:10px;margin-left:6px;vertical-align:middle"></span></h2>
-        <button onclick="clearDemandesTraitees()" style="background:none;border:1px solid #dfe6e0;border-radius:6px;padding:4px 10px;font-family:'Inter',system-ui,sans-serif;font-size:.75rem;color:#65716b;cursor:pointer">🗑 Supprimer traitées</button>
+    <!-- Demandes en attente -->
+    <div class="admin-section">
+      <div class="bo-row-head">
+        <h2 style="margin:0">
+          <span class="bo-h2-ico bo-h2-ico-danger">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+          </span>
+          Demandes en attente
+          <span id="demandesBadge" class="bo-badge-danger" style="display:none"></span>
+        </h2>
+        <button onclick="clearDemandesTraitees()" class="bo-pill" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+          Supprimer traitées
+        </button>
       </div>
       <!-- Email admin config -->
-      <div style="background:#fbfaf7;border-radius:8px;padding:10px 14px;margin-bottom:14px;display:flex;align-items:center;gap:10px;border:1px solid #dfe6e0">
-        <span style="font-size:.8rem;color:#65716b;white-space:nowrap">📧 Email admin :</span>
-        <input type="email" id="adminEmailInput" placeholder="votre@email.com" style="flex:1;padding:6px 10px;border:1.5px solid #dfe6e0;border-radius:6px;font-family:'Inter',system-ui,sans-serif;font-size:.82rem">
-        <button onclick="saveAdminEmailFromInput()" style="padding:6px 12px;background:#153e35;color:#fff;border:none;border-radius:6px;cursor:pointer;font-family:'Inter',system-ui,sans-serif;font-size:.78rem">💾 Sauver</button>
+      <div class="bo-email-config">
+        <span class="bo-email-config-l">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 5L2 7"/></svg>
+          Email admin
+        </span>
+        <input type="email" id="adminEmailInput" placeholder="votre@email.com">
+        <button onclick="saveAdminEmailFromInput()" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          Sauver
+        </button>
       </div>
       <div id="demandesWrap">
-        <div style="font-size:.82rem;color:#8a9e95;text-align:center;padding:16px">Aucune demande en attente.</div>
+        <div class="bo-empty">Aucune demande en attente.</div>
       </div>
     </div>
 
-    <!-- SECTION : Démarrer un audit directement en tant qu'admin -->
+    <!-- Codes d'accès -->
     <div class="admin-section">
-      <h2><span style="background:#153e35;color:#fff;border-radius:50%;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:.7rem">📋</span>&nbsp; Codes d'accès</h2>
-      <div id="syncIndicator" style="font-size:.82rem;margin:0 0 12px;padding:9px 14px;background:#fbfaf7;border:1px solid #dfe6e0;border-radius:8px"></div>
+      <h2>
+        <span class="bo-h2-ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="m10.85 12.15 7.15-7.15"/><path d="m18 5 3 3"/><path d="m15 8 3 3"/></svg>
+        </span>
+        Codes d'accès
+      </h2>
+      <div id="syncIndicator" class="bo-sync-indicator"></div>
       <div id="codesTableWrap"></div>
     </div>
 
-
+    <!-- Historique des audits -->
     <div class="admin-section">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-        <h2 style="margin:0"><span style="background:#153e35;color:#fff;border-radius:50%;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:.7rem">🗂️</span>&nbsp; Historique des audits</h2>
+      <div class="bo-row-head">
+        <h2 style="margin:0">
+          <span class="bo-h2-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          </span>
+          Historique des audits
+        </h2>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button onclick="loadAudits_remote()" style="background:#fff;border:1px solid #dfe6e0;border-radius:8px;padding:7px 14px;font-family:'Inter',system-ui,sans-serif;font-size:.8rem;color:#1f5649;font-weight:600;cursor:pointer">🔄 Actualiser</button>
-          <button onclick="viderHistoriqueAudits()" title="Supprimer tous les audits et photos (cloud + local) — l'équipe est conservée" style="background:#fdecec;border:1px solid #f5b7b1;border-radius:8px;padding:7px 14px;font-family:'Inter',system-ui,sans-serif;font-size:.8rem;color:#c0392b;font-weight:600;cursor:pointer">🗑 Vider photos &amp; historique</button>
+          <button onclick="loadAudits_remote()" class="bo-pill bo-pill-teal" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            Actualiser
+          </button>
+          <button onclick="viderHistoriqueAudits()" class="bo-pill bo-pill-danger" title="Supprimer tous les audits et photos (cloud + local) — l'équipe est conservée" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+            Vider photos &amp; historique
+          </button>
         </div>
       </div>
-      <p style="font-size:.8rem;color:#65716b;margin:6px 0 12px">Audits enregistrés (cloud). Cliquer « 📋 Détail » pour consulter, modifier ou télécharger un rapport professionnel.</p>
-      <div id="auditsWrap"><div style="font-size:.82rem;color:#8a9e95;text-align:center;padding:16px">⏳ Chargement…</div></div>
+      <p class="bo-note">Audits enregistrés (cloud). Cliquez « Détail » pour consulter, modifier ou télécharger un rapport professionnel.</p>
+      <div id="auditsWrap"><div class="bo-empty bo-loader"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"/><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="7.76" y2="16.24"/><line x1="16.24" y1="7.76" x2="19.07" y2="4.93"/></svg>Chargement…</div></div>
     </div>
 
-
+    <!-- Changer mot de passe administrateur -->
     <div class="admin-section">
-      <h2><span style="background:#153e35;color:#fff;border-radius:50%;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:.7rem">🔐</span>&nbsp; Changer le mot de passe administrateur</h2>
-        <div class="gen-field"><label>Nouveau mot de passe</label><input type="password" id="newPwd1" placeholder="Nouveau mot de passe"></div>
-        <div class="gen-field"><label>Confirmer</label><input type="password" id="newPwd2" placeholder="Confirmer"></div>
-        <button class="gen-btn" style="background:#1f5649" onclick="changePwd()">💾 Enregistrer</button>
-      </div>
-      <div id="pwdMsg" style="font-size:.8rem;margin-top:10px"></div>
+      <h2>
+        <span class="bo-h2-ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </span>
+        Changer le mot de passe administrateur
+      </h2>
+      <div class="gen-field"><label>Nouveau mot de passe</label><input type="password" id="newPwd1" placeholder="Nouveau mot de passe"></div>
+      <div class="gen-field"><label>Confirmer</label><input type="password" id="newPwd2" placeholder="Confirmer"></div>
+      <button class="bo-mdp-save" onclick="changePwd()" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        Enregistrer
+      </button>
+      <div id="pwdMsg" style="font-size:.8rem;margin-top:10px;color:var(--bo-ink-2)"></div>
     </div>
   </div>
 </div>
@@ -10392,10 +10628,11 @@ function previewTeamPhoto(input){
 function _resetTeamForm(){
   var p=document.getElementById('teamPrenom'), n=document.getElementById('teamNom');
   if(p) p.value=''; if(n) n.value=''; _teamPhotoTmp=''; _editingTeamId=null;
-  var pv=document.getElementById('teamPhotoPreview'); if(pv) pv.innerHTML='<span style="font-size:1.4rem">📷</span>';
+  var pv=document.getElementById('teamPhotoPreview'); if(pv) pv.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
   var fi=document.getElementById('teamPhotoInput'); if(fi) fi.value='';
-  var ti=document.getElementById('teamFormTitre'); if(ti) ti.textContent='➕ Ajouter un auditeur';
-  var bt=document.getElementById('teamSubmitBtn'); if(bt) bt.textContent='Enregistrer';
+  var ti=document.getElementById('teamFormTitre'); if(ti) ti.textContent='Ajouter un auditeur';
+  var tic=document.getElementById('teamFormIcon'); if(tic) tic.innerHTML='<path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/>';
+  var bt=document.getElementById('teamSubmitBtn'); if(bt){ bt.innerHTML='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Enregistrer'; }
   var cb=document.getElementById('teamCancelBtn'); if(cb) cb.style.display='none';
 }
 
@@ -10417,9 +10654,10 @@ function teamEdit(id){
   _editingTeamId=id;
   var p=document.getElementById('teamPrenom'), n=document.getElementById('teamNom');
   if(p) p.value=m.prenom||''; if(n) n.value=m.nom||''; _teamPhotoTmp=m.photo||'';
-  var pv=document.getElementById('teamPhotoPreview'); if(pv) pv.innerHTML=m.photo ? '<img src="'+m.photo+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">' : '<span style="font-size:1.4rem">📷</span>';
-  var ti=document.getElementById('teamFormTitre'); if(ti){ ti.textContent='✏️ Modifier l\'auditeur'; if(ti.scrollIntoView) try{ ti.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){} }
-  var bt=document.getElementById('teamSubmitBtn'); if(bt) bt.textContent='Enregistrer les modifications';
+  var pv=document.getElementById('teamPhotoPreview'); if(pv) pv.innerHTML=m.photo ? '<img src="'+m.photo+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">' : '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
+  var ti=document.getElementById('teamFormTitre'); if(ti){ ti.textContent='Modifier l\'auditeur'; if(ti.scrollIntoView) try{ ti.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){} }
+  var tic=document.getElementById('teamFormIcon'); if(tic) tic.innerHTML='<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>';
+  var bt=document.getElementById('teamSubmitBtn'); if(bt){ bt.innerHTML='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Enregistrer les modifications'; }
   var cb=document.getElementById('teamCancelBtn'); if(cb) cb.style.display='block';
 }
 
