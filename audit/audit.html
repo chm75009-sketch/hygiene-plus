@@ -1832,13 +1832,69 @@ body{background:#fff}
   --wk-ease:cubic-bezier(.22,.61,.36,1);
   position:fixed;inset:0;background:var(--wk-bg);overflow:hidden;
   font-family:'Inter',system-ui,-apple-system,sans-serif;color:var(--wk-ink);
-  padding:calc(28px + env(safe-area-inset-top,0px)) 24px calc(24px + env(safe-area-inset-bottom,0px));
-  display:flex;flex-direction:column;align-items:stretch;
+  padding:calc(36px + env(safe-area-inset-top,0px)) 40px calc(32px + env(safe-area-inset-bottom,0px));
+  display:flex;flex-direction:row;align-items:stretch;gap:48px;
   z-index:5;
 }
 #clientWelcomeScreen .wk-stage{
-  position:relative;z-index:1;width:100%;max-width:580px;margin:0 auto;
+  position:relative;z-index:1;width:100%;flex:0 1 520px;max-width:520px;min-width:0;
   height:100%;display:flex;flex-direction:column;
+}
+/* Colonne décorative (desktop uniquement) */
+#clientWelcomeScreen .wk-decor{
+  position:relative;z-index:1;flex:1;min-width:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;
+  padding:24px;
+}
+#clientWelcomeScreen .wk-decor-badges{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:18px;
+  opacity:0;animation:wkRise .7s var(--wk-ease) .6s forwards}
+#clientWelcomeScreen .wk-decor-badge{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:7px 14px 7px 10px;background:var(--wk-paper);border:1px solid var(--wk-line);
+  border-radius:999px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--wk-ink-2);box-shadow:0 2px 6px rgba(11,14,13,.04);
+}
+#clientWelcomeScreen .wk-decor-badge svg{width:11px;height:11px;color:var(--wk-teal)}
+#clientWelcomeScreen .wk-decor-num{
+  font-family:'Instrument Serif',Georgia,serif;font-weight:400;
+  font-size:clamp(9rem,15vw,15rem);line-height:.85;letter-spacing:-.045em;
+  background:linear-gradient(180deg,var(--wk-teal-dk),var(--wk-teal));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  position:relative;
+  opacity:0;animation:wkRise .9s var(--wk-ease) .7s forwards;
+}
+#clientWelcomeScreen .wk-decor-num::after{content:"";position:absolute;inset:-20% -10%;background:radial-gradient(circle at center,rgba(15,118,110,.18),transparent 60%);z-index:-1;filter:blur(20px)}
+#clientWelcomeScreen .wk-decor-label{
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  font-size:12px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--wk-ink-3);
+  opacity:0;animation:wkRise .7s var(--wk-ease) .82s forwards;
+}
+#clientWelcomeScreen .wk-decor-label strong{color:var(--wk-ink);font-weight:600;font-size:13px;letter-spacing:.12em}
+#clientWelcomeScreen .wk-decor-rings{position:absolute;top:50%;left:50%;width:min(60vh,520px);height:min(60vh,520px);transform:translate(-50%,-50%);pointer-events:none;z-index:0}
+#clientWelcomeScreen .wk-decor-rings circle{fill:none;stroke-width:1;stroke:var(--wk-line);opacity:.45}
+#clientWelcomeScreen .wk-decor-rings .wk-ring-active{stroke:var(--wk-teal);stroke-dasharray:4 8;animation:wkRingSpin 60s linear infinite}
+@keyframes wkRingSpin{to{transform:rotate(360deg);transform-origin:center}}
+#clientWelcomeScreen .wk-decor-chart{display:flex;gap:4px;align-items:flex-end;height:60px;
+  opacity:0;animation:wkRise .7s var(--wk-ease) 1s forwards}
+#clientWelcomeScreen .wk-decor-chart span{
+  width:8px;background:linear-gradient(180deg,var(--wk-teal),var(--wk-teal-dk));
+  border-radius:3px 3px 0 0;transform-origin:bottom;
+  animation:wkBar 2.4s var(--wk-ease) infinite;
+}
+#clientWelcomeScreen .wk-decor-chart span:nth-child(1){height:30%;animation-delay:0s}
+#clientWelcomeScreen .wk-decor-chart span:nth-child(2){height:55%;animation-delay:.1s}
+#clientWelcomeScreen .wk-decor-chart span:nth-child(3){height:80%;animation-delay:.2s}
+#clientWelcomeScreen .wk-decor-chart span:nth-child(4){height:45%;animation-delay:.3s;background:linear-gradient(180deg,var(--wk-gold),#9b7520)}
+#clientWelcomeScreen .wk-decor-chart span:nth-child(5){height:70%;animation-delay:.4s}
+#clientWelcomeScreen .wk-decor-chart span:nth-child(6){height:60%;animation-delay:.5s}
+#clientWelcomeScreen .wk-decor-chart span:nth-child(7){height:95%;animation-delay:.6s;background:linear-gradient(180deg,var(--wk-gold),#9b7520)}
+#clientWelcomeScreen .wk-decor-chart span:nth-child(8){height:40%;animation-delay:.7s}
+@keyframes wkBar{0%,100%{transform:scaleY(.85)}50%{transform:scaleY(1)}}
+
+@media(max-width:960px){
+  #clientWelcomeScreen{flex-direction:column;align-items:center;padding:calc(22px + env(safe-area-inset-top,0px)) 18px calc(18px + env(safe-area-inset-bottom,0px));gap:0}
+  #clientWelcomeScreen .wk-stage{flex:1;max-width:580px;width:100%}
+  #clientWelcomeScreen .wk-decor{display:none}
 }
 #clientWelcomeScreen .wk-top,
 #clientWelcomeScreen .wk-foot,
@@ -2122,7 +2178,6 @@ body:has(#clientWelcomeScreen[style*="flex"]){padding-bottom:0 !important}
 @keyframes wkRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
 
 @media(max-width:520px){
-  #clientWelcomeScreen{padding:calc(22px + env(safe-area-inset-top,0px)) 18px calc(18px + env(safe-area-inset-bottom,0px))}
   #clientWelcomeScreen .wk-mid{gap:16px}
   #clientWelcomeScreen .wk-info-row{padding:12px 0;gap:14px}
   #clientWelcomeScreen .wk-info-ico{width:34px;height:34px;border-radius:10px}
@@ -2215,6 +2270,35 @@ body:has(#clientWelcomeScreen[style*="flex"]){padding-bottom:0 !important}
         <span class="wk-cta-arr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
       </button>
 
+    </div>
+  </div>
+
+  <!-- Colonne décorative (desktop uniquement) -->
+  <div class="wk-decor" aria-hidden="true">
+    <svg class="wk-decor-rings" viewBox="0 0 400 400">
+      <circle cx="200" cy="200" r="180"/>
+      <circle cx="200" cy="200" r="140"/>
+      <circle cx="200" cy="200" r="100"/>
+      <circle class="wk-ring-active" cx="200" cy="200" r="180"/>
+    </svg>
+    <div class="wk-decor-badges">
+      <span class="wk-decor-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+        HACCP certifié
+      </span>
+      <span class="wk-decor-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        CE 852/2004
+      </span>
+    </div>
+    <div class="wk-decor-num">101</div>
+    <div class="wk-decor-label">
+      <strong>Points de contrôle</strong>
+      <span>Rapport hiérarchisé en 3 niveaux</span>
+    </div>
+    <div class="wk-decor-chart">
+      <span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span>
     </div>
   </div>
 </div>
