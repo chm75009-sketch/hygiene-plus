@@ -1835,19 +1835,97 @@ body{background:#fff}
   padding:28px 18px 32px;
   display:flex;flex-direction:column;align-items:center;justify-content:center;
 }
-/* Fond : grain subtil + halos décoratifs */
-#clientWelcomeScreen::before{content:"";position:absolute;inset:0;background:
-  radial-gradient(1200px 600px at 85% -10%,rgba(15,118,110,.09),transparent 60%),
-  radial-gradient(900px 500px at 10% 110%,rgba(200,155,43,.06),transparent 55%);
-  pointer-events:none;z-index:0}
-#clientWelcomeScreen::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+/* ═══ FOND VIVANT ═══ */
+/* Grille de points subtile (statique) */
+#clientWelcomeScreen::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
   background-image:
-    radial-gradient(circle at 25% 15%,rgba(11,14,13,.03) 1px,transparent 1.5px),
-    radial-gradient(circle at 75% 55%,rgba(11,14,13,.025) 1px,transparent 1.5px);
-  background-size:140px 140px,180px 180px;
-  opacity:.5;
+    radial-gradient(circle at 50% 50%,rgba(11,14,13,.035) 1px,transparent 1.5px);
+  background-size:36px 36px;
+  mask-image:radial-gradient(ellipse 80% 60% at 50% 40%,#000 40%,transparent 95%);
+  -webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 40%,#000 40%,transparent 95%);
+  opacity:.55;
 }
+/* Conic gradient qui tourne doucement en arrière-plan */
+#clientWelcomeScreen::after{content:"";position:absolute;top:50%;left:50%;width:150vmax;height:150vmax;
+  transform:translate(-50%,-50%);pointer-events:none;z-index:0;
+  background:conic-gradient(from 90deg at 50% 50%,
+    rgba(15,118,110,.07) 0deg,
+    transparent 60deg,
+    rgba(200,155,43,.05) 150deg,
+    transparent 210deg,
+    rgba(15,118,110,.06) 300deg,
+    transparent 360deg);
+  filter:blur(60px);
+  animation:wkConic 42s linear infinite;
+}
+@keyframes wkConic{to{transform:translate(-50%,-50%) rotate(360deg)}}
+
+/* Blobs flottants organiques — élément DOM */
+#clientWelcomeScreen .wk-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+#clientWelcomeScreen .wk-orb{
+  position:absolute;border-radius:50%;
+  filter:blur(60px);opacity:.55;will-change:transform;
+  animation:wkFloat 22s cubic-bezier(.45,.05,.55,.95) infinite;
+}
+#clientWelcomeScreen .wk-orb-1{
+  top:-12%;right:-10%;width:52vmax;height:52vmax;
+  background:radial-gradient(circle,rgba(15,118,110,.32),rgba(15,118,110,0) 65%);
+  animation-duration:28s;animation-delay:-4s;
+}
+#clientWelcomeScreen .wk-orb-2{
+  bottom:-18%;left:-12%;width:60vmax;height:60vmax;
+  background:radial-gradient(circle,rgba(200,155,43,.26),rgba(200,155,43,0) 65%);
+  animation-duration:34s;animation-delay:-10s;
+}
+#clientWelcomeScreen .wk-orb-3{
+  top:35%;left:40%;width:36vmax;height:36vmax;
+  background:radial-gradient(circle,rgba(11,78,73,.22),rgba(11,78,73,0) 65%);
+  animation-duration:24s;animation-delay:-2s;
+}
+@keyframes wkFloat{
+  0%,100%{transform:translate(0,0) scale(1)}
+  25%{transform:translate(6vw,-4vh) scale(1.08)}
+  50%{transform:translate(-3vw,5vh) scale(.95)}
+  75%{transform:translate(-5vw,-3vh) scale(1.04)}
+}
+
+/* Lignes guides lumineuses verticales qui dérivent */
+#clientWelcomeScreen .wk-beam{
+  position:absolute;top:-10%;bottom:-10%;width:1px;pointer-events:none;
+  background:linear-gradient(180deg,transparent,rgba(15,118,110,.22) 40%,rgba(15,118,110,.22) 60%,transparent);
+  animation:wkBeam 14s ease-in-out infinite;
+}
+#clientWelcomeScreen .wk-beam-1{left:18%;animation-delay:-3s}
+#clientWelcomeScreen .wk-beam-2{left:62%;animation-delay:-8s;background:linear-gradient(180deg,transparent,rgba(200,155,43,.2) 40%,rgba(200,155,43,.2) 60%,transparent)}
+#clientWelcomeScreen .wk-beam-3{left:84%;animation-delay:-11s}
+@keyframes wkBeam{
+  0%,100%{opacity:0;transform:translateY(-6%) scaleY(.85)}
+  50%{opacity:1;transform:translateY(0) scaleY(1)}
+}
+
+/* Particules qui dérivent lentement */
+#clientWelcomeScreen .wk-dust{position:absolute;width:3px;height:3px;border-radius:50%;background:rgba(15,118,110,.4);pointer-events:none;opacity:.5}
+#clientWelcomeScreen .wk-dust-1{top:20%;left:25%;animation:wkDrift 18s linear infinite}
+#clientWelcomeScreen .wk-dust-2{top:65%;left:70%;background:rgba(200,155,43,.45);animation:wkDrift 24s linear infinite reverse;animation-delay:-6s}
+#clientWelcomeScreen .wk-dust-3{top:45%;left:88%;animation:wkDrift 20s linear infinite;animation-delay:-12s}
+#clientWelcomeScreen .wk-dust-4{top:78%;left:12%;background:rgba(200,155,43,.4);animation:wkDrift 26s linear infinite reverse;animation-delay:-3s}
+#clientWelcomeScreen .wk-dust-5{top:12%;left:55%;animation:wkDrift 22s linear infinite;animation-delay:-14s}
+@keyframes wkDrift{
+  0%{transform:translate(0,0)}
+  25%{transform:translate(30px,-40px)}
+  50%{transform:translate(60px,20px)}
+  75%{transform:translate(20px,50px)}
+  100%{transform:translate(0,0)}
+}
+
 #clientWelcomeScreen .wk-stage{position:relative;z-index:1;width:100%;max-width:520px;margin:0 auto}
+/* Respect préférence utilisateur */
+@media(prefers-reduced-motion:reduce){
+  #clientWelcomeScreen::after,
+  #clientWelcomeScreen .wk-orb,
+  #clientWelcomeScreen .wk-beam,
+  #clientWelcomeScreen .wk-dust{animation:none!important}
+}
 #clientWelcomeScreen .wk-rail{display:flex;align-items:center;justify-content:center;gap:9px;margin-bottom:28px;
   opacity:0;animation:wkRise .7s var(--wk-ease) .05s forwards}
 #clientWelcomeScreen .wk-rail-mark{width:28px;height:28px;border-radius:8px;flex-shrink:0;
@@ -2010,6 +2088,20 @@ body{background:#fff}
 }
 </style>
 <div id="clientWelcomeScreen" style="display:none">
+  <!-- Fond vivant : orbs flottants + beams + particules -->
+  <div class="wk-bg" aria-hidden="true">
+    <div class="wk-orb wk-orb-1"></div>
+    <div class="wk-orb wk-orb-2"></div>
+    <div class="wk-orb wk-orb-3"></div>
+    <div class="wk-beam wk-beam-1"></div>
+    <div class="wk-beam wk-beam-2"></div>
+    <div class="wk-beam wk-beam-3"></div>
+    <div class="wk-dust wk-dust-1"></div>
+    <div class="wk-dust wk-dust-2"></div>
+    <div class="wk-dust wk-dust-3"></div>
+    <div class="wk-dust wk-dust-4"></div>
+    <div class="wk-dust wk-dust-5"></div>
+  </div>
   <div class="wk-stage">
     <!-- En-tête rail : logo + marque -->
     <div class="wk-rail">
