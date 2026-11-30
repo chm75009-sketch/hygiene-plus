@@ -1837,7 +1837,7 @@ body{background:#fff}
   z-index:5;
 }
 #clientWelcomeScreen .wk-stage{
-  position:relative;z-index:1;width:100%;max-width:1040px;margin:0 auto;min-width:0;
+  position:relative;z-index:1;width:100%;max-width:480px;margin:0 auto;min-width:0;
   height:100%;display:flex;flex-direction:column;
 }
 /* Ancienne colonne décor (désactivée) */
@@ -1894,21 +1894,15 @@ body{background:#fff}
 #clientWelcomeScreen .wk-rail-live,
 #clientWelcomeScreen .wk-foot-link,
 #clientWelcomeScreen .wk-foot-sep{display:none !important}
-#clientWelcomeScreen .wk-mid{display:flex;flex-direction:column;flex:1;min-height:0;gap:14px;justify-content:center}
+#clientWelcomeScreen .wk-mid{display:flex;flex-direction:column;flex:1;min-height:0;gap:10px;justify-content:center}
 #clientWelcomeScreen .wk-grid{
-  display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;
-  grid-template-areas:"infos decor" "incl incl";
-  gap:18px 20px;align-items:center;align-content:center;
+  display:grid;grid-template-columns:1fr;grid-template-rows:auto auto auto;
+  grid-template-areas:"decor" "infos" "incl";
+  gap:8px;align-content:center;
 }
 #clientWelcomeScreen .wk-grid > .wk-card{grid-area:infos;min-width:0;overflow:hidden}
 #clientWelcomeScreen .wk-grid > .wk-card-decor{grid-area:decor;min-width:0;overflow:hidden}
 #clientWelcomeScreen .wk-grid > .wk-card-incl{grid-area:incl;min-width:0;overflow:hidden}
-@media(max-width:860px){
-  #clientWelcomeScreen .wk-grid{
-    grid-template-columns:1fr;grid-template-rows:auto auto auto;
-    grid-template-areas:"decor" "infos" "incl";gap:14px;
-  }
-}
 /* Cache toutes les barres parasites quand la welcome est visible */
 body:has(#clientWelcomeScreen[style*="flex"]) #nomosBar,
 body:has(#clientWelcomeScreen[style*="flex"]) #siteNavbar,
@@ -2030,7 +2024,7 @@ body:has(#clientWelcomeScreen[style*="flex"]){padding-bottom:0 !important}
   opacity:0;animation:wkRise .6s var(--wk-ease) .1s forwards}
 #clientWelcomeScreen .wk-h1{
   font-family:'Instrument Serif',Georgia,serif;font-weight:400;
-  font-size:clamp(3.4rem,12vw,5.4rem);line-height:1.02;letter-spacing:-.035em;
+  font-size:clamp(3.8rem,15vw,4.8rem);line-height:1;letter-spacing:-.035em;
   color:var(--wk-ink);margin:0;display:block;
 }
 #clientWelcomeScreen .wk-h1-line{display:inline-block}
@@ -2038,8 +2032,8 @@ body:has(#clientWelcomeScreen[style*="flex"]){padding-bottom:0 !important}
 #clientWelcomeScreen .wk-h1-underline{display:none}
 #clientWelcomeScreen .wk-estab{
   font-family:'Instrument Serif',Georgia,serif;font-style:italic;
-  font-size:clamp(1.3rem,5.2vw,1.9rem);color:var(--wk-teal-dk);font-weight:400;
-  line-height:1.2;margin:4px auto 0;letter-spacing:-.015em;display:block;max-width:600px;
+  font-size:clamp(1.3rem,5.5vw,1.7rem);color:var(--wk-teal-dk);font-weight:400;
+  line-height:1.15;margin:4px auto 0;letter-spacing:-.015em;display:block;max-width:400px;
   opacity:0;animation:wkRise .6s var(--wk-ease) .2s forwards;
 }
 #clientWelcomeScreen .wk-estab #welcomeClientName{display:inline}
@@ -2114,9 +2108,9 @@ body:has(#clientWelcomeScreen[style*="flex"]){padding-bottom:0 !important}
 #clientWelcomeScreen .wk-card-shine,
 #clientWelcomeScreen .wk-card::before{display:none}
 #clientWelcomeScreen .wk-card-head{
-  display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;flex-wrap:wrap;flex-shrink:0;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;flex-shrink:0;
 }
-#clientWelcomeScreen .wk-card-eye{display:inline-flex;align-items:center;gap:8px;font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--wk-ink-3)}
+#clientWelcomeScreen .wk-card-eye{display:inline-flex;align-items:center;gap:7px;font-size:9px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--wk-ink-3)}
 #clientWelcomeScreen .wk-card-eye b{color:var(--wk-ink-2);font-weight:600}
 #clientWelcomeScreen .wk-card-eye-pulse{width:6px;height:6px;border-radius:50%;background:var(--wk-teal);flex-shrink:0;position:relative}
 #clientWelcomeScreen .wk-card-eye-pulse::before{content:"";position:absolute;inset:-3px;border-radius:50%;background:var(--wk-teal);opacity:.3;animation:wkCardPulse 2s ease-in-out infinite}
@@ -2126,41 +2120,33 @@ body:has(#clientWelcomeScreen[style*="flex"]){padding-bottom:0 !important}
 #clientWelcomeScreen .wk-card-ref{display:inline-flex;align-items:center;gap:5px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:9.5px;color:var(--wk-ink-3);padding:2px 7px;background:rgba(11,14,13,.04);border-radius:5px;letter-spacing:.05em}
 #clientWelcomeScreen .wk-card-ref svg{width:9px;height:9px}
 
-/* Liste d'infos pleine largeur — chaque ligne remplit l'espace */
-#clientWelcomeScreen .wk-info{display:flex;flex-direction:column;flex:1;min-height:0;margin:0;padding:0;justify-content:space-between;gap:0}
+/* Liste d'infos compacte — grid 2 colonnes */
+#clientWelcomeScreen .wk-info{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin:0;padding:0}
 #clientWelcomeScreen .wk-info:empty{display:none}
 #clientWelcomeScreen .wk-info-row{
-  display:flex;align-items:center;gap:14px;min-width:0;
-  padding:10px 0;border-bottom:1px solid var(--wk-line-soft);
+  display:flex;align-items:center;gap:9px;min-width:0;
+  padding:0;border:none;
   opacity:0;animation:wkRise .4s var(--wk-ease) forwards;
-  transition:transform .22s var(--wk-ease),padding-left .22s var(--wk-ease);
-  position:relative;flex:1 1 0;
+  transition:transform .22s var(--wk-ease);
+  position:relative;
 }
-#clientWelcomeScreen .wk-info-row:first-child{padding-top:6px}
-#clientWelcomeScreen .wk-info-row:last-child{border-bottom:none;padding-bottom:4px}
-#clientWelcomeScreen .wk-info-row::before{
-  content:"";position:absolute;left:-12px;top:50%;width:3px;height:0;
-  background:linear-gradient(180deg,var(--wk-teal),var(--wk-gold));border-radius:3px;
-  transform:translateY(-50%);transition:height .28s var(--wk-ease);
-}
-#clientWelcomeScreen .wk-info-row:hover{padding-left:6px}
-#clientWelcomeScreen .wk-info-row:hover::before{height:24px}
-#clientWelcomeScreen .wk-info-row:hover .wk-info-ico{background:var(--wk-teal);color:#fff;transform:scale(1.08)}
+#clientWelcomeScreen .wk-info-row:hover{transform:translateY(-1px)}
+#clientWelcomeScreen .wk-info-row:hover .wk-info-ico{background:var(--wk-teal);color:#fff}
 #clientWelcomeScreen .wk-info-row:nth-child(1){animation-delay:.34s}
-#clientWelcomeScreen .wk-info-row:nth-child(2){animation-delay:.4s}
-#clientWelcomeScreen .wk-info-row:nth-child(3){animation-delay:.46s}
-#clientWelcomeScreen .wk-info-row:nth-child(4){animation-delay:.52s}
-#clientWelcomeScreen .wk-info-row:nth-child(5){animation-delay:.58s}
+#clientWelcomeScreen .wk-info-row:nth-child(2){animation-delay:.38s}
+#clientWelcomeScreen .wk-info-row:nth-child(3){animation-delay:.42s}
+#clientWelcomeScreen .wk-info-row:nth-child(4){animation-delay:.46s}
+#clientWelcomeScreen .wk-info-row:nth-child(5){animation-delay:.5s}
 #clientWelcomeScreen .wk-info-ico{
-  width:38px;height:38px;flex-shrink:0;border-radius:12px;
+  width:28px;height:28px;flex-shrink:0;border-radius:8px;
   background:rgba(15,118,110,.08);color:var(--wk-teal-dk);
   display:flex;align-items:center;justify-content:center;
-  transition:background .22s var(--wk-ease),color .22s,transform .22s var(--wk-ease);
+  transition:background .22s var(--wk-ease),color .22s;
 }
-#clientWelcomeScreen .wk-info-ico svg{width:17px;height:17px}
-#clientWelcomeScreen .wk-info-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
-#clientWelcomeScreen .wk-info-l{font-size:10.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--wk-ink-3);line-height:1}
-#clientWelcomeScreen .wk-info-v{font-size:15px;font-weight:500;color:var(--wk-ink);line-height:1.25;letter-spacing:-.005em;overflow-wrap:break-word;word-break:break-word}
+#clientWelcomeScreen .wk-info-ico svg{width:13px;height:13px}
+#clientWelcomeScreen .wk-info-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+#clientWelcomeScreen .wk-info-l{font-size:8.5px;font-weight:600;letter-spacing:.11em;text-transform:uppercase;color:var(--wk-ink-3);line-height:1}
+#clientWelcomeScreen .wk-info-v{font-size:12.5px;font-weight:500;color:var(--wk-ink);line-height:1.2;letter-spacing:-.005em;overflow-wrap:break-word;word-break:break-word;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* Séparateur supprimé (les bordures row s'en chargent) */
 #clientWelcomeScreen .wk-sep{display:none}
