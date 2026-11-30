@@ -1845,10 +1845,10 @@ body{background:#fff}
 #clientWelcomeScreen .wk-decor-badges{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:18px;
   opacity:0;animation:wkRise .7s var(--wk-ease) .6s forwards}
 #clientWelcomeScreen .wk-decor-badge{
-  display:inline-flex;align-items:center;gap:7px;
-  padding:7px 14px 7px 10px;background:var(--wk-paper);border:1px solid var(--wk-line);
-  border-radius:999px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
-  color:var(--wk-ink-2);box-shadow:0 2px 6px rgba(11,14,13,.04);
+  display:inline-flex;align-items:center;gap:6px;
+  padding:0;background:transparent;border:none;border-radius:0;
+  font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--wk-ink-3);box-shadow:none;
 }
 #clientWelcomeScreen .wk-decor-badge svg{width:11px;height:11px;color:var(--wk-teal)}
 #clientWelcomeScreen .wk-decor-num{
@@ -1912,6 +1912,8 @@ body:has(#clientWelcomeScreen[style*="flex"]) #nvBuildTag,
 body:has(#clientWelcomeScreen[style*="flex"]) #auditPublicNav,
 body:has(#clientWelcomeScreen[style*="flex"]) .admin-topbar{display:none !important}
 body:has(#clientWelcomeScreen[style*="flex"]){padding-bottom:0 !important}
+/* Finitions : titre « Votre accès inclut » devient discret */
+#clientWelcomeScreen .wk-card-incl .wk-incl-t{color:var(--wk-teal-dk);font-size:10px;letter-spacing:.16em;margin-bottom:8px}
 #clientWelcomeScreen .wk-mid{flex:1;min-height:0;display:flex;flex-direction:column;gap:22px}
 #clientWelcomeScreen .wk-bot{flex-shrink:0}
 /* ═══ FOND VIVANT ═══ */
@@ -2024,7 +2026,7 @@ body:has(#clientWelcomeScreen[style*="flex"]){padding-bottom:0 !important}
   opacity:0;animation:wkRise .6s var(--wk-ease) .1s forwards}
 #clientWelcomeScreen .wk-h1{
   font-family:'Instrument Serif',Georgia,serif;font-weight:400;
-  font-size:clamp(3.8rem,15vw,4.8rem);line-height:1;letter-spacing:-.035em;
+  font-size:clamp(4.8rem,18vw,6.4rem);line-height:.98;letter-spacing:-.04em;
   color:var(--wk-ink);margin:0;display:block;
 }
 #clientWelcomeScreen .wk-h1-line{display:inline-block}
@@ -2038,15 +2040,15 @@ body:has(#clientWelcomeScreen[style*="flex"]){padding-bottom:0 !important}
 }
 #clientWelcomeScreen .wk-estab #welcomeClientName{display:inline}
 
-/* Pastille statut de session */
+/* Pastille statut de session — sans cadre, juste dot pulsant + texte */
 #clientWelcomeScreen .wk-status{
-  display:none;align-items:center;gap:7px;margin:14px 0 0;
-  background:#fff;border:1px solid var(--wk-line);border-radius:999px;padding:5px 13px 5px 8px;
-  font-size:11px;font-weight:600;color:var(--wk-ink-2);letter-spacing:.04em;text-transform:uppercase;
+  display:none;align-items:center;gap:7px;margin:12px 0 0;
+  background:transparent;border:none;border-radius:0;padding:0;
+  font-size:11px;font-weight:600;color:var(--wk-teal-dk);letter-spacing:.14em;text-transform:uppercase;
   animation:wkRise .55s var(--wk-ease) .3s both;
-  box-shadow:0 2px 6px -2px rgba(11,14,13,.06);
+  box-shadow:none;
 }
-#clientWelcomeScreen .wk-status::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--wk-teal);flex-shrink:0;box-shadow:0 0 0 3px rgba(15,118,110,.16);animation:wkPulse 2.2s ease-in-out infinite}
+#clientWelcomeScreen .wk-status::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--wk-teal);flex-shrink:0;box-shadow:0 0 0 3px rgba(15,118,110,.16);animation:wkPulse 2.2s ease-in-out infinite}
 @keyframes wkPulse{0%,100%{box-shadow:0 0 0 3px rgba(15,118,110,.16)}50%{box-shadow:0 0 0 6px rgba(15,118,110,.08)}}
 #clientWelcomeScreen .wk-status[style*="inline-flex"]{display:inline-flex!important}
 
@@ -2057,12 +2059,12 @@ body:has(#clientWelcomeScreen[style*="flex"]){padding-bottom:0 !important}
   opacity:0;animation:wkRise .55s var(--wk-ease) .28s forwards;
   flex:1 1 auto;display:flex;flex-direction:column;min-height:0;
 }
-/* Carte 2 : Votre accès inclut — cadre teal-soft séparé */
+/* Carte 2 : Votre accès inclut — fondu dans le fond, sans cadre dur */
 #clientWelcomeScreen .wk-card-incl{
-  position:relative;background:linear-gradient(180deg,var(--wk-teal-soft),var(--wk-paper));
-  border:1px solid rgba(15,118,110,.2);border-radius:18px;
-  padding:14px 18px;flex:0 0 auto;
-  box-shadow:0 1px 2px rgba(11,14,13,.02),0 12px 30px -16px rgba(15,118,110,.18);
+  position:relative;background:transparent;
+  border:none;border-radius:0;
+  padding:10px 4px 4px;flex:0 0 auto;
+  box-shadow:none;
   opacity:0;animation:wkRise .55s var(--wk-ease) .4s forwards;
 }
 /* Carte 3 : Décor avec le 101 — sans cadre, halos et anneaux conservés */
@@ -2093,8 +2095,9 @@ body:has(#clientWelcomeScreen[style*="flex"]){padding-bottom:0 !important}
 }
 #clientWelcomeScreen .wk-cd-sub{font-size:11px;color:var(--wk-ink-3);line-height:1.3;max-width:200px;margin-top:-2px}
 #clientWelcomeScreen .wk-cd-badges{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:4px}
-#clientWelcomeScreen .wk-cd-badges .wk-decor-badge{padding:4px 10px 4px 7px;font-size:9.5px;letter-spacing:.07em;background:rgba(255,255,255,.75);border-color:rgba(15,118,110,.22);color:var(--wk-ink-2)}
-#clientWelcomeScreen .wk-cd-badges .wk-decor-badge svg{width:10px;height:10px}
+#clientWelcomeScreen .wk-cd-badges .wk-decor-badge{padding:0;font-size:9.5px;letter-spacing:.12em;background:transparent;border:none;color:var(--wk-ink-3)}
+#clientWelcomeScreen .wk-cd-badges .wk-decor-badge svg{width:11px;height:11px}
+#clientWelcomeScreen .wk-cd-badges{gap:14px}
 #clientWelcomeScreen .wk-cd-chart{display:flex;gap:3px;align-items:flex-end;height:24px;margin-top:4px}
 #clientWelcomeScreen .wk-cd-chart span{width:4px;background:linear-gradient(180deg,var(--wk-teal),var(--wk-teal-dk));border-radius:2px 2px 0 0;transform-origin:bottom;animation:wkBar 2.4s var(--wk-ease) infinite}
 #clientWelcomeScreen .wk-cd-chart span:nth-child(1){height:30%;animation-delay:0s}
