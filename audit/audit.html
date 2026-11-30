@@ -1850,6 +1850,8 @@ body{background:#fff}
 body:has(#clientWelcomeScreen[style*="flex"]) #nomosBar,
 body:has(#clientWelcomeScreen[style*="flex"]) #siteNavbar,
 body:has(#clientWelcomeScreen[style*="flex"]) #pwaInstallBtn,
+body:has(#clientWelcomeScreen[style*="flex"]) #globalBackBtn,
+body:has(#clientWelcomeScreen[style*="flex"]) #nvBuildTag,
 body:has(#clientWelcomeScreen[style*="flex"]) .admin-topbar{display:none !important}
 body:has(#clientWelcomeScreen[style*="flex"]){padding-bottom:0 !important}
 #clientWelcomeScreen .wk-mid{flex:1;min-height:0;display:flex;flex-direction:column;gap:22px}
@@ -6315,10 +6317,21 @@ function showClientWelcome() {
   var w = document.getElementById('clientWelcomeScreen');
   w.style.display = 'flex';
   // Cache les barres parasites globales (fallback pour les navigateurs sans :has())
-  ['nomosBar','siteNavbar','pwaInstallBtn'].forEach(function(id){
+  ['nomosBar','siteNavbar','pwaInstallBtn','globalBackBtn','nvBuildTag'].forEach(function(id){
     var el = document.getElementById(id); if(el) el.setAttribute('data-cw-hidden','1'), el.style.display='none';
   });
   document.body.style.paddingBottom = '0';
+  // Les barres (globalBackBtn, nvBuildTag) sont re-créées par un setInterval dans shared.js :
+  // on les re-cache périodiquement tant que la welcome est affichée.
+  if (window._cwHideInt) clearInterval(window._cwHideInt);
+  window._cwHideInt = setInterval(function(){
+    if (document.getElementById('clientWelcomeScreen').style.display !== 'flex') {
+      clearInterval(window._cwHideInt); window._cwHideInt = null; return;
+    }
+    ['globalBackBtn','nvBuildTag','nomosBar','siteNavbar','pwaInstallBtn'].forEach(function(id){
+      var el = document.getElementById(id); if(el) el.style.display='none';
+    });
+  }, 300);
 
   // Remplir infos
   var nameEl = document.getElementById('welcomeClientName');
@@ -6574,7 +6587,8 @@ function enregistrerConnexionClient(sess) {
 }
 
 function _cwRestoreBars(){
-  ['nomosBar','siteNavbar','pwaInstallBtn'].forEach(function(id){
+  if (window._cwHideInt) { clearInterval(window._cwHideInt); window._cwHideInt = null; }
+  ['nomosBar','siteNavbar','pwaInstallBtn','globalBackBtn','nvBuildTag'].forEach(function(id){
     var el = document.getElementById(id);
     if(el && el.getAttribute('data-cw-hidden')){ el.style.display=''; el.removeAttribute('data-cw-hidden'); }
   });
