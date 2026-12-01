@@ -809,6 +809,24 @@ display:flex;align-items:center;justify-content:space-between;padding:12px 20px;
 /* Audit view : côté admin, cache le bloc client ; côté client, cache la
    légende, le conteneur des questions et la nc-box (saisie) */
 #appMain[data-apaudience="admin"] [data-apsect~="audit"].cl-audit-view{display:none !important}
+/* Résumé : côté admin → form éditable ; côté client → carte d'infos lisibles */
+#appMain[data-apaudience="admin"] [data-apsect~="resume"].cl-resume-view{display:none !important}
+#appMain[data-apaudience="client"][data-apview="resume"] .meta{display:none !important}
+#appMain[data-apaudience="client"][data-apview="resume"] .reg[data-apsect~="resume"]{display:none !important}
+#appMain[data-apaudience="client"][data-apview="resume"] .ap-view-nav[data-apsect~="resume"]{display:none !important}
+.cl-resume-view{background:#fff;border:1px solid var(--v7-cream,#eee4cf);border-radius:18px;padding:18px 16px;margin:14px 0;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.cl-rh{border-bottom:1px solid var(--v7-cream,#eee4cf);padding-bottom:12px;margin-bottom:12px}
+.cl-rh-eye{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--v7-teal,#1f5d66);font-weight:600;margin-bottom:4px}
+.cl-rh-t{font-family:'Instrument Serif',Georgia,serif;font-size:22px;font-weight:500;color:var(--v7-ink,#1a1a1a);margin:0 0 4px;line-height:1.2}
+.cl-rh-p{font-size:12px;color:var(--v7-mute,#777);margin:0}
+.cl-rgrid{display:flex;flex-direction:column;gap:10px}
+.cl-rrow{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--v7-paper,#fafaf7);border:1px solid var(--v7-cream,#eee4cf);border-radius:12px}
+.cl-rico{width:32px;height:32px;border-radius:8px;background:#fff;border:1px solid var(--v7-cream,#eee4cf);display:flex;align-items:center;justify-content:center;color:var(--v7-teal,#1f5d66);flex-shrink:0}
+.cl-rico svg{width:16px;height:16px}
+.cl-rbody{flex:1;min-width:0}
+.cl-rlab{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--v7-mute,#777);font-weight:600;margin-bottom:2px}
+.cl-rval{font-size:14px;color:var(--v7-ink,#1a1a1a);font-weight:500;word-break:break-word}
+.cl-rval.cl-empty{color:var(--v7-mute,#aaa);font-weight:400;font-style:italic}
 #appMain[data-apaudience="client"][data-apview="audit"] .legend[data-apsect~="audit"],
 #appMain[data-apaudience="client"][data-apview="audit"] #questionsContainer,
 #appMain[data-apaudience="client"][data-apview="audit"] .nc-box[data-apsect~="audit"],
@@ -3477,6 +3495,16 @@ body:has(#clientWelcomeScreen[style*="flex"]){padding-bottom:0 !important}
     </div>
   </div>
 
+  <!-- RÉSUMÉ — vue CLIENT : carte d'infos en lecture seule -->
+  <div data-apsect="resume" class="cl-resume-view" id="clientResumeInfos">
+    <div class="cl-rh">
+      <div class="cl-rh-eye">Informations de l'audit</div>
+      <h2 class="cl-rh-t" id="clRetab">—</h2>
+      <p class="cl-rh-p">Renseignées par votre auditeur</p>
+    </div>
+    <div class="cl-rgrid" id="clRgrid"></div>
+  </div>
+
   <div class="reg" id="regBanner" data-apsect="resume"><strong>Base réglementaire :</strong> Règl. CE 852/2004 · Arrêté 21/12/2009 · Règl. 178/2002 · Critères : ≥85% Conforme · 60-84% Surveillance · &lt;60% Danger</div>
 
   <!-- Nav suivant pour la vue résumé -->
@@ -3826,6 +3854,68 @@ window._apOpenResult = function(id){
     });
 };
 
+/* Côté client — rendu de la carte "Informations de l'audit" (lecture seule)
+   Priorité : dernier audit publié depuis Supabase, sinon infos de session. */
+window._apRenderClientResume = function(data){
+  var card = document.getElementById('clientResumeInfos');
+  var grid = document.getElementById('clRgrid');
+  var ht   = document.getElementById('clRetab');
+  if (!card || !grid) return;
+  var sess = (typeof getSession === 'function') ? getSession() : null;
+  var info = (sess && sess.info) || {};
+  var d    = data || {};
+  var etab = d.etab || info.etab || sess && sess.client || '';
+  var resp = d.m_resp || info.resp || '';
+  var aud  = d.m_aud  || '';
+  var vis  = d.m_vis  || '';
+  var sect = d.m_type || info.secteur || '';
+  var date = d.date_audit || '';
+  if (ht) ht.textContent = etab || 'Établissement';
+  var SVG = {
+    building:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="9" y1="7" x2="15" y2="7"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg>',
+    cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+    tag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>',
+    user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+    badge:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="10" r="2"/><path d="M8 16c1-2 2.5-2 4-2s3 0 4 2"/></svg>',
+    check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>'
+  };
+  function row(lab, val, ico){
+    var isEmpty = !val;
+    return '<div class="cl-rrow"><div class="cl-rico">'+ico+'</div>'
+      + '<div class="cl-rbody"><div class="cl-rlab">'+lab+'</div>'
+      + '<div class="cl-rval'+(isEmpty?' cl-empty':'')+'">'+(val||'En attente')+'</div></div></div>';
+  }
+  var secteurMap = {
+    'RESTAURATION':'Restauration traditionnelle',
+    'RESTAURATION_RAPIDE':'Restauration rapide',
+    'BOULANGERIE':'Boulangerie / Pâtisserie',
+    'BOUCHERIE':'Boucherie / Charcuterie'
+  };
+  grid.innerHTML =
+      row('Établissement', etab, SVG.building)
+    + row("Date d'audit", date, SVG.cal)
+    + row("Secteur d'activité", secteurMap[sect] || sect, SVG.tag)
+    + row('Responsable', resp, SVG.user)
+    + row('Auditeur', aud, SVG.badge)
+    + row('Type de visite', vis, SVG.check);
+};
+
+/* Charge le dernier audit publié du client pour alimenter la carte résumé */
+window._apLoadClientResume = function(){
+  var sess = (typeof getSession === 'function') ? getSession() : null;
+  if (!sess || sess.role === 'admin') return;
+  if (typeof SUPABASE_URL === 'undefined' || typeof sbHeaders !== 'function') { _apRenderClientResume(null); return; }
+  var code = sess.code;
+  var etab = (sess.info && sess.info.etab) || sess.client || '';
+  var q = SUPABASE_URL + '/rest/v1/audits?select=etab,date_audit,m_resp,m_aud,m_vis,m_type,published&order=created_at.desc&limit=1';
+  if (code) q += '&client_code=eq.' + encodeURIComponent(code);
+  else if (etab) q += '&etab=eq.' + encodeURIComponent(etab);
+  fetch(q, { headers: sbHeaders() })
+    .then(function(r){ return r.ok ? r.json() : []; })
+    .then(function(rows){ _apRenderClientResume(rows && rows[0] ? rows[0] : null); })
+    .catch(function(){ _apRenderClientResume(null); });
+};
+
 /* Navigation app audit entre les vues */
 window.apNavTo = function(view){
   var main = document.getElementById('appMain');
@@ -3838,9 +3928,14 @@ window.apNavTo = function(view){
     var matches = isDocs ? (view === 'docs') : (items[i].getAttribute('data-apnav') === view);
     items[i].classList.toggle('active', matches);
   }
+  var isClient = main.getAttribute('data-apaudience') === 'client';
   // Côté client : on recharge les audits publiés quand on arrive sur la vue Audit
-  if (view === 'audit' && main.getAttribute('data-apaudience') === 'client' && typeof _apLoadClientAudits === 'function') {
+  if (view === 'audit' && isClient && typeof _apLoadClientAudits === 'function') {
     _apLoadClientAudits();
+  }
+  // Côté client : on recharge la carte résumé quand on arrive sur la vue Résumé
+  if (view === 'resume' && isClient && typeof _apLoadClientResume === 'function') {
+    _apLoadClientResume();
   }
   try { window.scrollTo({top:0, behavior:'smooth'}); } catch(e){ window.scrollTo(0,0); }
 };
@@ -7322,7 +7417,10 @@ function showApp(role) {
   // Audience : admin ou client → masque les onglets Audit/Obs/Finaliser
   _main.setAttribute('data-apaudience', role === 'admin' ? 'admin' : 'client');
   // Le client arrive toujours sur Résumé (pas de saisie)
-  if (role !== 'admin') _main.setAttribute('data-apview', 'resume');
+  if (role !== 'admin') {
+    _main.setAttribute('data-apview', 'resume');
+    setTimeout(function(){ if (typeof _apLoadClientResume === 'function') _apLoadClientResume(); }, 100);
+  }
   // Cache les bandeaux parasites globaux (fallback pour les navigateurs sans :has())
   ['nomosBar','siteNavbar','pwaInstallBtn','globalBackBtn','nvBuildTag','auditPublicNav'].forEach(function(id){
     var el = document.getElementById(id); if(el) el.setAttribute('data-app-hidden','1'), el.style.display='none';
