@@ -905,83 +905,89 @@ display:flex;align-items:center;justify-content:space-between;padding:12px 20px;
 /* Questions dynamiques (fblocks) : simple fond paper */
 #appMain .sec,#appMain .section-audit{background:var(--v7-paper)!important;border:1px solid var(--v7-line)!important;border-radius:16px!important;box-shadow:0 1px 2px rgba(11,14,13,.02),0 12px 30px -16px rgba(11,14,13,.08)!important;margin-bottom:14px}
 
-/* ══ VUE INFOS / ALLERGÈNES — app mobile moderne ══ */
-#appMain .iw-head{padding:4px 2px 14px;animation:v7Rise .3s var(--v7-ease)}
-#appMain .iw-h1{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:2rem;line-height:1.05;letter-spacing:-.02em;color:var(--v7-ink);margin:0 0 4px}
-#appMain .iw-sub{font-size:.78rem;color:var(--v7-ink-3);line-height:1.45;margin:0}
+/* ══ VUE INFOS / ALLERGÈNES — éditorial premium ══ */
+#appMain .iw-head{padding:12px 2px 6px;animation:v7Rise .3s var(--v7-ease)}
+#appMain .iw-eye{display:inline-flex;align-items:center;gap:6px;font-size:.66rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--v7-teal);margin-bottom:10px}
+#appMain .iw-eye::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--v7-teal);display:inline-block}
+#appMain .iw-h1{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:2.4rem;line-height:1;letter-spacing:-.025em;color:var(--v7-ink);margin:0 0 10px}
+#appMain .iw-h1 em{font-style:italic;color:var(--v7-teal-dk)}
+#appMain .iw-sub{font-size:.82rem;color:var(--v7-ink-2);line-height:1.5;margin:0;max-width:34ch}
 
-/* Barre de recherche */
+/* Barre de recherche très discrète */
 #appMain .iw-search{
-  display:flex;align-items:center;gap:10px;
-  background:var(--v7-paper);border:1px solid var(--v7-line);border-radius:14px;
-  padding:11px 14px;margin-bottom:10px;position:relative;
-  transition:border-color .18s,box-shadow .18s;
+  display:flex;align-items:center;gap:10px;margin:18px 0 10px;
+  background:var(--v7-cream,#f5efe0);border:1px solid transparent;border-radius:12px;
+  padding:10px 14px;transition:background .18s,border-color .18s;
   animation:v7Rise .3s var(--v7-ease);
 }
-#appMain .iw-search:focus-within{border-color:var(--v7-teal);box-shadow:0 0 0 3px rgba(15,118,110,.12)}
-#appMain .iw-search > svg:first-child{width:16px;height:16px;color:var(--v7-ink-3);flex-shrink:0}
-#appMain .iw-search:focus-within > svg:first-child{color:var(--v7-teal)}
+#appMain .iw-search:focus-within{background:#fff;border-color:var(--v7-ink)}
+#appMain .iw-search > svg:first-child{width:15px;height:15px;color:var(--v7-ink-3);flex-shrink:0}
+#appMain .iw-search:focus-within > svg:first-child{color:var(--v7-ink)}
 #appMain .iw-search input{
   flex:1;min-width:0;border:none;outline:none;background:transparent;
-  font-family:inherit;font-size:.9rem;color:var(--v7-ink);padding:0;letter-spacing:-.005em;
+  font-family:inherit;font-size:.88rem;color:var(--v7-ink);padding:0;letter-spacing:-.005em;
 }
 #appMain .iw-search input::placeholder{color:var(--v7-ink-3)}
 #appMain .iw-clear{
-  display:none;width:22px;height:22px;flex-shrink:0;border:none;cursor:pointer;
-  background:var(--v7-cream);border-radius:50%;color:var(--v7-ink-3);padding:0;
+  display:none;width:20px;height:20px;flex-shrink:0;border:none;cursor:pointer;
+  background:transparent;color:var(--v7-ink-3);padding:0;
   align-items:center;justify-content:center;
 }
-#appMain .iw-clear svg{width:11px;height:11px}
+#appMain .iw-clear:hover{color:var(--v7-ink)}
+#appMain .iw-clear svg{width:12px;height:12px}
 #appMain .iw-search.has-text .iw-clear{display:inline-flex}
 
-/* Chips catégories horizontales */
+/* Chips catégories — soulignement, pas pilules criardes */
 #appMain .iw-chips{
-  display:flex;gap:6px;margin-bottom:16px;overflow-x:auto;
-  padding:2px 0 4px;scrollbar-width:none;
+  display:flex;gap:2px;margin-bottom:16px;overflow-x:auto;
+  padding:0 0 1px;scrollbar-width:none;
+  border-bottom:1px solid var(--v7-line);
   animation:v7Rise .3s var(--v7-ease);
 }
 #appMain .iw-chips::-webkit-scrollbar{display:none}
 #appMain .iw-chip{
-  flex-shrink:0;border:1px solid var(--v7-line);background:var(--v7-paper);
-  color:var(--v7-ink-2);padding:7px 14px;border-radius:999px;cursor:pointer;
-  font-family:inherit;font-size:.78rem;font-weight:500;letter-spacing:-.005em;
-  transition:background .18s,color .18s,border-color .18s,transform .14s;
+  flex-shrink:0;border:none;background:transparent;cursor:pointer;
+  color:var(--v7-ink-3);padding:10px 2px;margin:0 10px;
+  font-family:inherit;font-size:.82rem;font-weight:500;letter-spacing:-.005em;
+  position:relative;transition:color .18s;
 }
-#appMain .iw-chip:hover{border-color:var(--v7-ink-3)}
-#appMain .iw-chip.active{background:var(--v7-ink);color:#fff;border-color:var(--v7-ink)}
+#appMain .iw-chip:first-child{margin-left:2px}
+#appMain .iw-chip:hover{color:var(--v7-ink)}
+#appMain .iw-chip::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--v7-ink);transform:scaleX(0);transform-origin:center;transition:transform .22s var(--v7-ease)}
+#appMain .iw-chip.active{color:var(--v7-ink);font-weight:600}
+#appMain .iw-chip.active::after{transform:scaleX(1)}
 
-/* Grille allergènes */
-#appMain .iw-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
+/* Grille allergènes — cartes éditoriales sans icônes */
+#appMain .iw-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:6px}
 #appMain .iw-card{
-  background:var(--v7-paper);border:1px solid var(--v7-line);border-radius:16px;
-  padding:14px;position:relative;cursor:pointer;
+  background:#fff;border:1px solid var(--v7-line);border-radius:18px;
+  padding:16px 14px;position:relative;cursor:pointer;
   box-shadow:0 1px 2px rgba(11,14,13,.02);
   opacity:0;animation:v7Rise .35s var(--v7-ease) forwards;
   transition:transform .22s var(--v7-ease),box-shadow .22s,border-color .22s;
-  display:flex;flex-direction:column;gap:10px;min-height:120px;
+  display:flex;flex-direction:column;justify-content:space-between;gap:16px;min-height:132px;
+  overflow:hidden;
 }
-#appMain .iw-card:hover{transform:translateY(-2px);box-shadow:0 12px 28px -16px rgba(11,14,13,.16);border-color:transparent}
-#appMain .iw-card:hover .iw-card-ico{transform:scale(1.08)}
+#appMain .iw-card::before{
+  content:"";position:absolute;top:14px;right:14px;width:6px;height:6px;border-radius:50%;
+  background:var(--v7-ink-3);opacity:.35;transition:opacity .2s;
+}
+#appMain .iw-card:hover{transform:translateY(-2px);box-shadow:0 14px 32px -18px rgba(11,14,13,.2);border-color:var(--v7-ink)}
+#appMain .iw-card:hover::before{opacity:1}
 #appMain .iw-card.iw-hidden{display:none}
-#appMain .iw-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-#appMain .iw-card-ico{
-  width:38px;height:38px;border-radius:12px;flex-shrink:0;
-  display:flex;align-items:center;justify-content:center;
-  transition:transform .22s;
-}
-#appMain .iw-card-ico svg{width:19px;height:19px}
 #appMain .iw-card-num{
   font-family:'Instrument Serif',Georgia,serif;font-weight:400;
-  font-size:1.2rem;color:var(--v7-ink-3);letter-spacing:-.02em;line-height:1;
+  font-size:2.4rem;color:var(--v7-ink);letter-spacing:-.04em;line-height:.9;
 }
-#appMain .iw-card-name{font-size:.88rem;font-weight:600;color:var(--v7-ink);letter-spacing:-.01em;line-height:1.2}
-#appMain .iw-card-src{font-size:.7rem;color:var(--v7-ink-3);line-height:1.4;margin-top:2px}
+#appMain .iw-card-num small{font-size:.9rem;color:var(--v7-ink-3);letter-spacing:0;margin-left:2px;vertical-align:top}
+#appMain .iw-card-name{font-size:.9rem;font-weight:600;color:var(--v7-ink);letter-spacing:-.015em;line-height:1.2;margin-bottom:4px}
+#appMain .iw-card-src{font-size:.7rem;color:var(--v7-ink-3);line-height:1.45;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 
-/* Palette par catégorie (icone+fond) */
-#appMain .iw-card[data-iwc="cereales"] .iw-card-ico{background:#fef3c7;color:#92400e}
-#appMain .iw-card[data-iwc="animal"]   .iw-card-ico{background:#fee2e2;color:#991b1b}
-#appMain .iw-card[data-iwc="vegetal"]  .iw-card-ico{background:#dcfce7;color:#166534}
-#appMain .iw-card[data-iwc="autres"]   .iw-card-ico{background:#ede9fe;color:#5b21b6}
+/* Dot de catégorie discret en haut à droite */
+#appMain .iw-card[data-iwc="cereales"]::before{background:#c89b2b}
+#appMain .iw-card[data-iwc="animal"]  ::before{background:#c74848}
+#appMain .iw-card[data-iwc="vegetal"] ::before{background:#2f8f5c}
+#appMain .iw-card[data-iwc="autres"]  ::before{background:#7c66d4}
 
 /* État vide */
 #appMain .iw-empty{text-align:center;padding:40px 20px;color:var(--v7-ink-3);animation:v7Rise .25s var(--v7-ease)}
@@ -3713,10 +3719,11 @@ body:has(#clientWelcomeScreen[style*="flex"]){padding-bottom:0 !important}
     </button>
   </div>
 
-  <!-- ══ VUE : INFOS / ALLERGÈNES — app mobile moderne ══ -->
+  <!-- ══ VUE : INFOS / ALLERGÈNES — éditorial premium ══ -->
   <div data-apsect="allergenes" class="iw-head">
-    <h1 class="iw-h1">Allergènes</h1>
-    <p class="iw-sub">Les 14 ingrédients à déclaration obligatoire — Règl. UE 1169/2011 (INCO)</p>
+    <div class="iw-eye">Référence INCO</div>
+    <h1 class="iw-h1">Les 14 <em>allergènes</em></h1>
+    <p class="iw-sub">À indiquer obligatoirement au client, par écrit et de manière accessible. Règl. (UE) 1169/2011.</p>
   </div>
 
   <!-- Recherche + filtres catégories -->
@@ -9715,16 +9722,13 @@ function _populateAllergenesGrid(){
   if (!el || el.children.length) return;
   var h = '';
   for (var i = 0; i < ALLERGENES_14.length; i++){
-    var ico = (window._ALL_ICONS[i] || window._ALL_ICONS[0]);
     var name = ALLERGENES_14[i][0];
     var src  = ALLERGENES_14[i][1];
     var cat  = window._ALL_CATS[i] || 'autres';
     var d = (i * 25);
+    var num = (i+1).toString().padStart(2,'0');
     h += '<div class="iw-card" data-iwc="' + cat + '" data-iwname="' + name.toLowerCase() + '" data-iwsrc="' + src.toLowerCase() + '" style="animation-delay:' + d + 'ms">'
-      +    '<div class="iw-card-top">'
-      +      '<div class="iw-card-ico">' + ico + '</div>'
-      +      '<div class="iw-card-num">' + (i+1).toString().padStart(2,'0') + '</div>'
-      +    '</div>'
+      +    '<div class="iw-card-num">' + num + '</div>'
       +    '<div>'
       +      '<div class="iw-card-name">' + name + '</div>'
       +      '<div class="iw-card-src">' + src + '</div>'
@@ -9732,7 +9736,6 @@ function _populateAllergenesGrid(){
       +  '</div>';
   }
   el.innerHTML = h;
-  // Accordéons étiquetage
   _populateIwAccordeons();
 }
 
