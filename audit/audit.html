@@ -594,7 +594,14 @@ display:flex;align-items:center;justify-content:space-between;padding:12px 20px;
 #appMain .tbtns .tb-new:hover,#appMain .tbtns button[onclick*="logout"]:hover{background:rgba(216,79,67,.36);color:#fff}
 
 /* Wrap v7 : zone app centrée (max 480px) comme sur mobile */
-#appMain .wrap{max-width:var(--v7-app-width);margin:0 auto;padding:16px 16px 100px;background:var(--v7-bg);min-height:calc(100vh - 58px)}
+#appMain *,#appMain *::before,#appMain *::after{box-sizing:border-box}
+#appMain .wrap{max-width:var(--v7-app-width);margin:0 auto;padding:16px 16px 120px;background:var(--v7-bg);min-height:calc(100vh - 58px);overflow-x:hidden}
+#appMain .wrap > *{max-width:100%}
+#appMain .wrap > *:not(.ap-page-head) > *{max-width:100%}
+/* Inputs et éléments à l'intérieur : respectent la largeur */
+#appMain input,#appMain select,#appMain textarea,#appMain button{max-width:100%}
+#appMain .meta,#appMain .nc-box,#appMain .obs,#appMain .score-hd,#appMain .reg,#appMain .legend,#appMain .sig-card{width:100%}
+#appMain .meta input,#appMain .meta select{width:100%;min-width:0}
 @media(min-width:900px){
   #appMain .wrap{
     box-shadow:0 0 0 1px var(--v7-line),0 40px 80px -30px rgba(11,14,13,.18),0 80px 160px -60px rgba(11,14,13,.1);
@@ -609,19 +616,21 @@ display:flex;align-items:center;justify-content:space-between;padding:12px 20px;
   background:linear-gradient(145deg,var(--v7-paper),var(--v7-cream))!important;
   background-image:none!important;
   border:1px solid var(--v7-line);border-radius:18px;
-  padding:20px 22px;margin-bottom:18px;
-  display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;
+  padding:16px 18px;margin-bottom:14px;
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
   box-shadow:0 1px 2px rgba(11,14,13,.02),0 16px 40px -22px rgba(11,14,13,.1);
   position:relative;overflow:hidden;
   animation:v7Rise .5s var(--v7-ease);
 }
+#appMain .score-hd > div:first-child{flex:1 1 180px;min-width:0}
 #appMain .score-hd::before{content:"";position:absolute;top:-30%;right:-10%;width:40%;padding-bottom:40%;border-radius:50%;background:radial-gradient(circle,rgba(15,118,110,.13),transparent 70%);pointer-events:none}
 #appMain .score-hd::after{content:"";position:absolute;bottom:-20%;left:-10%;width:30%;padding-bottom:30%;border-radius:50%;background:radial-gradient(circle,rgba(200,155,43,.09),transparent 70%);pointer-events:none}
 #appMain .score-hd > *{position:relative;z-index:1}
 #appMain .score-hd h2{
   font-family:'Instrument Serif',Georgia,serif;font-weight:400;
   color:var(--v7-ink)!important;-webkit-text-fill-color:var(--v7-ink)!important;
-  font-size:1.5rem;letter-spacing:-.015em;line-height:1.1;margin-bottom:4px;text-shadow:none;
+  font-size:1.25rem;letter-spacing:-.015em;line-height:1.1;margin-bottom:4px;text-shadow:none;
+  word-wrap:break-word;overflow-wrap:break-word;
 }
 #appMain .score-hd p{color:var(--v7-ink-3)!important;-webkit-text-fill-color:var(--v7-ink-3)!important;font-size:.78rem;font-weight:500}
 #appMain .score-hd .pills{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
@@ -665,7 +674,7 @@ display:flex;align-items:center;justify-content:space-between;padding:12px 20px;
 /* META form v7 */
 #appMain .meta{
   background:var(--v7-paper)!important;border:1px solid var(--v7-line)!important;border-radius:18px;
-  padding:20px 22px;display:grid;grid-template-columns:1fr 1fr;gap:16px 24px;margin-bottom:18px;
+  padding:18px;display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:14px;
   box-shadow:0 1px 2px rgba(11,14,13,.02),0 12px 30px -16px rgba(11,14,13,.08);
   animation:v7Rise .5s var(--v7-ease) .08s both;
 }
