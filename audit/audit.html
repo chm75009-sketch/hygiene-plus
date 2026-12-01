@@ -1325,9 +1325,10 @@ body:has(.overlay.open) #appMain .ap-bnav{display:none !important}
   flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
   padding:4px 0;cursor:pointer;color:var(--v7-ink-3);
   font-family:'Inter',system-ui,sans-serif;font-size:10.5px;font-weight:500;letter-spacing:.01em;
-  transition:color .22s var(--v7-ease);border:none;background:none;
+  transition:color .22s var(--v7-ease);border:none;background:none;outline:none !important;-webkit-tap-highlight-color:transparent;
   position:relative;z-index:1;
 }
+#appMain .ap-nitem:focus,#appMain .ap-nitem:focus-visible{outline:none !important;box-shadow:none !important}
 #appMain .ap-nitem:hover{color:var(--v7-ink-2)}
 #appMain .ap-nitem:hover .ap-nico svg{transform:scale(1.1) rotate(-3deg)}
 #appMain .ap-nitem.active{color:var(--v7-ink);font-weight:600}
@@ -1341,7 +1342,7 @@ body:has(.overlay.open) #appMain .ap-bnav{display:none !important}
 #appMain .ap-nitem.active .ap-nico{color:#fff}
 #appMain .ap-nitem.active .ap-nico svg{stroke-width:2.2;transform:scale(1.08)}
 /* Label sous la pill : simplement en ink gras quand l'onglet est actif */
-#appMain .ap-nitem > span:last-child{position:relative;z-index:1;background:none !important;padding:0;color:inherit;display:inline-block;line-height:1}
+#appMain .ap-nitem > span:not(.ap-nico):not(.ap-nbadge){position:relative;z-index:1;background:none !important;padding:0;color:inherit;line-height:1}
 #appMain .ap-nitem.active{color:var(--v7-ink);font-weight:600}
 /* Hero compteur score dans le bnav (très discret) */
 #appMain .ap-nitem .ap-nbadge{
@@ -4032,6 +4033,8 @@ body:has(#clientWelcomeScreen[style*="flex"]){padding-bottom:0 !important}
     // Highlight du bon item bnav
     var items = document.querySelectorAll('#apBnav .ap-nitem');
     for (var i=0;i<items.length;i++){ items[i].classList.toggle('active', items[i].id === 'apNavDocs'); }
+    // Pill d'indicateur morphe vers Docs (sinon il reste sur le précédent onglet)
+    if (typeof _apSyncBnavPill === 'function') requestAnimationFrame(_apSyncBnavPill);
     try { window.scrollTo({top:0, behavior:'smooth'}); } catch(e){ window.scrollTo(0,0); }
     // Génère ou affiche le panel docs (showClientDocs/showAdminDocs l'insèrent
     // au début de #auditDoc). On lui ajoute data-apsect="docs" pour qu'il
