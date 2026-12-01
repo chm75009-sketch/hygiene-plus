@@ -6979,9 +6979,6 @@ function showApp(role) {
     };
     btns.innerHTML =
       '<button class="tb tb-hist" onclick="openHist()">'+_SVG.hist+' Historique</button>' +
-      '<button class="tb tb-rpt" onclick="genRapport()">'+_SVG.rpt+' Rapport</button>' +
-      '<button class="tb tb-pdf" onclick="doPrint()">'+_SVG.pdf+' PDF</button>' +
-      '<button class="tb tb-new" onclick="resetForm()">'+_SVG.refresh+' Nouveau</button>' +
       clientBadge +
       '<button class="tb" onclick="showAdminDocs()">'+_SVG.docs+' Documents</button>' +
       '<span class="session-badge admin-badge">'+_SVG.user+' Admin</span>' +
@@ -6999,7 +6996,6 @@ function showApp(role) {
       logout:'<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>'
     };
     btns.innerHTML =
-      '<button class="tb tb-rpt" onclick="genRapportClient()">'+_SVG2.rpt+' Rapport</button>' +
       (hasDocsAccess ? '<button class="tb" onclick="showClientDocs()">'+_SVG2.docs+' Mes Documents</button>' : '') +
       '<span class="session-badge">'+_SVG2.user+' ' + (sess&&sess.client?sess.client:'Client') + '</span>' +
       '<button class="tb" onclick="retourWelcomeDepuisAudit()">'+_SVG2.back+' Retour</button>' +
