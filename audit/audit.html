@@ -797,6 +797,15 @@ display:flex;align-items:center;justify-content:space-between;padding:12px 20px;
 #appMain .btn-pdf:hover{box-shadow:0 14px 30px -10px rgba(200,155,43,.6)!important}
 #appMain .btn-rst{background:var(--v7-paper)!important;color:var(--v7-ink)!important;-webkit-text-fill-color:var(--v7-ink)!important;border:1px solid var(--v7-line)!important;box-shadow:0 2px 6px rgba(11,14,13,.04)!important}
 #appMain .btn-rst:hover{background:var(--v7-cream)!important}
+#appMain .btn-pub{background:linear-gradient(180deg,var(--v7-gold),var(--v7-gold-dk))!important;color:#2b1f03!important;-webkit-text-fill-color:#2b1f03!important;box-shadow:0 10px 24px -10px rgba(200,155,43,.55),inset 0 1px 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(0,0,0,.18)!important}
+#appMain .btn-pub:hover{box-shadow:0 14px 30px -10px rgba(200,155,43,.65)!important}
+/* Côté client : masque les vues de saisie et le bnav correspondant */
+#appMain[data-apaudience="client"] .ap-nitem[data-apnav="audit"],
+#appMain[data-apaudience="client"] .ap-nitem[data-apnav="observations"],
+#appMain[data-apaudience="client"] .ap-nitem[data-apnav="finaliser"]{display:none !important}
+#appMain[data-apaudience="client"][data-apview="audit"] #auditDoc > *,
+#appMain[data-apaudience="client"][data-apview="observations"] #auditDoc > *,
+#appMain[data-apaudience="client"][data-apview="finaliser"] #auditDoc > *{display:none !important}
 
 /* Questions dynamiques (fblocks) : simple fond paper */
 #appMain .sec,#appMain .section-audit{background:var(--v7-paper)!important;border:1px solid var(--v7-line)!important;border-radius:16px!important;box-shadow:0 1px 2px rgba(11,14,13,.02),0 12px 30px -16px rgba(11,14,13,.08)!important;margin-bottom:14px}
@@ -3497,7 +3506,8 @@ body:has(#clientWelcomeScreen[style*="flex"]){padding-bottom:0 !important}
   </div>
 
   <div class="btns" data-apsect="finaliser">
-    <button class="btn btn-sv" onclick="saveHist()"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;vertical-align:-2px;margin-right:6px"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>Sauvegarder</button>
+    <button class="btn btn-sv" onclick="saveHist(false)" title="Enregistre l'audit comme brouillon — non visible chez le client"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;vertical-align:-2px;margin-right:6px"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>Sauvegarder (brouillon)</button>
+    <button class="btn btn-pub" onclick="saveHist(true)" title="Rend l'audit visible dans l'espace du client"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;vertical-align:-2px;margin-right:6px"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>Publier chez le client</button>
     <button class="btn btn-rpt" onclick="genRapport()"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;vertical-align:-2px;margin-right:6px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>Rapport complet</button>
     <button class="btn btn-pdf" onclick="doPrint()"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;vertical-align:-2px;margin-right:6px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Export PDF</button>
     <button class="btn btn-rst" onclick="resetForm()"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;vertical-align:-2px;margin-right:6px"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>Nouveau</button>
@@ -7154,7 +7164,12 @@ function onLibreClientPick(val) {
 function showApp(role) {
   document.getElementById('authScreen').style.display = 'none';
   document.getElementById('adminPanel').style.display = 'none';
-  document.getElementById('appMain').style.display    = 'block';
+  var _main = document.getElementById('appMain');
+  _main.style.display    = 'block';
+  // Audience : admin ou client → masque les onglets Audit/Obs/Finaliser
+  _main.setAttribute('data-apaudience', role === 'admin' ? 'admin' : 'client');
+  // Le client arrive toujours sur Résumé (pas de saisie)
+  if (role !== 'admin') _main.setAttribute('data-apview', 'resume');
   // Cache les bandeaux parasites globaux (fallback pour les navigateurs sans :has())
   ['nomosBar','siteNavbar','pwaInstallBtn','globalBackBtn','nvBuildTag','auditPublicNav'].forEach(function(id){
     var el = document.getElementById(id); if(el) el.setAttribute('data-app-hidden','1'), el.style.display='none';
@@ -9670,9 +9685,14 @@ function getData() {
     docsOrdered: [], docsPrinted: []
   };
 }
-function saveHist() {
+function saveHist(published) {
   const d = getData();
   if (!d.m.etab) { toast("Renseigner l'établissement.", 'err'); return; }
+  // Flag de publication : false = brouillon (admin), true = publié au client
+  d.published = !!published;
+  if (published) {
+    if (!confirm('Publier cet audit chez le client ?\n\nIl deviendra visible dans son espace.')) return;
+  }
   // 1) CLOUD d'abord (source de vérité) — génère le rapport + photos et l'envoie à Supabase
   try { saveAudit_remote(d); } catch(e) { console.warn('saveAudit_remote:', e); }
   // 2) Historique local (best-effort : peut dépasser le quota avec des photos → on réduit)
@@ -9688,7 +9708,7 @@ function saveHist() {
         try { localStorage.setItem('hh', JSON.stringify(h)); break; } catch(e2) {}
       }
     }
-    toast('Audit sauvegardé.', 'ok');
+    toast(published ? 'Audit publié chez le client.' : 'Brouillon sauvegardé.', 'ok');
   } catch(e) {
     toast('Audit envoyé (historique local indisponible).', 'ok');
   }
@@ -9731,6 +9751,7 @@ function saveAudit_remote(d) {
     sels:        d.sels      || [],
     obs1:        d.obs1      || '',
     obs2:        d.obs2      || '',
+    published:   !!d.published,
     rapport_html: rapportHtml
   };
   fetch(SUPABASE_URL + '/rest/v1/audits', {
