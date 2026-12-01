@@ -3916,20 +3916,7 @@ body:has(#clientWelcomeScreen[style*="flex"]){padding-bottom:0 !important}
     </button>
   </div>
 
-  <!-- ══ VUE : DOCS ══ -->
-  <div data-apsect="docs" class="ap-page-head">
-    <div>
-      <div class="ap-page-eye">Documents réglementaires</div>
-      <h1 style="margin-top:6px">Mes documents</h1>
-    </div>
-    <div class="ap-page-step">PMS · Nettoyage · Document Unique</div>
-  </div>
-  <div class="ap-view-nav" data-apsect="docs">
-    <button class="ap-nav-back" type="button" onclick="apNavTo('resume')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
-      Retour au résumé
-    </button>
-  </div>
+  <!-- ══ VUE : DOCS — le contenu est inséré dynamiquement par showClientDocs / showAdminDocs via apOpenDocs (data-apsect="docs") ══ -->
 
   <!-- ══ VUE : INFOS / ALLERGÈNES — éditorial premium ══ -->
   <div data-apsect="allergenes" class="iw-head">
