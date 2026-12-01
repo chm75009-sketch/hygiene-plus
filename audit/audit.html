@@ -810,11 +810,12 @@ body:has(.overlay.open) #appMain .ap-bnav{display:none !important}
    v7 NOMOS — NAVIGATION APP EN 4 VUES + BNAV FIXE EN BAS
    ══════════════════════════════════════════════════════════════════ */
 /* Par défaut : vue résumé affichée */
-#appMain[data-apview="resume"] [data-apsect]:not([data-apsect~="resume"]){display:none!important}
-#appMain[data-apview="audit"] [data-apsect]:not([data-apsect~="audit"]){display:none!important}
-#appMain[data-apview="observations"] [data-apsect]:not([data-apsect~="observations"]){display:none!important}
-#appMain[data-apview="finaliser"] [data-apsect]:not([data-apsect~="finaliser"]){display:none!important}
-#appMain[data-apview="allergenes"] [data-apsect]:not([data-apsect~="allergenes"]){display:none!important}
+/* Chaque vue n'affiche QUE les enfants directs de #auditDoc taggés par data-apsect */
+#appMain[data-apview="resume"] #auditDoc > *:not([data-apsect~="resume"]){display:none!important}
+#appMain[data-apview="audit"] #auditDoc > *:not([data-apsect~="audit"]){display:none!important}
+#appMain[data-apview="observations"] #auditDoc > *:not([data-apsect~="observations"]){display:none!important}
+#appMain[data-apview="finaliser"] #auditDoc > *:not([data-apsect~="finaliser"]){display:none!important}
+#appMain[data-apview="allergenes"] #auditDoc > *:not([data-apsect~="allergenes"]){display:none!important}
 /* Transitions douces entre vues */
 #appMain [data-apsect]{animation:v7Rise .32s var(--v7-ease)}
 #appMain .wrap{padding-bottom:120px}
