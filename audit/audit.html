@@ -816,6 +816,7 @@ body:has(.overlay.open) #appMain .ap-bnav{display:none !important}
 #appMain[data-apview="observations"] #auditDoc > *:not([data-apsect~="observations"]){display:none!important}
 #appMain[data-apview="finaliser"] #auditDoc > *:not([data-apsect~="finaliser"]){display:none!important}
 #appMain[data-apview="allergenes"] #auditDoc > *:not([data-apsect~="allergenes"]){display:none!important}
+#appMain[data-apview="docs"] #auditDoc > *:not([data-apsect~="docs"]){display:none!important}
 /* Transitions douces entre vues */
 #appMain [data-apsect]{animation:v7Rise .32s var(--v7-ease)}
 #appMain .wrap{padding-bottom:120px}
@@ -3402,6 +3403,21 @@ body:has(#clientWelcomeScreen[style*="flex"]){padding-bottom:0 !important}
     </button>
   </div>
 
+  <!-- ══ VUE : DOCS ══ -->
+  <div data-apsect="docs" class="ap-page-head">
+    <div>
+      <div class="ap-page-eye">Documents réglementaires</div>
+      <h1 style="margin-top:6px">Mes documents</h1>
+    </div>
+    <div class="ap-page-step">PMS · Nettoyage · Document Unique</div>
+  </div>
+  <div class="ap-view-nav" data-apsect="docs">
+    <button class="ap-nav-back" type="button" onclick="apNavTo('resume')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+      Retour au résumé
+    </button>
+  </div>
+
   <!-- ══ VUE : ALLERGÈNES ══ -->
   <div data-apsect="allergenes" class="ap-page-head">
     <div>
@@ -3512,8 +3528,24 @@ body:has(#clientWelcomeScreen[style*="flex"]){padding-bottom:0 !important}
   window.apOpenDocs = function(){
     var sess = (typeof getSession === 'function') ? getSession() : null;
     var role = (sess && sess.role) || '';
-    if (role === 'admin' && typeof showAdminDocs === 'function') return showAdminDocs();
-    if (typeof showClientDocs === 'function') return showClientDocs();
+    // Bascule vers la vue « docs » dans le bnav avant d'afficher le panel
+    var main = document.getElementById('appMain');
+    if (main) main.setAttribute('data-apview','docs');
+    // Highlight du bon item bnav
+    var items = document.querySelectorAll('#apBnav .ap-nitem');
+    for (var i=0;i<items.length;i++){ items[i].classList.toggle('active', items[i].id === 'apNavDocs'); }
+    try { window.scrollTo({top:0, behavior:'smooth'}); } catch(e){ window.scrollTo(0,0); }
+    // Génère ou affiche le panel docs (showClientDocs/showAdminDocs l'insèrent
+    // au début de #auditDoc). On lui ajoute data-apsect="docs" pour qu'il
+    // apparaisse sur cette vue.
+    function tagPanel(id){
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.setAttribute('data-apsect','docs');
+      el.style.display = 'block';
+    }
+    if (role === 'admin' && typeof showAdminDocs === 'function') { showAdminDocs(); setTimeout(function(){ tagPanel('adminDocsPanel'); },0); return; }
+    if (typeof showClientDocs === 'function') { showClientDocs(); setTimeout(function(){ tagPanel('clientDocsPanel'); },0); return; }
   };
   if (document.readyState !== 'loading') sync(); else document.addEventListener('DOMContentLoaded', sync);
   setInterval(sync, 2000);
@@ -3521,7 +3553,7 @@ body:has(#clientWelcomeScreen[style*="flex"]){padding-bottom:0 !important}
 </script>
 
 <script>
-/* Navigation app audit entre les 4 vues */
+/* Navigation app audit entre les vues */
 window.apNavTo = function(view){
   var main = document.getElementById('appMain');
   if(!main) return;
@@ -3529,7 +3561,9 @@ window.apNavTo = function(view){
   // Highlight bnav
   var items = document.querySelectorAll('#apBnav .ap-nitem');
   for(var i=0;i<items.length;i++){
-    items[i].classList.toggle('active', items[i].getAttribute('data-apnav') === view);
+    var isDocs = items[i].id === 'apNavDocs';
+    var matches = isDocs ? (view === 'docs') : (items[i].getAttribute('data-apnav') === view);
+    items[i].classList.toggle('active', matches);
   }
   try { window.scrollTo({top:0, behavior:'smooth'}); } catch(e){ window.scrollTo(0,0); }
 };
