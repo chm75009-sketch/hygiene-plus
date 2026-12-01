@@ -930,6 +930,15 @@ display:flex;align-items:center;justify-content:space-between;padding:12px 20px;
 }
 @keyframes iwShimmer{0%{background-position:0% 50%}100%{background-position:200% 50%}}
 #appMain .iw-sub{position:relative;z-index:1;font-size:.82rem;color:var(--v7-ink-2);line-height:1.5;margin:0;max-width:34ch}
+#appMain .iw-intro{
+  position:relative;z-index:1;
+  font-size:.86rem;color:var(--v7-ink-2);line-height:1.55;
+  margin:4px 0 0;padding:14px 16px;
+  background:var(--v7-cream,#f5efe0);border-radius:14px;
+  border-left:3px solid var(--v7-teal);
+  animation:v7Rise .4s var(--v7-ease) .1s backwards;
+}
+#appMain .iw-intro::first-letter{font-family:'Instrument Serif',Georgia,serif;font-size:1.15em;color:var(--v7-teal-dk);font-weight:400}
 
 /* Barre de recherche très discrète */
 #appMain .iw-search{
@@ -3793,7 +3802,7 @@ body:has(#clientWelcomeScreen[style*="flex"]){padding-bottom:0 !important}
   <div data-apsect="allergenes" class="iw-head">
     <div class="iw-eye">Référence INCO</div>
     <h1 class="iw-h1">Les 14 <em>allergènes</em></h1>
-    <p class="iw-sub">À indiquer obligatoirement au client, par écrit et de manière accessible. Règl. (UE) 1169/2011.</p>
+    <p class="iw-intro">Tout ce qu'il faut connaître sur les 14 ingrédients à déclaration obligatoire en cuisine et à l'étiquetage. Recherchez un allergène ou filtrez par famille, puis consultez les règles d'étiquetage et de traçabilité en bas de page.</p>
   </div>
 
   <!-- Recherche + filtres catégories -->
