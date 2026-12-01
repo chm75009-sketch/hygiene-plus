@@ -905,13 +905,31 @@ display:flex;align-items:center;justify-content:space-between;padding:12px 20px;
 /* Questions dynamiques (fblocks) : simple fond paper */
 #appMain .sec,#appMain .section-audit{background:var(--v7-paper)!important;border:1px solid var(--v7-line)!important;border-radius:16px!important;box-shadow:0 1px 2px rgba(11,14,13,.02),0 12px 30px -16px rgba(11,14,13,.08)!important;margin-bottom:14px}
 
-/* ══ VUE INFOS / ALLERGÈNES — éditorial premium ══ */
-#appMain .iw-head{padding:12px 2px 6px;animation:v7Rise .3s var(--v7-ease)}
-#appMain .iw-eye{display:inline-flex;align-items:center;gap:6px;font-size:.66rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--v7-teal);margin-bottom:10px}
-#appMain .iw-eye::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--v7-teal);display:inline-block}
-#appMain .iw-h1{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:2.4rem;line-height:1;letter-spacing:-.025em;color:var(--v7-ink);margin:0 0 10px}
-#appMain .iw-h1 em{font-style:italic;color:var(--v7-teal-dk)}
-#appMain .iw-sub{font-size:.82rem;color:var(--v7-ink-2);line-height:1.5;margin:0;max-width:34ch}
+/* ══ VUE INFOS / ALLERGÈNES — éditorial premium + effets dynamiques ══ */
+#appMain .iw-head{padding:12px 2px 6px;position:relative;animation:v7Rise .35s var(--v7-ease)}
+#appMain .iw-head::before{
+  content:"";position:absolute;top:-20px;right:-30px;width:180px;height:180px;
+  background:radial-gradient(circle at 60% 40%,rgba(15,118,110,.18),rgba(200,155,43,.12) 40%,transparent 70%);
+  filter:blur(28px);border-radius:50%;pointer-events:none;z-index:0;
+  animation:iwAurora 9s ease-in-out infinite;
+}
+@keyframes iwAurora{0%,100%{transform:translate(0,0) scale(1);opacity:.9}50%{transform:translate(-20px,10px) scale(1.15);opacity:1}}
+#appMain .iw-eye{position:relative;z-index:1;display:inline-flex;align-items:center;gap:6px;font-size:.66rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--v7-teal);margin-bottom:10px}
+#appMain .iw-eye::before{
+  content:"";width:6px;height:6px;border-radius:50%;background:var(--v7-teal);display:inline-block;
+  box-shadow:0 0 0 0 rgba(15,118,110,.55);animation:iwPulse 1.9s ease-in-out infinite;
+}
+@keyframes iwPulse{0%{box-shadow:0 0 0 0 rgba(15,118,110,.55)}70%{box-shadow:0 0 0 10px rgba(15,118,110,0)}100%{box-shadow:0 0 0 0 rgba(15,118,110,0)}}
+#appMain .iw-h1{position:relative;z-index:1;font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:2.4rem;line-height:1;letter-spacing:-.025em;color:var(--v7-ink);margin:0 0 10px}
+#appMain .iw-h1 em{
+  font-style:italic;
+  background:linear-gradient(110deg,var(--v7-teal-dk) 0%,var(--v7-teal) 45%,#c89b2b 60%,var(--v7-teal-dk) 100%);
+  background-size:220% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:iwShimmer 6.5s linear infinite;
+}
+@keyframes iwShimmer{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+#appMain .iw-sub{position:relative;z-index:1;font-size:.82rem;color:var(--v7-ink-2);line-height:1.5;margin:0;max-width:34ch}
 
 /* Barre de recherche très discrète */
 #appMain .iw-search{
@@ -937,57 +955,109 @@ display:flex;align-items:center;justify-content:space-between;padding:12px 20px;
 #appMain .iw-clear svg{width:12px;height:12px}
 #appMain .iw-search.has-text .iw-clear{display:inline-flex}
 
-/* Chips catégories — soulignement, pas pilules criardes */
+/* Chips catégories — soulignement animé avec indicateur qui glisse */
 #appMain .iw-chips{
-  display:flex;gap:2px;margin-bottom:16px;overflow-x:auto;
+  position:relative;display:flex;gap:2px;margin-bottom:16px;overflow-x:auto;
   padding:0 0 1px;scrollbar-width:none;
   border-bottom:1px solid var(--v7-line);
   animation:v7Rise .3s var(--v7-ease);
 }
 #appMain .iw-chips::-webkit-scrollbar{display:none}
+#appMain .iw-chips::before{
+  content:"";position:absolute;left:0;bottom:-1px;height:2px;width:0;
+  background:linear-gradient(90deg,var(--v7-teal),#c89b2b);
+  border-radius:2px;
+  transform:translateX(var(--iw-ind-x,2px));
+  width:var(--iw-ind-w,48px);
+  transition:transform .35s cubic-bezier(.4,.1,.2,1), width .35s cubic-bezier(.4,.1,.2,1);
+  box-shadow:0 2px 6px -1px rgba(15,118,110,.4);
+}
 #appMain .iw-chip{
   flex-shrink:0;border:none;background:transparent;cursor:pointer;
   color:var(--v7-ink-3);padding:10px 2px;margin:0 10px;
   font-family:inherit;font-size:.82rem;font-weight:500;letter-spacing:-.005em;
-  position:relative;transition:color .18s;
+  position:relative;transition:color .22s,transform .14s;
 }
 #appMain .iw-chip:first-child{margin-left:2px}
 #appMain .iw-chip:hover{color:var(--v7-ink)}
-#appMain .iw-chip::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--v7-ink);transform:scaleX(0);transform-origin:center;transition:transform .22s var(--v7-ease)}
+#appMain .iw-chip:active{transform:scale(.96)}
 #appMain .iw-chip.active{color:var(--v7-ink);font-weight:600}
-#appMain .iw-chip.active::after{transform:scaleX(1)}
 
-/* Grille allergènes — cartes éditoriales sans icônes */
-#appMain .iw-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:6px}
+/* Grille allergènes — cartes éditoriales avec effets dynamiques */
+#appMain .iw-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:6px;perspective:800px}
 #appMain .iw-card{
   background:#fff;border:1px solid var(--v7-line);border-radius:18px;
   padding:16px 14px;position:relative;cursor:pointer;
   box-shadow:0 1px 2px rgba(11,14,13,.02);
-  opacity:0;animation:v7Rise .35s var(--v7-ease) forwards;
-  transition:transform .22s var(--v7-ease),box-shadow .22s,border-color .22s;
+  opacity:0;animation:iwCardIn .5s cubic-bezier(.22,1.1,.36,1) forwards;
+  transition:transform .28s cubic-bezier(.22,1.1,.36,1),box-shadow .28s,border-color .22s;
   display:flex;flex-direction:column;justify-content:space-between;gap:16px;min-height:132px;
-  overflow:hidden;
+  overflow:hidden;will-change:transform;
 }
+@keyframes iwCardIn{
+  0%{opacity:0;transform:translateY(16px) scale(.96) rotateX(6deg)}
+  60%{opacity:1}
+  100%{opacity:1;transform:translateY(0) scale(1) rotateX(0deg)}
+}
+/* Dot de catégorie pulsant */
 #appMain .iw-card::before{
-  content:"";position:absolute;top:14px;right:14px;width:6px;height:6px;border-radius:50%;
-  background:var(--v7-ink-3);opacity:.35;transition:opacity .2s;
+  content:"";position:absolute;top:14px;right:14px;width:7px;height:7px;border-radius:50%;
+  background:var(--v7-ink-3);
+  box-shadow:0 0 0 0 currentColor;
+  transition:opacity .2s;opacity:.5;
+  animation:iwDot 2.6s ease-in-out infinite;
+  color:var(--v7-ink-3);
 }
-#appMain .iw-card:hover{transform:translateY(-2px);box-shadow:0 14px 32px -18px rgba(11,14,13,.2);border-color:var(--v7-ink)}
-#appMain .iw-card:hover::before{opacity:1}
+@keyframes iwDot{
+  0%,100%{box-shadow:0 0 0 0 rgba(0,0,0,.2);transform:scale(1)}
+  50%{box-shadow:0 0 0 6px rgba(0,0,0,0);transform:scale(1.25)}
+}
+/* Shimmer diagonal au survol */
+#appMain .iw-card::after{
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.65) 48%,transparent 66%);
+  background-size:220% 100%;background-position:-120% 0;
+  opacity:0;transition:opacity .25s;
+}
+#appMain .iw-card:hover{transform:translateY(-3px) scale(1.012);box-shadow:0 18px 38px -18px rgba(11,14,13,.25);border-color:var(--v7-ink)}
+#appMain .iw-card:hover::before{opacity:1;animation-duration:1.4s}
+#appMain .iw-card:hover::after{opacity:1;animation:iwShine 1.1s ease-out forwards}
+#appMain .iw-card:active{transform:translateY(-1px) scale(.985)}
+@keyframes iwShine{0%{background-position:-120% 0}100%{background-position:220% 0}}
 #appMain .iw-card.iw-hidden{display:none}
+/* Numéro serif qui réagit */
 #appMain .iw-card-num{
   font-family:'Instrument Serif',Georgia,serif;font-weight:400;
   font-size:2.4rem;color:var(--v7-ink);letter-spacing:-.04em;line-height:.9;
+  transition:transform .32s cubic-bezier(.22,1.1,.36,1),letter-spacing .32s;
+  display:inline-block;
 }
+#appMain .iw-card:hover .iw-card-num{transform:translateY(-2px) scale(1.08);letter-spacing:-.05em}
 #appMain .iw-card-num small{font-size:.9rem;color:var(--v7-ink-3);letter-spacing:0;margin-left:2px;vertical-align:top}
-#appMain .iw-card-name{font-size:.9rem;font-weight:600;color:var(--v7-ink);letter-spacing:-.015em;line-height:1.2;margin-bottom:4px}
+#appMain .iw-card-name{font-size:.9rem;font-weight:600;color:var(--v7-ink);letter-spacing:-.015em;line-height:1.2;margin-bottom:4px;transition:color .22s}
 #appMain .iw-card-src{font-size:.7rem;color:var(--v7-ink-3);line-height:1.45;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 
-/* Dot de catégorie discret en haut à droite */
-#appMain .iw-card[data-iwc="cereales"]::before{background:#c89b2b}
-#appMain .iw-card[data-iwc="animal"]  ::before{background:#c74848}
-#appMain .iw-card[data-iwc="vegetal"] ::before{background:#2f8f5c}
-#appMain .iw-card[data-iwc="autres"]  ::before{background:#7c66d4}
+/* Dot de catégorie coloré en haut à droite */
+#appMain .iw-card[data-iwc="cereales"]::before{background:#c89b2b;color:#c89b2b}
+#appMain .iw-card[data-iwc="cereales"]:hover .iw-card-num{background:linear-gradient(135deg,#c89b2b,#8a6b1a);-webkit-background-clip:text;background-clip:text;color:transparent}
+#appMain .iw-card[data-iwc="animal"]::before{background:#c74848;color:#c74848}
+#appMain .iw-card[data-iwc="animal"]:hover  .iw-card-num{background:linear-gradient(135deg,#c74848,#8a2626);-webkit-background-clip:text;background-clip:text;color:transparent}
+#appMain .iw-card[data-iwc="vegetal"]::before{background:#2f8f5c;color:#2f8f5c}
+#appMain .iw-card[data-iwc="vegetal"]:hover .iw-card-num{background:linear-gradient(135deg,#2f8f5c,#1a5a38);-webkit-background-clip:text;background-clip:text;color:transparent}
+#appMain .iw-card[data-iwc="autres"]::before{background:#7c66d4;color:#7c66d4}
+#appMain .iw-card[data-iwc="autres"]:hover  .iw-card-num{background:linear-gradient(135deg,#7c66d4,#4b3797);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* Ripple effect au tap */
+#appMain .iw-card .iw-ripple{
+  position:absolute;border-radius:50%;background:rgba(15,118,110,.22);
+  transform:scale(0);animation:iwRipple .6s cubic-bezier(.4,.1,.2,1);
+  pointer-events:none;
+}
+@keyframes iwRipple{to{transform:scale(4);opacity:0}}
+
+/* Filter transition : soft fade-out puis fade-in */
+#appMain .iw-card.iw-leaving{animation:iwFadeOut .22s cubic-bezier(.4,.1,.2,1) forwards}
+@keyframes iwFadeOut{to{opacity:0;transform:translateY(6px) scale(.98)}}
 
 /* État vide */
 #appMain .iw-empty{text-align:center;padding:40px 20px;color:var(--v7-ink-3);animation:v7Rise .25s var(--v7-ease)}
@@ -9727,7 +9797,7 @@ function _populateAllergenesGrid(){
     var cat  = window._ALL_CATS[i] || 'autres';
     var d = (i * 25);
     var num = (i+1).toString().padStart(2,'0');
-    h += '<div class="iw-card" data-iwc="' + cat + '" data-iwname="' + name.toLowerCase() + '" data-iwsrc="' + src.toLowerCase() + '" style="animation-delay:' + d + 'ms">'
+    h += '<div class="iw-card" data-iwc="' + cat + '" data-iwname="' + name.toLowerCase() + '" data-iwsrc="' + src.toLowerCase() + '" style="animation-delay:' + d + 'ms" onclick="_iwRipple(event)">'
       +    '<div class="iw-card-num">' + num + '</div>'
       +    '<div>'
       +      '<div class="iw-card-name">' + name + '</div>'
@@ -9737,6 +9807,7 @@ function _populateAllergenesGrid(){
   }
   el.innerHTML = h;
   _populateIwAccordeons();
+  requestAnimationFrame(_iwSyncIndicator);
 }
 
 /* Filtre recherche + catégorie */
@@ -9760,13 +9831,42 @@ function iwCat(cat){
   window._iwState.cat = cat;
   var chips = document.querySelectorAll('.iw-chip');
   for (var i=0;i<chips.length;i++) chips[i].classList.toggle('active', chips[i].getAttribute('data-iwcat') === cat);
+  _iwSyncIndicator();
   _iwApply();
 }
+/* Déplace l'indicateur de catégorie (barre dégradée qui glisse) */
+function _iwSyncIndicator(){
+  var bar = document.getElementById('iwChips');
+  if (!bar) return;
+  var active = bar.querySelector('.iw-chip.active');
+  if (!active) return;
+  var barRect = bar.getBoundingClientRect();
+  var r = active.getBoundingClientRect();
+  var x = (r.left - barRect.left) + bar.scrollLeft;
+  bar.style.setProperty('--iw-ind-x', x + 'px');
+  bar.style.setProperty('--iw-ind-w', r.width + 'px');
+}
+/* Ripple effect au tap sur une card */
+function _iwRipple(e){
+  var card = e.currentTarget;
+  var rect = card.getBoundingClientRect();
+  var sz = Math.max(rect.width, rect.height);
+  var span = document.createElement('span');
+  span.className = 'iw-ripple';
+  span.style.width = span.style.height = sz + 'px';
+  span.style.left = (e.clientX - rect.left - sz/2) + 'px';
+  span.style.top  = (e.clientY - rect.top  - sz/2) + 'px';
+  card.appendChild(span);
+  setTimeout(function(){ span.remove(); }, 650);
+}
+window.addEventListener('load', _iwSyncIndicator);
+window.addEventListener('resize', _iwSyncIndicator);
 function _iwApply(){
   var cards = document.querySelectorAll('#allergGrid .iw-card');
   var q = window._iwState.q;
   var cat = window._iwState.cat;
   var visible = 0;
+  var delay = 0;
   for (var i=0;i<cards.length;i++){
     var c = cards[i];
     var ok = (cat === 'all' || c.getAttribute('data-iwc') === cat);
@@ -9775,8 +9875,18 @@ function _iwApply(){
       var src  = c.getAttribute('data-iwsrc')  || '';
       ok = (name.indexOf(q) !== -1 || src.indexOf(q) !== -1);
     }
-    c.classList.toggle('iw-hidden', !ok);
-    if (ok) visible++;
+    if (ok) {
+      // re-animation d'entrée pour ceux qui réapparaissent
+      c.classList.remove('iw-hidden');
+      c.style.animation = 'none';
+      void c.offsetWidth;
+      c.style.animation = 'iwCardIn .45s cubic-bezier(.22,1.1,.36,1) forwards';
+      c.style.animationDelay = (delay * 25) + 'ms';
+      delay++;
+      visible++;
+    } else {
+      c.classList.add('iw-hidden');
+    }
   }
   var em = document.getElementById('iwEmpty');
   if (em) em.style.display = (visible === 0) ? 'block' : 'none';
