@@ -1273,35 +1273,81 @@ body:has(.overlay.open) #appMain .ap-bnav{display:none !important}
 #appMain .ap-page-head .ap-page-step{font-size:12px;color:var(--v7-ink-3);font-weight:500}
 #appMain .ap-page-step b{color:var(--v7-ink);font-weight:600}
 
-/* Bnav fixe en bas — style Nomos Traça */
+/* Background app : aurora douce animée, teal + or + mauve. Casse la monotonie cream. */
+#appMain{position:relative}
+#appMain::before{
+  content:"";position:fixed;left:50%;top:0;bottom:0;width:100%;max-width:480px;transform:translateX(-50%);
+  background:
+    radial-gradient(60vh 50vh at 15% -10%,rgba(15,118,110,.11),transparent 70%),
+    radial-gradient(55vh 45vh at 95% 18%,rgba(200,155,43,.12),transparent 72%),
+    radial-gradient(70vh 55vh at 70% 95%,rgba(124,102,212,.09),transparent 72%);
+  pointer-events:none;z-index:0;
+  animation:appAurora 22s ease-in-out infinite alternate;
+}
+@keyframes appAurora{
+  0%  {transform:translateX(-50%) scale(1)   rotate(0deg)}
+  100%{transform:translateX(-50%) scale(1.12) rotate(6deg)}
+}
+#appMain > *{position:relative;z-index:1}
+
+/* Transition d'entrée de vue — appliquée à chaque bascule apNavTo */
+#appMain #auditDoc.apv-enter > *[data-apsect]:not([style*="display:none"]){animation:apViewIn .38s cubic-bezier(.22,1.05,.36,1) both}
+@keyframes apViewIn{
+  0%{opacity:0;transform:translateY(14px) scale(.985);filter:blur(4px)}
+  60%{opacity:1;filter:blur(0)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
+
+/* Bnav fixe en bas — style app premium avec pill d'indicateur morphing + couleur par onglet */
 #appMain .ap-bnav{
   position:fixed;left:50%;bottom:0;transform:translateX(-50%);
   width:100%;max-width:480px;z-index:200;
-  background:rgba(253,251,246,.94);
+  background:linear-gradient(180deg,rgba(253,251,246,.75),rgba(253,251,246,.98));
   backdrop-filter:saturate(180%) blur(20px);
   -webkit-backdrop-filter:saturate(180%) blur(20px);
   border-top:1px solid var(--v7-line-soft);
-  display:flex;padding:9px 0 calc(9px + env(safe-area-inset-bottom,0px));
-  box-shadow:0 -6px 24px -8px rgba(11,14,13,.08);
+  display:flex;padding:10px 6px calc(10px + env(safe-area-inset-bottom,0px));
+  box-shadow:0 -6px 24px -8px rgba(11,14,13,.1);
+  overflow:hidden;
+}
+/* Pill d'indicateur actif (unique, morph entre onglets) */
+#appMain .ap-bnav::before{
+  content:"";position:absolute;top:8px;
+  width:var(--nav-w,52px);height:40px;border-radius:14px;
+  background:linear-gradient(135deg,var(--nav-c1,var(--v7-teal)),var(--nav-c2,var(--v7-teal-dk)));
+  box-shadow:0 10px 22px -8px var(--nav-sh,rgba(15,118,110,.55)),inset 0 1px 0 rgba(255,255,255,.3);
+  transform:translateX(var(--nav-x,0));
+  transition:transform .42s cubic-bezier(.4,.1,.2,1.3),width .32s cubic-bezier(.4,.1,.2,1),background .35s,box-shadow .35s;
+  z-index:0;pointer-events:none;
+  opacity:.98;
 }
 #appMain .ap-nitem{
-  flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
   padding:4px 0;cursor:pointer;color:var(--v7-ink-3);
   font-family:'Inter',system-ui,sans-serif;font-size:10.5px;font-weight:500;letter-spacing:.01em;
-  transition:color .18s var(--v7-ease);border:none;background:none;
-  position:relative;
+  transition:color .22s var(--v7-ease);border:none;background:none;
+  position:relative;z-index:1;
 }
 #appMain .ap-nitem:hover{color:var(--v7-ink-2)}
-#appMain .ap-nitem.active{color:var(--v7-teal-dk);font-weight:600}
+#appMain .ap-nitem:hover .ap-nico svg{transform:scale(1.1) rotate(-3deg)}
+#appMain .ap-nitem.active{color:var(--v7-ink);font-weight:600}
 #appMain .ap-nico{
-  width:28px;height:28px;border-radius:9px;
+  width:40px;height:40px;border-radius:14px;
   display:inline-flex;align-items:center;justify-content:center;
-  transition:background .18s,color .18s,transform .18s var(--v7-ease);
+  color:inherit;position:relative;z-index:1;
+  transition:color .22s,transform .22s var(--v7-ease);
 }
-#appMain .ap-nico svg{width:16px;height:16px;stroke-width:1.9}
-#appMain .ap-nitem.active .ap-nico{background:linear-gradient(135deg,var(--v7-teal),var(--v7-teal-dk));color:#fff;box-shadow:0 6px 14px -4px rgba(15,118,110,.45);transform:translateY(-2px)}
-#appMain .ap-nitem.active .ap-nico svg{stroke-width:2.1}
-#appMain .ap-nitem.active::after{content:"";position:absolute;top:1px;width:4px;height:4px;border-radius:50%;background:var(--v7-teal)}
+#appMain .ap-nico svg{width:18px;height:18px;stroke-width:1.9;transition:transform .32s cubic-bezier(.22,1.05,.36,1),stroke-width .22s}
+#appMain .ap-nitem.active{color:#fff}
+#appMain .ap-nitem.active .ap-nico{color:#fff}
+#appMain .ap-nitem.active .ap-nico svg{stroke-width:2.2;transform:scale(1.08)}
+#appMain .ap-nitem.active + .ap-nitem,
+#appMain .ap-nitem.active{position:relative}
+/* Label en dessous : passe en accent pour l'onglet actif */
+#appMain .ap-nitem.active span:last-child{
+  background:linear-gradient(90deg,var(--v7-ink),var(--v7-ink));
+  color:var(--v7-ink);font-weight:600;
+}
 /* Hero compteur score dans le bnav (très discret) */
 #appMain .ap-nitem .ap-nbadge{
   position:absolute;top:0;right:calc(50% - 22px);
@@ -4119,6 +4165,39 @@ window._apRenderClientResume = function(){
 };
 window._apLoadClientResume = function(){ _apRenderClientResume(); };
 
+/* Couleurs propres à chaque onglet du bnav — casse la monotonie */
+window._AP_NAV_COLORS = {
+  resume:      { c1:'#0f766e', c2:'#0b5e57', sh:'rgba(15,118,110,.55)' },
+  audit:       { c1:'#c89b2b', c2:'#8a6b1a', sh:'rgba(200,155,43,.55)' },
+  observations:{ c1:'#2f8f5c', c2:'#1a5a38', sh:'rgba(47,143,92,.55)' },
+  finaliser:   { c1:'#c74848', c2:'#8a2626', sh:'rgba(199,72,72,.55)' },
+  allergenes:  { c1:'#7c66d4', c2:'#4b3797', sh:'rgba(124,102,212,.55)' },
+  docs:        { c1:'#1f1e1b', c2:'#0b0a08', sh:'rgba(11,10,8,.55)' }
+};
+/* Déplace la pill d'indicateur du bnav sous l'onglet actif, avec sa couleur */
+window._apSyncBnavPill = function(){
+  var bnav = document.getElementById('apBnav');
+  if (!bnav) return;
+  var active = bnav.querySelector('.ap-nitem.active');
+  if (!active) return;
+  var bRect = bnav.getBoundingClientRect();
+  var aRect = active.getBoundingClientRect();
+  var x = (aRect.left - bRect.left);
+  var w = aRect.width;
+  // On resserre le pill un peu à l'intérieur de l'onglet
+  var pad = Math.max(4, Math.min(10, (w - 56) / 2));
+  bnav.style.setProperty('--nav-x', (x + pad) + 'px');
+  bnav.style.setProperty('--nav-w', (w - pad * 2) + 'px');
+  var view = active.getAttribute('data-apnav') || (active.id === 'apNavDocs' ? 'docs' : '');
+  var col = window._AP_NAV_COLORS[view];
+  if (col){
+    bnav.style.setProperty('--nav-c1', col.c1);
+    bnav.style.setProperty('--nav-c2', col.c2);
+    bnav.style.setProperty('--nav-sh', col.sh);
+  }
+};
+window.addEventListener('resize', _apSyncBnavPill);
+
 /* Navigation app audit entre les vues */
 window.apNavTo = function(view){
   var main = document.getElementById('appMain');
@@ -4130,6 +4209,15 @@ window.apNavTo = function(view){
     var isDocs = items[i].id === 'apNavDocs';
     var matches = isDocs ? (view === 'docs') : (items[i].getAttribute('data-apnav') === view);
     items[i].classList.toggle('active', matches);
+  }
+  // Pill d'indicateur morphing + couleur par onglet
+  requestAnimationFrame(_apSyncBnavPill);
+  // Mini-animation d'entrée sur la nouvelle vue
+  var doc = document.getElementById('auditDoc');
+  if (doc){
+    doc.classList.remove('apv-enter');
+    void doc.offsetWidth;
+    doc.classList.add('apv-enter');
   }
   var isClient = main.getAttribute('data-apaudience') === 'client';
   // Côté client : on recharge les audits publiés quand on arrive sur la vue Audit
@@ -7656,6 +7744,8 @@ function showApp(role) {
     _main.setAttribute('data-apview', 'resume');
     setTimeout(function(){ if (typeof _apLoadClientResume === 'function') _apLoadClientResume(); }, 100);
   }
+  // Pill d'indicateur bnav sur l'onglet actif, dès le premier affichage
+  setTimeout(function(){ if (typeof _apSyncBnavPill === 'function') _apSyncBnavPill(); }, 50);
   // Cache les bandeaux parasites globaux (fallback pour les navigateurs sans :has())
   ['nomosBar','siteNavbar','pwaInstallBtn','globalBackBtn','nvBuildTag','auditPublicNav'].forEach(function(id){
     var el = document.getElementById(id); if(el) el.setAttribute('data-app-hidden','1'), el.style.display='none';
