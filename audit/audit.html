@@ -10403,7 +10403,36 @@ function saveHist(published) {
   // Flag de publication : false = brouillon (admin), true = publié au client
   d.published = !!published;
   if (published) {
-    if (!confirm('Publier cet audit chez le client ?\n\nIl deviendra visible dans son espace.')) return;
+    // Résout dès ici le client cible et le code à envoyer, pour donner un retour
+    // clair à l'admin (plutôt qu'un silence côté client).
+    var _sess = (typeof getSession === 'function') ? getSession() : null;
+    var _aci  = (_sess && _sess.auditClientInfo && _sess.auditClientInfo.etab) ? _sess.auditClientInfo : null;
+    var _etabCible = (_aci && _aci.etab) || d.m.etab || '';
+    var _codeCible = null;
+    if (_aci) _codeCible = _aci.code || _aci.client_code || null;
+    if (!_codeCible && typeof getCodes === 'function') {
+      try {
+        var _etN = _etabCible.trim().toLowerCase();
+        var _m = getCodes().filter(function(c){
+          if (!c || c.type === 'admin_temp') return false;
+          var n = (c.info && c.info.etab) ? c.info.etab : (c.client || '');
+          return n && n.trim().toLowerCase() === _etN;
+        })[0];
+        if (_m && _m.code) _codeCible = _m.code;
+      } catch(e) {}
+    }
+    if (!_codeCible) {
+      alert("Impossible de publier : aucun compte client ne correspond à l'établissement « " + _etabCible + " ».\n\n"
+        + "Pour publier chez un client, il faut d'abord qu'un code client soit créé pour cet établissement (menu « Codes clients » du back-office).\n\n"
+        + "Vous pouvez enregistrer l'audit en brouillon et publier plus tard.");
+      return;
+    }
+    if (!confirm('Publier cet audit chez le client ?\n\n'
+      + 'Établissement : ' + _etabCible + '\n'
+      + 'Code client : ' + _codeCible + '\n\n'
+      + "L'audit sera visible dans l'espace de ce client.")) return;
+    d._clientCodeResolved = _codeCible;
+    d._etabResolved = _etabCible;
   }
   // 1) CLOUD d'abord (source de vérité) — génère le rapport + photos et l'envoie à Supabase
   try { saveAudit_remote(d); } catch(e) { console.warn('saveAudit_remote:', e); }
@@ -10439,9 +10468,12 @@ function saveAudit_remote(d) {
   //  - fallback : d.code puis sess.code (ne jamais utiliser le code admin si
   //    aci est connu — sinon l'audit est rangé sur l'espace de l'admin)
   var _clientCode = null;
-  if (sess && sess.role !== 'admin') {
-    _clientCode = sess.code || null;
-  } else if (aci) {
+  // Priorité 1 : code résolu à la publication (saveHist a vérifié le mapping)
+  if (d._clientCodeResolved) _clientCode = d._clientCodeResolved;
+  // Priorité 2 : session client authentifié
+  if (!_clientCode && sess && sess.role !== 'admin') _clientCode = sess.code || null;
+  // Priorité 3 : admin → chercher par etab dans getCodes()
+  if (!_clientCode && aci) {
     _clientCode = aci.code || aci.client_code || null;
     if (!_clientCode && typeof getCodes === 'function') {
       try {
@@ -10455,7 +10487,7 @@ function saveAudit_remote(d) {
       } catch(e) {}
     }
   }
-  if (!_clientCode) _clientCode = d.code || (sess ? sess.code : null) || null;
+  if (!_clientCode) _clientCode = d.code || null;
   // V2.2 — Forcer la génération du rapport AVANT sauvegarde si pas déjà fait
   // (sinon Supabase reçoit rapport_html = null et le Word téléchargé sera incomplet)
   var rapportEl = document.getElementById('rptBody');
@@ -10490,14 +10522,23 @@ function saveAudit_remote(d) {
     published:   !!d.published,
     rapport_html: rapportHtml
   };
+  console.log('[saveAudit_remote] POST audits — etab=' + body.etab + ', client_code=' + body.client_code + ', published=' + body.published);
   fetch(SUPABASE_URL + '/rest/v1/audits', {
     method: 'POST',
     headers: Object.assign({}, sbHeaders(), { 'Prefer': 'return=minimal' }),
     body: JSON.stringify(body)
   }).then(function(r) {
-    if (r.ok) { console.log('✅ Audit sauvegardé dans Supabase'); }
-    else { r.text().then(function(t){ console.warn('⚠️ Supabase audits:', t); }); }
-  }).catch(function(e) { console.warn('⚠️ saveAudit_remote:', e); });
+    if (r.ok) { console.log('[saveAudit_remote] OK ' + r.status); }
+    else {
+      r.text().then(function(t){
+        console.warn('[saveAudit_remote] HTTP ' + r.status + ' — ' + t);
+        if (typeof toast === 'function') toast('Publication refusée par le serveur (HTTP ' + r.status + '). Détails en console.', 'err');
+      });
+    }
+  }).catch(function(e) {
+    console.warn('[saveAudit_remote] network error:', e);
+    if (typeof toast === 'function') toast('Publication échouée (réseau). Réessayer.', 'err');
+  });
 }
 
 // ═══════════════════════════════════════════════════════
