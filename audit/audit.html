@@ -801,6 +801,22 @@ display:flex;align-items:center;justify-content:space-between;padding:12px 20px;
 /* Questions dynamiques (fblocks) : simple fond paper */
 #appMain .sec,#appMain .section-audit{background:var(--v7-paper)!important;border:1px solid var(--v7-line)!important;border-radius:16px!important;box-shadow:0 1px 2px rgba(11,14,13,.02),0 12px 30px -16px rgba(11,14,13,.08)!important;margin-bottom:14px}
 
+/* Bouton Photo sur chaque ligne audit — distinct du bouton note */
+#appMain .nb.np{
+  background:var(--v7-teal-soft)!important;color:var(--v7-teal-dk)!important;
+  border:1px solid rgba(15,118,110,.22)!important;border-radius:8px!important;
+  width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;
+  padding:0!important;margin-left:4px;cursor:pointer;
+  transition:background .18s,transform .14s;
+}
+#appMain .nb.np:hover{background:#dcf5ee!important;transform:translateY(-1px)}
+#appMain .nb.np svg{width:14px;height:14px}
+#appMain .ar.mounir-target{background:rgba(15,118,110,.06)}
+#appMain .ar.mounir-target .nb.np{background:var(--v7-teal)!important;color:#fff!important;border-color:var(--v7-teal-dk)!important;box-shadow:0 4px 10px -2px rgba(15,118,110,.35)}
+/* Les photos insérées dans les lignes d'audit — style compact v7 */
+#appMain .ar .photo-wrap{width:140px!important;margin:8px 0!important}
+#appMain .ar .photo-inseree{border-radius:10px!important;border:1px solid var(--v7-line)!important;box-shadow:0 4px 10px -4px rgba(11,14,13,.14)}
+
 /* Animation rise */
 @keyframes v7Rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 
@@ -3675,6 +3691,20 @@ document.addEventListener('DOMContentLoaded', function(){
 <input type="file" accept="image/*" capture="environment" id="mounir-input" style="display:none">
 
 <script>
+/* Bouton Photo intégré à chaque ligne audit : marque la ligne comme cible
+   mounir-target puis déclenche l'input file. La photo ajoutée vient
+   s'attacher à la ligne et sera incluse automatiquement dans le rapport
+   via le mécanisme existant (img.photo-inseree). */
+window.apAddPhoto = function(btn){
+  try {
+    var row = btn.closest('.ar');
+    if (!row) return;
+    document.querySelectorAll('.mounir-target').forEach(function(el){ el.classList.remove('mounir-target'); });
+    row.classList.add('mounir-target');
+    var inp = document.getElementById('mounir-input');
+    if (inp) inp.click();
+  } catch(e){ console.warn('apAddPhoto:', e); }
+};
 (function() {
     var btn = document.getElementById('mounir-cam-btn');
     var input = document.getElementById('mounir-input');
@@ -8604,7 +8634,8 @@ function switchSecteur() {
         html += '<option value="0">C - Non conforme</option>';
       }
       html += '</select>';
-      html += '<button class="nb" onclick="toggleNote(this)">&#9998;</button>';
+      html += '<button class="nb" onclick="toggleNote(this)" title="Note" aria-label="Ajouter une note">&#9998;</button>';
+      html += '<button class="nb np" onclick="apAddPhoto(this)" title="Photo" aria-label="Ajouter une photo"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>';
       html += '</td></tr>';
       html += '<tr class="nr"><td colspan="2"><textarea placeholder="Detail observation..." oninput="saveDraftDebounced()"></textarea></td></tr>';
     }
