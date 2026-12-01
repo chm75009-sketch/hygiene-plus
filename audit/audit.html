@@ -776,6 +776,104 @@ display:flex;align-items:center;justify-content:space-between;padding:12px 20px;
 /* Animation rise */
 @keyframes v7Rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 
+/* ══════════════════════════════════════════════════════════════════
+   v7 NOMOS — NAVIGATION APP EN 4 VUES + BNAV FIXE EN BAS
+   ══════════════════════════════════════════════════════════════════ */
+/* Par défaut : vue résumé affichée */
+#appMain[data-apview="resume"] [data-apsect]:not([data-apsect~="resume"]){display:none!important}
+#appMain[data-apview="audit"] [data-apsect]:not([data-apsect~="audit"]){display:none!important}
+#appMain[data-apview="observations"] [data-apsect]:not([data-apsect~="observations"]){display:none!important}
+#appMain[data-apview="finaliser"] [data-apsect]:not([data-apsect~="finaliser"]){display:none!important}
+/* Transitions douces entre vues */
+#appMain [data-apsect]{animation:v7Rise .32s var(--v7-ease)}
+#appMain .wrap{padding-bottom:120px}
+
+/* En-tête de page (titre + description de la vue active) */
+#appMain .ap-page-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  margin-bottom:14px;
+}
+#appMain .ap-page-head h1{
+  font-family:'Instrument Serif',Georgia,serif;font-weight:400;
+  font-size:1.65rem;letter-spacing:-.015em;color:var(--v7-ink);margin:0;line-height:1.1;
+}
+#appMain .ap-page-head .ap-page-eye{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--v7-teal);
+  background:var(--v7-teal-soft);padding:4px 11px;border-radius:999px;
+}
+#appMain .ap-page-head .ap-page-eye::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--v7-teal);box-shadow:0 0 0 3px rgba(15,118,110,.15);animation:wkPulse 2.2s ease-in-out infinite}
+#appMain .ap-page-head .ap-page-step{font-size:12px;color:var(--v7-ink-3);font-weight:500}
+#appMain .ap-page-step b{color:var(--v7-ink);font-weight:600}
+
+/* Bnav fixe en bas — style Nomos Traça */
+#appMain .ap-bnav{
+  position:fixed;left:50%;bottom:0;transform:translateX(-50%);
+  width:100%;max-width:480px;z-index:200;
+  background:rgba(253,251,246,.94);
+  backdrop-filter:saturate(180%) blur(20px);
+  -webkit-backdrop-filter:saturate(180%) blur(20px);
+  border-top:1px solid var(--v7-line-soft);
+  display:flex;padding:9px 0 calc(9px + env(safe-area-inset-bottom,0px));
+  box-shadow:0 -6px 24px -8px rgba(11,14,13,.08);
+}
+#appMain .ap-nitem{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:4px 0;cursor:pointer;color:var(--v7-ink-3);
+  font-family:'Inter',system-ui,sans-serif;font-size:10.5px;font-weight:500;letter-spacing:.01em;
+  transition:color .18s var(--v7-ease);border:none;background:none;
+  position:relative;
+}
+#appMain .ap-nitem:hover{color:var(--v7-ink-2)}
+#appMain .ap-nitem.active{color:var(--v7-teal-dk);font-weight:600}
+#appMain .ap-nico{
+  width:28px;height:28px;border-radius:9px;
+  display:inline-flex;align-items:center;justify-content:center;
+  transition:background .18s,color .18s,transform .18s var(--v7-ease);
+}
+#appMain .ap-nico svg{width:16px;height:16px;stroke-width:1.9}
+#appMain .ap-nitem.active .ap-nico{background:linear-gradient(135deg,var(--v7-teal),var(--v7-teal-dk));color:#fff;box-shadow:0 6px 14px -4px rgba(15,118,110,.45);transform:translateY(-2px)}
+#appMain .ap-nitem.active .ap-nico svg{stroke-width:2.1}
+#appMain .ap-nitem.active::after{content:"";position:absolute;top:1px;width:4px;height:4px;border-radius:50%;background:var(--v7-teal)}
+/* Hero compteur score dans le bnav (très discret) */
+#appMain .ap-nitem .ap-nbadge{
+  position:absolute;top:0;right:calc(50% - 22px);
+  min-width:16px;height:16px;padding:0 4px;border-radius:999px;
+  background:var(--v7-danger);color:#fff;font-size:9px;font-weight:700;
+  display:none;align-items:center;justify-content:center;
+  letter-spacing:0;line-height:1;
+}
+#appMain .ap-nitem.has-badge .ap-nbadge{display:inline-flex}
+
+/* Boutons navigation suivant/précédent intégrés en bas de chaque vue */
+#appMain .ap-view-nav{
+  display:flex;gap:10px;margin-top:18px;align-items:center;
+}
+#appMain .ap-view-nav button{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:11px 20px;border:none;border-radius:999px;cursor:pointer;
+  font-family:inherit;font-size:.86rem;font-weight:500;letter-spacing:-.005em;
+  transition:transform .14s var(--v7-ease),box-shadow .22s,background .18s;
+}
+#appMain .ap-view-nav .ap-nav-back{background:var(--v7-paper);color:var(--v7-ink-2);border:1px solid var(--v7-line)}
+#appMain .ap-view-nav .ap-nav-back:hover{background:var(--v7-cream);color:var(--v7-ink)}
+#appMain .ap-view-nav .ap-nav-next{
+  background:linear-gradient(180deg,var(--v7-teal),var(--v7-teal-dk));color:#fff;margin-left:auto;font-weight:600;
+  box-shadow:0 10px 24px -10px rgba(15,118,110,.5);
+}
+#appMain .ap-view-nav .ap-nav-next:hover{transform:translateY(-1px);box-shadow:0 14px 30px -10px rgba(15,118,110,.6)}
+#appMain .ap-view-nav svg{width:14px;height:14px}
+#appMain .ap-view-nav .ap-nav-next svg{transition:transform .22s var(--v7-ease)}
+#appMain .ap-view-nav .ap-nav-next:hover svg{transform:translateX(4px)}
+
+@media(max-width:600px){
+  #appMain .wrap{padding-bottom:110px}
+  #appMain .ap-page-head h1{font-size:1.4rem}
+  #appMain .ap-nitem{font-size:10px}
+  #appMain .ap-nico{width:26px;height:26px}
+  #appMain .ap-nico svg{width:15px;height:15px}
+}
+
 @media(max-width:600px){
   #appMain .wrap{padding:16px 14px 90px}
   #appMain .topbar{padding:10px 14px!important}
@@ -3113,8 +3211,17 @@ body:has(#clientWelcomeScreen[style*="flex"]){padding-bottom:0 !important}
 
 <div class="wrap" id="auditDoc">
 
+  <!-- ══ VUE : RÉSUMÉ ══ -->
+  <div data-apsect="resume" class="ap-page-head">
+    <div>
+      <div class="ap-page-eye">Étape 1 sur 4 · Résumé</div>
+      <h1 style="margin-top:6px">Vue d'ensemble</h1>
+    </div>
+    <div class="ap-page-step">Infos établissement &amp; score</div>
+  </div>
+
   <!-- SCORE -->
-  <div class="score-hd">
+  <div class="score-hd" data-apsect="resume">
     <div style="flex:1;min-width:0">
       <h2 id="headerTitle">Rapport d'Audit Hygiène Alimentaire</h2>
       <p>Méthode HACCP - Règlements CE 2026</p>
@@ -3128,10 +3235,10 @@ body:has(#clientWelcomeScreen[style*="flex"]){padding-bottom:0 !important}
     <div class="circle" id="circ"><span id="scv">--</span><small>/100</small></div>
   </div>
 
-  <div class="alerte" id="alerte"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;vertical-align:-3px"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> <strong>Score &lt; 60%</strong> - Risque de fermeture administrative. Actions correctives immédiates obligatoires.</div>
+  <div class="alerte" id="alerte" data-apsect="resume"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;vertical-align:-3px"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> <strong>Score &lt; 60%</strong> - Risque de fermeture administrative. Actions correctives immédiates obligatoires.</div>
 
   <!-- META -->
-  <div class="meta">
+  <div class="meta" data-apsect="resume">
     <div class="mf"><label>Établissement</label><input id="m-etab" type="text" placeholder="Nom de l'établissement"></div>
     <div class="mf"><label>Date d'audit</label><input id="m-date" type="date"></div>
     <div class="mf"><label>Secteur d'activité</label>
@@ -3149,16 +3256,33 @@ body:has(#clientWelcomeScreen[style*="flex"]){padding-bottom:0 !important}
     </div>
   </div>
 
-  <div class="reg" id="regBanner"><strong>Base réglementaire :</strong> Règl. CE 852/2004 · Arrêté 21/12/2009 · Règl. 178/2002 · Critères : ≥85% Conforme · 60-84% Surveillance · &lt;60% Danger</div>
+  <div class="reg" id="regBanner" data-apsect="resume"><strong>Base réglementaire :</strong> Règl. CE 852/2004 · Arrêté 21/12/2009 · Règl. 178/2002 · Critères : ≥85% Conforme · 60-84% Surveillance · &lt;60% Danger</div>
 
-  <div style="text-align:center;margin:10px 0">
+  <div data-apsect="resume" style="text-align:center;margin:10px 0">
     <button onclick="openAllerg()" style="display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid rgba(15,118,110,.3);border-radius:999px;padding:9px 18px 9px 14px;font-family:'Inter',system-ui,sans-serif;font-size:.84rem;font-weight:600;color:#115e59;cursor:pointer;transition:background .18s,border-color .18s,transform .12s;box-shadow:0 6px 16px -10px rgba(15,118,110,.4)">
       <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><circle cx="12" cy="12" r="3"/><path d="M12 2v3"/><path d="M12 19v3"/><path d="M4.22 4.22l2.12 2.12"/><path d="M17.66 17.66l2.12 2.12"/><path d="M2 12h3"/><path d="M19 12h3"/><path d="M4.22 19.78l2.12-2.12"/><path d="M17.66 6.34l2.12-2.12"/></svg>
       Allergènes (14) &amp; Étiquetage / Traçabilité
     </button>
   </div>
 
-  <div class="legend">
+  <!-- Nav suivant pour la vue résumé -->
+  <div class="ap-view-nav" data-apsect="resume">
+    <button class="ap-nav-next" type="button" onclick="apNavTo('audit')">
+      Commencer l'audit
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+    </button>
+  </div>
+
+  <!-- ══ VUE : AUDIT ══ -->
+  <div data-apsect="audit" class="ap-page-head">
+    <div>
+      <div class="ap-page-eye">Étape 2 sur 4 · Audit</div>
+      <h1 style="margin-top:6px">Points de contrôle</h1>
+    </div>
+    <div class="ap-page-step">Évaluation des 101 points HACCP</div>
+  </div>
+
+  <div class="legend" data-apsect="audit">
     <strong>Pondération :</strong>
     <span><span class="wd" style="background:var(--danger)"></span>Critique (×3)</span>
     <span><span class="wd" style="background:var(--warn)"></span>Important (×2)</span>
@@ -3166,20 +3290,41 @@ body:has(#clientWelcomeScreen[style*="flex"]){padding-bottom:0 !important}
   </div>
 
   <!-- CONTAINER DES QUESTIONS DYNAMIQUES -->
-  <div id="questionsContainer"></div>
+  <div id="questionsContainer" data-apsect="audit"></div>
 
   <!-- NC BOX -->
-  <div class="nc-box">
+  <div class="nc-box" data-apsect="audit">
     <h3><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;vertical-align:-3px;margin-right:6px"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Non-conformités critiques détectées</h3>
     <div id="ncBox"><div class="nc-empty"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;vertical-align:-2px;margin-right:4px"><polyline points="20 6 9 17 4 12"/></svg>Aucune non-conformité critique pour l'instant.</div></div>
   </div>
 
+  <!-- Nav suivant pour vue audit -->
+  <div class="ap-view-nav" data-apsect="audit">
+    <button class="ap-nav-back" type="button" onclick="apNavTo('resume')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+      Retour au résumé
+    </button>
+    <button class="ap-nav-next" type="button" onclick="apNavTo('observations')">
+      Observations
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+    </button>
+  </div>
+
+  <!-- ══ VUE : OBSERVATIONS ══ -->
+  <div data-apsect="observations" class="ap-page-head">
+    <div>
+      <div class="ap-page-eye">Étape 3 sur 4 · Observations</div>
+      <h1 style="margin-top:6px">Remarques &amp; signatures</h1>
+    </div>
+    <div class="ap-page-step">Actions correctives, observations, signatures</div>
+  </div>
+
   <!-- OBS -->
-  <div class="obs"><h3><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;vertical-align:-2px;margin-right:6px"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>Actions correctives requises</h3><textarea id="obs1" placeholder="Décrire les actions correctives immédiates..." oninput="saveDraftDebounced()"></textarea></div>
-  <div class="obs"><h3><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;vertical-align:-2px;margin-right:6px"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M8 2v4"/><path d="M16 2v4"/><path d="M3 10h18"/></svg>Observations générales</h3><textarea id="obs2" placeholder="Points positifs, recommandations..." oninput="saveDraftDebounced()"></textarea></div>
+  <div class="obs" data-apsect="observations"><h3><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;vertical-align:-2px;margin-right:6px"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>Actions correctives requises</h3><textarea id="obs1" placeholder="Décrire les actions correctives immédiates..." oninput="saveDraftDebounced()"></textarea></div>
+  <div class="obs" data-apsect="observations"><h3><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;vertical-align:-2px;margin-right:6px"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M8 2v4"/><path d="M16 2v4"/><path d="M3 10h18"/></svg>Observations générales</h3><textarea id="obs2" placeholder="Points positifs, recommandations..." oninput="saveDraftDebounced()"></textarea></div>
 
   <!-- SIGNATURES -->
-  <div class="sigs">
+  <div class="sigs" data-apsect="observations">
     <div class="sig-card">
       <h3>Signature de l'Auditeur</h3>
       <div class="sig-wrap" id="sigA-wrap">
@@ -3196,13 +3341,97 @@ body:has(#clientWelcomeScreen[style*="flex"]){padding-bottom:0 !important}
     </div>
   </div>
 
-  <div class="btns">
+  <!-- Nav suivant pour vue observations -->
+  <div class="ap-view-nav" data-apsect="observations">
+    <button class="ap-nav-back" type="button" onclick="apNavTo('audit')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+      Retour aux contrôles
+    </button>
+    <button class="ap-nav-next" type="button" onclick="apNavTo('finaliser')">
+      Finaliser
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+    </button>
+  </div>
+
+  <!-- ══ VUE : FINALISER ══ -->
+  <div data-apsect="finaliser" class="ap-page-head">
+    <div>
+      <div class="ap-page-eye">Étape 4 sur 4 · Finaliser</div>
+      <h1 style="margin-top:6px">Sauvegarder &amp; exporter</h1>
+    </div>
+    <div class="ap-page-step">Enregistrer l'audit et générer le rapport</div>
+  </div>
+
+  <div class="btns" data-apsect="finaliser">
     <button class="btn btn-sv" onclick="saveHist()"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;vertical-align:-2px;margin-right:6px"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>Sauvegarder</button>
     <button class="btn btn-rpt" onclick="genRapport()"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;vertical-align:-2px;margin-right:6px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>Rapport complet</button>
     <button class="btn btn-pdf" onclick="doPrint()"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;vertical-align:-2px;margin-right:6px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Export PDF</button>
     <button class="btn btn-rst" onclick="resetForm()"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;vertical-align:-2px;margin-right:6px"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>Nouveau</button>
   </div>
+
+  <!-- Nav back pour vue finaliser -->
+  <div class="ap-view-nav" data-apsect="finaliser">
+    <button class="ap-nav-back" type="button" onclick="apNavTo('observations')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+      Retour aux observations
+    </button>
+  </div>
 </div>
+
+<!-- BNAV fixe en bas de l'app audit -->
+<div class="ap-bnav" id="apBnav">
+  <button class="ap-nitem active" data-apnav="resume" onclick="apNavTo('resume')" type="button">
+    <span class="ap-nico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l9-9 9 9"/><path d="M5 10v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V10"/><path d="M9 22v-7h6v7"/></svg></span>
+    <span>Résumé</span>
+  </button>
+  <button class="ap-nitem" data-apnav="audit" onclick="apNavTo('audit')" type="button">
+    <span class="ap-nico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+    <span>Audit</span>
+    <span class="ap-nbadge" id="apBadgeNC">0</span>
+  </button>
+  <button class="ap-nitem" data-apnav="observations" onclick="apNavTo('observations')" type="button">
+    <span class="ap-nico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span>
+    <span>Obs.</span>
+  </button>
+  <button class="ap-nitem" data-apnav="finaliser" onclick="apNavTo('finaliser')" type="button">
+    <span class="ap-nico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><polyline points="9 15 11 17 15 13"/></svg></span>
+    <span>Finaliser</span>
+  </button>
+</div>
+
+<script>
+/* Navigation app audit entre les 4 vues */
+window.apNavTo = function(view){
+  var main = document.getElementById('appMain');
+  if(!main) return;
+  main.setAttribute('data-apview', view);
+  // Highlight bnav
+  var items = document.querySelectorAll('#apBnav .ap-nitem');
+  for(var i=0;i<items.length;i++){
+    items[i].classList.toggle('active', items[i].getAttribute('data-apnav') === view);
+  }
+  try { window.scrollTo({top:0, behavior:'smooth'}); } catch(e){ window.scrollTo(0,0); }
+};
+/* Vue initiale = résumé, et masquer bnav quand une modale est ouverte */
+document.addEventListener('DOMContentLoaded', function(){
+  var main = document.getElementById('appMain');
+  if(main && !main.getAttribute('data-apview')) main.setAttribute('data-apview','resume');
+});
+/* Badge NC : met à jour le compteur dans le bnav depuis #cC (NC count) */
+(function(){
+  function sync(){
+    var src = document.getElementById('cC');
+    var badge = document.getElementById('apBadgeNC');
+    var btn = badge && badge.closest('.ap-nitem');
+    if(!src || !badge || !btn) return;
+    var n = parseInt(src.textContent||'0',10)||0;
+    badge.textContent = n>99?'99+':String(n);
+    btn.classList.toggle('has-badge', n>0);
+  }
+  if (document.readyState !== 'loading') sync(); else document.addEventListener('DOMContentLoaded', sync);
+  setInterval(sync, 1500);
+})();
+</script>
 
 <!-- HISTORY -->
 <div class="overlay" id="ovHist" onclick="closeHist(event)">
