@@ -793,6 +793,7 @@ body:has(#appMain[style*="block"]){padding-bottom:0 !important}
 #appMain[data-apview="audit"] [data-apsect]:not([data-apsect~="audit"]){display:none!important}
 #appMain[data-apview="observations"] [data-apsect]:not([data-apsect~="observations"]){display:none!important}
 #appMain[data-apview="finaliser"] [data-apsect]:not([data-apsect~="finaliser"]){display:none!important}
+#appMain[data-apview="allergenes"] [data-apsect]:not([data-apsect~="allergenes"]){display:none!important}
 /* Transitions douces entre vues */
 #appMain [data-apsect]{animation:v7Rise .32s var(--v7-ease)}
 #appMain .wrap{padding-bottom:120px}
@@ -3267,13 +3268,6 @@ body:has(#clientWelcomeScreen[style*="flex"]){padding-bottom:0 !important}
 
   <div class="reg" id="regBanner" data-apsect="resume"><strong>Base réglementaire :</strong> Règl. CE 852/2004 · Arrêté 21/12/2009 · Règl. 178/2002 · Critères : ≥85% Conforme · 60-84% Surveillance · &lt;60% Danger</div>
 
-  <div data-apsect="resume" style="text-align:center;margin:10px 0">
-    <button onclick="openAllerg()" style="display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid rgba(15,118,110,.3);border-radius:999px;padding:9px 18px 9px 14px;font-family:'Inter',system-ui,sans-serif;font-size:.84rem;font-weight:600;color:#115e59;cursor:pointer;transition:background .18s,border-color .18s,transform .12s;box-shadow:0 6px 16px -10px rgba(15,118,110,.4)">
-      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><circle cx="12" cy="12" r="3"/><path d="M12 2v3"/><path d="M12 19v3"/><path d="M4.22 4.22l2.12 2.12"/><path d="M17.66 17.66l2.12 2.12"/><path d="M2 12h3"/><path d="M19 12h3"/><path d="M4.22 19.78l2.12-2.12"/><path d="M17.66 6.34l2.12-2.12"/></svg>
-      Allergènes (14) &amp; Étiquetage / Traçabilité
-    </button>
-  </div>
-
   <!-- Nav suivant pour la vue résumé -->
   <div class="ap-view-nav" data-apsect="resume">
     <button class="ap-nav-next" type="button" onclick="apNavTo('audit')">
@@ -3385,6 +3379,68 @@ body:has(#clientWelcomeScreen[style*="flex"]){padding-bottom:0 !important}
       Retour aux observations
     </button>
   </div>
+
+  <!-- ══ VUE : ALLERGÈNES ══ -->
+  <div data-apsect="allergenes" class="ap-page-head">
+    <div>
+      <div class="ap-page-eye">Référence · Allergènes &amp; Étiquetage</div>
+      <h1 style="margin-top:6px">Allergènes &amp; traçabilité</h1>
+    </div>
+    <div class="ap-page-step">Règlement <b>UE n°1169/2011 (INCO)</b></div>
+  </div>
+
+  <div data-apsect="allergenes" style="background:var(--v7-paper);border:1px solid var(--v7-line);border-radius:18px;padding:20px 22px;margin-bottom:14px;box-shadow:0 1px 2px rgba(11,14,13,.02),0 12px 30px -16px rgba(11,14,13,.08);animation:v7Rise .32s var(--v7-ease)">
+    <p style="font-size:.84rem;color:var(--v7-ink-2);margin:0 0 14px;line-height:1.55">Les <b>14 allergènes</b> à déclaration obligatoire doivent être indiqués au client à l'écrit, de manière accessible (panneau, classeur, ardoise).</p>
+    <h3 style="font-size:.78rem;font-weight:600;letter-spacing:.11em;text-transform:uppercase;color:var(--v7-teal-dk);margin:0 0 10px">Les 14 allergènes à déclaration obligatoire</h3>
+    <div style="overflow-x:auto;border:1px solid var(--v7-line);border-radius:12px">
+      <table style="width:100%;border-collapse:collapse;font-size:.8rem;background:#fff">
+        <thead>
+          <tr style="background:linear-gradient(135deg,var(--v7-teal),var(--v7-teal-dk));color:#fff">
+            <th style="padding:9px 10px;text-align:left;width:34px;font-weight:600;letter-spacing:.04em">N°</th>
+            <th style="padding:9px 10px;text-align:left;font-weight:600;letter-spacing:.04em">Allergène</th>
+            <th style="padding:9px 10px;text-align:left;font-weight:600;letter-spacing:.04em">Exemples de sources</th>
+          </tr>
+        </thead>
+        <tbody id="allergBodyPage"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div data-apsect="allergenes" style="background:linear-gradient(135deg,var(--v7-teal-soft),var(--v7-paper));border:1px solid rgba(15,118,110,.2);border-radius:18px;padding:20px 22px;margin-bottom:14px;box-shadow:0 12px 30px -16px rgba(15,118,110,.14);animation:v7Rise .32s var(--v7-ease) .04s both">
+    <h3 style="font-size:.78rem;font-weight:600;letter-spacing:.11em;text-transform:uppercase;color:var(--v7-teal-dk);margin:0 0 12px;display:flex;align-items:center;gap:8px">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M8 2v4"/><path d="M16 2v4"/><path d="M3 10h18"/></svg>
+      Étiquetage &amp; traçabilité (boulangerie-pâtisserie)
+    </h3>
+    <div style="font-size:.82rem;line-height:1.7;color:var(--v7-ink-2)">
+      <p style="margin:0 0 6px;color:var(--v7-ink);font-weight:600">Mentions obligatoires en vente directe (produits non préemballés)</p>
+      <ul style="margin:0 0 12px 18px;padding:0">
+        <li><b>Dénomination de vente</b> du produit</li>
+        <li><b>Allergènes</b> présents — indication écrite et accessible au client (panneau, classeur, ardoise)</li>
+        <li><b>Prix</b> à la pièce et/ou au kilo (TTC) — arrêté 09/08/1978 pour le prix du pain</li>
+        <li><b>DLC</b> (denrées sensibles : crèmes, produits frais) datée à la production</li>
+      </ul>
+      <p style="margin:0 0 6px;color:var(--v7-ink);font-weight:600">Mentions obligatoires si produit préemballé (vendu emballé)</p>
+      <ul style="margin:0 0 12px 18px;padding:0">
+        <li>Dénomination · <b>liste des ingrédients</b> (allergènes en gras) · quantité nette</li>
+        <li>DLC / DDM · conditions de conservation · nom &amp; adresse de l'exploitant</li>
+        <li>Origine si requise · n° de lot</li>
+      </ul>
+      <p style="margin:0 0 6px;color:var(--v7-ink);font-weight:600">Traçabilité (Règl. (CE) 178/2002 art.18 &amp; Règl. 852/2004)</p>
+      <ul style="margin:0 0 0 18px;padding:0">
+        <li>Conserver les <b>bons de livraison / factures</b> (origine, n° de lot) — 7 mentions obligatoires sur le BL</li>
+        <li><b>Report du lot &amp; de la DLC</b> lors d'un transvasement en bac (farine, ovoproduits…)</li>
+        <li>Principe <b>FIFO</b> (premier entré, premier sorti) · estampille sanitaire CE pour les produits d'origine animale</li>
+        <li>Conservation des enregistrements (T°, nettoyage, NC) : <b>3 ans</b> recommandé, à présenter en cas de contrôle DDPP</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="ap-view-nav" data-apsect="allergenes">
+    <button class="ap-nav-back" type="button" onclick="apNavTo('resume')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+      Retour au résumé
+    </button>
+  </div>
 </div>
 
 <!-- BNAV fixe en bas de l'app audit -->
@@ -3401,6 +3457,10 @@ body:has(#clientWelcomeScreen[style*="flex"]){padding-bottom:0 !important}
   <button class="ap-nitem" data-apnav="observations" onclick="apNavTo('observations')" type="button">
     <span class="ap-nico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span>
     <span>Obs.</span>
+  </button>
+  <button class="ap-nitem" data-apnav="allergenes" onclick="apNavTo('allergenes')" type="button">
+    <span class="ap-nico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3"/><path d="M12 19v3"/><path d="M4.22 4.22l2.12 2.12"/><path d="M17.66 17.66l2.12 2.12"/><path d="M2 12h3"/><path d="M19 12h3"/><path d="M4.22 19.78l2.12-2.12"/><path d="M17.66 6.34l2.12-2.12"/></svg></span>
+    <span>Infos</span>
   </button>
   <button class="ap-nitem" data-apnav="finaliser" onclick="apNavTo('finaliser')" type="button">
     <span class="ap-nico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><polyline points="9 15 11 17 15 13"/></svg></span>
@@ -9120,22 +9180,32 @@ var ALLERGENES_14 = [
   ["Lupin", "Farine de lupin (substitut, coloration jaune de certaines pâtes)"],
   ["Mollusques", "Moules, calmars (préparations traiteur)"]
 ];
-function openAllerg() {
-  var tb = document.getElementById('allergBody');
-  if (tb && !tb.children.length) {
-    var h = '';
-    for (var i = 0; i < ALLERGENES_14.length; i++) {
-      var bg = (i % 2 === 0) ? '#ffffff' : '#f4f9f7';
-      h += '<tr style="background:' + bg + '">'
-        + '<td style="padding:6px 8px;font-weight:700;color:#1f5649;border-bottom:1px solid #e2ece8">' + (i+1) + '</td>'
-        + '<td style="padding:6px 8px;font-weight:600;color:#153e35;border-bottom:1px solid #e2ece8">' + ALLERGENES_14[i][0] + '</td>'
-        + '<td style="padding:6px 8px;color:#3a4a5c;border-bottom:1px solid #e2ece8">' + ALLERGENES_14[i][1] + '</td>'
-        + '</tr>';
-    }
-    tb.innerHTML = h;
+function _populateAllergenes(tbId){
+  var tb = document.getElementById(tbId);
+  if (!tb || tb.children.length) return;
+  var h = '';
+  for (var i = 0; i < ALLERGENES_14.length; i++) {
+    var bg = (i % 2 === 0) ? '#ffffff' : '#f7fbf9';
+    h += '<tr style="background:' + bg + '">'
+      + '<td style="padding:9px 10px;font-weight:600;color:#0f766e;border-bottom:1px solid #e9e4d6">' + (i+1) + '</td>'
+      + '<td style="padding:9px 10px;font-weight:600;color:#0b0e0d;border-bottom:1px solid #e9e4d6">' + ALLERGENES_14[i][0] + '</td>'
+      + '<td style="padding:9px 10px;color:#4a4e4c;border-bottom:1px solid #e9e4d6">' + ALLERGENES_14[i][1] + '</td>'
+      + '</tr>';
   }
+  tb.innerHTML = h;
+}
+function openAllerg() {
+  // Nouvelle logique : navigue vers la vue allergenes du bnav
+  _populateAllergenes('allergBody');
+  _populateAllergenes('allergBodyPage');
+  if (typeof apNavTo === 'function') { apNavTo('allergenes'); return; }
   document.getElementById('ovAllerg').classList.add('open');
 }
+// Pré-remplir la vue allergenes au chargement de l'app
+(function(){
+  function run(){ _populateAllergenes('allergBodyPage'); }
+  if (document.readyState !== 'loading') run(); else document.addEventListener('DOMContentLoaded', run);
+})();
 function closeAllerg() {
   document.getElementById('ovAllerg').classList.remove('open');
 }
