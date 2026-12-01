@@ -3225,7 +3225,7 @@ body:has(#clientWelcomeScreen[style*="flex"]){padding-bottom:0 !important}
 <div id="appMain" data-apview="resume" style="display:none">
 
 <div class="topbar">
-  <div class="brand"><span class="dot" style="background:#3b8a77"></span>Nomos <em style="font-style:normal;color:rgba(255,255,255,.5) !important;font-size:.78rem;margin-left:4px">ExpertAudit HACCP</em><span style="margin-left:8px;background:#d2ad46;color:#201806;font-size:.62rem;font-weight:800;padding:2px 7px;border-radius:999px;letter-spacing:.03em">v3 BIS · BOULANGERIE 101 pts</span><span id="auditVer" title="Version déployée" style="margin-left:6px;background:rgba(255,255,255,.14);color:#cfe7df;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:999px;letter-spacing:.03em">Version …</span></div>
+  <div class="brand"><span class="dot" style="background:#3b8a77"></span>Nomos<span id="auditVer" title="Version déployée" style="display:none"></span></div>
   <div class="tbtns" id="topbarBtns">
   </div>
 </div>
@@ -7071,12 +7071,10 @@ function showApp(role) {
       logout:'<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>'
     };
     btns.innerHTML =
-      '<button class="tb tb-hist" onclick="openHist()">'+_SVG.hist+' Historique</button>' +
       clientBadge +
-      '<span class="session-badge admin-badge">'+_SVG.user+' Admin</span>' +
-      '<button class="tb" onclick="retourChoixAdmin()">'+_SVG.back+' Choix client</button>' +
-      '<button class="tb" onclick="retourWelcomeDepuisAudit()">'+_SVG.back+' Retour</button>' +
-      '<button class="tb tb-new" onclick="logout()">'+_SVG.logout+' Quitter</button>';
+      '<button class="tb" onclick="openHist()" title="Historique">'+_SVG.hist+'</button>' +
+      '<button class="tb" onclick="retourChoixAdmin()" title="Choix client">'+_SVG.back+'</button>' +
+      '<button class="tb tb-new" onclick="logout()" title="Quitter">'+_SVG.logout+'</button>';
   } else {
     var sess = getSession();
     var hasDocsAccess = sess && sess.docsUnlocked;
@@ -7089,8 +7087,7 @@ function showApp(role) {
     };
     btns.innerHTML =
       '<span class="session-badge">'+_SVG2.user+' ' + (sess&&sess.client?sess.client:'Client') + '</span>' +
-      '<button class="tb" onclick="retourWelcomeDepuisAudit()">'+_SVG2.back+' Retour</button>' +
-      '<button class="tb tb-new" onclick="logout()">'+_SVG2.logout+' Quitter</button>';
+      '<button class="tb tb-new" onclick="logout()" title="Quitter">'+_SVG2.logout+'</button>';
   }
   initApp();
   // Proposer les auditeurs de l'équipe dans le champ « Auditeur » (datalist).
