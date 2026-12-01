@@ -1076,8 +1076,9 @@ display:flex;align-items:center;justify-content:space-between;padding:12px 20px;
 
 /* En-tête de section */
 #appMain .iw-sec-h{margin:22px 2px 12px;padding-left:2px}
+#appMain .iw-sec-h.iw-sec-first{margin:18px 2px 10px}
 #appMain .iw-sec-eye{display:block;font-size:.65rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--v7-teal);margin-bottom:4px}
-#appMain .iw-sec-t{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:1.3rem;letter-spacing:-.015em;color:var(--v7-ink);margin:0}
+#appMain .iw-sec-t{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:1.5rem;letter-spacing:-.015em;color:var(--v7-ink);margin:0;line-height:1.1}
 
 /* Accordéons */
 #appMain .iw-acc-list{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
@@ -3800,9 +3801,15 @@ body:has(#clientWelcomeScreen[style*="flex"]){padding-bottom:0 !important}
 
   <!-- ══ VUE : INFOS / ALLERGÈNES — éditorial premium ══ -->
   <div data-apsect="allergenes" class="iw-head">
-    <div class="iw-eye">Référence INCO</div>
-    <h1 class="iw-h1">Les 14 <em>allergènes</em></h1>
+    <div class="iw-eye">Mémo pratique</div>
+    <h1 class="iw-h1"><em>Guide</em> sécurité alimentaire</h1>
     <p class="iw-intro">Tout ce qu'il faut connaître sur les 14 ingrédients à déclaration obligatoire en cuisine et à l'étiquetage. Recherchez un allergène ou filtrez par famille, puis consultez les règles d'étiquetage et de traçabilité en bas de page.</p>
+  </div>
+
+  <!-- Titre de section Les 14 allergènes -->
+  <div data-apsect="allergenes" class="iw-sec-h iw-sec-first">
+    <span class="iw-sec-eye">Référence INCO</span>
+    <h2 class="iw-sec-t">Les 14 allergènes</h2>
   </div>
 
   <!-- Recherche + filtres catégories -->
