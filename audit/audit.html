@@ -1338,16 +1338,11 @@ body:has(.overlay.open) #appMain .ap-bnav{display:none !important}
   transition:color .22s,transform .22s var(--v7-ease);
 }
 #appMain .ap-nico svg{width:18px;height:18px;stroke-width:1.9;transition:transform .32s cubic-bezier(.22,1.05,.36,1),stroke-width .22s}
-#appMain .ap-nitem.active{color:#fff}
 #appMain .ap-nitem.active .ap-nico{color:#fff}
 #appMain .ap-nitem.active .ap-nico svg{stroke-width:2.2;transform:scale(1.08)}
-#appMain .ap-nitem.active + .ap-nitem,
-#appMain .ap-nitem.active{position:relative}
-/* Label en dessous : passe en accent pour l'onglet actif */
-#appMain .ap-nitem.active span:last-child{
-  background:linear-gradient(90deg,var(--v7-ink),var(--v7-ink));
-  color:var(--v7-ink);font-weight:600;
-}
+/* Label sous la pill : simplement en ink gras quand l'onglet est actif */
+#appMain .ap-nitem > span:last-child{position:relative;z-index:1;background:none !important;padding:0;color:inherit;display:inline-block;line-height:1}
+#appMain .ap-nitem.active{color:var(--v7-ink);font-weight:600}
 /* Hero compteur score dans le bnav (très discret) */
 #appMain .ap-nitem .ap-nbadge{
   position:absolute;top:0;right:calc(50% - 22px);
@@ -4000,7 +3995,7 @@ body:has(#clientWelcomeScreen[style*="flex"]){padding-bottom:0 !important}
     <span>Obs.</span>
   </button>
   <button class="ap-nitem" data-apnav="allergenes" onclick="apNavTo('allergenes')" type="button">
-    <span class="ap-nico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3"/><path d="M12 19v3"/><path d="M4.22 4.22l2.12 2.12"/><path d="M17.66 17.66l2.12 2.12"/><path d="M2 12h3"/><path d="M19 12h3"/><path d="M4.22 19.78l2.12-2.12"/><path d="M17.66 6.34l2.12-2.12"/></svg></span>
+    <span class="ap-nico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="8" r=".8" fill="currentColor"/></svg></span>
     <span>Infos</span>
   </button>
   <button class="ap-nitem ap-nav-docs" id="apNavDocs" onclick="apOpenDocs()" type="button" style="display:none">
