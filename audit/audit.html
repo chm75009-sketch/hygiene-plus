@@ -945,17 +945,31 @@ display:flex;align-items:center;justify-content:space-between;padding:12px 20px;
 #adminDocsPanel .docs-tile:active{transform:translateY(-1px)}
 #appMain .docs-tile-ico,
 #adminDocsPanel .docs-tile-ico{
-  width:34px;height:34px;border-radius:9px;flex-shrink:0;
+  position:relative;
+  width:46px;height:46px;border-radius:12px;flex-shrink:0;
   background:linear-gradient(135deg,#f0faf7 0%,#d6ede5 100%);
-  color:var(--v7-teal,#0f766e);
+  color:var(--v7-teal-dk,#0b5e57);
   display:inline-flex;align-items:center;justify-content:center;
-  box-shadow:0 1px 2px rgba(15,118,110,.08);
-  transition:background .22s cubic-bezier(.22,.6,.36,1),color .22s,transform .22s,box-shadow .22s;
+  font-family:'Instrument Serif',Georgia,serif;font-weight:400;
+  font-size:1.5rem;letter-spacing:-.04em;line-height:1;
+  box-shadow:inset 0 0 0 1px rgba(15,118,110,.08),0 1px 2px rgba(15,118,110,.08);
+  transition:background .22s cubic-bezier(.22,.6,.36,1),color .22s,transform .22s,box-shadow .22s,letter-spacing .22s;
+}
+#appMain .docs-tile-ico::after,
+#adminDocsPanel .docs-tile-ico::after{
+  content:"";position:absolute;right:-4px;top:50%;transform:translateY(-50%);
+  width:3px;height:26px;border-radius:2px;
+  background:linear-gradient(180deg,var(--v7-teal,#0f766e),#d2ad46);
+  opacity:.55;transition:opacity .22s,height .22s;
 }
 #appMain .docs-tile:hover .docs-tile-ico,
-#adminDocsPanel .docs-tile:hover .docs-tile-ico{background:linear-gradient(135deg,var(--v7-teal,#0f766e) 0%,#14b8a6 100%);color:#fff;transform:scale(1.06);box-shadow:0 4px 10px -2px rgba(15,118,110,.4)}
-#appMain .docs-tile-ico svg,
-#adminDocsPanel .docs-tile-ico svg{width:17px;height:17px;stroke-width:1.75}
+#adminDocsPanel .docs-tile:hover .docs-tile-ico{
+  background:linear-gradient(135deg,var(--v7-teal,#0f766e) 0%,#14b8a6 100%);
+  color:#fff;transform:scale(1.06);letter-spacing:-.05em;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 6px 14px -4px rgba(15,118,110,.45)
+}
+#appMain .docs-tile:hover .docs-tile-ico::after,
+#adminDocsPanel .docs-tile:hover .docs-tile-ico::after{opacity:1;height:30px}
 #appMain .docs-tile-name,
 #adminDocsPanel .docs-tile-name{font-size:13px;font-weight:600;line-height:1.3;letter-spacing:-.005em;color:#1f1e1b;margin:0;overflow:hidden}
 #appMain .docs-tile-sub,
@@ -5904,8 +5918,9 @@ window._renderDocsTiles = function(codeRef){
   for (var i=0;i<L.length;i++){
     var d = L[i];
     var delay = (i * 30);
+    var num = (i+1).toString().padStart(2,'0');
     h += '<button type="button" class="docs-tile" onclick="' + d.fn + '(\'' + codeRef + '\')" style="animation-delay:' + delay + 'ms">'
-      +    '<span class="docs-tile-ico">' + d.ico + '</span>'
+      +    '<span class="docs-tile-ico">' + num + '</span>'
       +    '<div class="docs-tile-name">' + d.title + '</div>'
       +    '<div class="docs-tile-sub">' + d.sub + '</div>'
       +  '</button>';
