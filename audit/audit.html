@@ -11444,17 +11444,20 @@ function initApp() {
       if (!infoBar) {
         infoBar = document.createElement('div');
         infoBar.id = 'clientInfoBar';
-        infoBar.style.cssText = 'background:linear-gradient(135deg,#e8f5f3,#f0faf8);border-radius:10px;padding:14px 20px;margin-bottom:16px;font-size:.8rem;color:#2d4a3e;line-height:1.8;border:1px solid rgba(0,168,150,.3)';
-        var html = '<div style="color:#00796b;font-weight:700;font-size:.73rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">📋 Audit en cours pour : '+info.etab+'</div>';
+        infoBar.setAttribute('data-apsect', 'audit');
+        infoBar.style.cssText = 'background:linear-gradient(135deg,#edf5f3,#faf8f3);border:1px solid rgba(15,118,110,.22);border-radius:14px;padding:14px 18px;margin-bottom:14px;font-size:.82rem;color:#4a4e4c;line-height:1.7';
+        var html = '<div style="color:#0b4e49;font-weight:600;font-size:.72rem;text-transform:uppercase;letter-spacing:.11em;margin-bottom:8px">Audit en cours pour : '+info.etab+'</div>';
         html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:3px 20px">';
-        if (info.resp)    html += '<div><b>Responsable :</b> '+info.resp+'</div>';
-        if (info.adresse) html += '<div><b>Adresse :</b> '+info.adresse+'</div>';
-        if (info.siret)   html += '<div><b>SIRET :</b> '+info.siret+'</div>';
-        if (info.secteur) html += '<div><b>Secteur :</b> '+info.secteur.replace('_',' ')+'</div>';
+        if (info.resp)    html += '<div><b style="color:#0b0e0d;font-weight:600">Responsable :</b> '+info.resp+'</div>';
+        if (info.adresse) html += '<div><b style="color:#0b0e0d;font-weight:600">Adresse :</b> '+info.adresse+'</div>';
+        if (info.siret)   html += '<div><b style="color:#0b0e0d;font-weight:600">SIRET :</b> '+info.siret+'</div>';
+        if (info.secteur) html += '<div><b style="color:#0b0e0d;font-weight:600">Secteur :</b> '+info.secteur.replace('_',' ')+'</div>';
         html += '</div>';
         infoBar.innerHTML = html;
-        var metaEl = document.querySelector('.meta');
-        if (metaEl) metaEl.parentNode.insertBefore(infoBar, metaEl.nextSibling);
+        // Insertion au début de la vue AUDIT (avant la légende, après le header
+        // d'étape). Ainsi le bandeau n'est visible QUE sur la vue Audit.
+        var legEl = document.querySelector('.legend[data-apsect~="audit"]') || document.querySelector('.legend');
+        if (legEl && legEl.parentNode) legEl.parentNode.insertBefore(infoBar, legEl);
       }
     }, 300);
     try { switchSecteur(); } catch(e) {}
@@ -11501,8 +11504,9 @@ function initApp() {
       if (!infoBar) {
         infoBar = document.createElement('div');
         infoBar.id = 'clientInfoBar';
-        infoBar.style.cssText = 'background:linear-gradient(135deg,#e8f5f3,#f0faf8);border-radius:10px;padding:14px 20px;margin-bottom:16px;font-size:.8rem;color:#2d4a3e;line-height:1.8;border:1px solid rgba(0,168,150,.3)';
-        var html = '<div style="color:#00796b;font-weight:700;font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px">📋 Informations de l\'établissement audité</div>';
+        infoBar.setAttribute('data-apsect', 'audit');
+        infoBar.style.cssText = 'background:linear-gradient(135deg,#edf5f3,#faf8f3);border:1px solid rgba(15,118,110,.22);border-radius:14px;padding:14px 18px;margin-bottom:14px;font-size:.82rem;color:#4a4e4c;line-height:1.7';
+        var html = '<div style="color:#0b4e49;font-weight:600;font-size:.72rem;text-transform:uppercase;letter-spacing:.11em;margin-bottom:8px">Informations de l\'établissement audité</div>';
         html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 20px">';
         if (info.etab)     html += '<div><span style="color:#153e35;font-weight:600">Établissement :</span> ' + info.etab + '</div>';
         if (info.resp)     html += '<div><span style="color:#153e35;font-weight:600">Responsable :</span> ' + info.resp + '</div>';
@@ -11514,8 +11518,10 @@ function initApp() {
         if (info.visite)   html += '<div><span style="color:#153e35;font-weight:600">Type de visite :</span> ' + info.visite + '</div>';
         html += '</div>';
         infoBar.innerHTML = html;
-        var metaEl = document.querySelector('.meta');
-        if (metaEl) metaEl.parentNode.insertBefore(infoBar, metaEl.nextSibling);
+        // Insertion au début de la vue AUDIT (avant la légende, après le header
+        // d'étape). Ainsi le bandeau n'est visible QUE sur la vue Audit.
+        var legEl = document.querySelector('.legend[data-apsect~="audit"]') || document.querySelector('.legend');
+        if (legEl && legEl.parentNode) legEl.parentNode.insertBefore(infoBar, legEl);
       }
     }, 300);
     return; // Ne pas appeler switchSecteur une 2ème fois en bas
