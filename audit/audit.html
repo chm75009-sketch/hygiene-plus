@@ -7626,7 +7626,7 @@ function showClientWelcome() {
     html += _row(_ICOS.adr,   'Adresse',           info.adresse);
     html += _row(_ICOS.siret, 'SIRET',             info.siret);
     html += _row(_ICOS.sect,  'Secteur',           info.secteur ? String(info.secteur).replace(/_/g,' ').toLowerCase().replace(/\b\w/g,function(c){return c.toUpperCase();}) : '');
-    html += _row(_ICOS.aud,   'Auditeur',          info.auditeur);
+    // Auditeur retiré : varie d'un audit à l'autre (visible par audit dans l'onglet Audit)
     infoEl.innerHTML = html;
     infoEl.style.display = html ? 'grid' : 'none';
   }
