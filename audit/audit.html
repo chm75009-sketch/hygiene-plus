@@ -4053,12 +4053,15 @@ window._apLoadClientAudits = function(){
   var list = document.getElementById('clResultsList');
   if (!wait || !list) return;
   if (typeof SUPABASE_URL === 'undefined' || typeof sbHeaders !== 'function') return;
-  // Query : audits publiés pour ce client (par code ou par etab).
-  // On récupère aussi visite + auditeur pour que chaque carte porte
-  // son propre résumé (un client peut avoir plusieurs audits).
+  // Query : audits publiés pour ce client. On croise 2 filtres par OR (code OU
+  // etab) via le paramètre `or=` de PostgREST, pour attraper aussi les audits
+  // publiés avant ce fix où le client_code était manquant (seulement l'etab).
+  var filters = [];
+  if (code) filters.push('client_code.eq.' + encodeURIComponent(code));
+  if (etab) filters.push('etab.eq.' + encodeURIComponent(etab));
   var q = SUPABASE_URL + '/rest/v1/audits?select=id,etab,date_audit,score,visite,auditeur,created_at,published,client_code';
-  if (code) q += '&client_code=eq.' + encodeURIComponent(code);
-  else if (etab) q += '&etab=eq.' + encodeURIComponent(etab);
+  if (filters.length === 1) q += '&' + filters[0].replace(/\.eq\./, '=eq.');
+  else if (filters.length > 1) q += '&or=(' + filters.join(',') + ')';
   q += '&published=is.true&order=created_at.desc&limit=25';
   fetch(q, { headers: sbHeaders() })
     .then(function(r){ return r.ok ? r.json() : []; })
@@ -10429,6 +10432,30 @@ function saveAudit_remote(d) {
   var sess = (typeof getSession === 'function') ? getSession() : null;
   var aci = (sess && sess.auditClientInfo && sess.auditClientInfo.etab) ? sess.auditClientInfo : null;
   var ci  = aci || d.clientInfo || {};
+  // Résoudre le CODE CLIENT à envoyer :
+  //  - côté client authentifié : sess.code (son propre code)
+  //  - côté admin qui audite un client : chercher dans getCodes() le code dont
+  //    l'etab correspond au client choisi, sinon aci.code/aci.client_code
+  //  - fallback : d.code puis sess.code (ne jamais utiliser le code admin si
+  //    aci est connu — sinon l'audit est rangé sur l'espace de l'admin)
+  var _clientCode = null;
+  if (sess && sess.role !== 'admin') {
+    _clientCode = sess.code || null;
+  } else if (aci) {
+    _clientCode = aci.code || aci.client_code || null;
+    if (!_clientCode && typeof getCodes === 'function') {
+      try {
+        var _etab = (aci.etab || '').trim().toLowerCase();
+        var _match = getCodes().filter(function(c){
+          if (!c || c.type === 'admin_temp') return false;
+          var n = (c.info && c.info.etab) ? c.info.etab : (c.client || '');
+          return n && n.trim().toLowerCase() === _etab;
+        })[0];
+        if (_match && _match.code) _clientCode = _match.code;
+      } catch(e) {}
+    }
+  }
+  if (!_clientCode) _clientCode = d.code || (sess ? sess.code : null) || null;
   // V2.2 — Forcer la génération du rapport AVANT sauvegarde si pas déjà fait
   // (sinon Supabase reçoit rapport_html = null et le Word téléchargé sera incomplet)
   var rapportEl = document.getElementById('rptBody');
@@ -10455,7 +10482,7 @@ function saveAudit_remote(d) {
     tel:         ci.tel      || '',
     email:       ci.email    || '',
     siret:       ci.siret    || '',
-    client_code: d.code      || (sess ? sess.code : null) || null,
+    client_code: _clientCode,
     role:        d.role      || (sess ? sess.role : 'admin') || 'admin',
     sels:        d.sels      || [],
     obs1:        d.obs1      || '',
