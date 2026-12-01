@@ -445,7 +445,7 @@ body{font-family:'Inter',system-ui,sans-serif;background-color:#f5f2ea !importan
 .btn-rst{background-color:#f5f2ea !important;background:#f5f2ea !important;color:#153e35 !important;-webkit-text-fill-color:#153e35 !important;border:1px solid #e2e8f0}.btn-rst:hover{background-color:#eaedf2 !important}
 
 /* ── OVERLAY ── */
-.overlay{display:none;position:fixed;inset:0;background:rgba(26,35,50,.55);z-index:200;backdrop-filter:blur(4px)}
+.overlay{display:none;position:fixed;inset:0;background:rgba(26,35,50,.55);z-index:2100;backdrop-filter:blur(4px)}
 .overlay.open{display:flex;align-items:flex-end;justify-content:center}
 
 /* ── HISTORY ── */
@@ -784,6 +784,8 @@ body:has(#appMain[style*="block"]) #globalBackBtn,
 body:has(#appMain[style*="block"]) #nvBuildTag,
 body:has(#appMain[style*="block"]) #auditPublicNav{display:none !important}
 body:has(#appMain[style*="block"]){padding-bottom:0 !important}
+/* Masque le bnav quand une modale overlay est ouverte (rapport, historique, allergènes) */
+body:has(.overlay.open) #appMain .ap-bnav{display:none !important}
 
 /* ══════════════════════════════════════════════════════════════════
    v7 NOMOS — NAVIGATION APP EN 4 VUES + BNAV FIXE EN BAS
