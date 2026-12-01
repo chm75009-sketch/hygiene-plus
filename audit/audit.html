@@ -887,6 +887,12 @@ display:flex;align-items:center;justify-content:space-between;padding:12px 20px;
 #appMain .cl-result-eye{font-size:.68rem;font-weight:600;letter-spacing:.11em;text-transform:uppercase;color:var(--v7-ink-3);line-height:1;margin-bottom:4px}
 #appMain .cl-result-t{font-size:.95rem;font-weight:600;color:var(--v7-ink);letter-spacing:-.005em;line-height:1.2;margin-bottom:2px}
 #appMain .cl-result-s{font-size:.76rem;color:var(--v7-ink-3)}
+#appMain .cl-r-head{padding:4px 2px 8px}
+#appMain .cl-r-head-eye{font-size:.68rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--v7-teal,#1f5d66);margin-bottom:2px}
+#appMain .cl-r-head-sub{font-size:.78rem;color:var(--v7-ink-3,#777)}
+#appMain .cl-r-meta{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px}
+#appMain .cl-r-m{display:inline-flex;align-items:center;gap:4px;font-size:.72rem;color:var(--v7-ink-3,#666);white-space:nowrap}
+#appMain .cl-r-m svg{flex-shrink:0;opacity:.75}
 #appMain .cl-result-arr{color:var(--v7-ink-3);flex-shrink:0;transition:color .18s,transform .18s}
 #appMain .cl-result-card:hover .cl-result-arr{color:var(--v7-teal);transform:translateX(3px)}
 #appMain .cl-result-arr svg{width:16px;height:16px}
@@ -3495,12 +3501,15 @@ body:has(#clientWelcomeScreen[style*="flex"]){padding-bottom:0 !important}
     </div>
   </div>
 
-  <!-- RÉSUMÉ — vue CLIENT : carte d'infos en lecture seule -->
+  <!-- RÉSUMÉ — vue CLIENT : fiche établissement en lecture seule
+       (données pérennes du compte client, pas liées à un audit en particulier.
+        Date, type de visite, auditeur et score sont affichés par audit dans
+        l'onglet Audit, où le client peut en avoir plusieurs). -->
   <div data-apsect="resume" class="cl-resume-view" id="clientResumeInfos">
     <div class="cl-rh">
-      <div class="cl-rh-eye">Informations de l'audit</div>
+      <div class="cl-rh-eye">Fiche établissement</div>
       <h2 class="cl-rh-t" id="clRetab">—</h2>
-      <p class="cl-rh-p">Renseignées par votre auditeur</p>
+      <p class="cl-rh-p">Renseignée par votre auditeur · Lecture seule</p>
     </div>
     <div class="cl-rgrid" id="clRgrid"></div>
   </div>
@@ -3807,8 +3816,10 @@ window._apLoadClientAudits = function(){
   var list = document.getElementById('clResultsList');
   if (!wait || !list) return;
   if (typeof SUPABASE_URL === 'undefined' || typeof sbHeaders !== 'function') return;
-  // Query : audits publiés pour ce client (par code ou par etab)
-  var q = SUPABASE_URL + '/rest/v1/audits?select=id,etab,date_audit,score,created_at,published,client_code';
+  // Query : audits publiés pour ce client (par code ou par etab).
+  // On récupère aussi visite + auditeur pour que chaque carte porte
+  // son propre résumé (un client peut avoir plusieurs audits).
+  var q = SUPABASE_URL + '/rest/v1/audits?select=id,etab,date_audit,score,visite,auditeur,created_at,published,client_code';
   if (code) q += '&client_code=eq.' + encodeURIComponent(code);
   else if (etab) q += '&etab=eq.' + encodeURIComponent(etab);
   q += '&published=is.true&order=created_at.desc&limit=25';
@@ -3817,19 +3828,27 @@ window._apLoadClientAudits = function(){
     .then(function(rows){
       if (!rows || !rows.length) { wait.style.display='block'; list.style.display='none'; return; }
       wait.style.display = 'none'; list.style.display = 'flex';
-      var h = '';
+      var head = '<div class="cl-r-head"><div class="cl-r-head-eye">Vos audits publiés</div>'
+        + '<div class="cl-r-head-sub">' + rows.length + ' audit' + (rows.length>1?'s':'') + ' disponible' + (rows.length>1?'s':'') + '</div></div>';
+      var h = head;
       for (var i=0;i<rows.length;i++){
         var a = rows[i];
         var sc = (a.score == null) ? '--' : a.score;
         var cls = (a.score == null) ? 'sc-ok' : (a.score >= 85 ? 'sc-ok' : (a.score >= 60 ? 'sc-warn' : 'sc-bad'));
         var d = a.date_audit || (a.created_at ? new Date(a.created_at).toLocaleDateString('fr-FR') : '');
+        var vis = a.visite || '';
+        var aud = a.auditeur || '';
+        var metaBits = [];
+        if (d) metaBits.push('<span class="cl-r-m"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>' + d + '</span>');
+        if (vis) metaBits.push('<span class="cl-r-m"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>' + vis + '</span>');
+        if (aud) metaBits.push('<span class="cl-r-m"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>' + aud + '</span>');
         var delay = (i * 50);
         h += '<div class="cl-result-card" style="animation-delay:' + delay + 'ms" onclick="_apOpenResult(' + a.id + ')">'
           +   '<div class="cl-result-score ' + cls + '"><div class="s">' + sc + '</div><div class="sl">/100</div></div>'
           +   '<div class="cl-result-body">'
-          +     '<div class="cl-result-eye">Audit publié</div>'
+          +     '<div class="cl-result-eye">' + (vis || 'Audit publié') + '</div>'
           +     '<div class="cl-result-t">' + (a.etab || '') + '</div>'
-          +     '<div class="cl-result-s">' + (d || 'Date non précisée') + '</div>'
+          +     '<div class="cl-r-meta">' + metaBits.join('') + '</div>'
           +   '</div>'
           +   '<span class="cl-result-arr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></span>'
           +  '</div>';
@@ -3854,36 +3873,30 @@ window._apOpenResult = function(id){
     });
 };
 
-/* Côté client — rendu de la carte "Informations de l'audit" (lecture seule)
-   Priorité : dernier audit publié depuis Supabase, sinon infos de session. */
-window._apRenderClientResume = function(data){
-  var card = document.getElementById('clientResumeInfos');
+/* Côté client — rendu de la carte "Fiche établissement" (lecture seule,
+   donnée pérenne du compte client, pas liée à un audit particulier). */
+window._apRenderClientResume = function(){
   var grid = document.getElementById('clRgrid');
   var ht   = document.getElementById('clRetab');
-  if (!card || !grid) return;
+  if (!grid) return;
   var sess = (typeof getSession === 'function') ? getSession() : null;
   var info = (sess && sess.info) || {};
-  var d    = data || {};
-  var etab = d.etab || info.etab || sess && sess.client || '';
-  var resp = d.m_resp || info.resp || '';
-  var aud  = d.m_aud  || '';
-  var vis  = d.m_vis  || '';
-  var sect = d.m_type || info.secteur || '';
-  var date = d.date_audit || '';
+  var etab = info.etab || (sess && sess.client) || '';
   if (ht) ht.textContent = etab || 'Établissement';
   var SVG = {
     building:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="9" y1="7" x2="15" y2="7"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg>',
-    cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
     tag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>',
     user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
-    badge:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="10" r="2"/><path d="M8 16c1-2 2.5-2 4-2s3 0 4 2"/></svg>',
-    check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>'
+    pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>',
+    mail:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>',
+    tel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
+    id:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="10" x2="17" y2="10"/><line x1="7" y1="14" x2="13" y2="14"/></svg>'
   };
   function row(lab, val, ico){
     var isEmpty = !val;
     return '<div class="cl-rrow"><div class="cl-rico">'+ico+'</div>'
       + '<div class="cl-rbody"><div class="cl-rlab">'+lab+'</div>'
-      + '<div class="cl-rval'+(isEmpty?' cl-empty':'')+'">'+(val||'En attente')+'</div></div></div>';
+      + '<div class="cl-rval'+(isEmpty?' cl-empty':'')+'">'+(val||'—')+'</div></div></div>';
   }
   var secteurMap = {
     'RESTAURATION':'Restauration traditionnelle',
@@ -3893,28 +3906,14 @@ window._apRenderClientResume = function(data){
   };
   grid.innerHTML =
       row('Établissement', etab, SVG.building)
-    + row("Date d'audit", date, SVG.cal)
-    + row("Secteur d'activité", secteurMap[sect] || sect, SVG.tag)
-    + row('Responsable', resp, SVG.user)
-    + row('Auditeur', aud, SVG.badge)
-    + row('Type de visite', vis, SVG.check);
+    + row("Secteur d'activité", secteurMap[info.secteur] || info.secteur, SVG.tag)
+    + row('Responsable', info.resp, SVG.user)
+    + row('Adresse', info.adresse, SVG.pin)
+    + row('Email', info.email, SVG.mail)
+    + row('Téléphone', info.tel, SVG.tel)
+    + row('SIRET', info.siret, SVG.id);
 };
-
-/* Charge le dernier audit publié du client pour alimenter la carte résumé */
-window._apLoadClientResume = function(){
-  var sess = (typeof getSession === 'function') ? getSession() : null;
-  if (!sess || sess.role === 'admin') return;
-  if (typeof SUPABASE_URL === 'undefined' || typeof sbHeaders !== 'function') { _apRenderClientResume(null); return; }
-  var code = sess.code;
-  var etab = (sess.info && sess.info.etab) || sess.client || '';
-  var q = SUPABASE_URL + '/rest/v1/audits?select=etab,date_audit,m_resp,m_aud,m_vis,m_type,published&order=created_at.desc&limit=1';
-  if (code) q += '&client_code=eq.' + encodeURIComponent(code);
-  else if (etab) q += '&etab=eq.' + encodeURIComponent(etab);
-  fetch(q, { headers: sbHeaders() })
-    .then(function(r){ return r.ok ? r.json() : []; })
-    .then(function(rows){ _apRenderClientResume(rows && rows[0] ? rows[0] : null); })
-    .catch(function(){ _apRenderClientResume(null); });
-};
+window._apLoadClientResume = function(){ _apRenderClientResume(); };
 
 /* Navigation app audit entre les vues */
 window.apNavTo = function(view){
