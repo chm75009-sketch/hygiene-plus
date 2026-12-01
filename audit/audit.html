@@ -776,6 +776,15 @@ display:flex;align-items:center;justify-content:space-between;padding:12px 20px;
 /* Animation rise */
 @keyframes v7Rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 
+/* Masque les bandeaux parasites quand l'app audit est visible */
+body:has(#appMain[style*="block"]) #nomosBar,
+body:has(#appMain[style*="block"]) #siteNavbar,
+body:has(#appMain[style*="block"]) #pwaInstallBtn,
+body:has(#appMain[style*="block"]) #globalBackBtn,
+body:has(#appMain[style*="block"]) #nvBuildTag,
+body:has(#appMain[style*="block"]) #auditPublicNav{display:none !important}
+body:has(#appMain[style*="block"]){padding-bottom:0 !important}
+
 /* ══════════════════════════════════════════════════════════════════
    v7 NOMOS — NAVIGATION APP EN 4 VUES + BNAV FIXE EN BAS
    ══════════════════════════════════════════════════════════════════ */
@@ -6872,6 +6881,20 @@ function showApp(role) {
   document.getElementById('authScreen').style.display = 'none';
   document.getElementById('adminPanel').style.display = 'none';
   document.getElementById('appMain').style.display    = 'block';
+  // Cache les bandeaux parasites globaux (fallback pour les navigateurs sans :has())
+  ['nomosBar','siteNavbar','pwaInstallBtn','globalBackBtn','nvBuildTag','auditPublicNav'].forEach(function(id){
+    var el = document.getElementById(id); if(el) el.setAttribute('data-app-hidden','1'), el.style.display='none';
+  });
+  document.body.style.paddingBottom = '0';
+  if (window._appHideInt) clearInterval(window._appHideInt);
+  window._appHideInt = setInterval(function(){
+    if (document.getElementById('appMain').style.display !== 'block') {
+      clearInterval(window._appHideInt); window._appHideInt = null; return;
+    }
+    ['nomosBar','siteNavbar','pwaInstallBtn','globalBackBtn','nvBuildTag','auditPublicNav'].forEach(function(id){
+      var el = document.getElementById(id); if(el) el.style.display='none';
+    });
+  }, 300);
   var d = document.getElementById('docsOnlyScreen'); if(d) d.style.display='none';
   var w = document.getElementById('clientWelcomeScreen'); if(w) w.style.display='none';
   var p = document.getElementById('pourquoiDocsScreen'); if(p) p.style.display='none';
