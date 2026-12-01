@@ -905,88 +905,136 @@ display:flex;align-items:center;justify-content:space-between;padding:12px 20px;
 /* Questions dynamiques (fblocks) : simple fond paper */
 #appMain .sec,#appMain .section-audit{background:var(--v7-paper)!important;border:1px solid var(--v7-line)!important;border-radius:16px!important;box-shadow:0 1px 2px rgba(11,14,13,.02),0 12px 30px -16px rgba(11,14,13,.08)!important;margin-bottom:14px}
 
-/* ══ VUE INFOS / ALLERGÈNES — design app ══ */
-#appMain .aw-hero{
-  display:flex;align-items:center;gap:16px;
-  background:linear-gradient(135deg,var(--v7-teal-soft),var(--v7-paper));
-  border:1px solid rgba(15,118,110,.22);border-radius:18px;
-  padding:16px 18px;margin-bottom:14px;
-  box-shadow:0 1px 2px rgba(11,14,13,.02),0 12px 30px -16px rgba(15,118,110,.18);
-  animation:v7Rise .4s var(--v7-ease);
-  position:relative;overflow:hidden;
-}
-#appMain .aw-hero::after{content:"";position:absolute;top:-30%;right:-15%;width:50%;padding-bottom:50%;border-radius:50%;background:radial-gradient(circle,rgba(15,118,110,.14),transparent 70%);pointer-events:none}
-#appMain .aw-hero-num{
-  font-family:'Instrument Serif',Georgia,serif;font-weight:400;
-  font-size:3.5rem;line-height:.9;letter-spacing:-.04em;
-  background:linear-gradient(180deg,var(--v7-teal-dk),var(--v7-teal));
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-  flex-shrink:0;position:relative;z-index:1;
-}
-#appMain .aw-hero-body{min-width:0;position:relative;z-index:1}
-#appMain .aw-hero-t{font-size:.78rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--v7-teal-dk);margin-bottom:4px}
-#appMain .aw-hero-s{font-size:.82rem;color:var(--v7-ink-2);line-height:1.5}
-#appMain .aw-section-t{font-size:.72rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--v7-ink-3);margin:0 2px 10px;padding-left:4px}
-#appMain .aw-grid{
-  display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:4px;
-}
-#appMain .aw-card{
+/* ══ VUE INFOS / ALLERGÈNES — app mobile moderne ══ */
+#appMain .iw-head{padding:4px 2px 14px;animation:v7Rise .3s var(--v7-ease)}
+#appMain .iw-h1{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:2rem;line-height:1.05;letter-spacing:-.02em;color:var(--v7-ink);margin:0 0 4px}
+#appMain .iw-sub{font-size:.78rem;color:var(--v7-ink-3);line-height:1.45;margin:0}
+
+/* Barre de recherche */
+#appMain .iw-search{
+  display:flex;align-items:center;gap:10px;
   background:var(--v7-paper);border:1px solid var(--v7-line);border-radius:14px;
-  padding:12px 12px 14px;position:relative;
+  padding:11px 14px;margin-bottom:10px;position:relative;
+  transition:border-color .18s,box-shadow .18s;
+  animation:v7Rise .3s var(--v7-ease);
+}
+#appMain .iw-search:focus-within{border-color:var(--v7-teal);box-shadow:0 0 0 3px rgba(15,118,110,.12)}
+#appMain .iw-search > svg:first-child{width:16px;height:16px;color:var(--v7-ink-3);flex-shrink:0}
+#appMain .iw-search:focus-within > svg:first-child{color:var(--v7-teal)}
+#appMain .iw-search input{
+  flex:1;min-width:0;border:none;outline:none;background:transparent;
+  font-family:inherit;font-size:.9rem;color:var(--v7-ink);padding:0;letter-spacing:-.005em;
+}
+#appMain .iw-search input::placeholder{color:var(--v7-ink-3)}
+#appMain .iw-clear{
+  display:none;width:22px;height:22px;flex-shrink:0;border:none;cursor:pointer;
+  background:var(--v7-cream);border-radius:50%;color:var(--v7-ink-3);padding:0;
+  align-items:center;justify-content:center;
+}
+#appMain .iw-clear svg{width:11px;height:11px}
+#appMain .iw-search.has-text .iw-clear{display:inline-flex}
+
+/* Chips catégories horizontales */
+#appMain .iw-chips{
+  display:flex;gap:6px;margin-bottom:16px;overflow-x:auto;
+  padding:2px 0 4px;scrollbar-width:none;
+  animation:v7Rise .3s var(--v7-ease);
+}
+#appMain .iw-chips::-webkit-scrollbar{display:none}
+#appMain .iw-chip{
+  flex-shrink:0;border:1px solid var(--v7-line);background:var(--v7-paper);
+  color:var(--v7-ink-2);padding:7px 14px;border-radius:999px;cursor:pointer;
+  font-family:inherit;font-size:.78rem;font-weight:500;letter-spacing:-.005em;
+  transition:background .18s,color .18s,border-color .18s,transform .14s;
+}
+#appMain .iw-chip:hover{border-color:var(--v7-ink-3)}
+#appMain .iw-chip.active{background:var(--v7-ink);color:#fff;border-color:var(--v7-ink)}
+
+/* Grille allergènes */
+#appMain .iw-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
+#appMain .iw-card{
+  background:var(--v7-paper);border:1px solid var(--v7-line);border-radius:16px;
+  padding:14px;position:relative;cursor:pointer;
   box-shadow:0 1px 2px rgba(11,14,13,.02);
-  opacity:0;animation:v7Rise .4s var(--v7-ease) forwards;
+  opacity:0;animation:v7Rise .35s var(--v7-ease) forwards;
   transition:transform .22s var(--v7-ease),box-shadow .22s,border-color .22s;
+  display:flex;flex-direction:column;gap:10px;min-height:120px;
 }
-#appMain .aw-card:hover{transform:translateY(-2px);box-shadow:0 10px 24px -14px rgba(11,14,13,.12);border-color:rgba(15,118,110,.25)}
-#appMain .aw-card-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-#appMain .aw-card-n{
-  width:24px;height:24px;border-radius:7px;flex-shrink:0;
-  background:linear-gradient(135deg,var(--v7-teal),var(--v7-teal-dk));color:#fff;
+#appMain .iw-card:hover{transform:translateY(-2px);box-shadow:0 12px 28px -16px rgba(11,14,13,.16);border-color:transparent}
+#appMain .iw-card:hover .iw-card-ico{transform:scale(1.08)}
+#appMain .iw-card.iw-hidden{display:none}
+#appMain .iw-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#appMain .iw-card-ico{
+  width:38px;height:38px;border-radius:12px;flex-shrink:0;
   display:flex;align-items:center;justify-content:center;
-  font-size:11px;font-weight:600;letter-spacing:-.01em;
-  box-shadow:0 2px 6px -2px rgba(15,118,110,.4);
+  transition:transform .22s;
 }
-#appMain .aw-card-ico{
-  width:24px;height:24px;border-radius:7px;flex-shrink:0;margin-left:auto;
-  background:var(--v7-teal-soft);color:var(--v7-teal-dk);
-  display:flex;align-items:center;justify-content:center;
+#appMain .iw-card-ico svg{width:19px;height:19px}
+#appMain .iw-card-num{
+  font-family:'Instrument Serif',Georgia,serif;font-weight:400;
+  font-size:1.2rem;color:var(--v7-ink-3);letter-spacing:-.02em;line-height:1;
 }
-#appMain .aw-card-ico svg{width:13px;height:13px}
-#appMain .aw-card-name{font-size:.85rem;font-weight:600;color:var(--v7-ink);letter-spacing:-.005em;line-height:1.2;margin-bottom:5px}
-#appMain .aw-card-src{font-size:.72rem;color:var(--v7-ink-3);line-height:1.4}
-#appMain .aw-tabs{
-  display:flex;gap:4px;margin-bottom:10px;padding:4px;
-  background:var(--v7-cream);border:1px solid var(--v7-line);border-radius:12px;
-}
-#appMain .aw-tab{
-  flex:1;display:inline-flex;align-items:center;justify-content:center;gap:5px;
-  padding:7px 8px;border:none;border-radius:8px;cursor:pointer;
-  font-family:inherit;font-size:.72rem;font-weight:600;letter-spacing:.02em;
-  background:transparent;color:var(--v7-ink-3);
-  transition:background .18s,color .18s;
-}
-#appMain .aw-tab:hover{color:var(--v7-ink)}
-#appMain .aw-tab.active{background:#fff;color:var(--v7-teal-dk);box-shadow:0 2px 6px -2px rgba(11,14,13,.1)}
-#appMain .aw-tab svg{flex-shrink:0;opacity:.75}
-#appMain .aw-tab.active svg{opacity:1;color:var(--v7-teal)}
-#appMain .aw-tab-panels{
+#appMain .iw-card-name{font-size:.88rem;font-weight:600;color:var(--v7-ink);letter-spacing:-.01em;line-height:1.2}
+#appMain .iw-card-src{font-size:.7rem;color:var(--v7-ink-3);line-height:1.4;margin-top:2px}
+
+/* Palette par catégorie (icone+fond) */
+#appMain .iw-card[data-iwc="cereales"] .iw-card-ico{background:#fef3c7;color:#92400e}
+#appMain .iw-card[data-iwc="animal"]   .iw-card-ico{background:#fee2e2;color:#991b1b}
+#appMain .iw-card[data-iwc="vegetal"]  .iw-card-ico{background:#dcfce7;color:#166534}
+#appMain .iw-card[data-iwc="autres"]   .iw-card-ico{background:#ede9fe;color:#5b21b6}
+
+/* État vide */
+#appMain .iw-empty{text-align:center;padding:40px 20px;color:var(--v7-ink-3);animation:v7Rise .25s var(--v7-ease)}
+#appMain .iw-empty svg{width:40px;height:40px;opacity:.5;margin-bottom:10px}
+#appMain .iw-empty-t{font-size:.95rem;font-weight:600;color:var(--v7-ink);margin-bottom:4px}
+#appMain .iw-empty-s{font-size:.78rem}
+
+/* En-tête de section */
+#appMain .iw-sec-h{margin:22px 2px 12px;padding-left:2px}
+#appMain .iw-sec-eye{display:block;font-size:.65rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--v7-teal);margin-bottom:4px}
+#appMain .iw-sec-t{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:1.3rem;letter-spacing:-.015em;color:var(--v7-ink);margin:0}
+
+/* Accordéons */
+#appMain .iw-acc-list{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+#appMain .iw-acc{
   background:var(--v7-paper);border:1px solid var(--v7-line);border-radius:14px;
-  padding:14px 16px;margin-bottom:14px;
-  box-shadow:0 1px 2px rgba(11,14,13,.02),0 12px 30px -16px rgba(11,14,13,.08);
+  overflow:hidden;transition:border-color .2s,box-shadow .2s;
 }
-#appMain .aw-tab-panel{display:none}
-#appMain .aw-tab-panel.active{display:block;animation:v7Rise .3s var(--v7-ease)}
-#appMain .aw-tab-eye{font-size:.68rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--v7-teal-dk);margin-bottom:10px}
-#appMain .aw-item{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--v7-line-soft);font-size:.82rem;color:var(--v7-ink-2);line-height:1.5}
-#appMain .aw-item:last-child{border-bottom:none}
-#appMain .aw-item b{color:var(--v7-ink);font-weight:600}
-#appMain .aw-check{
-  width:18px;height:18px;flex-shrink:0;border-radius:50%;
-  background:var(--v7-teal);color:#fff;
-  display:flex;align-items:center;justify-content:center;
-  margin-top:1px;box-shadow:0 2px 6px -2px rgba(15,118,110,.4);
+#appMain .iw-acc.open{border-color:var(--v7-teal);box-shadow:0 8px 24px -14px rgba(15,118,110,.25)}
+#appMain .iw-acc-hd{
+  display:flex;align-items:center;gap:12px;padding:14px 16px;
+  cursor:pointer;background:transparent;border:none;width:100%;
+  font-family:inherit;color:inherit;text-align:left;
 }
-#appMain .aw-check svg{width:10px;height:10px}
+#appMain .iw-acc-ico{
+  width:34px;height:34px;flex-shrink:0;border-radius:10px;
+  background:var(--v7-teal-soft,#e6f4f1);color:var(--v7-teal-dk);
+  display:flex;align-items:center;justify-content:center;transition:background .2s,color .2s;
+}
+#appMain .iw-acc-ico svg{width:17px;height:17px}
+#appMain .iw-acc.open .iw-acc-ico{background:var(--v7-teal);color:#fff}
+#appMain .iw-acc-txt{flex:1;min-width:0}
+#appMain .iw-acc-t{font-size:.92rem;font-weight:600;color:var(--v7-ink);letter-spacing:-.005em;line-height:1.2;margin-bottom:2px}
+#appMain .iw-acc-s{font-size:.72rem;color:var(--v7-ink-3);line-height:1.3}
+#appMain .iw-acc-arr{flex-shrink:0;color:var(--v7-ink-3);transition:transform .25s,color .2s}
+#appMain .iw-acc.open .iw-acc-arr{transform:rotate(90deg);color:var(--v7-teal)}
+#appMain .iw-acc-arr svg{width:18px;height:18px}
+#appMain .iw-acc-body{max-height:0;overflow:hidden;transition:max-height .32s var(--v7-ease)}
+#appMain .iw-acc.open .iw-acc-body{max-height:600px}
+#appMain .iw-acc-body-inner{padding:0 16px 14px 62px}
+#appMain .iw-acc-item{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:.82rem;color:var(--v7-ink-2);line-height:1.5;border-top:1px solid var(--v7-line-soft)}
+#appMain .iw-acc-item:first-child{border-top:none;padding-top:4px}
+#appMain .iw-acc-item b{color:var(--v7-ink);font-weight:600}
+#appMain .iw-acc-dot{width:5px;height:5px;border-radius:50%;background:var(--v7-teal);margin-top:9px;flex-shrink:0}
+
+/* Pied de page légal */
+#appMain .iw-foot{
+  display:flex;align-items:flex-start;gap:8px;
+  padding:12px 14px;margin-top:4px;
+  background:var(--v7-cream,#faf6ea);border-radius:12px;
+  font-size:.72rem;color:var(--v7-ink-3);line-height:1.4;
+}
+#appMain .iw-foot svg{width:14px;height:14px;flex-shrink:0;margin-top:2px;color:var(--v7-teal);opacity:.75}
 
 /* Bouton Photo sur chaque ligne audit — distinct du bouton note */
 #appMain .nb.np{
@@ -3665,72 +3713,47 @@ body:has(#clientWelcomeScreen[style*="flex"]){padding-bottom:0 !important}
     </button>
   </div>
 
-  <!-- ══ VUE : ALLERGÈNES ══ -->
-  <div data-apsect="allergenes" class="ap-page-head">
-    <div>
-      <div class="ap-page-eye">Référence · Allergènes &amp; Étiquetage</div>
-      <h1 style="margin-top:6px">Allergènes &amp; traçabilité</h1>
-    </div>
-    <div class="ap-page-step">Règlement <b>UE n°1169/2011 (INCO)</b></div>
+  <!-- ══ VUE : INFOS / ALLERGÈNES — app mobile moderne ══ -->
+  <div data-apsect="allergenes" class="iw-head">
+    <h1 class="iw-h1">Allergènes</h1>
+    <p class="iw-sub">Les 14 ingrédients à déclaration obligatoire — Règl. UE 1169/2011 (INCO)</p>
   </div>
 
-  <!-- Hero stats allergènes -->
-  <div data-apsect="allergenes" class="aw-hero">
-    <div class="aw-hero-num">14</div>
-    <div class="aw-hero-body">
-      <div class="aw-hero-t">Allergènes majeurs</div>
-      <div class="aw-hero-s">Indication obligatoire au client, à l'écrit, de manière accessible — panneau, classeur, ardoise.</div>
-    </div>
+  <!-- Recherche + filtres catégories -->
+  <div data-apsect="allergenes" class="iw-search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="text" id="iwSearch" placeholder="Rechercher un allergène..." oninput="iwFilter()" autocomplete="off">
+    <button class="iw-clear" type="button" onclick="iwClear()" aria-label="Effacer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div data-apsect="allergenes" class="iw-chips" id="iwChips">
+    <button class="iw-chip active" data-iwcat="all" type="button" onclick="iwCat('all')">Tous</button>
+    <button class="iw-chip" data-iwcat="cereales" type="button" onclick="iwCat('cereales')">Céréales</button>
+    <button class="iw-chip" data-iwcat="animal" type="button" onclick="iwCat('animal')">Animal</button>
+    <button class="iw-chip" data-iwcat="vegetal" type="button" onclick="iwCat('vegetal')">Végétal</button>
+    <button class="iw-chip" data-iwcat="autres" type="button" onclick="iwCat('autres')">Autres</button>
   </div>
 
   <!-- Liste des 14 allergènes en cards -->
-  <div data-apsect="allergenes" class="aw-section-t">La liste complète</div>
-  <div data-apsect="allergenes" class="aw-grid" id="allergGrid"></div>
-
-  <!-- Tabs étiquetage & traçabilité -->
-  <div data-apsect="allergenes" class="aw-section-t" style="margin-top:14px">Étiquetage &amp; traçabilité</div>
-  <div data-apsect="allergenes" class="aw-tabs">
-    <button class="aw-tab active" data-awtab="direct" type="button" onclick="awTab('direct')">
-      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-      Vente directe
-    </button>
-    <button class="aw-tab" data-awtab="preemballe" type="button" onclick="awTab('preemballe')">
-      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M16 16l-4-4-4 4"/><path d="M12 12v9"/><path d="M20 8h-3a4 4 0 0 0-4 4v9"/><path d="M4 8h3a4 4 0 0 1 4 4v9"/></svg>
-      Préemballé
-    </button>
-    <button class="aw-tab" data-awtab="tracabilite" type="button" onclick="awTab('tracabilite')">
-      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
-      Traçabilité
-    </button>
-  </div>
-  <div data-apsect="allergenes" class="aw-tab-panels">
-    <div class="aw-tab-panel active" data-awpanel="direct">
-      <div class="aw-tab-eye">Mentions obligatoires — produits non préemballés</div>
-      <div class="aw-item"><span class="aw-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><div><b>Dénomination de vente</b> du produit</div></div>
-      <div class="aw-item"><span class="aw-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><div><b>Allergènes</b> présents — indication écrite et accessible au client (panneau, classeur, ardoise)</div></div>
-      <div class="aw-item"><span class="aw-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><div><b>Prix</b> à la pièce et/ou au kilo (TTC) — arrêté 09/08/1978 pour le prix du pain</div></div>
-      <div class="aw-item"><span class="aw-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><div><b>DLC</b> (denrées sensibles : crèmes, produits frais) datée à la production</div></div>
-    </div>
-    <div class="aw-tab-panel" data-awpanel="preemballe">
-      <div class="aw-tab-eye">Mentions obligatoires — produits vendus emballés</div>
-      <div class="aw-item"><span class="aw-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><div><b>Dénomination</b> · <b>liste des ingrédients</b> (allergènes en gras) · quantité nette</div></div>
-      <div class="aw-item"><span class="aw-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><div><b>DLC / DDM</b> · conditions de conservation · nom &amp; adresse de l'exploitant</div></div>
-      <div class="aw-item"><span class="aw-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><div><b>Origine</b> si requise · <b>n° de lot</b></div></div>
-    </div>
-    <div class="aw-tab-panel" data-awpanel="tracabilite">
-      <div class="aw-tab-eye">Règl. (CE) 178/2002 art.18 &amp; Règl. 852/2004</div>
-      <div class="aw-item"><span class="aw-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><div>Conserver les <b>bons de livraison / factures</b> (origine, n° de lot) — 7 mentions obligatoires sur le BL</div></div>
-      <div class="aw-item"><span class="aw-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><div><b>Report du lot &amp; de la DLC</b> lors d'un transvasement en bac (farine, ovoproduits…)</div></div>
-      <div class="aw-item"><span class="aw-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><div>Principe <b>FIFO</b> · estampille sanitaire CE pour les produits d'origine animale</div></div>
-      <div class="aw-item"><span class="aw-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><div>Conservation des enregistrements (T°, nettoyage, NC) : <b>3 ans</b> recommandé, à présenter en cas de contrôle DDPP</div></div>
-    </div>
+  <div data-apsect="allergenes" class="iw-grid" id="allergGrid"></div>
+  <div data-apsect="allergenes" class="iw-empty" id="iwEmpty" style="display:none">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <div class="iw-empty-t">Aucun résultat</div>
+    <div class="iw-empty-s">Essayez un autre mot-clé</div>
   </div>
 
-  <div class="ap-view-nav" data-apsect="allergenes">
-    <button class="ap-nav-back" type="button" onclick="apNavTo('resume')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
-      Retour au résumé
-    </button>
+  <!-- Section Étiquetage — accordéons -->
+  <div data-apsect="allergenes" class="iw-sec-h">
+    <span class="iw-sec-eye">Rappels pratiques</span>
+    <h2 class="iw-sec-t">Étiquetage &amp; traçabilité</h2>
+  </div>
+  <div data-apsect="allergenes" class="iw-acc-list" id="iwAccList"></div>
+
+  <!-- Base légale discrète -->
+  <div data-apsect="allergenes" class="iw-foot">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+    <span>Base réglementaire : Règl. (UE) 1169/2011 · (CE) 178/2002 · 852/2004 · Art. L412-3 Code consommation</span>
   </div>
 </div>
 
@@ -9682,6 +9705,11 @@ window._ALL_ICONS = [
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="12" rx="8" ry="5"/><path d="M4 12v4c0 2 3 4 8 4s8-2 8-4v-4"/></svg>',
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9c0-3 3-6 8-6s8 3 8 6-3 5-8 5-8-2-8-5z"/><path d="M12 14v8"/><path d="M8 20h8"/></svg>'
 ];
+/* Catégorie par allergène (ordre identique à ALLERGENES_14) */
+window._ALL_CATS = [
+  'cereales','animal','animal','animal','vegetal','vegetal','animal',
+  'vegetal','vegetal','vegetal','vegetal','autres','vegetal','animal'
+];
 function _populateAllergenesGrid(){
   var el = document.getElementById('allergGrid');
   if (!el || el.children.length) return;
@@ -9690,14 +9718,119 @@ function _populateAllergenesGrid(){
     var ico = (window._ALL_ICONS[i] || window._ALL_ICONS[0]);
     var name = ALLERGENES_14[i][0];
     var src  = ALLERGENES_14[i][1];
-    var d = (i * 30);
-    h += '<div class="aw-card" style="animation-delay:' + d + 'ms">'
-      +    '<div class="aw-card-head">'
-      +      '<div class="aw-card-n">' + (i+1) + '</div>'
-      +      '<div class="aw-card-ico">' + ico + '</div>'
+    var cat  = window._ALL_CATS[i] || 'autres';
+    var d = (i * 25);
+    h += '<div class="iw-card" data-iwc="' + cat + '" data-iwname="' + name.toLowerCase() + '" data-iwsrc="' + src.toLowerCase() + '" style="animation-delay:' + d + 'ms">'
+      +    '<div class="iw-card-top">'
+      +      '<div class="iw-card-ico">' + ico + '</div>'
+      +      '<div class="iw-card-num">' + (i+1).toString().padStart(2,'0') + '</div>'
       +    '</div>'
-      +    '<div class="aw-card-name">' + name + '</div>'
-      +    '<div class="aw-card-src">' + src + '</div>'
+      +    '<div>'
+      +      '<div class="iw-card-name">' + name + '</div>'
+      +      '<div class="iw-card-src">' + src + '</div>'
+      +    '</div>'
+      +  '</div>';
+  }
+  el.innerHTML = h;
+  // Accordéons étiquetage
+  _populateIwAccordeons();
+}
+
+/* Filtre recherche + catégorie */
+window._iwState = { q:'', cat:'all' };
+function iwFilter(){
+  var inp = document.getElementById('iwSearch');
+  var wrap = inp && inp.closest('.iw-search');
+  window._iwState.q = (inp ? inp.value : '').trim().toLowerCase();
+  if (wrap) wrap.classList.toggle('has-text', !!window._iwState.q);
+  _iwApply();
+}
+function iwClear(){
+  var inp = document.getElementById('iwSearch');
+  if (inp) { inp.value = ''; inp.focus(); }
+  window._iwState.q = '';
+  var wrap = inp && inp.closest('.iw-search');
+  if (wrap) wrap.classList.remove('has-text');
+  _iwApply();
+}
+function iwCat(cat){
+  window._iwState.cat = cat;
+  var chips = document.querySelectorAll('.iw-chip');
+  for (var i=0;i<chips.length;i++) chips[i].classList.toggle('active', chips[i].getAttribute('data-iwcat') === cat);
+  _iwApply();
+}
+function _iwApply(){
+  var cards = document.querySelectorAll('#allergGrid .iw-card');
+  var q = window._iwState.q;
+  var cat = window._iwState.cat;
+  var visible = 0;
+  for (var i=0;i<cards.length;i++){
+    var c = cards[i];
+    var ok = (cat === 'all' || c.getAttribute('data-iwc') === cat);
+    if (ok && q) {
+      var name = c.getAttribute('data-iwname') || '';
+      var src  = c.getAttribute('data-iwsrc')  || '';
+      ok = (name.indexOf(q) !== -1 || src.indexOf(q) !== -1);
+    }
+    c.classList.toggle('iw-hidden', !ok);
+    if (ok) visible++;
+  }
+  var em = document.getElementById('iwEmpty');
+  if (em) em.style.display = (visible === 0) ? 'block' : 'none';
+}
+
+/* Accordéons étiquetage & traçabilité */
+function iwAccToggle(btn){
+  var acc = btn.closest('.iw-acc');
+  if (!acc) return;
+  acc.classList.toggle('open');
+}
+function _populateIwAccordeons(){
+  var el = document.getElementById('iwAccList');
+  if (!el || el.children.length) return;
+  var SVG = {
+    arr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>',
+    shop:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>',
+    box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>',
+    trace:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>'
+  };
+  var sections = [
+    { ico:SVG.shop, t:'Vente directe', s:'Mentions produits non préemballés', items:[
+      '<b>Dénomination de vente</b> du produit',
+      '<b>Allergènes</b> présents, écrit et accessible : panneau, classeur, ardoise',
+      '<b>Prix</b> à la pièce et/ou au kilo (TTC)',
+      '<b>DLC</b> datée à la production pour les denrées sensibles'
+    ]},
+    { ico:SVG.box, t:'Préemballé', s:'Mentions produits vendus emballés', items:[
+      '<b>Dénomination</b> et <b>liste des ingrédients</b> (allergènes en gras)',
+      '<b>Quantité nette</b> et conditions de conservation',
+      '<b>DLC / DDM</b>, nom et adresse de l\'exploitant',
+      '<b>Origine</b> si requise et <b>n° de lot</b>'
+    ]},
+    { ico:SVG.trace, t:'Traçabilité', s:'Règl. 178/2002 art.18 et 852/2004', items:[
+      'Conserver <b>bons de livraison et factures</b> (origine, n° de lot)',
+      '<b>Report du lot et de la DLC</b> lors d\'un transvasement en bac',
+      'Principe <b>FIFO</b>, estampille sanitaire CE pour l\'origine animale',
+      'Enregistrements (T°, nettoyage, NC) : conservation <b>3 ans</b> recommandée'
+    ]}
+  ];
+  var h = '';
+  for (var i=0;i<sections.length;i++){
+    var sec = sections[i];
+    var body = '';
+    for (var j=0;j<sec.items.length;j++){
+      body += '<div class="iw-acc-item"><span class="iw-acc-dot"></span><div>' + sec.items[j] + '</div></div>';
+    }
+    h += '<div class="iw-acc">'
+      +    '<button class="iw-acc-hd" type="button" onclick="iwAccToggle(this)">'
+      +      '<span class="iw-acc-ico">' + sec.ico + '</span>'
+      +      '<span class="iw-acc-txt">'
+      +        '<div class="iw-acc-t">' + sec.t + '</div>'
+      +        '<div class="iw-acc-s">' + sec.s + '</div>'
+      +      '</span>'
+      +      '<span class="iw-acc-arr">' + SVG.arr + '</span>'
+      +    '</button>'
+      +    '<div class="iw-acc-body"><div class="iw-acc-body-inner">' + body + '</div></div>'
       +  '</div>';
   }
   el.innerHTML = h;
