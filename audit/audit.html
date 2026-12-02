@@ -991,7 +991,7 @@ display:flex;align-items:center;justify-content:space-between;padding:12px 20px;
 #appMain .docs-traca,
 #adminDocsPanel .docs-traca{
   position:relative;overflow:hidden;
-  margin-top:14px;padding:18px 18px 16px;border-radius:16px;
+  margin:0 0 14px;padding:18px 18px 16px;border-radius:16px;
   background:linear-gradient(135deg,#0f2024 0%,#1f5649 100%);color:#f5efe0;
   box-shadow:0 14px 30px -16px rgba(15,32,36,.5);
 }
@@ -6123,14 +6123,14 @@ function showClientDocs() {
       +   '<h2 class="docs-t">Mes documents réglementaires</h2>'
       +   '<p class="docs-sub">Chaque modèle est pré-rempli avec les coordonnées de votre établissement. Cliquez pour télécharger.</p>'
       + '</div>'
-      + _renderDocsTiles(code)
-      + '<div class="docs-note"><b>À savoir</b> — Ces documents sont une base de travail, sans valeur contractuelle. Ils doivent être complétés, personnalisés et mis à jour selon votre activité.</div>'
       + '<div class="docs-traca">'
       +   '<div class="docs-traca-eye">Pour aller plus loin</div>'
       +   '<div class="docs-traca-t">Tenez vos registres en 10 secondes par jour avec <b>Nomos Traça</b></div>'
       +   '<div class="docs-traca-p">Relevés de températures, nettoyage, réception, non-conformités, étiquetage, huiles de friture : saisie en 10 secondes depuis votre téléphone, exports PDF et Word prêts pour la DDPP, alertes automatiques. Plus besoin de ressaisir sur ces modèles.</div>'
       +   '<a class="docs-traca-cta" href="../index.html" target="_blank" rel="noopener">Découvrir Nomos Traça <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>'
-      + '</div>';
+      + '</div>'
+      + _renderDocsTiles(code)
+      + '<div class="docs-note"><b>À savoir</b> — Ces documents sont une base de travail, sans valeur contractuelle. Ils doivent être complétés, personnalisés et mis à jour selon votre activité.</div>';
   }
   var wrap = document.querySelector('.wrap');
   if (wrap) wrap.insertBefore(el, wrap.firstChild);
@@ -7948,14 +7948,14 @@ function showAdminDocs() {
     '</div>' +
     '<div style="overflow-y:auto;padding:18px 20px">' +
       '<p style="font-size:.82rem;color:#65716b;margin:0 0 14px;line-height:1.5">Chaque document est généré en Word (.docx), pré-rempli avec les coordonnées du client. Cliquer sur une tuile pour télécharger.</p>' +
-      _renderDocsTiles(tempCode) +
-      '<div class="docs-note"><b>Rappel</b> — Ces documents sont une base de travail. Ils doivent être complétés et mis à jour selon l\'activité réelle du client.</div>' +
       '<div class="docs-traca">' +
         '<div class="docs-traca-eye">Pour aller plus loin</div>' +
         '<div class="docs-traca-t">Faites tenir ces registres par le client en 10 secondes par jour avec <b>Nomos Traça</b></div>' +
         '<div class="docs-traca-p">Relevés de températures, nettoyage, réception, non-conformités, étiquetage : saisie depuis le téléphone, exports PDF et Word prêts pour la DDPP, alertes automatiques. Pensez à proposer la suite complète à vos clients audit.</div>' +
         '<a class="docs-traca-cta" href="../index.html" target="_blank" rel="noopener">Présenter Nomos Traça <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>' +
       '</div>' +
+      _renderDocsTiles(tempCode) +
+      '<div class="docs-note"><b>Rappel</b> — Ces documents sont une base de travail. Ils doivent être complétés et mis à jour selon l\'activité réelle du client.</div>' +
     '</div>' +
     '<div style="padding:12px 22px;border-top:1px solid #e9e9e7;background:#f9f8f4;flex-shrink:0;display:flex;justify-content:space-between;align-items:center;gap:10px">' +
       '<span style="font-size:.72rem;color:#8a9e95">Personnalisés avec les coordonnées du client</span>' +
