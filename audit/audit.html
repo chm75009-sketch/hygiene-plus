@@ -3117,45 +3117,63 @@ body:has(#clientWelcomeScreen[style*="flex"]){padding-bottom:0 !important}
 
 /* MOBILE (iPhone & Android) — on grossit tout pour remplir l'écran */
 @media(max-width:520px){
-  #clientWelcomeScreen{padding:calc(12px + env(safe-area-inset-top,0px)) 20px calc(14px + env(safe-area-inset-bottom,0px)) !important}
-  #clientWelcomeScreen .wk-stage{height:100vh;height:100dvh;display:flex;flex-direction:column}
-  #clientWelcomeScreen .wk-mid{flex:1 1 auto !important;gap:20px !important;justify-content:space-between !important;padding-top:4px !important;overflow:hidden !important}
-  #clientWelcomeScreen .wk-hero{min-height:0 !important;flex:0 0 auto !important;display:flex;flex-direction:column;justify-content:center;align-items:center;margin:10px -8px 0 !important;padding:0 !important}
-  #clientWelcomeScreen .wk-h1{font-size:min(22vw,26vh) !important;line-height:.9 !important;letter-spacing:-.05em !important;margin:0 -6px !important;font-weight:400}
+  #clientWelcomeScreen{padding:calc(10px + env(safe-area-inset-top,0px)) 20px calc(10px + env(safe-area-inset-bottom,0px)) !important}
+  #clientWelcomeScreen .wk-stage{height:100vh;height:100dvh;display:flex !important;flex-direction:column !important;gap:0}
+  /* Zone milieu : flex column centré, tout serré ensemble, pas de space-between */
+  #clientWelcomeScreen .wk-mid{flex:1 1 auto !important;display:flex !important;flex-direction:column !important;justify-content:center !important;gap:12px !important;padding:0 !important;overflow:hidden !important;min-height:0 !important}
+  #clientWelcomeScreen .wk-hero{min-height:0 !important;flex:0 0 auto !important;display:flex;flex-direction:column;justify-content:center;align-items:center;margin:0 -8px !important;padding:0 !important}
+  #clientWelcomeScreen .wk-h1{font-size:min(20vw,22vh) !important;line-height:.9 !important;letter-spacing:-.05em !important;margin:0 -6px !important;font-weight:400}
   #clientWelcomeScreen .wk-h1-line{display:block !important}
-  #clientWelcomeScreen .wk-estab{font-size:clamp(1.4rem,4.8vw,2rem) !important;margin-top:10px !important;line-height:1.1}
-  #clientWelcomeScreen .wk-grid{flex:1 1 auto !important;display:flex !important;flex-direction:column !important;justify-content:center !important;gap:14px !important;margin:6px 0 !important}
-  #clientWelcomeScreen .wk-bot{flex-shrink:0 !important;padding-top:6px !important}
-  #clientWelcomeScreen .wk-status{margin-top:14px;font-size:12.5px;align-self:center}
+  #clientWelcomeScreen .wk-estab{font-size:clamp(1.2rem,4.2vw,1.7rem) !important;margin-top:6px !important;line-height:1.1}
+  #clientWelcomeScreen .wk-status{margin-top:8px !important}
+  /* Grid : les deux cartes empilées, SERRÉES, pas étirées */
+  #clientWelcomeScreen .wk-grid{flex:0 0 auto !important;display:flex !important;flex-direction:column !important;justify-content:flex-start !important;gap:10px !important;margin:0 !important}
+  #clientWelcomeScreen .wk-card{padding:12px 14px !important}
+  #clientWelcomeScreen .wk-card-decor{min-height:0 !important;padding:12px !important}
+  #clientWelcomeScreen .wk-cd-rings{width:180px !important;height:180px !important}
+  /* Zone basse : collée en bas, taille contenu, bouton visible */
+  #clientWelcomeScreen .wk-bot{flex:0 0 auto !important;padding-top:4px !important;margin-top:6px !important}
+  #clientWelcomeScreen .wk-cta{padding:14px 18px !important;font-size:14px !important}
+  #clientWelcomeScreen .wk-card-incl{padding:12px 14px !important;margin-bottom:8px !important}
+  #clientWelcomeScreen .wk-incl-item{padding:4px 0 !important}
+  /* Styles mobile par défaut (reprend ce qui marchait avant) */
+  #clientWelcomeScreen .wk-status{margin-top:10px;font-size:12px;align-self:center}
   #clientWelcomeScreen .wk-status::before{width:9px;height:9px}
-  #clientWelcomeScreen .wk-grid{gap:10px}
-  #clientWelcomeScreen .wk-card-decor{min-height:150px;gap:4px;padding:8px}
-  #clientWelcomeScreen .wk-cd-num{font-size:clamp(3rem,7vh,4rem);padding:0}
+  #clientWelcomeScreen .wk-card-decor{gap:4px}
+  #clientWelcomeScreen .wk-cd-num{font-size:clamp(2.6rem,6.5vh,3.5rem);padding:0;line-height:1}
   #clientWelcomeScreen .wk-cd-label{font-size:10.5px;letter-spacing:.2em}
   #clientWelcomeScreen .wk-cd-sub{font-size:11px;max-width:240px}
-  #clientWelcomeScreen .wk-cd-rings{width:min(180px,80%);height:min(180px,80%)}
-  #clientWelcomeScreen .wk-cd-badges{gap:14px;margin-top:4px}
+  #clientWelcomeScreen .wk-cd-badges{gap:12px;margin-top:4px}
   #clientWelcomeScreen .wk-cd-badges .wk-decor-badge{font-size:10px;letter-spacing:.1em}
   #clientWelcomeScreen .wk-cd-badges .wk-decor-badge svg{width:11px;height:11px}
-  #clientWelcomeScreen .wk-cd-chart{height:22px;gap:3px;margin-top:4px}
+  #clientWelcomeScreen .wk-cd-chart{height:20px;gap:3px;margin-top:4px}
   #clientWelcomeScreen .wk-cd-chart span{width:4px}
   #clientWelcomeScreen .wk-card-head{margin-bottom:6px}
   #clientWelcomeScreen .wk-card-eye{font-size:9px;letter-spacing:.14em}
   #clientWelcomeScreen .wk-card-ref{font-size:9px;padding:3px 8px}
-  #clientWelcomeScreen .wk-info{gap:8px 12px}
-  #clientWelcomeScreen .wk-info-row{gap:9px}
-  #clientWelcomeScreen .wk-info-ico{width:30px;height:30px;border-radius:9px}
+  #clientWelcomeScreen .wk-info{gap:6px 10px}
+  #clientWelcomeScreen .wk-info-row{gap:9px;padding:0}
+  #clientWelcomeScreen .wk-info-ico{width:28px;height:28px;border-radius:8px}
   #clientWelcomeScreen .wk-info-ico svg{width:13px;height:13px}
   #clientWelcomeScreen .wk-info-l{font-size:9px;letter-spacing:.13em}
   #clientWelcomeScreen .wk-info-v{font-size:12.5px;line-height:1.2}
-  #clientWelcomeScreen .wk-bot{gap:8px}
+  #clientWelcomeScreen .wk-bot{gap:6px}
   #clientWelcomeScreen .wk-incl{gap:4px}
   #clientWelcomeScreen .wk-incl-t{font-size:9.5px;letter-spacing:.14em;margin-bottom:3px}
   #clientWelcomeScreen .wk-incl-check{width:17px;height:17px}
   #clientWelcomeScreen .wk-incl-check svg{width:9px;height:9px}
-  #clientWelcomeScreen .wk-incl-body{font-size:12px;line-height:1.25}
+  #clientWelcomeScreen .wk-incl-body{font-size:11.5px;line-height:1.25}
   #clientWelcomeScreen .wk-cta{padding:14px 20px;font-size:14.5px;border-radius:14px}
   #clientWelcomeScreen .wk-cta svg{width:15px;height:15px}
+}
+/* Écrans mobile courts (SE, iPhone 12 mini) : réduit encore un cran */
+@media(max-width:520px) and (max-height:760px){
+  #clientWelcomeScreen .wk-h1{font-size:min(17vw,16vh) !important}
+  #clientWelcomeScreen .wk-estab{font-size:1.1rem !important;margin-top:4px !important}
+  #clientWelcomeScreen .wk-grid{gap:8px !important}
+  #clientWelcomeScreen .wk-card{padding:10px 12px !important}
+  #clientWelcomeScreen .wk-cd-rings{width:140px !important;height:140px !important}
+  #clientWelcomeScreen .wk-card-incl{padding:10px 12px !important}
 }
 /* Laptop court */
 @media(min-width:521px) and (max-height:720px){
