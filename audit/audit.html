@@ -1310,10 +1310,10 @@ body:has(.overlay.open) #appMain .ap-bnav{display:none !important}
   box-shadow:0 -10px 32px -10px rgba(11,14,13,.15);
   overflow:hidden;
 }
-/* Pill d'indicateur actif (unique, morph entre onglets) */
+/* Pill d'indicateur actif (unique, morph entre onglets) — englobe l'icône seule */
 #appMain .ap-bnav::before{
-  content:"";position:absolute;top:8px;
-  width:var(--nav-w,52px);height:40px;border-radius:14px;
+  content:"";position:absolute;top:6px;
+  width:var(--nav-w,48px);height:42px;border-radius:13px;
   background:linear-gradient(135deg,var(--nav-c1,var(--v7-teal)),var(--nav-c2,var(--v7-teal-dk)));
   box-shadow:0 10px 22px -8px var(--nav-sh,rgba(15,118,110,.55)),inset 0 1px 0 rgba(255,255,255,.3);
   transform:translateX(var(--nav-x,0));
@@ -1322,7 +1322,7 @@ body:has(.overlay.open) #appMain .ap-bnav{display:none !important}
   opacity:.98;
 }
 #appMain .ap-nitem{
-  flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;
   padding:4px 0;cursor:pointer;color:var(--v7-ink-3);
   font-family:'Inter',system-ui,sans-serif;font-size:10.5px;font-weight:500;letter-spacing:.01em;
   transition:color .22s var(--v7-ease);border:none;background:none;outline:none !important;-webkit-tap-highlight-color:transparent;
