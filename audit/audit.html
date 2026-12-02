@@ -4082,21 +4082,16 @@ window._apLoadClientAudits = function(manual){
   var diag = document.getElementById('clWaitDiag');
   if (!wait || !list) return;
   if (typeof SUPABASE_URL === 'undefined' || typeof sbHeaders !== 'function') return;
-  // Query : audits publiés pour ce client. On croise 2 filtres par OR (code OU
-  // etab) via le paramètre `or=` de PostgREST, pour attraper aussi les audits
-  // publiés avant ce fix où le client_code était manquant (seulement l'etab).
-  var filters = [];
-  if (code) filters.push('client_code.eq.' + encodeURIComponent(code));
-  if (etab) filters.push('etab.eq.' + encodeURIComponent(etab));
-  var q = SUPABASE_URL + '/rest/v1/audits?select=id,etab,date_audit,score,visite,auditeur,created_at,client_code,rapport_html';
-  if (filters.length === 1) q += '&' + filters[0].replace(/\.eq\./, '=eq.');
-  else if (filters.length > 1) q += '&or=(' + filters.join(',') + ')';
-  // Marqueur de publication : commentaire HTML invisible en tête du rapport.
-  q += '&rapport_html=like.' + encodeURIComponent('<!--PUB-->*');
-  q += '&order=created_at.desc&limit=25';
-  console.log('[client-audits] GET', q);
+  // RLS de la table `audits` bloque la lecture directe anon. On passe par une
+  // RPC SECURITY DEFINER `client_list_published_audits(p_client_code, p_etab)`
+  // qui ne retourne que les audits dont rapport_html commence par <!--PUB-->.
+  console.log('[client-audits] RPC client_list_published_audits', code, etab);
   if (diag) diag.textContent = 'Recherche : code=' + (code||'∅') + ' · etab=' + (etab||'∅');
-  fetch(q, { headers: Object.assign({}, sbHeaders(), { 'Cache-Control':'no-cache' }) })
+  fetch(SUPABASE_URL + '/rest/v1/rpc/client_list_published_audits', {
+    method:'POST',
+    headers: Object.assign({}, sbHeaders(), { 'Cache-Control':'no-cache' }),
+    body: JSON.stringify({ p_client_code: code || '', p_etab: etab || '' })
+  })
     .then(function(r){
       console.log('[client-audits] HTTP ' + r.status);
       if (!r.ok) { r.text().then(function(t){ console.warn('[client-audits] body:', t); }); return []; }
