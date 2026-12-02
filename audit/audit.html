@@ -3866,6 +3866,11 @@ body:has(#clientWelcomeScreen[style*="flex"]){padding-bottom:0 !important}
         <span class="cl-wait-step on"></span>
         <span class="cl-wait-step"></span>
       </div>
+      <div class="cl-wait-diag" id="clWaitDiag" style="margin-top:14px;font-size:11px;color:var(--v7-ink-3);text-align:center;line-height:1.5"></div>
+      <button type="button" onclick="_apLoadClientAudits(true)" style="margin-top:12px;padding:10px 20px;background:var(--v7-teal,#0f766e);color:#fff;border:none;border-radius:999px;cursor:pointer;font-family:inherit;font-size:.82rem;font-weight:600;letter-spacing:-.005em;display:inline-flex;align-items:center;gap:6px">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        Actualiser
+      </button>
     </div>
     <!-- État 2 : résultats publiés -->
     <div id="clResultsList" class="cl-results" style="display:none"></div>
@@ -4067,13 +4072,14 @@ body:has(#clientWelcomeScreen[style*="flex"]){padding-bottom:0 !important}
 
 <script>
 /* Côté client — charger les audits publiés qui lui sont destinés */
-window._apLoadClientAudits = function(){
+window._apLoadClientAudits = function(manual){
   var sess = (typeof getSession === 'function') ? getSession() : null;
   if (!sess || sess.role === 'admin') return;
   var code = sess.code;
   var etab = (sess.info && sess.info.etab) || sess.client || '';
   var wait = document.getElementById('clWaitingState');
   var list = document.getElementById('clResultsList');
+  var diag = document.getElementById('clWaitDiag');
   if (!wait || !list) return;
   if (typeof SUPABASE_URL === 'undefined' || typeof sbHeaders !== 'function') return;
   // Query : audits publiés pour ce client. On croise 2 filtres par OR (code OU
@@ -4086,10 +4092,22 @@ window._apLoadClientAudits = function(){
   if (filters.length === 1) q += '&' + filters[0].replace(/\.eq\./, '=eq.');
   else if (filters.length > 1) q += '&or=(' + filters.join(',') + ')';
   q += '&published=is.true&order=created_at.desc&limit=25';
-  fetch(q, { headers: sbHeaders() })
-    .then(function(r){ return r.ok ? r.json() : []; })
+  console.log('[client-audits] GET', q);
+  if (diag) diag.textContent = 'Recherche : code=' + (code||'∅') + ' · etab=' + (etab||'∅');
+  fetch(q, { headers: Object.assign({}, sbHeaders(), { 'Cache-Control':'no-cache' }) })
+    .then(function(r){
+      console.log('[client-audits] HTTP ' + r.status);
+      if (!r.ok) { r.text().then(function(t){ console.warn('[client-audits] body:', t); }); return []; }
+      return r.json();
+    })
     .then(function(rows){
-      if (!rows || !rows.length) { wait.style.display='block'; list.style.display='none'; return; }
+      console.log('[client-audits] rows', rows);
+      if (manual && typeof toast === 'function') toast((rows && rows.length ? rows.length : 0) + ' audit(s) trouvé(s) pour ce compte', (rows && rows.length ? 'ok' : 'err'));
+      if (!rows || !rows.length) {
+        wait.style.display='block'; list.style.display='none';
+        if (diag) diag.textContent = 'Aucun audit publié pour code=' + (code||'∅') + ' / etab=' + (etab||'∅') + '. Vérifier côté admin.';
+        return;
+      }
       wait.style.display = 'none'; list.style.display = 'flex';
       var head = '<div class="cl-r-head"><div class="cl-r-head-eye">Vos audits publiés</div>'
         + '<div class="cl-r-head-sub">' + rows.length + ' audit' + (rows.length>1?'s':'') + ' disponible' + (rows.length>1?'s':'') + '</div></div>';
@@ -4118,7 +4136,12 @@ window._apLoadClientAudits = function(){
       }
       list.innerHTML = h;
     })
-    .catch(function(){ wait.style.display='block'; list.style.display='none'; });
+    .catch(function(e){
+      console.warn('[client-audits] network error', e);
+      wait.style.display='block'; list.style.display='none';
+      if (diag) diag.textContent = 'Erreur réseau. Réessayez avec Actualiser.';
+      if (manual && typeof toast === 'function') toast("Erreur réseau lors de l'actualisation.", 'err');
+    });
 };
 window._apOpenResult = function(id){
   // Charge le rapport_html de l'audit et l'affiche dans la modale ovRpt existante
