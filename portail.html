@@ -123,59 +123,64 @@
   .n-card.locked .n-card-visual::after{display:none}
   @keyframes visualSweep{0%{background-position:-120% 0}55%{background-position:220% 0}100%{background-position:220% 0}}
 
-  /* Cadrage interne : logo | corps texte, CTA en bas */
+  /* Cadrage interne : flex column, pas de grid qui chevauche */
   .n-card-inner{
     position:relative;z-index:2;height:100%;width:100%;
-    padding:14px 16px;
-    display:grid;grid-template-columns:auto 1fr;grid-template-rows:1fr auto;
-    gap:6px 14px;align-items:center;
+    padding:16px 18px;
+    display:flex;flex-direction:column;gap:10px;
   }
-  @media(max-width:380px){
-    .n-card-inner{padding:12px 14px;gap:4px 10px}
-  }
+  @media(max-width:380px){.n-card-inner{padding:12px 14px;gap:8px}}
+  @media(min-width:780px){.n-card-inner{padding:22px 26px;gap:14px}}
+  /* Ligne 1 : logo + titre côte à côte */
+  .n-card-head{display:flex;align-items:center;gap:16px}
+  @media(max-width:380px){.n-card-head{gap:12px}}
+  /* Ligne 2 : description sous, prend l'espace disponible */
+  .n-card-body-p{flex:1;min-height:0;display:flex;align-items:center}
 
   /* Logo officiel — fondu dans la carte (fond transparent, pas de cadre blanc) */
   .n-card-logo{
-    width:88px;height:88px;flex-shrink:0;
+    width:84px;height:84px;flex-shrink:0;
     display:flex;align-items:center;justify-content:center;
-    grid-column:1;grid-row:1;
   }
   .n-card-logo img{
     width:100%;height:100%;object-fit:contain;display:block;
     filter:drop-shadow(0 4px 10px rgba(11,14,13,.12));
   }
   .n-card.locked .n-card-logo img{filter:grayscale(.85) opacity(.55) drop-shadow(0 4px 10px rgba(11,14,13,.12))}
-  @media(min-width:780px){.n-card-logo{width:110px;height:110px}}
-  @media(max-width:380px){.n-card-logo{width:76px;height:76px}}
+  @media(min-width:780px){.n-card-logo{width:96px;height:96px}}
+  @media(max-width:380px){.n-card-logo{width:72px;height:72px}}
 
-  /* Corps texte à droite du cercle */
-  .n-card-body{grid-column:2;grid-row:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+  /* Corps texte à droite du logo (NOMOS + titre) */
+  .n-card-body{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
   .n-card-brand{
-    font-weight:700;letter-spacing:.14em;font-size:.72rem;color:var(--n-ink-3);line-height:1;
+    font-weight:700;letter-spacing:.16em;font-size:.88rem;color:var(--n-ink-3);line-height:1;
   }
+  .n-card.audit .n-card-brand{color:var(--n-audit-dk);opacity:.65}
+  .n-card.traca .n-card-brand{color:var(--n-teal-ink);opacity:.65}
   .n-card-t{
     font-family:'Instrument Serif',Georgia,serif;font-weight:400;
-    font-size:clamp(1.7rem,7vw,2.2rem);line-height:.95;letter-spacing:-.02em;
-    margin:0;color:var(--n-ink);
+    font-size:clamp(2rem,8.5vw,2.8rem);line-height:.95;letter-spacing:-.02em;
+    margin:3px 0 0;color:var(--n-ink);
   }
   .n-card.audit .n-card-t{color:var(--n-audit-dk)}
   .n-card.traca .n-card-t{color:var(--n-teal-ink)}
   .n-card.locked .n-card-t{color:var(--n-ink-3)}
+  /* Description : SOUS la ligne logo+titre, sur toute la largeur */
   .n-card-p{
-    grid-column:2;grid-row:1;align-self:end;margin:6px 0 0;
-    font-weight:500;font-size:.8rem;color:var(--n-ink-2);line-height:1.35;
-    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+    margin:0;padding:0 2px;
+    font-weight:500;font-size:clamp(.82rem,3.4vw,.92rem);color:var(--n-ink-2);line-height:1.4;
   }
 
   /* CTA pill pleine largeur de la zone contenu */
   .n-card-cta{
-    grid-column:1 / -1;grid-row:2;align-self:end;
+    align-self:stretch;width:100%;
     display:inline-flex;align-items:center;justify-content:center;gap:10px;
     padding:13px 18px;border:none;border-radius:999px;cursor:pointer;
-    font-family:'Inter',sans-serif;font-weight:700;font-size:.82rem;letter-spacing:.005em;
+    font-family:'Inter',sans-serif;font-weight:700;font-size:.85rem;letter-spacing:.005em;
     color:#fff !important;
     transition:transform .14s,background .22s,box-shadow .22s;
     text-shadow:0 1px 0 rgba(0,0,0,.15);
+    margin-top:auto;
   }
   .n-card.audit .n-card-cta{
     background:#0a2540;color:#fff !important;
@@ -299,12 +304,14 @@
         <span class="n-card-visual"></span>
         <span class="n-card-badge" id="badgeAudit">Actif</span>
         <div class="n-card-inner">
-          <div class="n-card-logo"><img src="img/logo-audit.png?v=664" alt="Logo Nomos Audit"></div>
-          <div class="n-card-body">
-            <div class="n-card-brand">NOMOS</div>
-            <h2 class="n-card-t">Audit</h2>
-            <p class="n-card-p">Réalisez vos audits et suivez vos plans d'actions.</p>
+          <div class="n-card-head">
+            <div class="n-card-logo"><img src="img/logo-audit.png?v=665" alt="Logo Nomos Audit"></div>
+            <div class="n-card-body">
+              <div class="n-card-brand">NOMOS</div>
+              <h2 class="n-card-t">Audit</h2>
+            </div>
           </div>
+          <p class="n-card-p">Réalisez vos audits et suivez vos plans d'actions.</p>
           <button class="n-card-cta" id="ctaAudit" type="button" tabindex="-1">Accéder à Nomos Audit <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
         </div>
       </button>
@@ -314,12 +321,14 @@
         <span class="n-card-visual"></span>
         <span class="n-card-badge" id="badgeTraca">Actif</span>
         <div class="n-card-inner">
-          <div class="n-card-logo"><img src="img/logo-traca.png?v=664" alt="Logo Nomos Traça"></div>
-          <div class="n-card-body">
-            <div class="n-card-brand">NOMOS</div>
-            <h2 class="n-card-t">Traça</h2>
-            <p class="n-card-p">Assurez la traçabilité de vos produits.</p>
+          <div class="n-card-head">
+            <div class="n-card-logo"><img src="img/logo-traca.png?v=665" alt="Logo Nomos Traça"></div>
+            <div class="n-card-body">
+              <div class="n-card-brand">NOMOS</div>
+              <h2 class="n-card-t">Traça</h2>
+            </div>
           </div>
+          <p class="n-card-p">Assurez la traçabilité de vos produits.</p>
           <button class="n-card-cta" id="ctaTraca" type="button" tabindex="-1">Accéder à Nomos Traça <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
         </div>
       </button>
