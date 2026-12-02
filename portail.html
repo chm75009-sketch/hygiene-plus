@@ -153,9 +153,18 @@
   }
   .n-card.audit .n-card-circle{background:rgba(250,243,223,.15)}
   .n-card.traca .n-card-circle{background:rgba(255,255,255,.18)}
-  .n-card-circle svg{width:28px;height:28px;color:#fff}
+  .n-card-circle{
+    font-family:'Instrument Serif',Georgia,serif;font-weight:400;
+    font-size:2.4rem;letter-spacing:-.04em;line-height:1;color:#fff;
+  }
+  .n-card-circle .n-mono{
+    display:block;position:relative;z-index:1;
+    background:linear-gradient(180deg,#fff,rgba(255,255,255,.75));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    transform:translateY(-2px);
+  }
+  .n-card.locked .n-card-circle .n-mono{background:none;-webkit-text-fill-color:rgba(255,255,255,.55)}
   .n-card.locked .n-card-circle{background:rgba(255,255,255,.08)}
-  .n-card.locked .n-card-circle svg{color:rgba(255,255,255,.55)}
 
   /* Texte */
   .n-card-body{grid-column:2;grid-row:1;display:flex;flex-direction:column;gap:2px;min-width:0;padding-top:4px}
@@ -229,8 +238,7 @@
   @media(min-width:780px){
     .n-wrap{max-width:720px}
     .n-card-inner{padding:22px 24px;gap:6px 20px}
-    .n-card-circle{width:76px;height:76px}
-    .n-card-circle svg{width:34px;height:34px}
+    .n-card-circle{width:76px;height:76px;font-size:3rem}
   }
 </style>
 </head>
@@ -290,9 +298,7 @@
       <button class="n-card audit" id="cardAudit" type="button" onclick="pTap(event,'audit')">
         <span class="n-card-badge" id="badgeAudit">Actif</span>
         <div class="n-card-inner">
-          <div class="n-card-circle">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M10 13l2 2 4-4"/></svg>
-          </div>
+          <div class="n-card-circle"><span class="n-mono">A</span></div>
           <div class="n-card-body">
             <div class="n-card-brand">NOMOS</div>
             <h2 class="n-card-t">Audit</h2>
@@ -306,9 +312,7 @@
       <button class="n-card traca" id="cardTraca" type="button" onclick="pTap(event,'traca')">
         <span class="n-card-badge" id="badgeTraca">Actif</span>
         <div class="n-card-inner">
-          <div class="n-card-circle">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
-          </div>
+          <div class="n-card-circle"><span class="n-mono">T</span></div>
           <div class="n-card-body">
             <div class="n-card-brand">NOMOS</div>
             <h2 class="n-card-t">Traça</h2>
