@@ -3117,11 +3117,15 @@ body:has(#clientWelcomeScreen[style*="flex"]){padding-bottom:0 !important}
 
 /* MOBILE (iPhone & Android) — on grossit tout pour remplir l'écran */
 @media(max-width:520px){
-  #clientWelcomeScreen{padding:calc(12px + env(safe-area-inset-top,0px)) 20px calc(14px + env(safe-area-inset-bottom,0px))}
-  #clientWelcomeScreen .wk-mid{gap:14px;justify-content:flex-start;padding-top:8px}
-  #clientWelcomeScreen .wk-hero{min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center;margin:14px -8px 10px}
-  #clientWelcomeScreen .wk-h1{font-size:min(38vw,22vh);line-height:.85;letter-spacing:-.055em;margin:0 -6px}
-  #clientWelcomeScreen .wk-estab{font-size:clamp(1.5rem,2.8vh,2.1rem);margin-top:8px}
+  #clientWelcomeScreen{padding:calc(12px + env(safe-area-inset-top,0px)) 20px calc(14px + env(safe-area-inset-bottom,0px)) !important}
+  #clientWelcomeScreen .wk-stage{height:100vh;height:100dvh;display:flex;flex-direction:column}
+  #clientWelcomeScreen .wk-mid{flex:1 1 auto !important;gap:20px !important;justify-content:space-between !important;padding-top:4px !important;overflow:hidden !important}
+  #clientWelcomeScreen .wk-hero{min-height:0 !important;flex:0 0 auto !important;display:flex;flex-direction:column;justify-content:center;align-items:center;margin:10px -8px 0 !important;padding:0 !important}
+  #clientWelcomeScreen .wk-h1{font-size:min(22vw,26vh) !important;line-height:.9 !important;letter-spacing:-.05em !important;margin:0 -6px !important;font-weight:400}
+  #clientWelcomeScreen .wk-h1-line{display:block !important}
+  #clientWelcomeScreen .wk-estab{font-size:clamp(1.4rem,4.8vw,2rem) !important;margin-top:10px !important;line-height:1.1}
+  #clientWelcomeScreen .wk-grid{flex:1 1 auto !important;display:flex !important;flex-direction:column !important;justify-content:center !important;gap:14px !important;margin:6px 0 !important}
+  #clientWelcomeScreen .wk-bot{flex-shrink:0 !important;padding-top:6px !important}
   #clientWelcomeScreen .wk-status{margin-top:14px;font-size:12.5px;align-self:center}
   #clientWelcomeScreen .wk-status::before{width:9px;height:9px}
   #clientWelcomeScreen .wk-grid{gap:10px}
