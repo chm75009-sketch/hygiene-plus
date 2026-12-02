@@ -1253,7 +1253,7 @@ body:has(.overlay.open) #appMain .ap-bnav{display:none !important}
 #appMain[data-apview="docs"] #auditDoc > *:not([data-apsect~="docs"]){display:none!important}
 /* Transitions douces entre vues */
 #appMain [data-apsect]{animation:v7Rise .32s var(--v7-ease)}
-#appMain .wrap{padding-bottom:120px}
+#appMain .wrap{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
 
 /* En-tête de page (titre + description de la vue active) */
 #appMain .ap-page-head{
@@ -1302,12 +1302,12 @@ body:has(.overlay.open) #appMain .ap-bnav{display:none !important}
 #appMain .ap-bnav{
   position:fixed;left:50%;bottom:0;transform:translateX(-50%);
   width:100%;max-width:480px;z-index:200;
-  background:linear-gradient(180deg,rgba(253,251,246,.75),rgba(253,251,246,.98));
+  background:#fdfbf6;
   backdrop-filter:saturate(180%) blur(20px);
   -webkit-backdrop-filter:saturate(180%) blur(20px);
   border-top:1px solid var(--v7-line-soft);
   display:flex;padding:10px 6px calc(10px + env(safe-area-inset-bottom,0px));
-  box-shadow:0 -6px 24px -8px rgba(11,14,13,.1);
+  box-shadow:0 -10px 32px -10px rgba(11,14,13,.15);
   overflow:hidden;
 }
 /* Pill d'indicateur actif (unique, morph entre onglets) */
@@ -1378,7 +1378,7 @@ body:has(.overlay.open) #appMain .ap-bnav{display:none !important}
 #appMain .ap-view-nav .ap-nav-next:hover svg{transform:translateX(4px)}
 
 @media(max-width:600px){
-  #appMain .wrap{padding-bottom:110px}
+  #appMain .wrap{padding-bottom:calc(130px + env(safe-area-inset-bottom,0px))}
   #appMain .ap-page-head h1{font-size:1.4rem}
   #appMain .ap-nitem{font-size:10px}
   #appMain .ap-nico{width:26px;height:26px}
@@ -3117,11 +3117,11 @@ body:has(#clientWelcomeScreen[style*="flex"]){padding-bottom:0 !important}
 
 /* MOBILE (iPhone & Android) — on grossit tout pour remplir l'écran */
 @media(max-width:520px){
-  #clientWelcomeScreen{padding:calc(16px + env(safe-area-inset-top,0px)) 20px calc(14px + env(safe-area-inset-bottom,0px))}
-  #clientWelcomeScreen .wk-mid{gap:6px;justify-content:center}
-  #clientWelcomeScreen .wk-hero{min-height:36vh;display:flex;flex-direction:column;justify-content:center;align-items:center;margin:0 -8px}
-  #clientWelcomeScreen .wk-h1{font-size:min(26vw,30vh);line-height:.82;letter-spacing:-.05em;margin:0 -6px}
-  #clientWelcomeScreen .wk-estab{font-size:clamp(1.3rem,2.4vh,1.8rem);margin-top:4px}
+  #clientWelcomeScreen{padding:calc(12px + env(safe-area-inset-top,0px)) 20px calc(14px + env(safe-area-inset-bottom,0px))}
+  #clientWelcomeScreen .wk-mid{gap:14px;justify-content:flex-start;padding-top:8px}
+  #clientWelcomeScreen .wk-hero{min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center;margin:14px -8px 10px}
+  #clientWelcomeScreen .wk-h1{font-size:min(38vw,22vh);line-height:.85;letter-spacing:-.055em;margin:0 -6px}
+  #clientWelcomeScreen .wk-estab{font-size:clamp(1.5rem,2.8vh,2.1rem);margin-top:8px}
   #clientWelcomeScreen .wk-status{margin-top:14px;font-size:12.5px;align-self:center}
   #clientWelcomeScreen .wk-status::before{width:9px;height:9px}
   #clientWelcomeScreen .wk-grid{gap:10px}
