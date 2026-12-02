@@ -3118,9 +3118,10 @@ body:has(#clientWelcomeScreen[style*="flex"]){padding-bottom:0 !important}
 /* MOBILE (iPhone & Android) — on grossit tout pour remplir l'écran */
 @media(max-width:520px){
   #clientWelcomeScreen{padding:calc(10px + env(safe-area-inset-top,0px)) 20px calc(10px + env(safe-area-inset-bottom,0px)) !important}
-  #clientWelcomeScreen .wk-stage{height:100vh;height:100dvh;display:flex !important;flex-direction:column !important;gap:0}
-  /* Zone milieu : flex column centré, tout serré ensemble, pas de space-between */
-  #clientWelcomeScreen .wk-mid{flex:1 1 auto !important;display:flex !important;flex-direction:column !important;justify-content:center !important;gap:12px !important;padding:0 !important;overflow:hidden !important;min-height:0 !important}
+  /* Toute la scène centrée verticalement : hero + grid + bot collés, centrés */
+  #clientWelcomeScreen .wk-stage{height:100vh;height:100dvh;display:flex !important;flex-direction:column !important;justify-content:center !important;gap:10px !important}
+  /* Zone milieu : prend sa taille, sans flex:1 qui créait un vide avant wk-bot */
+  #clientWelcomeScreen .wk-mid{flex:0 0 auto !important;display:flex !important;flex-direction:column !important;justify-content:flex-start !important;gap:12px !important;padding:0 !important;overflow:visible !important;min-height:0 !important}
   #clientWelcomeScreen .wk-hero{min-height:0 !important;flex:0 0 auto !important;display:flex;flex-direction:column;justify-content:center;align-items:center;margin:0 -8px !important;padding:0 !important}
   #clientWelcomeScreen .wk-h1{font-size:min(20vw,22vh) !important;line-height:.9 !important;letter-spacing:-.05em !important;margin:0 -6px !important;font-weight:400}
   #clientWelcomeScreen .wk-h1-line{display:block !important}
@@ -3131,8 +3132,8 @@ body:has(#clientWelcomeScreen[style*="flex"]){padding-bottom:0 !important}
   #clientWelcomeScreen .wk-card{padding:12px 14px !important}
   #clientWelcomeScreen .wk-card-decor{min-height:0 !important;padding:12px !important}
   #clientWelcomeScreen .wk-cd-rings{width:180px !important;height:180px !important}
-  /* Zone basse : collée en bas, taille contenu, bouton visible */
-  #clientWelcomeScreen .wk-bot{flex:0 0 auto !important;padding-top:4px !important;margin-top:6px !important}
+  /* Zone basse : fait partie du flow centré, collée au bloc du dessus */
+  #clientWelcomeScreen .wk-bot{flex:0 0 auto !important;padding-top:0 !important;margin-top:0 !important;gap:8px !important;display:flex;flex-direction:column}
   #clientWelcomeScreen .wk-cta{padding:14px 18px !important;font-size:14px !important}
   #clientWelcomeScreen .wk-card-incl{padding:12px 14px !important;margin-bottom:8px !important}
   #clientWelcomeScreen .wk-incl-item{padding:4px 0 !important}
