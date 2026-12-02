@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>Nomos — Mon espace</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://kiknaxuzpovvivkjqzss.supabase.co wss://kiknaxuzpovvivkjqzss.supabase.co https://zdwdeavcwivvdtrjqwme.supabase.co wss://zdwdeavcwivvdtrjqwme.supabase.co; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --n-bg:#faf6ea;--n-paper:#fff;--n-cream:#f5efe0;--n-line:#e9e4d6;--n-line-soft:#efe9d9;
+    --n-ink:#1f1e1b;--n-ink-2:#4a4e4c;--n-ink-3:#777;
+    --n-teal:#0f766e;--n-teal-dk:#0b5e57;--n-teal-soft:#e6f4f1;
+    --n-gold:#c89b2b;--n-gold-dk:#8a6b1a;
+    --n-ease:cubic-bezier(.22,.6,.36,1);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;min-height:100vh;background:var(--n-bg);color:var(--n-ink);font-family:'Inter',system-ui,-apple-system,Segoe UI,sans-serif;-webkit-font-smoothing:antialiased}
+  body{position:relative;overflow-x:hidden}
+
+  /* Aurora de fond */
+  body::before{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(55vh 45vh at 12% -8%,rgba(15,118,110,.12),transparent 72%),
+      radial-gradient(50vh 40vh at 92% 15%,rgba(200,155,43,.13),transparent 72%),
+      radial-gradient(65vh 50vh at 60% 95%,rgba(124,102,212,.08),transparent 72%);
+    animation:nAurora 24s ease-in-out infinite alternate;
+  }
+  @keyframes nAurora{0%{transform:scale(1) rotate(0)}100%{transform:scale(1.15) rotate(5deg)}}
+
+  /* Topbar */
+  .n-top{
+    position:sticky;top:0;z-index:10;
+    background:linear-gradient(135deg,var(--n-teal),var(--n-teal-dk));color:#fff;
+    padding:14px 18px calc(14px + env(safe-area-inset-top,0px));
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    box-shadow:0 2px 12px -4px rgba(15,32,36,.3);
+  }
+  .n-brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .n-brand-ico{width:34px;height:34px;flex-shrink:0;border-radius:10px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center}
+  .n-brand-ico svg{width:18px;height:18px}
+  .n-brand-txt{display:flex;flex-direction:column;min-width:0}
+  .n-brand-name{font-family:'Instrument Serif',Georgia,serif;font-size:1.3rem;letter-spacing:-.01em;line-height:1}
+  .n-brand-sub{font-size:.68rem;color:rgba(255,255,255,.72);letter-spacing:.14em;text-transform:uppercase;margin-top:2px}
+  .n-top-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+  .n-top-etab{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);border-radius:999px;font-size:.78rem;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .n-top-etab svg{width:12px;height:12px;flex-shrink:0;opacity:.85}
+  .n-logout{width:34px;height:34px;flex-shrink:0;border:none;cursor:pointer;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);border-radius:10px;color:#fff;display:flex;align-items:center;justify-content:center;transition:background .2s}
+  .n-logout:hover{background:rgba(255,255,255,.26)}
+  .n-logout svg{width:14px;height:14px}
+
+  /* Contenu */
+  .n-wrap{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:24px 18px 32px}
+
+  .n-hero{margin-bottom:22px;animation:nRise .35s var(--n-ease)}
+  .n-hero-eye{display:inline-flex;align-items:center;gap:6px;font-size:.66rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--n-teal);margin-bottom:8px}
+  .n-hero-eye::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--n-teal);box-shadow:0 0 0 0 rgba(15,118,110,.55);animation:nPulse 1.9s ease-in-out infinite}
+  @keyframes nPulse{0%{box-shadow:0 0 0 0 rgba(15,118,110,.55)}70%{box-shadow:0 0 0 10px rgba(15,118,110,0)}100%{box-shadow:0 0 0 0 rgba(15,118,110,0)}}
+  .n-hero-h{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:clamp(1.9rem,6vw,2.6rem);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px}
+  .n-hero-h em{font-style:italic;background:linear-gradient(110deg,var(--n-teal-dk),var(--n-teal) 45%,var(--n-gold) 85%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .n-hero-p{font-size:.88rem;color:var(--n-ink-2);line-height:1.55;margin:0;max-width:52ch}
+
+  /* Grille 2 cartes */
+  .n-grid{display:grid;grid-template-columns:1fr;gap:14px}
+  @media(min-width:640px){.n-grid{grid-template-columns:1fr 1fr}}
+
+  .n-card{
+    position:relative;overflow:hidden;cursor:pointer;
+    background:var(--n-paper);border:1px solid var(--n-line);border-radius:20px;
+    padding:20px 20px 18px;min-height:230px;
+    display:flex;flex-direction:column;gap:14px;
+    box-shadow:0 1px 2px rgba(11,14,13,.02),0 14px 32px -20px rgba(11,14,13,.14);
+    transition:transform .28s var(--n-ease),box-shadow .28s,border-color .22s;
+    animation:nRise .45s var(--n-ease) both;text-align:left;font-family:inherit;color:inherit;
+  }
+  .n-card:nth-child(1){animation-delay:.1s}
+  .n-card:nth-child(2){animation-delay:.18s}
+  .n-card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--n-teal),var(--n-gold));opacity:0;transition:opacity .22s}
+  .n-card:hover{transform:translateY(-4px);border-color:transparent;box-shadow:0 20px 40px -18px rgba(15,118,110,.3)}
+  .n-card:hover::before{opacity:1}
+  .n-card.locked{cursor:default;background:var(--n-cream);opacity:.88}
+  .n-card.locked:hover{transform:none;box-shadow:0 1px 2px rgba(11,14,13,.02)}
+  .n-card.locked::before{display:none}
+
+  .n-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .n-card-ico{
+    width:52px;height:52px;flex-shrink:0;border-radius:14px;
+    background:linear-gradient(135deg,var(--n-teal-soft),#d6ede5);
+    color:var(--n-teal-dk);
+    display:flex;align-items:center;justify-content:center;
+    transition:background .28s,color .28s,transform .28s;
+  }
+  .n-card:hover .n-card-ico{background:linear-gradient(135deg,var(--n-teal),var(--n-teal-dk));color:#fff;transform:scale(1.06)}
+  .n-card-ico svg{width:24px;height:24px}
+  .n-card.locked .n-card-ico{background:#e9e4d6;color:var(--n-ink-3)}
+
+  .n-card-badge{padding:4px 10px;border-radius:999px;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+  .n-badge-ok{background:var(--n-teal-soft);color:var(--n-teal-dk);border:1px solid rgba(15,118,110,.2)}
+  .n-badge-trial{background:#fef3c7;color:#92400e;border:1px solid #fde68a}
+  .n-badge-lock{background:#e9e4d6;color:var(--n-ink-3);border:1px solid var(--n-line);display:inline-flex;align-items:center;gap:4px}
+  .n-badge-lock svg{width:10px;height:10px}
+
+  .n-card-body{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:4px}
+  .n-card-eye{font-size:.62rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--n-ink-3);line-height:1}
+  .n-card-t{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:1.6rem;letter-spacing:-.015em;color:var(--n-ink);margin:2px 0 0;line-height:1.05}
+  .n-card-p{font-size:.76rem;color:var(--n-ink-3);line-height:1.5;margin:4px 0 0}
+
+  .n-card-stat{
+    display:inline-flex;align-items:center;gap:6px;
+    margin-top:10px;padding:8px 12px;border-radius:10px;
+    background:var(--n-cream);border:1px solid var(--n-line-soft);
+    font-size:.74rem;color:var(--n-ink-2);
+  }
+  .n-card-stat b{color:var(--n-ink);font-weight:600}
+  .n-card-stat svg{width:12px;height:12px;flex-shrink:0;color:var(--n-teal)}
+
+  .n-card-cta{
+    display:inline-flex;align-items:center;justify-content:space-between;gap:8px;
+    margin-top:12px;padding:10px 16px;border:none;border-radius:999px;cursor:pointer;
+    background:var(--n-ink);color:#fff;
+    font-family:inherit;font-size:.82rem;font-weight:600;letter-spacing:-.005em;
+    transition:transform .14s,box-shadow .22s,background .22s;
+  }
+  .n-card-cta svg{width:13px;height:13px;transition:transform .22s}
+  .n-card:hover .n-card-cta{background:var(--n-teal-dk)}
+  .n-card:hover .n-card-cta svg{transform:translateX(3px)}
+  .n-card.locked .n-card-cta{background:#fff;color:var(--n-ink-2);border:1px solid var(--n-line)}
+
+  /* Barre info sous les cartes */
+  .n-note{
+    margin-top:18px;padding:14px 16px;background:var(--n-paper);
+    border:1px solid var(--n-line);border-radius:14px;
+    display:flex;align-items:flex-start;gap:10px;
+    font-size:.78rem;color:var(--n-ink-2);line-height:1.5;
+  }
+  .n-note svg{width:14px;height:14px;flex-shrink:0;margin-top:2px;color:var(--n-teal);opacity:.8}
+  .n-note b{color:var(--n-ink)}
+
+  @keyframes nRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+  /* État d'alerte quand aucune session trouvée */
+  .n-noauth{text-align:center;padding:50px 20px}
+  .n-noauth svg{width:48px;height:48px;color:var(--n-ink-3);opacity:.5;margin-bottom:12px}
+  .n-noauth h2{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:1.6rem;margin:0 0 6px;letter-spacing:-.015em}
+  .n-noauth p{font-size:.85rem;color:var(--n-ink-3);margin:0 0 20px}
+  .n-noauth a{display:inline-block;padding:12px 24px;background:var(--n-teal);color:#fff;text-decoration:none;border-radius:999px;font-weight:600;font-size:.88rem}
+</style>
+</head>
+<body>
+
+<header class="n-top">
+  <div class="n-brand">
+    <div class="n-brand-ico">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    </div>
+    <div class="n-brand-txt">
+      <div class="n-brand-name">Nomos</div>
+      <div class="n-brand-sub">Mon espace</div>
+    </div>
+  </div>
+  <div class="n-top-right">
+    <span class="n-top-etab" id="topEtab" style="display:none">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="9" y1="7" x2="15" y2="7"/><line x1="9" y1="11" x2="15" y2="11"/></svg>
+      <span id="topEtabName">—</span>
+    </span>
+    <button class="n-logout" type="button" onclick="pLogout()" aria-label="Déconnexion">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="n-wrap">
+
+  <div id="authedView" style="display:none">
+    <section class="n-hero">
+      <div class="n-hero-eye">Bienvenue</div>
+      <h1 class="n-hero-h">Votre suite <em>Nomos</em></h1>
+      <p class="n-hero-p">Choisissez l'espace sur lequel vous souhaitez travailler. Vous pouvez passer de l'un à l'autre à tout moment.</p>
+    </section>
+
+    <div class="n-grid">
+
+      <!-- Carte Traça -->
+      <button class="n-card" id="cardTraca" type="button" onclick="pOpen('traca')">
+        <div class="n-card-top">
+          <div class="n-card-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          </div>
+          <span class="n-card-badge" id="badgeTraca">Actif</span>
+        </div>
+        <div class="n-card-body">
+          <div class="n-card-eye">Au quotidien</div>
+          <h2 class="n-card-t">Traça</h2>
+          <p class="n-card-p">Relevés de températures, nettoyage, réception, non-conformités en 10 secondes par jour.</p>
+          <div class="n-card-stat" id="statTraca" style="display:none">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span id="statTracaTxt">—</span>
+          </div>
+        </div>
+        <span class="n-card-cta" id="ctaTraca">Ouvrir Traça <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+      </button>
+
+      <!-- Carte Audit -->
+      <button class="n-card" id="cardAudit" type="button" onclick="pOpen('audit')">
+        <div class="n-card-top">
+          <div class="n-card-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+          </div>
+          <span class="n-card-badge" id="badgeAudit">Actif</span>
+        </div>
+        <div class="n-card-body">
+          <div class="n-card-eye">Quand ça compte</div>
+          <h2 class="n-card-t">Audit HACCP</h2>
+          <p class="n-card-p">Votre bilan hygiène complet sur 101 points, rapport détaillé et plan d'action.</p>
+          <div class="n-card-stat" id="statAudit" style="display:none">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span id="statAuditTxt">—</span>
+          </div>
+        </div>
+        <span class="n-card-cta" id="ctaAudit">Ouvrir Audit <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+      </button>
+
+    </div>
+
+    <div class="n-note" id="noteDecouverte" style="display:none">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      <span id="noteDecouverteTxt"></span>
+    </div>
+
+  </div>
+
+  <!-- Aucun code en session -->
+  <div id="noauthView" class="n-noauth" style="display:none">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    <h2>Session expirée</h2>
+    <p>Reconnectez-vous pour accéder à votre espace.</p>
+    <a href="haccp.html">Retour à la connexion</a>
+  </div>
+
+</main>
+
+<script src="nomos-access.js?v=651"></script>
+<script>
+(function(){
+  'use strict';
+
+  var SESSION_KEY = 'haccp_session';
+
+  function getSession(){
+    try { var s = sessionStorage.getItem(SESSION_KEY); if (s) return JSON.parse(s); } catch(e){}
+    try { var l = localStorage.getItem('haccp_session_fallback'); if (l) return JSON.parse(l); } catch(e){}
+    return null;
+  }
+
+  var sess = getSession();
+  if (!sess || sess.role === 'admin') {
+    // Admin n'a pas besoin du portail, le client sans session non plus
+    if (sess && sess.role === 'admin') {
+      window.location.href = 'audit/audit.html';
+      return;
+    }
+    document.getElementById('noauthView').style.display = 'block';
+    return;
+  }
+
+  // Résoudre les accès à partir du type de code (via nomos-access.js)
+  var access = (window.NomosAccess && window.NomosAccess.getCodeAccess)
+    ? window.NomosAccess.getCodeAccess(sess)
+    : { traca:false, audit:true, docs:false, decouverte:false };
+
+  // Affichage topbar
+  var etabName = (sess.info && sess.info.etab) || sess.client || '';
+  if (etabName) {
+    document.getElementById('topEtab').style.display = 'inline-flex';
+    document.getElementById('topEtabName').textContent = etabName;
+  }
+
+  document.getElementById('authedView').style.display = 'block';
+
+  // === Carte TRAÇA ===
+  var cardTraca = document.getElementById('cardTraca');
+  var badgeTraca = document.getElementById('badgeTraca');
+  var ctaTraca = document.getElementById('ctaTraca');
+  if (access.traca) {
+    cardTraca.classList.remove('locked');
+    if (access.decouverte) {
+      badgeTraca.textContent = 'Découverte';
+      badgeTraca.className = 'n-card-badge n-badge-trial';
+    } else {
+      badgeTraca.textContent = 'Actif';
+      badgeTraca.className = 'n-card-badge n-badge-ok';
+    }
+    ctaTraca.innerHTML = 'Ouvrir Traça <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
+  } else {
+    cardTraca.classList.add('locked');
+    badgeTraca.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Non souscrit';
+    badgeTraca.className = 'n-card-badge n-badge-lock';
+    ctaTraca.innerHTML = 'Découvrir <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
+  }
+
+  // === Carte AUDIT ===
+  var cardAudit = document.getElementById('cardAudit');
+  var badgeAudit = document.getElementById('badgeAudit');
+  var ctaAudit = document.getElementById('ctaAudit');
+  if (access.audit || access.docs) {
+    cardAudit.classList.remove('locked');
+    badgeAudit.textContent = 'Actif';
+    badgeAudit.className = 'n-card-badge n-badge-ok';
+    ctaAudit.innerHTML = 'Ouvrir Audit <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
+  } else {
+    cardAudit.classList.add('locked');
+    badgeAudit.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Non souscrit';
+    badgeAudit.className = 'n-card-badge n-badge-lock';
+    ctaAudit.innerHTML = 'Découvrir <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
+  }
+
+  // === Bandeau découverte (jours restants) ===
+  if (access.decouverte && window.NomosAccess && window.NomosAccess.daysLeft) {
+    // On essaie de récupérer le code courant pour calculer les jours restants
+    try {
+      var codes = JSON.parse(localStorage.getItem('haccp_codes') || '[]');
+      var current = codes.filter(function(c){ return c.code === sess.code; })[0];
+      if (current) {
+        var days = window.NomosAccess.daysLeft(current);
+        if (days !== null) {
+          document.getElementById('noteDecouverte').style.display = 'flex';
+          document.getElementById('noteDecouverteTxt').innerHTML =
+            '<b>Accès découverte</b> — Il vous reste <b>' + days + ' jour' + (days > 1 ? 's' : '') + '</b> pour tester Nomos Traça.';
+        }
+      }
+    } catch(e){}
+  }
+
+  // Ouverture de l'app choisie — on garde la session intacte
+  window.pOpen = function(which) {
+    var card = (which === 'traca') ? cardTraca : cardAudit;
+    if (card.classList.contains('locked')) {
+      // Cross-sell : TODO étape future → modale de présentation.
+      // Pour l'instant on redirige vers la page de présentation existante.
+      if (which === 'traca') window.location.href = 'haccp.html';
+      else window.location.href = 'audit/index.html';
+      return;
+    }
+    if (which === 'traca') window.location.href = 'haccp.html';
+    else window.location.href = 'audit/audit.html';
+  };
+
+  window.pLogout = function() {
+    if (!confirm('Se déconnecter ?')) return;
+    try { sessionStorage.removeItem(SESSION_KEY); } catch(e){}
+    try { localStorage.removeItem('haccp_session_fallback'); } catch(e){}
+    window.location.href = 'haccp.html';
+  };
+})();
+</script>
+
+</body>
+</html>
