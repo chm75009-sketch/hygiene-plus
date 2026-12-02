@@ -9,7 +9,7 @@
  *    en arriere-plan : chargement instantane, mise a jour discrete.
  * Les CDN externes (Supabase, Chart.js, polices…) ne sont pas interceptes.
  */
-const CACHE = 'haccp-pro-v662';
+const CACHE = 'haccp-pro-v663';
 const CORE = [
   './',
   './accueil.html',
@@ -32,6 +32,8 @@ const CORE = [
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
+  './img/logo-audit.png',
+  './img/logo-traca.png',
   './icon-maskable-512.png',
   './apple-touch-icon.png',
   './slides/slide-1.webp',
