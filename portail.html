@@ -7,17 +7,21 @@
 <title>Nomos — Bienvenue</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://kiknaxuzpovvivkjqzss.supabase.co wss://kiknaxuzpovvivkjqzss.supabase.co https://zdwdeavcwivvdtrjqwme.supabase.co wss://zdwdeavcwivvdtrjqwme.supabase.co; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <link rel="icon" href="favicon.ico" sizes="any">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <style>
   :root{
-    --n-bg:#f3f1e8;--n-paper:#fff;--n-line:#e9e4d6;
-    --n-ink:#1a2a2e;--n-ink-2:#4a4e4c;--n-ink-3:#777;
-    --n-green:#1f7a3a;--n-green-dk:#145728;--n-green-lt:#2f9d4f;--n-green-soft:#e3f1e5;
-    --n-navy:#1a2638;--n-navy-dk:#0f1a2a;--n-navy-soft:#e4e7ee;
+    /* Charte Nomos officielle, reprise de audit.html et haccp.html */
+    --n-bg:#faf8f3;--n-paper:#fdfbf6;--n-line:#e9e4d6;--n-cream:#f5f2ea;
+    --n-ink:#0b0e0d;--n-ink-2:#4a4e4c;--n-ink-3:#8a8e8c;
+    --n-teal:#0f766e;--n-teal-dk:#0b4e49;--n-teal-ink:#083a36;--n-teal-soft:#edf5f3;
+    --n-gold:#c89b2b;--n-gold-dk:#8b6f1d;--n-gold-soft:#faf0d4;
+    /* Variantes visuelles pour différencier les 2 cartes sans sortir de la palette */
+    --n-audit:#083a36;--n-audit-dk:#051f1c;--n-audit-soft:#dfece9;   /* teal profond, ton "bilan" */
+    --n-traca:#0f766e;--n-traca-dk:#0b4e49;--n-traca-soft:#edf5f3;   /* teal signature */
     --n-ease:cubic-bezier(.22,.6,.36,1);
   }
   *,*::before,*::after{box-sizing:border-box}
-  html,body{margin:0;padding:0;height:100vh;height:100dvh;overflow:hidden;background:var(--n-bg);color:var(--n-ink);font-family:'Montserrat','Helvetica Neue',system-ui,-apple-system,Segoe UI,sans-serif;-webkit-font-smoothing:antialiased}
+  html,body{margin:0;padding:0;height:100vh;height:100dvh;overflow:hidden;background:var(--n-bg);color:var(--n-ink);font-family:'Inter',system-ui,-apple-system,Segoe UI,sans-serif;-webkit-font-smoothing:antialiased}
 
   /* Feuilles décoratives (fixe, discrètes) */
   .leaf{position:fixed;pointer-events:none;z-index:0}
@@ -40,35 +44,37 @@
   .n-brand{display:flex;align-items:center;gap:12px}
   .n-brand-ico{
     width:46px;height:46px;flex-shrink:0;border-radius:50%;
-    background:var(--n-green-soft);color:var(--n-green-dk);
+    background:var(--n-teal-soft);color:var(--n-teal-ink);
     display:flex;align-items:center;justify-content:center;
   }
   .n-brand-ico svg{width:26px;height:26px}
   .n-brand-name{
     font-weight:900;font-size:1.7rem;letter-spacing:.06em;
-    color:var(--n-green-dk);
+    color:var(--n-teal-ink);
   }
   .n-avatar{
     width:46px;height:46px;flex-shrink:0;border:none;cursor:pointer;
-    background:var(--n-green-soft);border-radius:50%;color:var(--n-green-dk);
+    background:var(--n-teal-soft);border-radius:50%;color:var(--n-teal-ink);
     display:flex;align-items:center;justify-content:center;
     transition:all .2s;
   }
-  .n-avatar:hover{background:var(--n-green);color:#fff}
+  .n-avatar:hover{background:var(--n-teal);color:#fff}
   .n-avatar svg{width:20px;height:20px}
 
   /* === HERO === */
   .n-hero{flex-shrink:0;margin-bottom:12px;animation:nFadeIn .5s var(--n-ease) .1s both}
   .n-hero-greet{
-    font-weight:800;font-size:clamp(1.9rem,8vw,2.4rem);line-height:1.05;letter-spacing:-.02em;
+    font-family:'Instrument Serif',Georgia,serif;font-weight:400;
+    font-size:clamp(2.1rem,8.5vw,2.8rem);line-height:1;letter-spacing:-.02em;
     color:var(--n-ink);margin:0;
   }
+  .n-hero-greet em{font-style:italic;color:var(--n-teal)}
   .n-hero-sub{
-    font-weight:500;font-size:clamp(1.15rem,4.8vw,1.4rem);line-height:1.15;
-    color:var(--n-ink);margin:2px 0 0;
+    font-weight:500;font-size:clamp(1.05rem,4.4vw,1.3rem);line-height:1.2;
+    color:var(--n-ink-2);margin:4px 0 0;
   }
-  .n-hero-sub strong{font-weight:900;color:var(--n-green-dk);letter-spacing:.03em}
-  .n-hero-rule{display:block;width:60px;height:2px;margin:10px 0 8px;background:linear-gradient(90deg,var(--n-green),transparent);border-radius:2px;transform-origin:left;animation:ruleGrow 1s var(--n-ease) .4s both}
+  .n-hero-sub strong{font-weight:800;color:var(--n-teal-ink);letter-spacing:.04em}
+  .n-hero-rule{display:block;width:60px;height:2px;margin:10px 0 8px;background:linear-gradient(90deg,var(--n-teal),transparent);border-radius:2px;transform-origin:left;animation:ruleGrow 1s var(--n-ease) .4s both}
   @keyframes ruleGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
   .n-hero-p{font-weight:500;font-size:clamp(.78rem,3.3vw,.9rem);line-height:1.4;color:var(--n-ink-2);margin:0;max-width:42ch}
 
@@ -137,8 +143,8 @@
     display:flex;align-items:center;justify-content:center;
     grid-column:1;grid-row:1;
   }
-  .n-card.audit .n-card-circle{background:var(--n-navy);color:#fff}
-  .n-card.traca .n-card-circle{background:var(--n-green);color:#fff}
+  .n-card.audit .n-card-circle{background:var(--n-audit);color:#fff}
+  .n-card.traca .n-card-circle{background:var(--n-teal);color:#fff}
   .n-card.locked .n-card-circle{background:#b8b3a8;color:#fff}
   .n-card-circle svg{width:32px;height:32px}
 
@@ -148,11 +154,12 @@
     font-weight:700;letter-spacing:.14em;font-size:.72rem;color:var(--n-ink-3);line-height:1;
   }
   .n-card-t{
-    font-weight:800;font-size:clamp(1.5rem,6.5vw,2rem);line-height:.95;letter-spacing:-.025em;
+    font-family:'Instrument Serif',Georgia,serif;font-weight:400;
+    font-size:clamp(1.7rem,7vw,2.2rem);line-height:.95;letter-spacing:-.02em;
     margin:0;color:var(--n-ink);
   }
-  .n-card.audit .n-card-t{color:var(--n-navy-dk)}
-  .n-card.traca .n-card-t{color:var(--n-green-dk)}
+  .n-card.audit .n-card-t{color:var(--n-audit-dk)}
+  .n-card.traca .n-card-t{color:var(--n-teal-ink)}
   .n-card.locked .n-card-t{color:var(--n-ink-3)}
   .n-card-p{
     grid-column:2;grid-row:1;align-self:end;margin:6px 0 0;
@@ -168,12 +175,12 @@
     font-family:inherit;font-weight:700;font-size:.8rem;letter-spacing:.01em;
     color:#fff;transition:transform .14s,background .22s,box-shadow .22s;
   }
-  .n-card.audit .n-card-cta{background:var(--n-navy);box-shadow:0 6px 16px -4px rgba(26,38,56,.4)}
-  .n-card.traca .n-card-cta{background:var(--n-green);box-shadow:0 6px 16px -4px rgba(31,122,58,.4)}
+  .n-card.audit .n-card-cta{background:var(--n-audit);box-shadow:0 6px 16px -4px rgba(26,38,56,.4)}
+  .n-card.traca .n-card-cta{background:var(--n-teal);box-shadow:0 6px 16px -4px rgba(31,122,58,.4)}
   .n-card.locked .n-card-cta{background:#8a857a;box-shadow:none}
   .n-card:hover .n-card-cta{transform:translateY(-1px)}
-  .n-card.audit:hover .n-card-cta{background:var(--n-navy-dk);box-shadow:0 10px 22px -4px rgba(26,38,56,.55)}
-  .n-card.traca:hover .n-card-cta{background:var(--n-green-dk);box-shadow:0 10px 22px -4px rgba(31,122,58,.55)}
+  .n-card.audit:hover .n-card-cta{background:var(--n-audit-dk);box-shadow:0 10px 22px -4px rgba(26,38,56,.55)}
+  .n-card.traca:hover .n-card-cta{background:var(--n-teal-ink);box-shadow:0 10px 22px -4px rgba(31,122,58,.55)}
   .n-card-cta svg{width:14px;height:14px;transition:transform .22s}
   .n-card:hover .n-card-cta svg{transform:translateX(4px)}
 
@@ -184,8 +191,8 @@
     background:#fff;border:1px solid var(--n-line);color:var(--n-ink-2);
     box-shadow:0 2px 6px -2px rgba(11,14,13,.1);
   }
-  .n-card.audit .n-card-badge{color:var(--n-navy);border-color:var(--n-navy-soft)}
-  .n-card.traca .n-card-badge{color:var(--n-green-dk);border-color:var(--n-green-soft)}
+  .n-card.audit .n-card-badge{color:var(--n-audit);border-color:var(--n-audit-soft)}
+  .n-card.traca .n-card-badge{color:var(--n-teal-ink);border-color:var(--n-teal-soft)}
   .n-badge-trial{background:#fde68a;border-color:#f59e0b;color:#92400e}
   .n-badge-lock{background:#efebe0;color:var(--n-ink-3);display:inline-flex;align-items:center;gap:4px}
   .n-badge-lock svg{width:9px;height:9px}
@@ -199,9 +206,9 @@
     flex-shrink:0;display:flex;align-items:center;justify-content:center;gap:12px;
     animation:nFadeIn .5s var(--n-ease) .4s both;
   }
-  .n-foot::before,.n-foot::after{content:"";flex:1;max-width:60px;height:1px;background:linear-gradient(90deg,transparent,var(--n-green-soft),transparent)}
+  .n-foot::before,.n-foot::after{content:"";flex:1;max-width:60px;height:1px;background:linear-gradient(90deg,transparent,var(--n-teal-soft),transparent)}
   .n-foot-badge{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:.74rem;color:var(--n-ink-2);text-align:center}
-  .n-foot-shield{width:22px;height:22px;border-radius:50%;background:var(--n-green-soft);color:var(--n-green-dk);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .n-foot-shield{width:22px;height:22px;border-radius:50%;background:var(--n-teal-soft);color:var(--n-teal-ink);display:flex;align-items:center;justify-content:center;flex-shrink:0}
   .n-foot-shield svg{width:12px;height:12px}
 
   /* Note découverte */
@@ -211,7 +218,7 @@
     display:flex;align-items:flex-start;gap:9px;
     font-weight:500;font-size:.72rem;color:var(--n-ink-2);line-height:1.4;
   }
-  .n-note svg{width:13px;height:13px;flex-shrink:0;margin-top:1px;color:var(--n-green)}
+  .n-note svg{width:13px;height:13px;flex-shrink:0;margin-top:1px;color:var(--n-teal)}
   .n-note b{color:var(--n-ink);font-weight:700}
 
   /* No-auth */
@@ -219,7 +226,7 @@
   .n-noauth svg{width:48px;height:48px;color:var(--n-ink-3);opacity:.6;margin-bottom:12px}
   .n-noauth h2{font-weight:800;font-size:1.4rem;margin:0 0 6px;letter-spacing:-.02em}
   .n-noauth p{font-size:.85rem;color:var(--n-ink-3);margin:0 0 20px}
-  .n-noauth a{display:inline-block;padding:12px 24px;background:var(--n-green);color:#fff;text-decoration:none;border-radius:999px;font-weight:700;font-size:.88rem}
+  .n-noauth a{display:inline-block;padding:12px 24px;background:var(--n-teal);color:#fff;text-decoration:none;border-radius:999px;font-weight:700;font-size:.88rem}
 
   @keyframes nFadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 
@@ -237,20 +244,20 @@
 <div class="leaf leaf-tr" aria-hidden="true">
   <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
     <path d="M100 20 Q180 50 170 140 Q130 180 60 170 Q20 130 40 60 Q70 30 100 20 Z" fill="url(#lg1)"/>
-    <path d="M100 20 Q110 90 170 140" stroke="#1f7a3a" stroke-width="1" stroke-opacity=".3"/>
-    <defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f9d4f" stop-opacity=".25"/><stop offset="1" stop-color="#1f7a3a" stop-opacity=".12"/></linearGradient></defs>
+    <path d="M100 20 Q110 90 170 140" stroke="#0f766e" stroke-width="1" stroke-opacity=".3"/>
+    <defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f766e" stop-opacity=".25"/><stop offset="1" stop-color="#0f766e" stop-opacity=".12"/></linearGradient></defs>
   </svg>
 </div>
 <div class="leaf leaf-br" aria-hidden="true">
   <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
     <path d="M100 20 Q180 50 170 140 Q130 180 60 170 Q20 130 40 60 Q70 30 100 20 Z" fill="url(#lg2)" transform="rotate(120 100 100)"/>
-    <defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f7a3a" stop-opacity=".2"/><stop offset="1" stop-color="#2f9d4f" stop-opacity=".1"/></linearGradient></defs>
+    <defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f766e" stop-opacity=".2"/><stop offset="1" stop-color="#0f766e" stop-opacity=".1"/></linearGradient></defs>
   </svg>
 </div>
 <div class="leaf leaf-bl" aria-hidden="true">
   <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
     <path d="M100 20 Q180 50 170 140 Q130 180 60 170 Q20 130 40 60 Q70 30 100 20 Z" fill="url(#lg3)" transform="rotate(200 100 100)"/>
-    <defs><linearGradient id="lg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f7a3a" stop-opacity=".2"/><stop offset="1" stop-color="#145728" stop-opacity=".08"/></linearGradient></defs>
+    <defs><linearGradient id="lg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f766e" stop-opacity=".2"/><stop offset="1" stop-color="#083a36" stop-opacity=".08"/></linearGradient></defs>
   </svg>
 </div>
 
@@ -274,7 +281,7 @@
   <div id="authedView" style="display:none;flex:1;flex-direction:column;min-height:0">
 
     <section class="n-hero">
-      <h1 class="n-hero-greet">Bonjour,</h1>
+      <h1 class="n-hero-greet">Bonjour<em>,</em></h1>
       <p class="n-hero-sub">Bienvenue sur <strong>NOMOS</strong></p>
       <span class="n-hero-rule"></span>
       <p class="n-hero-p">Deux solutions complémentaires pour une sécurité alimentaire maîtrisée.</p>
