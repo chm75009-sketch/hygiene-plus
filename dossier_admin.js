@@ -1324,7 +1324,12 @@
     var remise = f.remise === 'lrar' ? 'Lettre recommandée avec avis de réception' : 'Lettre remise en main propre contre décharge';
     if (!t.lourd) {
       h += '<p style="margin-top:16px;font-weight:600">Objet : ' + esc(t.titre) + '<br>' + remise + '</p><p>' + esc(civ) + ',</p>'
-        + '<p>Le ' + v(dateFr(f.date_faits)) + (f.heure ? ' à ' + esc(f.heure) : '') + ', ' + v(f.lieu) + ', ' + v(f.faits) + '.</p>'
+        + (Array.isArray(f.absences) && f.absences.length
+          ? '<p>Nous avons constaté votre absence à votre poste de travail, sans autorisation préalable ni justificatif, '
+            + (f.absences.length === 1 ? 'le ' + esc(jourLong(parseD(f.absences[0]))) : 'aux dates suivantes :</p><ul style="margin:0 0 10px">'
+              + f.absences.map(function (d, i) { return '<li>' + esc(jourLong(parseD(d))) + (i < f.absences.length - 1 ? ' ;' : '.') + '</li>'; }).join('') + '</ul><p style="margin-top:0">')
+            + (f.absences.length === 1 ? '.' : '') + (f.faits ? ' ' + esc(f.faits) + '.' : '') + '</p>'
+          : '<p>Le ' + v(dateFr(f.date_faits)) + (f.heure ? ' à ' + esc(f.heure) : '') + ', ' + v(f.lieu) + ', ' + v(f.faits) + '.</p>')
         + (function () {
           var L = Array.isArray(f.regles) ? f.regles.map(function (r) { return r.t; }) : (f.regle ? [f.regle] : []);
           var poste = 'Nous vous rappelons que votre poste' + (s.poste ? ' de ' + esc(String(s.poste).toLowerCase()) : '') + ' impose ';
@@ -1474,6 +1479,14 @@
     });
   }
 
+  // Lettre en PDF : sur téléphone, le menu de partage permet de l'envoyer par WhatsApp (au gérant pour impression)
+  function envoyerLettrePdf(html, titre, s, btn) {
+    var el = document.createElement('div'); el.style.cssText = 'background:#fff;padding:24px 28px'; el.innerHTML = html;
+    var nom = sansAccent(titre + ' ' + ((s && s.nom) || '') + ' ' + ((s && s.prenom) || '')).trim().replace(/ /g, '-') + '.pdf';
+    if (typeof window._packEnvoyerPDF === 'function') window._packEnvoyerPDF(el, nom, btn);
+    else imprimer(html, titre);
+  }
+
   var cacheProcs = null;
   function vueProcs() {
     if (!encoreOuvert()) return;
@@ -1505,13 +1518,14 @@
     var o = overlay();
     o.innerHTML = '<div class="da-wrap">' + entete('procs') + '<b style="font-size:17px">' + esc(t.titre) + ' — ' + esc(nomSalarie(p.salarie_id)) + '</b>'
       + '<div style="background:#fff;border-radius:8px;padding:18px;box-shadow:0 6px 24px rgba(0,0,0,.12);overflow-x:auto">' + html + '</div>'
-      + '<button class="da-main" type="button" id="daProcPrint">🖨️ Imprimer</button>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="da-main" type="button" id="daProcPrint">🖨️ Imprimer</button><button class="da-main" type="button" id="daProcPdf" style="background:#25d366">📤 Envoyer en PDF</button></div>'
       + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">'
       + '<button class="da-btn" type="button" data-da="procmod:' + esc(p.id) + '">✏️ Modifier</button>'
       + '<button class="da-btn" type="button" data-da="procarch:' + esc(p.id) + '">' + (p.statut === 'archivee' ? '📤 Désarchiver' : '📦 Archiver') + '</button>'
       + '<button class="da-btn" type="button" data-da="procsuppr:' + esc(p.id) + '" style="color:#b91c1c">🗑️ Supprimer</button></div></div>';
     brancher(o); o.scrollTop = 0;
     o.querySelector('#daProcPrint').addEventListener('click', function () { imprimer(html, t.titre); });
+    o.querySelector('#daProcPdf').addEventListener('click', function () { envoyerLettrePdf(html, t.titre, salDe(p.salarie_id), this); });
   }
   function archiverProc(id) {
     if (!encoreOuvert()) return;
@@ -1542,8 +1556,13 @@
         + '<label for="dap_civ">Civilité<select id="dap_civ"><option>Monsieur</option><option>Madame</option></select></label>'
         + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px" id="dapTypes">' + types + '</div>'
         + '<div id="dapSimple">'
-        + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label for="dap_df">Date des faits<input id="dap_df" type="date" value="' + auj + '"></label><label for="dap_h">Heure<input id="dap_h" type="time"></label></div>'
-        + '<label for="dap_lieu">Lieu<input id="dap_lieu" placeholder="Ex. : en cuisine, pendant le service du midi"></label>'
+        + '<div style="border:1px solid #d9dbe8;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px">'
+        + '<label for="dap_abs" style="flex-direction:row;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="dap_abs" style="width:20px;height:20px"> Absences non justifiées (une ou plusieurs dates)</label>'
+        + '<div id="dapAbsW" hidden style="display:flex;flex-direction:column;gap:6px"><div id="dapAbsListe"></div>'
+        + '<div style="display:flex;gap:6px"><input type="date" id="dap_absd" aria-label="Date d\'absence" style="flex:1;min-width:0"><button type="button" class="da-btn" id="dapAbsAdd">＋ Ajouter</button></div>'
+        + '<div id="dapAbsAlerte"></div></div></div>'
+        + '<div id="dapUneDate"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label for="dap_df">Date des faits<input id="dap_df" type="date" value="' + auj + '"></label><label for="dap_h">Heure<input id="dap_h" type="time"></label></div>'
+        + '<label for="dap_lieu">Lieu<input id="dap_lieu" placeholder="Ex. : en cuisine, pendant le service du midi"></label></div>'
         + '<label for="dap_faits">Ce qui s\'est passé<textarea id="dap_faits" placeholder="Ex. : vous ne portiez pas de coiffe et le sol de la cuisine n\'avait pas été nettoyé"></textarea></label>'
         + '<div style="display:flex;flex-direction:column;gap:6px"><b style="font-size:14px">Règles non respectées <small style="font-weight:500;color:#5b5e78">(une ou plusieurs)</small></b><div id="dapRegles"></div>'
         + '<label for="dap_regle">＋ Ajouter une règle<select id="dap_regle"><option value="">— Choisir une règle —</option>' + optRegle + '</select></label>'
@@ -1562,7 +1581,8 @@
           .map(function (c) { return '<label for="dap_s_' + c[0] + '">' + esc(c[1]) + '<input id="dap_s_' + c[0] + '" value="' + esc(soc[c[0]] || '') + '"></label>'; }).join('')
         + '</details><p class="da-note" id="dapNote"></p></form>'
         + '<b>La lettre, prête à imprimer</b><div id="dapLettre" style="background:#fff;border-radius:8px;padding:18px;box-shadow:0 6px 24px rgba(0,0,0,.12);overflow-x:auto"></div>'
-        + '<button class="da-main" type="button" id="dapPrint">🖨️ Imprimer</button><button class="da-main" type="button" id="dapSave" style="background:#15803d">💾 Enregistrer dans le dossier du salarié</button><p class="da-err" id="dapMsg"></p></div>';
+        + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="da-main" type="button" id="dapPrint">🖨️ Imprimer</button><button class="da-main" type="button" id="dapPdf" style="background:#25d366">📤 Envoyer en PDF</button></div>'
+        + '<button class="da-main" type="button" id="dapSave" style="background:#15803d">💾 Enregistrer dans le dossier du salarié</button><p class="da-err" id="dapMsg"></p></div>';
       brancher(o); o.scrollTop = 0;
       var type = 'rappel', entManuel = false, regles = [];
       function $(id) { return o.querySelector('#' + id); }
@@ -1589,6 +1609,33 @@
       });
       function ajouterAutre() { ajouterRegle($('dap_autre').value, false); $('dap_autre').value = ''; $('dapAutreW').hidden = true; }
       $('dapAutreOk').addEventListener('click', ajouterAutre);
+      // ── Absences non justifiées : plusieurs dates, alerte si jour de repos prévu au contrat ──
+      var absDates = [];
+      var JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+      function dessinerAbs() {
+        var on = $('dap_abs').checked;
+        $('dapAbsW').hidden = !on; $('dapAbsW').style.display = on ? 'flex' : 'none'; $('dapUneDate').hidden = on;
+        $('dapAbsListe').innerHTML = absDates.length ? absDates.map(function (d, i) {
+          return '<div style="display:flex;align-items:center;gap:8px;background:#fff4e5;border:1px solid #fcd9a8;border-radius:10px;padding:7px 10px;font-size:14px"><span style="flex:1">' + esc(jourLong(parseD(d))) + '</span>'
+            + '<button type="button" class="da-btn" data-retabs="' + i + '" aria-label="Retirer cette date" style="padding:4px 9px">✕</button></div>';
+        }).join('') : '<span class="da-note">Aucune date : ajoutez la ou les dates d\'absence.</span>';
+        $('dapAbsListe').querySelectorAll('[data-retabs]').forEach(function (b) { b.addEventListener('click', function () { absDates.splice(+b.getAttribute('data-retabs'), 1); dessinerAbs(); rendre(); }); });
+        var repos = sansAccent(salarie().repos || '');
+        var alerte = absDates.filter(function (d) { return repos && repos.indexOf(JOURS[parseD(d).getDay()]) > -1; });
+        $('dapAbsAlerte').innerHTML = alerte.length ? '<div style="border:2px solid #dc2626;background:#fef2f2;border-radius:10px;padding:8px 10px;font-size:13px;color:#991b1b"><b>⚠ Jour de repos prévu au contrat</b> (' + esc(salarie().repos) + ') : '
+          + esc(alerte.map(function (d) { return jourLong(parseD(d)); }).join(', ')) + '.<br>Ne retenez ces dates que si le planning a été modifié par écrit au moins 7 jours avant.</div>' : '';
+      }
+      function ajouterAbs() {
+        var d = $('dap_absd').value; if (!d) return;
+        if (absDates.indexOf(d) < 0) absDates.push(d);
+        absDates.sort(); $('dap_absd').value = '';
+        ajouterRegle('la justification de toute absence dans les 48 heures', false);
+        dessinerAbs(); rendre();
+      }
+      $('dapAbsAdd').addEventListener('click', ajouterAbs);
+      $('dap_absd').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); ajouterAbs(); } });
+      $('dap_abs').addEventListener('change', function () { dessinerAbs(); rendre(); });
+      $('dap_sal').addEventListener('change', function () { dessinerAbs(); });
       $('dap_autre').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); ajouterAutre(); } });
       if (pEdit && pEdit.donnees) {
         var dv = pEdit.donnees; type = pEdit.type || dv.type || 'rappel'; entManuel = true;
@@ -1597,11 +1644,13 @@
         Object.keys(map).forEach(function (k) { if (map[k] != null && $(k)) $(k).value = map[k]; });
         // Anciennes lettres : une seule règle (dv.regle) ; nouvelles : liste (dv.regles)
         regles = Array.isArray(dv.regles) ? dv.regles.map(function (r) { return { t: r.t, h: !!r.h }; }) : (dv.regle ? [{ t: dv.regle, h: !!dv.hygiene }] : []);
+        if (Array.isArray(dv.absences) && dv.absences.length) { absDates = dv.absences.slice(); $('dap_abs').checked = true; }
         if (dv.soc) Object.keys(dv.soc).forEach(function (k) { if ($('dap_s_' + k)) $('dap_s_' + k).value = dv.soc[k] || ''; });
       }
       function lire() {
         var socv = {}; ['nom', 'forme', 'adresse', 'ids', 'tel', 'ville', 'signataire', 'mairie', 'inspection'].forEach(function (k) { socv[k] = $('dap_s_' + k).value.trim(); });
-        return { type: type, salarie_id: $('dap_sal').value, civ: $('dap_civ').value, date_faits: $('dap_df').value, heure: $('dap_h').value, lieu: $('dap_lieu').value.trim(),
+        var absOn = $('dap_abs').checked && absDates.length;
+        return { type: type, salarie_id: $('dap_sal').value, civ: $('dap_civ').value, absences: absOn ? absDates.slice() : [], date_faits: absOn ? absDates[0] : $('dap_df').value, heure: $('dap_h').value, lieu: $('dap_lieu').value.trim(),
           faits: $('dap_faits').value.trim(), regles: regles.slice(), regle: regles.map(function (r) { return r.t; }).join(' ; '), hygiene: regles.some(function (r) { return r.h; }),
           demande: $('dap_dem').value.trim(), date_ent: $('dap_de').value, heure_ent: $('dap_he').value, lieu_ent: $('dap_le').value.trim(), map_cons: $('dap_mapc').value === '1',
           date_lettre: $('dap_dl').value, remise: $('dap_rem').value, soc: socv };
@@ -1633,6 +1682,7 @@
       $('dapConseil').addEventListener('click', function () { entManuel = false; rendre(); });
       o.querySelectorAll('#dapForm input,#dapForm select,#dapForm textarea').forEach(function (el) { el.addEventListener('input', rendre); el.addEventListener('change', rendre); });
       $('dapPrint').addEventListener('click', function () { imprimer($('dapLettre').innerHTML, TYPES_PROC[type].titre); });
+      $('dapPdf').addEventListener('click', function () { envoyerLettrePdf($('dapLettre').innerHTML, TYPES_PROC[type].titre, salarie(), this); });
       $('dapSave').addEventListener('click', function () {
         if (!encoreOuvert()) return;
         var f = lire(), msg = $('dapMsg');
@@ -1651,6 +1701,7 @@
         }, function () { msg.style.color = '#b91c1c'; msg.textContent = 'Pas de connexion internet : rien n\'a été enregistré.'; });
       });
       dessinerRegles();
+      dessinerAbs();
       rendre();
     });
   }
