@@ -4,270 +4,284 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#faf6ea">
-<title>Nomos — Mon espace</title>
+<title>Nomos — Bienvenue</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://kiknaxuzpovvivkjqzss.supabase.co wss://kiknaxuzpovvivkjqzss.supabase.co https://zdwdeavcwivvdtrjqwme.supabase.co wss://zdwdeavcwivvdtrjqwme.supabase.co; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <style>
   :root{
     --n-bg:#faf6ea;--n-paper:#fff;--n-cream:#f5efe0;--n-line:#e9e4d6;
-    --n-ink:#1f1e1b;--n-ink-2:#4a4e4c;--n-ink-3:#777;
+    --n-ink:#1a2a2e;--n-ink-2:#4a4e4c;--n-ink-3:#777;
     --n-teal:#0f766e;--n-teal-dk:#0b5e57;--n-teal-lt:#14b8a6;--n-teal-soft:#e6f4f1;
-    --n-gold:#c89b2b;--n-gold-dk:#8a6b1a;--n-gold-lt:#e4bd4c;--n-gold-soft:#faf3df;
+    --n-gold:#c89b2b;--n-gold-dk:#8a6b1a;--n-gold-lt:#e4bd4c;
+    --n-dark:#0f2024;
     --n-ease:cubic-bezier(.22,.6,.36,1);
   }
   *,*::before,*::after{box-sizing:border-box}
-  html,body{margin:0;padding:0;height:100vh;height:100dvh;overflow:hidden;background:var(--n-bg);color:var(--n-ink);font-family:'Inter',system-ui,-apple-system,Segoe UI,sans-serif;-webkit-font-smoothing:antialiased}
+  html,body{margin:0;padding:0;min-height:100vh;background:var(--n-bg);color:var(--n-ink);font-family:'Inter',system-ui,-apple-system,Segoe UI,sans-serif;-webkit-font-smoothing:antialiased}
+  body{overflow-x:hidden}
 
-  /* Aurora globale animée en PERMANENCE */
-  body::before,body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0}
-  body::before{
-    background:
-      radial-gradient(45vh 40vh at 10% 0%,rgba(15,118,110,.14),transparent 70%),
-      radial-gradient(40vh 35vh at 95% 15%,rgba(200,155,43,.16),transparent 70%),
-      radial-gradient(50vh 45vh at 60% 100%,rgba(124,102,212,.1),transparent 70%);
-    animation:bgAurora 18s ease-in-out infinite alternate;
-  }
-  body::after{
-    background:
-      radial-gradient(35vh 30vh at 80% 60%,rgba(20,184,166,.1),transparent 70%),
-      radial-gradient(30vh 25vh at 20% 40%,rgba(228,189,76,.1),transparent 70%);
-    animation:bgAurora 22s ease-in-out infinite alternate-reverse;
-  }
-  @keyframes bgAurora{
-    0%  {transform:scale(1) rotate(0)}
-    100%{transform:scale(1.15) rotate(8deg)}
+  /* ── Feuilles décoratives organiques animées ── */
+  .leaf{position:fixed;pointer-events:none;z-index:0;opacity:.55}
+  .leaf svg{display:block;width:100%;height:100%}
+  .leaf-tr{top:-60px;right:-80px;width:280px;height:280px;animation:leafSway 14s ease-in-out infinite}
+  .leaf-bl{bottom:-100px;left:-100px;width:320px;height:320px;animation:leafSway 18s ease-in-out infinite reverse;opacity:.45}
+  .leaf-mr{top:40%;right:-120px;width:240px;height:240px;animation:leafSway 20s ease-in-out infinite;animation-delay:-5s;opacity:.35}
+  @keyframes leafSway{
+    0%,100%{transform:rotate(0) scale(1)}
+    50%{transform:rotate(6deg) scale(1.05)}
   }
 
-  /* Topbar flottante claire */
+  /* ── Topbar : logo + avatar ── */
   .n-top{
-    position:fixed;top:0;left:0;right:0;z-index:30;
-    padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;
+    position:relative;z-index:10;
+    padding:calc(18px + env(safe-area-inset-top,0px)) 20px 10px;
     display:flex;align-items:center;justify-content:space-between;gap:10px;
-    background:rgba(250,246,234,.82);backdrop-filter:saturate(180%) blur(16px);-webkit-backdrop-filter:saturate(180%) blur(16px);
-    border-bottom:1px solid rgba(233,228,214,.6);
   }
-  .n-brand{display:flex;align-items:center;gap:9px;min-width:0}
-  .n-brand-ico{width:30px;height:30px;flex-shrink:0;border-radius:9px;background:linear-gradient(135deg,var(--n-teal),var(--n-teal-dk));color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px -2px rgba(15,118,110,.4)}
-  .n-brand-ico svg{width:15px;height:15px}
-  .n-brand-name{font-family:'Instrument Serif',Georgia,serif;font-size:1.2rem;letter-spacing:-.01em;color:var(--n-ink)}
-  .n-top-right{display:flex;align-items:center;gap:7px;flex-shrink:0}
-  .n-top-etab{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;background:var(--n-paper);border:1px solid var(--n-line);border-radius:999px;font-size:.72rem;color:var(--n-ink-2);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .n-top-etab svg{width:11px;height:11px;flex-shrink:0;color:var(--n-teal)}
-  .n-logout{width:30px;height:30px;flex-shrink:0;border:none;cursor:pointer;background:var(--n-paper);border:1px solid var(--n-line);border-radius:9px;color:var(--n-ink-2);display:flex;align-items:center;justify-content:center;transition:all .2s}
-  .n-logout:hover{background:var(--n-teal);color:#fff;border-color:var(--n-teal)}
-  .n-logout svg{width:13px;height:13px}
-
-  /* Container plein écran */
-  .n-wrap{
-    position:relative;z-index:1;height:100vh;height:100dvh;
-    display:flex;flex-direction:column;
-    padding:calc(56px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px));
-    gap:10px;
+  .n-brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .n-brand-ico{
+    width:40px;height:40px;flex-shrink:0;border-radius:50%;
+    background:var(--n-teal-soft);color:var(--n-teal);
+    display:flex;align-items:center;justify-content:center;
+    animation:brandFloat 4s ease-in-out infinite;
   }
-
-  /* Hero */
-  .n-hero{flex-shrink:0;padding:6px 6px 2px;animation:nFadeIn .5s var(--n-ease) .1s both}
-  .n-hero-eye{display:inline-flex;align-items:center;gap:6px;font-size:.6rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--n-teal);margin-bottom:4px}
-  .n-hero-eye::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--n-teal);box-shadow:0 0 0 0 rgba(15,118,110,.55);animation:nPulse 1.9s ease-in-out infinite}
-  @keyframes nPulse{0%{box-shadow:0 0 0 0 rgba(15,118,110,.55)}70%{box-shadow:0 0 0 10px rgba(15,118,110,0)}100%{box-shadow:0 0 0 0 rgba(15,118,110,0)}}
-  .n-hero-h{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:clamp(1.4rem,5.5vw,2.1rem);line-height:1;letter-spacing:-.02em;margin:0;color:var(--n-ink)}
-  .n-hero-h em{font-style:italic;background:linear-gradient(110deg,var(--n-teal-dk),var(--n-teal) 40%,var(--n-gold) 90%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:nShimmer 6.5s linear infinite}
-  @keyframes nShimmer{0%{background-position:0% 50%}100%{background-position:200% 50%}}
-
-  /* Grille 2 cartes qui remplit toute la hauteur */
-  .n-grid{
-    flex:1;display:grid;grid-template-columns:1fr 1fr;gap:10px;
-    min-height:0;animation:nFadeIn .5s var(--n-ease) .2s both;
+  .n-brand-ico svg{width:22px;height:22px}
+  @keyframes brandFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-2px) rotate(-3deg)}}
+  .n-brand-name{
+    font-family:'Inter',sans-serif;font-weight:700;letter-spacing:.14em;
+    font-size:1.5rem;color:var(--n-ink);
   }
+  .n-top-right{display:flex;align-items:center;gap:8px}
+  .n-avatar,.n-logout{
+    width:40px;height:40px;flex-shrink:0;border:none;cursor:pointer;
+    background:var(--n-paper);border:1px solid var(--n-line);border-radius:50%;
+    color:var(--n-ink-2);display:flex;align-items:center;justify-content:center;
+    transition:all .2s;
+    box-shadow:0 2px 8px -2px rgba(11,14,13,.08);
+  }
+  .n-avatar:hover,.n-logout:hover{background:var(--n-teal);color:#fff;border-color:var(--n-teal)}
+  .n-avatar svg,.n-logout svg{width:16px;height:16px}
 
-  /* === Cartes claires et vivantes === */
+  /* ── Hero ── */
+  .n-wrap{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:12px 20px 32px}
+  .n-hero{margin:14px 0 22px;animation:nFadeIn .5s var(--n-ease) .1s both}
+  .n-hero-greet{
+    font-family:'Instrument Serif',Georgia,serif;font-weight:400;
+    font-size:clamp(2rem,8vw,2.8rem);line-height:1;letter-spacing:-.02em;
+    color:var(--n-ink);margin:0;
+  }
+  .n-hero-sub{
+    font-family:'Instrument Serif',Georgia,serif;font-weight:400;
+    font-size:clamp(1.3rem,5vw,1.8rem);line-height:1.15;letter-spacing:-.01em;
+    color:var(--n-ink-2);margin:4px 0 0;
+  }
+  .n-hero-sub b{color:var(--n-teal);font-weight:400;position:relative}
+  .n-hero-sub b::after{
+    content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;
+    background:linear-gradient(90deg,var(--n-teal),var(--n-gold));
+    border-radius:2px;transform-origin:left;
+    animation:underlineGrow 1.2s var(--n-ease) .4s both;
+  }
+  @keyframes underlineGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  .n-tag{
+    display:block;width:70px;height:2px;margin:18px 0 14px;
+    background:linear-gradient(90deg,var(--n-teal),transparent);
+    border-radius:2px;
+  }
+  .n-hero-p{font-size:.92rem;color:var(--n-ink-2);line-height:1.5;margin:0;max-width:40ch}
+
+  /* ── Cartes empilées horizontales ── */
+  .n-stack{display:flex;flex-direction:column;gap:16px;margin-top:24px}
+
   .n-card{
     position:relative;overflow:hidden;cursor:pointer;
-    border:1px solid var(--n-line);border-radius:22px;padding:0;
-    display:flex;flex-direction:column;
-    font-family:inherit;color:inherit;text-align:left;
+    border:none;border-radius:24px;padding:0;
+    display:block;text-align:left;font-family:inherit;color:inherit;
     background:var(--n-paper);
-    box-shadow:0 1px 2px rgba(11,14,13,.03),0 14px 36px -18px rgba(11,14,13,.2);
-    transition:transform .28s var(--n-ease),box-shadow .28s;
+    box-shadow:0 2px 6px rgba(11,14,13,.04),0 18px 40px -20px rgba(11,14,13,.2);
+    transition:transform .3s var(--n-ease),box-shadow .3s;
     -webkit-tap-highlight-color:transparent;
-    animation:cardIn .5s var(--n-ease) both;
+    animation:cardSlide .5s var(--n-ease) both;
+    min-height:220px;
   }
-  .n-card:nth-child(1){animation-delay:.1s}
-  .n-card:nth-child(2){animation-delay:.2s}
-  @keyframes cardIn{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
-  .n-card:active{transform:scale(.97)}
-  .n-card:hover{transform:translateY(-4px);box-shadow:0 1px 2px rgba(11,14,13,.03),0 22px 48px -18px rgba(11,14,13,.3)}
+  .n-card:nth-child(1){animation-delay:.15s}
+  .n-card:nth-child(2){animation-delay:.25s}
+  @keyframes cardSlide{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+  .n-card:active{transform:scale(.98)}
+  .n-card:hover{transform:translateY(-4px);box-shadow:0 2px 6px rgba(11,14,13,.04),0 26px 56px -18px rgba(11,14,13,.3)}
 
-  /* Fond propre à chaque carte (dégradé doux coloré + orbs) */
-  .n-card-bg{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit}
-  .n-card.traca .n-card-bg{
+  /* Variantes par carte */
+  .n-card.audit{
     background:
-      radial-gradient(circle at 20% 15%,rgba(20,184,166,.35),transparent 60%),
-      radial-gradient(circle at 85% 90%,rgba(200,155,43,.22),transparent 55%),
-      linear-gradient(160deg,#e6f4f1 0%,#fff 50%,#faf3df 100%);
+      radial-gradient(circle at 85% -10%,rgba(200,155,43,.35),transparent 55%),
+      radial-gradient(circle at 20% 110%,rgba(20,184,166,.28),transparent 55%),
+      linear-gradient(135deg,#0f2024 0%,#1a3a3f 100%);
+    color:#faf3df;
   }
-  .n-card.audit .n-card-bg{
+  .n-card.traca{
     background:
-      radial-gradient(circle at 85% 15%,rgba(228,189,76,.38),transparent 60%),
-      radial-gradient(circle at 15% 85%,rgba(20,184,166,.24),transparent 55%),
-      linear-gradient(160deg,#faf3df 0%,#fff 50%,#e6f4f1 100%);
+      radial-gradient(circle at 15% -10%,rgba(228,189,76,.3),transparent 55%),
+      radial-gradient(circle at 85% 110%,rgba(20,184,166,.35),transparent 55%),
+      linear-gradient(135deg,#0b5e57 0%,#0f766e 50%,#14b8a6 100%);
+    color:#faf3df;
   }
-  .n-card.locked .n-card-bg{
-    background:linear-gradient(160deg,#f1ede0 0%,#e9e4d6 100%);
+  .n-card.locked{
+    background:linear-gradient(135deg,#4a4740 0%,#36332e 100%);color:#e8e4d6;cursor:default;
   }
+  .n-card.locked:hover{transform:none}
 
-  /* Orbs flottants PERMANENTS */
-  .n-orb{position:absolute;border-radius:50%;filter:blur(24px);pointer-events:none;animation:nFloat 9s ease-in-out infinite}
-  .n-orb-1{width:55%;padding-bottom:55%;top:-18%;right:-18%;opacity:.55}
-  .n-orb-2{width:45%;padding-bottom:45%;bottom:-12%;left:-15%;animation-delay:-3s;animation-duration:11s;opacity:.4}
-  .n-card.traca .n-orb-1{background:var(--n-teal-lt)}
-  .n-card.traca .n-orb-2{background:var(--n-gold-lt)}
-  .n-card.audit .n-orb-1{background:var(--n-gold-lt)}
-  .n-card.audit .n-orb-2{background:var(--n-teal-lt)}
-  .n-card.locked .n-orb{display:none}
-  @keyframes nFloat{
+  /* Orbs animés en permanence sur chaque carte */
+  .n-card-orb{position:absolute;border-radius:50%;filter:blur(30px);pointer-events:none;animation:orbFloat 10s ease-in-out infinite}
+  .n-card-orb-1{width:180px;height:180px;top:-50px;right:-40px;opacity:.5}
+  .n-card-orb-2{width:140px;height:140px;bottom:-40px;left:30%;animation-delay:-4s;animation-duration:13s;opacity:.35}
+  .n-card.audit .n-card-orb-1{background:var(--n-gold-lt)}
+  .n-card.audit .n-card-orb-2{background:var(--n-teal-lt)}
+  .n-card.traca .n-card-orb-1{background:var(--n-gold-lt)}
+  .n-card.traca .n-card-orb-2{background:#faf3df}
+  .n-card.locked .n-card-orb{display:none}
+  @keyframes orbFloat{
     0%,100%{transform:translate(0,0) scale(1)}
-    33%{transform:translate(10px,-12px) scale(1.1)}
-    66%{transform:translate(-8px,8px) scale(.95)}
+    33%{transform:translate(12px,-14px) scale(1.1)}
+    66%{transform:translate(-10px,10px) scale(.95)}
   }
 
-  /* Shine qui balaie en PERMANENCE (toutes les 6s) */
-  .n-shine{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit}
-  .n-shine::before{
-    content:"";position:absolute;top:0;left:-100%;width:60%;height:100%;
-    background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);
-    animation:nSweep 6s ease-in-out infinite;
-  }
-  .n-card.audit .n-shine::before{animation-delay:-3s}
-  .n-card.locked .n-shine{display:none}
-  @keyframes nSweep{
-    0%  {left:-100%}
-    100%{left:150%}
-  }
-
-  /* Grille subtile */
+  /* Trame grid subtile */
   .n-card::before{
     content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
     background-image:
-      linear-gradient(rgba(11,14,13,.03) 1px,transparent 1px),
-      linear-gradient(90deg,rgba(11,14,13,.03) 1px,transparent 1px);
-    background-size:24px 24px;
-    mask-image:radial-gradient(ellipse at center,black 10%,transparent 85%);
-    -webkit-mask-image:radial-gradient(ellipse at center,black 10%,transparent 85%);
-    z-index:1;
+      linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);
+    background-size:28px 28px;
+    mask-image:radial-gradient(ellipse at center,black 20%,transparent 80%);
+    -webkit-mask-image:radial-gradient(ellipse at center,black 20%,transparent 80%);
   }
 
-  /* Contenu */
+  /* Shine qui balaie */
+  .n-card::after{
+    content:"";position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit;
+    background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.18) 50%,transparent 70%);
+    background-size:300% 100%;background-position:-150% 0;
+    animation:cardSweep 7s ease-in-out infinite;
+  }
+  .n-card.traca::after{animation-delay:-3.5s}
+  .n-card.locked::after{display:none}
+  @keyframes cardSweep{
+    0%  {background-position:-150% 0}
+    60% {background-position:250% 0}
+    100%{background-position:250% 0}
+  }
+
+  /* Contenu carte */
   .n-card-inner{
-    position:relative;z-index:2;flex:1;
-    display:flex;flex-direction:column;justify-content:space-between;
-    padding:16px 14px;color:var(--n-ink);
+    position:relative;z-index:2;
+    padding:22px 22px 20px;
+    display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start;
+    min-height:220px;
+  }
+  @media(max-width:380px){
+    .n-card-inner{padding:18px 18px 18px;gap:12px}
   }
 
-  .n-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
-
-  /* Icône avec anneau rotatif PERMANENT */
-  .n-card-ico-wrap{
-    width:46px;height:46px;flex-shrink:0;border-radius:13px;
-    background:#fff;border:1px solid var(--n-line);
+  /* Cercle icône géant à gauche */
+  .n-card-circle{
+    width:76px;height:76px;flex-shrink:0;border-radius:50%;
+    background:rgba(255,255,255,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,.2);
     display:flex;align-items:center;justify-content:center;
     position:relative;
-    box-shadow:0 4px 12px -4px rgba(11,14,13,.1);
+    animation:circleGlow 3s ease-in-out infinite;
   }
-  .n-card-ico-wrap::before{
-    content:"";position:absolute;inset:-2px;border-radius:15px;
-    background:conic-gradient(from 0deg,var(--n-teal) 0deg,transparent 90deg,var(--n-gold) 180deg,transparent 270deg,var(--n-teal) 360deg);
-    z-index:-1;animation:nSpin 5s linear infinite;
-    opacity:.75;
+  @keyframes circleGlow{
+    0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.3)}
+    50%{box-shadow:0 0 0 10px rgba(255,255,255,0)}
   }
-  .n-card.audit .n-card-ico-wrap::before{
-    background:conic-gradient(from 90deg,var(--n-gold) 0deg,transparent 90deg,var(--n-teal) 180deg,transparent 270deg,var(--n-gold) 360deg);
-  }
-  .n-card.locked .n-card-ico-wrap::before{display:none}
-  @keyframes nSpin{to{transform:rotate(360deg)}}
-  .n-card-ico-wrap svg{width:22px;height:22px;color:var(--n-teal-dk)}
-  .n-card.audit .n-card-ico-wrap svg{color:var(--n-gold-dk)}
-  .n-card.locked .n-card-ico-wrap svg{color:var(--n-ink-3)}
+  .n-card.locked .n-card-circle{animation:none;background:rgba(255,255,255,.08)}
+  .n-card-circle svg{width:34px;height:34px;color:#fff}
+  .n-card.locked .n-card-circle svg{color:rgba(255,255,255,.6)}
 
-  .n-card-badge{
-    padding:4px 9px;border-radius:999px;font-size:9px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
-    background:#fff;border:1px solid rgba(15,118,110,.25);color:var(--n-teal-dk);
-    white-space:nowrap;
-    box-shadow:0 2px 6px -2px rgba(15,118,110,.2);
+  /* Petit anneau rotatif autour du cercle */
+  .n-card-circle::before{
+    content:"";position:absolute;inset:-5px;border-radius:50%;
+    border:1.5px dashed rgba(255,255,255,.3);
+    animation:ringSpin 20s linear infinite;
   }
-  .n-card.audit .n-card-badge{border-color:rgba(200,155,43,.35);color:var(--n-gold-dk);box-shadow:0 2px 6px -2px rgba(200,155,43,.25)}
-  .n-badge-trial{background:linear-gradient(135deg,#fef3c7,#fde68a) !important;border-color:#f59e0b !important;color:#92400e !important}
-  .n-badge-lock{background:#f1ede0 !important;border-color:var(--n-line) !important;color:var(--n-ink-3) !important;display:inline-flex;align-items:center;gap:4px;box-shadow:none !important}
-  .n-badge-lock svg{width:9px;height:9px}
+  .n-card.locked .n-card-circle::before{display:none}
+  @keyframes ringSpin{to{transform:rotate(360deg)}}
 
-  /* Zone centrale : chiffre géant qui respire */
-  .n-card-mid{
-    display:flex;align-items:center;justify-content:center;
-    flex:1;padding:8px 0;
+  /* Texte à droite du cercle */
+  .n-card-body{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .n-card-brand{
+    font-family:'Inter',sans-serif;font-weight:700;letter-spacing:.14em;
+    font-size:.78rem;color:rgba(250,243,223,.72);
   }
-  .n-card-num{
+  .n-card.locked .n-card-brand{color:rgba(250,243,223,.5)}
+  .n-card-t{
     font-family:'Instrument Serif',Georgia,serif;font-weight:400;
-    font-size:clamp(2.6rem,15vw,4.2rem);line-height:.9;letter-spacing:-.04em;
-    text-align:center;
-    animation:nBreath 3.5s ease-in-out infinite;
-  }
-  .n-card.traca .n-card-num{
-    background:linear-gradient(180deg,var(--n-teal-dk),var(--n-teal-lt));
+    font-size:clamp(1.9rem,8vw,2.6rem);line-height:.95;letter-spacing:-.02em;
+    margin:2px 0 8px;color:#fff;
+    background:linear-gradient(180deg,#fff,rgba(255,255,255,.75));
     -webkit-background-clip:text;background-clip:text;color:transparent;
   }
-  .n-card.audit .n-card-num{
-    background:linear-gradient(180deg,var(--n-gold-dk),var(--n-gold-lt));
-    -webkit-background-clip:text;background-clip:text;color:transparent;
-  }
-  .n-card.locked .n-card-num{color:var(--n-ink-3);-webkit-text-fill-color:var(--n-ink-3);animation:none}
-  @keyframes nBreath{
-    0%,100%{transform:scale(1);filter:drop-shadow(0 2px 8px rgba(15,118,110,.15))}
-    50%{transform:scale(1.04);filter:drop-shadow(0 4px 16px rgba(15,118,110,.3))}
-  }
-  .n-card.audit .n-card-num{animation-name:nBreathGold}
-  @keyframes nBreathGold{
-    0%,100%{transform:scale(1);filter:drop-shadow(0 2px 8px rgba(200,155,43,.2))}
-    50%{transform:scale(1.04);filter:drop-shadow(0 4px 16px rgba(200,155,43,.35))}
-  }
-  .n-card-num-sub{display:block;font-family:'Inter',sans-serif;font-size:.58rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--n-ink-3);margin-top:3px;text-align:center}
+  .n-card.audit .n-card-t{background:linear-gradient(180deg,#fff,var(--n-gold-lt));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .n-card.locked .n-card-t{background:none;-webkit-text-fill-color:rgba(255,255,255,.7);color:rgba(255,255,255,.7)}
+  .n-card-p{font-size:.86rem;color:rgba(250,243,223,.82);line-height:1.4;margin:0 0 14px;max-width:38ch}
 
-  /* Bas de carte */
-  .n-card-bot{display:flex;flex-direction:column;gap:5px}
-  .n-card-eye{font-size:.58rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--n-ink-3);line-height:1}
-  .n-card-t{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:clamp(1.3rem,5.5vw,1.8rem);letter-spacing:-.015em;color:var(--n-ink);line-height:1;margin:2px 0 0}
+  /* CTA en pied de carte (sur toute la largeur du contenu) */
   .n-card-cta{
-    margin-top:10px;display:inline-flex;align-items:center;justify-content:space-between;gap:6px;
-    padding:9px 14px;border-radius:999px;cursor:pointer;
-    background:var(--n-ink);color:#fff;
-    font-family:inherit;font-size:.75rem;font-weight:600;letter-spacing:-.005em;
-    transition:transform .14s,background .22s;white-space:nowrap;
-    border:none;
-    box-shadow:0 6px 14px -4px rgba(11,14,13,.3);
+    grid-column:1 / -1;margin-top:4px;
+    display:inline-flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:13px 20px;border:none;border-radius:999px;cursor:pointer;
+    background:var(--n-dark);color:#fff;
+    font-family:inherit;font-size:.9rem;font-weight:600;letter-spacing:-.005em;
+    transition:transform .14s,background .22s,box-shadow .22s;
+    width:100%;text-align:left;
+    box-shadow:0 8px 20px -6px rgba(0,0,0,.4);
   }
-  .n-card.traca:hover .n-card-cta{background:var(--n-teal-dk);box-shadow:0 8px 18px -4px rgba(15,118,110,.5)}
-  .n-card.audit:hover .n-card-cta{background:var(--n-gold-dk);box-shadow:0 8px 18px -4px rgba(200,155,43,.5)}
-  .n-card-cta svg{width:11px;height:11px;transition:transform .22s;flex-shrink:0}
-  .n-card:hover .n-card-cta svg{transform:translateX(3px)}
-  .n-card.locked .n-card-cta{background:#fff;color:var(--n-ink-2);border:1px solid var(--n-line);box-shadow:none}
+  .n-card.traca .n-card-cta{background:#083d38}
+  .n-card.audit .n-card-cta{background:#061418}
+  .n-card:hover .n-card-cta{transform:translateY(-1px);box-shadow:0 12px 26px -6px rgba(0,0,0,.55)}
+  .n-card-cta svg{width:16px;height:16px;flex-shrink:0;transition:transform .22s}
+  .n-card:hover .n-card-cta svg{transform:translateX(4px)}
+  .n-card.locked .n-card-cta{background:rgba(255,255,255,.18);color:#fff}
 
-  /* Ripple */
-  .n-ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.5);transform:scale(0);animation:nRipple .6s var(--n-ease);pointer-events:none;z-index:10}
+  /* Badge découverte en haut à droite du cercle */
+  .n-card-badge{
+    position:absolute;top:18px;right:18px;z-index:3;
+    padding:5px 10px;border-radius:999px;font-size:9.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
+    background:rgba(255,255,255,.18);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,.24);color:#fff;
+  }
+  .n-badge-trial{background:rgba(228,189,76,.32);border-color:rgba(228,189,76,.5)}
+  .n-badge-lock{background:rgba(0,0,0,.3);display:inline-flex;align-items:center;gap:4px}
+  .n-badge-lock svg{width:10px;height:10px}
+
+  /* Ripple au tap */
+  .n-ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.4);transform:scale(0);animation:nRipple .6s var(--n-ease);pointer-events:none;z-index:5}
   @keyframes nRipple{to{transform:scale(4);opacity:0}}
 
   /* Note découverte */
   .n-note{
-    flex-shrink:0;padding:10px 14px;background:var(--n-cream);
-    border:1px solid var(--n-line);border-radius:12px;
-    display:flex;align-items:flex-start;gap:9px;
-    font-size:.72rem;color:var(--n-ink-2);line-height:1.45;
+    margin-top:16px;padding:12px 16px;background:var(--n-paper);
+    border:1px solid var(--n-line);border-radius:14px;
+    display:flex;align-items:flex-start;gap:10px;
+    font-size:.78rem;color:var(--n-ink-2);line-height:1.5;
     animation:nFadeIn .5s var(--n-ease) .4s both;
   }
-  .n-note svg{width:13px;height:13px;flex-shrink:0;margin-top:1px;color:var(--n-teal)}
-  .n-note b{color:var(--n-ink);font-weight:600}
+  .n-note svg{width:14px;height:14px;flex-shrink:0;margin-top:2px;color:var(--n-teal)}
+  .n-note b{color:var(--n-ink)}
+
+  /* Footer badge */
+  .n-foot{
+    margin-top:28px;display:flex;align-items:center;justify-content:center;gap:12px;
+    animation:nFadeIn .5s var(--n-ease) .5s both;
+  }
+  .n-foot::before,.n-foot::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--n-line),transparent);max-width:80px}
+  .n-foot-badge{display:inline-flex;align-items:center;gap:8px;font-size:.78rem;color:var(--n-ink-2)}
+  .n-foot-shield{width:26px;height:26px;border-radius:50%;background:var(--n-teal-soft);color:var(--n-teal);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .n-foot-shield svg{width:14px;height:14px}
 
   /* No-auth */
-  .n-noauth{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:30px;text-align:center}
+  .n-noauth{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60vh;padding:30px;text-align:center}
   .n-noauth svg{width:48px;height:48px;color:var(--n-ink-3);opacity:.6;margin-bottom:12px}
   .n-noauth h2{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:1.6rem;margin:0 0 6px}
   .n-noauth p{font-size:.85rem;color:var(--n-ink-3);margin:0 0 20px}
@@ -277,32 +291,64 @@
 
   /* Desktop */
   @media(min-width:780px){
-    .n-wrap{max-width:900px;margin:0 auto;padding:calc(70px + env(safe-area-inset-top,0px)) 20px 24px;gap:14px}
-    .n-grid{gap:14px}
-    .n-card{border-radius:26px}
-    .n-card-inner{padding:24px 22px}
-    .n-card-ico-wrap{width:58px;height:58px;border-radius:16px}
-    .n-card-ico-wrap svg{width:28px;height:28px}
-    .n-card-num{font-size:clamp(3rem,7vw,5.2rem)}
-    .n-card-cta{padding:11px 18px;font-size:.85rem;gap:8px}
-    .n-card-cta svg{width:13px;height:13px}
+    .n-wrap{max-width:680px}
+    .n-card{min-height:260px}
+    .n-card-circle{width:92px;height:92px}
+    .n-card-circle svg{width:40px;height:40px}
   }
 </style>
 </head>
 <body>
 
+<!-- Feuilles décoratives organiques -->
+<div class="leaf leaf-tr" aria-hidden="true">
+  <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M100 20 Q180 50 170 140 Q130 180 60 170 Q20 130 40 60 Q70 30 100 20 Z" fill="url(#leafGrad1)"/>
+    <path d="M100 20 Q110 90 170 140" stroke="#0f766e" stroke-width="1" stroke-opacity=".35"/>
+    <path d="M120 60 L155 90 M115 90 L150 115 M110 115 L145 135 M105 140 L135 155" stroke="#0f766e" stroke-width="1" stroke-opacity=".25"/>
+    <defs>
+      <linearGradient id="leafGrad1" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#14b8a6" stop-opacity=".25"/>
+        <stop offset="1" stop-color="#c89b2b" stop-opacity=".15"/>
+      </linearGradient>
+    </defs>
+  </svg>
+</div>
+<div class="leaf leaf-bl" aria-hidden="true">
+  <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M100 20 Q180 50 170 140 Q130 180 60 170 Q20 130 40 60 Q70 30 100 20 Z" fill="url(#leafGrad2)" transform="rotate(180 100 100)"/>
+    <path d="M100 180 Q90 110 30 60" stroke="#0f766e" stroke-width="1" stroke-opacity=".25"/>
+    <defs>
+      <linearGradient id="leafGrad2" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#0f766e" stop-opacity=".22"/>
+        <stop offset="1" stop-color="#e4bd4c" stop-opacity=".12"/>
+      </linearGradient>
+    </defs>
+  </svg>
+</div>
+<div class="leaf leaf-mr" aria-hidden="true">
+  <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M100 20 Q180 50 170 140 Q130 180 60 170 Q20 130 40 60 Q70 30 100 20 Z" fill="url(#leafGrad3)" transform="rotate(45 100 100)"/>
+    <defs>
+      <linearGradient id="leafGrad3" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#14b8a6" stop-opacity=".18"/>
+        <stop offset="1" stop-color="#c89b2b" stop-opacity=".1"/>
+      </linearGradient>
+    </defs>
+  </svg>
+</div>
+
 <header class="n-top">
   <div class="n-brand">
     <div class="n-brand-ico">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C8 6 4 10 4 15c0 3 2 5 4 5h8c2 0 4-2 4-5 0-5-4-9-8-13z"/><path d="M12 2v18"/></svg>
     </div>
-    <div class="n-brand-name">Nomos</div>
+    <div class="n-brand-name">NOMOS</div>
   </div>
   <div class="n-top-right">
-    <span class="n-top-etab" id="topEtab" style="display:none">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="9" y1="7" x2="15" y2="7"/><line x1="9" y1="11" x2="15" y2="11"/></svg>
-      <span id="topEtabName">—</span>
-    </span>
+    <button class="n-avatar" type="button" title="Mon compte" id="topEtab">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    </button>
     <button class="n-logout" type="button" onclick="pLogout()" aria-label="Déconnexion">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
     </button>
@@ -311,66 +357,50 @@
 
 <main class="n-wrap">
 
-  <div id="authedView" style="display:none;flex:1;flex-direction:column;gap:10px;min-height:0">
+  <div id="authedView" style="display:none">
 
     <section class="n-hero">
-      <div class="n-hero-eye">Bienvenue</div>
-      <h1 class="n-hero-h">Votre suite <em>Nomos</em></h1>
+      <h1 class="n-hero-greet">Bonjour,</h1>
+      <p class="n-hero-sub">Bienvenue sur <b>NOMOS</b></p>
+      <span class="n-tag"></span>
+      <p class="n-hero-p">Deux solutions complémentaires pour une sécurité alimentaire maîtrisée au quotidien.</p>
     </section>
 
-    <div class="n-grid">
-
-      <!-- TRAÇA -->
-      <button class="n-card traca" id="cardTraca" type="button" onclick="pTap(event,'traca')">
-        <span class="n-card-bg"></span>
-        <span class="n-orb n-orb-1"></span>
-        <span class="n-orb n-orb-2"></span>
-        <span class="n-shine"></span>
-        <div class="n-card-inner">
-          <div class="n-card-top">
-            <div class="n-card-ico-wrap">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-            </div>
-            <span class="n-card-badge" id="badgeTraca">Actif</span>
-          </div>
-          <div class="n-card-mid">
-            <div>
-              <div class="n-card-num">10<span style="font-size:.55em;letter-spacing:0;vertical-align:top">s</span></div>
-              <span class="n-card-num-sub">par jour</span>
-            </div>
-          </div>
-          <div class="n-card-bot">
-            <div class="n-card-eye">Au quotidien</div>
-            <h2 class="n-card-t">Traça</h2>
-            <span class="n-card-cta" id="ctaTraca">Ouvrir <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
-          </div>
-        </div>
-      </button>
+    <div class="n-stack">
 
       <!-- AUDIT -->
       <button class="n-card audit" id="cardAudit" type="button" onclick="pTap(event,'audit')">
-        <span class="n-card-bg"></span>
-        <span class="n-orb n-orb-1"></span>
-        <span class="n-orb n-orb-2"></span>
-        <span class="n-shine"></span>
+        <span class="n-card-orb n-card-orb-1"></span>
+        <span class="n-card-orb n-card-orb-2"></span>
+        <span class="n-card-badge" id="badgeAudit">Actif</span>
         <div class="n-card-inner">
-          <div class="n-card-top">
-            <div class="n-card-ico-wrap">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
-            </div>
-            <span class="n-card-badge" id="badgeAudit">Actif</span>
+          <div class="n-card-circle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M10 13l2 2 4-4"/></svg>
           </div>
-          <div class="n-card-mid">
-            <div>
-              <div class="n-card-num">101</div>
-              <span class="n-card-num-sub">points HACCP</span>
-            </div>
-          </div>
-          <div class="n-card-bot">
-            <div class="n-card-eye">Quand ça compte</div>
+          <div class="n-card-body">
+            <div class="n-card-brand">NOMOS</div>
             <h2 class="n-card-t">Audit</h2>
-            <span class="n-card-cta" id="ctaAudit">Ouvrir <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+            <p class="n-card-p">Réalisez vos audits HACCP et suivez vos plans d'actions.</p>
           </div>
+          <span class="n-card-cta" id="ctaAudit">Accéder à Nomos Audit <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+        </div>
+      </button>
+
+      <!-- TRAÇA -->
+      <button class="n-card traca" id="cardTraca" type="button" onclick="pTap(event,'traca')">
+        <span class="n-card-orb n-card-orb-1"></span>
+        <span class="n-card-orb n-card-orb-2"></span>
+        <span class="n-card-badge" id="badgeTraca">Actif</span>
+        <div class="n-card-inner">
+          <div class="n-card-circle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          </div>
+          <div class="n-card-body">
+            <div class="n-card-brand">NOMOS</div>
+            <h2 class="n-card-t">Traça</h2>
+            <p class="n-card-p">Assurez la traçabilité de vos produits en 10 secondes par jour.</p>
+          </div>
+          <span class="n-card-cta" id="ctaTraca">Accéder à Nomos Traça <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
         </div>
       </button>
 
@@ -379,6 +409,15 @@
     <div class="n-note" id="noteDecouverte" style="display:none">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
       <span id="noteDecouverteTxt"></span>
+    </div>
+
+    <div class="n-foot">
+      <span class="n-foot-badge">
+        <span class="n-foot-shield">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </span>
+        Ensemble pour une alimentation plus sûre
+      </span>
     </div>
 
   </div>
@@ -392,36 +431,30 @@
 
 </main>
 
-<script src="nomos-access.js?v=654"></script>
+<script src="nomos-access.js?v=656"></script>
 <script>
 (function(){
   'use strict';
   var SESSION_KEY = 'haccp_session';
-
   function getSession(){
     try { var s = sessionStorage.getItem(SESSION_KEY); if (s) return JSON.parse(s); } catch(e){}
     try { var l = localStorage.getItem('haccp_session_fallback'); if (l) return JSON.parse(l); } catch(e){}
     return null;
   }
-
   var sess = getSession();
   if (!sess || sess.role === 'admin') {
     if (sess && sess.role === 'admin') { window.location.href = 'audit/audit.html'; return; }
     document.getElementById('noauthView').style.display = 'flex';
     return;
   }
-
   var access = (window.NomosAccess && window.NomosAccess.getCodeAccess)
     ? window.NomosAccess.getCodeAccess(sess)
     : { traca:false, audit:true, docs:false, decouverte:false };
 
   var etabName = (sess.info && sess.info.etab) || sess.client || '';
-  if (etabName) {
-    document.getElementById('topEtab').style.display = 'inline-flex';
-    document.getElementById('topEtabName').textContent = etabName;
-  }
+  if (etabName) document.getElementById('topEtab').title = etabName;
 
-  document.getElementById('authedView').style.display = 'flex';
+  document.getElementById('authedView').style.display = 'block';
 
   var cardTraca = document.getElementById('cardTraca');
   var badgeTraca = document.getElementById('badgeTraca');
@@ -430,12 +463,11 @@
     cardTraca.classList.remove('locked');
     if (access.decouverte) { badgeTraca.textContent = 'Découverte'; badgeTraca.className = 'n-card-badge n-badge-trial'; }
     else { badgeTraca.textContent = 'Actif'; badgeTraca.className = 'n-card-badge'; }
-    ctaTraca.innerHTML = 'Ouvrir <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
   } else {
     cardTraca.classList.add('locked');
     badgeTraca.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Non souscrit';
     badgeTraca.className = 'n-card-badge n-badge-lock';
-    ctaTraca.innerHTML = 'Découvrir <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
+    ctaTraca.innerHTML = 'Découvrir Nomos Traça <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
   }
 
   var cardAudit = document.getElementById('cardAudit');
@@ -445,12 +477,11 @@
     cardAudit.classList.remove('locked');
     badgeAudit.textContent = 'Actif';
     badgeAudit.className = 'n-card-badge';
-    ctaAudit.innerHTML = 'Ouvrir <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
   } else {
     cardAudit.classList.add('locked');
     badgeAudit.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Non souscrit';
     badgeAudit.className = 'n-card-badge n-badge-lock';
-    ctaAudit.innerHTML = 'Découvrir <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
+    ctaAudit.innerHTML = 'Découvrir Nomos Audit <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
   }
 
   if (access.decouverte && window.NomosAccess && window.NomosAccess.daysLeft) {
@@ -488,7 +519,6 @@
       }
     }, 200);
   };
-
   window.pLogout = function() {
     if (!confirm('Se déconnecter ?')) return;
     try { sessionStorage.removeItem(SESSION_KEY); } catch(e){}
@@ -497,6 +527,5 @@
   };
 })();
 </script>
-
 </body>
 </html>
