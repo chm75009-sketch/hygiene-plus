@@ -18,8 +18,7 @@
     --n-ease:cubic-bezier(.22,.6,.36,1);
   }
   *,*::before,*::after{box-sizing:border-box}
-  html,body{margin:0;padding:0;min-height:100vh;background:var(--n-bg);color:var(--n-ink);font-family:'Inter',system-ui,-apple-system,Segoe UI,sans-serif;-webkit-font-smoothing:antialiased}
-  body{overflow-x:hidden}
+  html,body{margin:0;padding:0;height:100vh;height:100dvh;overflow:hidden;background:var(--n-bg);color:var(--n-ink);font-family:'Inter',system-ui,-apple-system,Segoe UI,sans-serif;-webkit-font-smoothing:antialiased}
 
   /* ── Feuilles décoratives organiques animées ── */
   .leaf{position:fixed;pointer-events:none;z-index:0;opacity:.55}
@@ -32,25 +31,26 @@
     50%{transform:rotate(6deg) scale(1.05)}
   }
 
-  /* ── Topbar : logo + avatar ── */
+  /* ── Topbar : logo bouclier + avatar ── */
   .n-top{
-    position:relative;z-index:10;
-    padding:calc(18px + env(safe-area-inset-top,0px)) 20px 10px;
+    position:relative;z-index:10;flex-shrink:0;
+    padding:calc(12px + env(safe-area-inset-top,0px)) 18px 8px;
     display:flex;align-items:center;justify-content:space-between;gap:10px;
   }
   .n-brand{display:flex;align-items:center;gap:10px;min-width:0}
   .n-brand-ico{
-    width:40px;height:40px;flex-shrink:0;border-radius:50%;
-    background:var(--n-teal-soft);color:var(--n-teal);
+    width:42px;height:42px;flex-shrink:0;border-radius:12px;
+    background:linear-gradient(135deg,var(--n-teal),var(--n-teal-dk));color:#fff;
     display:flex;align-items:center;justify-content:center;
+    box-shadow:0 6px 16px -4px rgba(15,118,110,.45),inset 0 1px 0 rgba(255,255,255,.2);
     animation:brandFloat 4s ease-in-out infinite;
+    position:relative;overflow:hidden;
   }
-  .n-brand-ico svg{width:22px;height:22px}
+  .n-brand-ico::after{
+    content:"";position:absolute;inset:0;background:radial-gradient(circle at 70% 20%,rgba(228,189,76,.5),transparent 55%);
+  }
+  .n-brand-ico svg{width:22px;height:22px;position:relative;z-index:1}
   @keyframes brandFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-2px) rotate(-3deg)}}
-  .n-brand-name{
-    font-family:'Inter',sans-serif;font-weight:700;letter-spacing:.14em;
-    font-size:1.5rem;color:var(--n-ink);
-  }
   .n-top-right{display:flex;align-items:center;gap:8px}
   .n-avatar,.n-logout{
     width:40px;height:40px;flex-shrink:0;border:none;cursor:pointer;
@@ -62,18 +62,18 @@
   .n-avatar:hover,.n-logout:hover{background:var(--n-teal);color:#fff;border-color:var(--n-teal)}
   .n-avatar svg,.n-logout svg{width:16px;height:16px}
 
-  /* ── Hero ── */
-  .n-wrap{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:12px 20px 32px}
-  .n-hero{margin:14px 0 22px;animation:nFadeIn .5s var(--n-ease) .1s both}
+  /* ── Hero compact ── */
+  .n-wrap{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:0 18px calc(10px + env(safe-area-inset-bottom,0px));height:100vh;height:100dvh;display:flex;flex-direction:column}
+  .n-hero{flex-shrink:0;margin:6px 0 10px;animation:nFadeIn .5s var(--n-ease) .1s both}
   .n-hero-greet{
     font-family:'Instrument Serif',Georgia,serif;font-weight:400;
-    font-size:clamp(2rem,8vw,2.8rem);line-height:1;letter-spacing:-.02em;
+    font-size:clamp(1.7rem,7vw,2.3rem);line-height:1;letter-spacing:-.02em;
     color:var(--n-ink);margin:0;
   }
   .n-hero-sub{
     font-family:'Instrument Serif',Georgia,serif;font-weight:400;
-    font-size:clamp(1.3rem,5vw,1.8rem);line-height:1.15;letter-spacing:-.01em;
-    color:var(--n-ink-2);margin:4px 0 0;
+    font-size:clamp(1.1rem,4.5vw,1.5rem);line-height:1.15;letter-spacing:-.01em;
+    color:var(--n-ink-2);margin:2px 0 0;
   }
   .n-hero-sub b{color:var(--n-teal);font-weight:400;position:relative}
   .n-hero-sub b::after{
@@ -83,26 +83,20 @@
     animation:underlineGrow 1.2s var(--n-ease) .4s both;
   }
   @keyframes underlineGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-  .n-tag{
-    display:block;width:70px;height:2px;margin:18px 0 14px;
-    background:linear-gradient(90deg,var(--n-teal),transparent);
-    border-radius:2px;
-  }
-  .n-hero-p{font-size:.92rem;color:var(--n-ink-2);line-height:1.5;margin:0;max-width:40ch}
 
-  /* ── Cartes empilées horizontales ── */
-  .n-stack{display:flex;flex-direction:column;gap:16px;margin-top:24px}
+  /* ── Cartes empilées horizontales, remplissent toute la hauteur dispo ── */
+  .n-stack{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0;margin:4px 0 8px}
 
   .n-card{
     position:relative;overflow:hidden;cursor:pointer;
-    border:none;border-radius:24px;padding:0;
+    border:none;border-radius:22px;padding:0;
     display:block;text-align:left;font-family:inherit;color:inherit;
     background:var(--n-paper);
     box-shadow:0 2px 6px rgba(11,14,13,.04),0 18px 40px -20px rgba(11,14,13,.2);
     transition:transform .3s var(--n-ease),box-shadow .3s;
     -webkit-tap-highlight-color:transparent;
     animation:cardSlide .5s var(--n-ease) both;
-    min-height:220px;
+    flex:1;min-height:0;
   }
   .n-card:nth-child(1){animation-delay:.15s}
   .n-card:nth-child(2){animation-delay:.25s}
@@ -171,24 +165,24 @@
     100%{background-position:250% 0}
   }
 
-  /* Contenu carte */
+  /* Contenu carte — remplit la hauteur de la carte */
   .n-card-inner{
-    position:relative;z-index:2;
-    padding:22px 22px 20px;
-    display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start;
-    min-height:220px;
+    position:relative;z-index:2;height:100%;
+    padding:14px 16px;
+    display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;
+    grid-template-rows:auto 1fr auto;
   }
   @media(max-width:380px){
-    .n-card-inner{padding:18px 18px 18px;gap:12px}
+    .n-card-inner{padding:12px 14px;gap:10px}
   }
 
   /* Cercle icône géant à gauche */
   .n-card-circle{
-    width:76px;height:76px;flex-shrink:0;border-radius:50%;
+    width:58px;height:58px;flex-shrink:0;border-radius:50%;
     background:rgba(255,255,255,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
     border:1px solid rgba(255,255,255,.2);
     display:flex;align-items:center;justify-content:center;
-    position:relative;
+    position:relative;grid-row:1;
     animation:circleGlow 3s ease-in-out infinite;
   }
   @keyframes circleGlow{
@@ -196,7 +190,7 @@
     50%{box-shadow:0 0 0 10px rgba(255,255,255,0)}
   }
   .n-card.locked .n-card-circle{animation:none;background:rgba(255,255,255,.08)}
-  .n-card-circle svg{width:34px;height:34px;color:#fff}
+  .n-card-circle svg{width:26px;height:26px;color:#fff}
   .n-card.locked .n-card-circle svg{color:rgba(255,255,255,.6)}
 
   /* Petit anneau rotatif autour du cercle */
@@ -209,33 +203,33 @@
   @keyframes ringSpin{to{transform:rotate(360deg)}}
 
   /* Texte à droite du cercle */
-  .n-card-body{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .n-card-body{display:flex;flex-direction:column;gap:2px;min-width:0;grid-row:1}
   .n-card-brand{
     font-family:'Inter',sans-serif;font-weight:700;letter-spacing:.14em;
-    font-size:.78rem;color:rgba(250,243,223,.72);
+    font-size:.7rem;color:rgba(250,243,223,.72);
   }
   .n-card.locked .n-card-brand{color:rgba(250,243,223,.5)}
   .n-card-t{
     font-family:'Instrument Serif',Georgia,serif;font-weight:400;
-    font-size:clamp(1.9rem,8vw,2.6rem);line-height:.95;letter-spacing:-.02em;
-    margin:2px 0 8px;color:#fff;
+    font-size:clamp(1.5rem,6.5vw,2rem);line-height:.95;letter-spacing:-.02em;
+    margin:1px 0 4px;color:#fff;
     background:linear-gradient(180deg,#fff,rgba(255,255,255,.75));
     -webkit-background-clip:text;background-clip:text;color:transparent;
   }
   .n-card.audit .n-card-t{background:linear-gradient(180deg,#fff,var(--n-gold-lt));-webkit-background-clip:text;background-clip:text;color:transparent}
   .n-card.locked .n-card-t{background:none;-webkit-text-fill-color:rgba(255,255,255,.7);color:rgba(255,255,255,.7)}
-  .n-card-p{font-size:.86rem;color:rgba(250,243,223,.82);line-height:1.4;margin:0 0 14px;max-width:38ch}
+  .n-card-p{font-size:.78rem;color:rgba(250,243,223,.82);line-height:1.35;margin:0;max-width:38ch;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
   /* CTA en pied de carte (sur toute la largeur du contenu) */
   .n-card-cta{
-    grid-column:1 / -1;margin-top:4px;
+    grid-column:1 / -1;grid-row:3;align-self:end;
     display:inline-flex;align-items:center;justify-content:space-between;gap:10px;
-    padding:13px 20px;border:none;border-radius:999px;cursor:pointer;
+    padding:11px 18px;border:none;border-radius:999px;cursor:pointer;
     background:var(--n-dark);color:#fff;
-    font-family:inherit;font-size:.9rem;font-weight:600;letter-spacing:-.005em;
+    font-family:inherit;font-size:.82rem;font-weight:600;letter-spacing:-.005em;
     transition:transform .14s,background .22s,box-shadow .22s;
     width:100%;text-align:left;
-    box-shadow:0 8px 20px -6px rgba(0,0,0,.4);
+    box-shadow:0 6px 16px -4px rgba(0,0,0,.4);
   }
   .n-card.traca .n-card-cta{background:#083d38}
   .n-card.audit .n-card-cta{background:#061418}
@@ -246,8 +240,8 @@
 
   /* Badge découverte en haut à droite du cercle */
   .n-card-badge{
-    position:absolute;top:18px;right:18px;z-index:3;
-    padding:5px 10px;border-radius:999px;font-size:9.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
+    position:absolute;top:14px;right:14px;z-index:3;
+    padding:4px 9px;border-radius:999px;font-size:9px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
     background:rgba(255,255,255,.18);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
     border:1px solid rgba(255,255,255,.24);color:#fff;
   }
@@ -272,13 +266,13 @@
 
   /* Footer badge */
   .n-foot{
-    margin-top:28px;display:flex;align-items:center;justify-content:center;gap:12px;
+    flex-shrink:0;margin-top:4px;display:flex;align-items:center;justify-content:center;gap:10px;
     animation:nFadeIn .5s var(--n-ease) .5s both;
   }
   .n-foot::before,.n-foot::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--n-line),transparent);max-width:80px}
-  .n-foot-badge{display:inline-flex;align-items:center;gap:8px;font-size:.78rem;color:var(--n-ink-2)}
-  .n-foot-shield{width:26px;height:26px;border-radius:50%;background:var(--n-teal-soft);color:var(--n-teal);display:flex;align-items:center;justify-content:center;flex-shrink:0}
-  .n-foot-shield svg{width:14px;height:14px}
+  .n-foot-badge{display:inline-flex;align-items:center;gap:7px;font-size:.72rem;color:var(--n-ink-2)}
+  .n-foot-shield{width:22px;height:22px;border-radius:50%;background:var(--n-teal-soft);color:var(--n-teal);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .n-foot-shield svg{width:12px;height:12px}
 
   /* No-auth */
   .n-noauth{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60vh;padding:30px;text-align:center}
@@ -340,10 +334,9 @@
 
 <header class="n-top">
   <div class="n-brand">
-    <div class="n-brand-ico">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C8 6 4 10 4 15c0 3 2 5 4 5h8c2 0 4-2 4-5 0-5-4-9-8-13z"/><path d="M12 2v18"/></svg>
+    <div class="n-brand-ico" aria-label="Nomos">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
     </div>
-    <div class="n-brand-name">NOMOS</div>
   </div>
   <div class="n-top-right">
     <button class="n-avatar" type="button" title="Mon compte" id="topEtab">
@@ -357,13 +350,11 @@
 
 <main class="n-wrap">
 
-  <div id="authedView" style="display:none">
+  <div id="authedView" style="display:none;flex:1;flex-direction:column;min-height:0">
 
     <section class="n-hero">
       <h1 class="n-hero-greet">Bonjour,</h1>
-      <p class="n-hero-sub">Bienvenue sur <b>NOMOS</b></p>
-      <span class="n-tag"></span>
-      <p class="n-hero-p">Deux solutions complémentaires pour une sécurité alimentaire maîtrisée au quotidien.</p>
+      <p class="n-hero-sub">Bienvenue sur votre <b>suite</b></p>
     </section>
 
     <div class="n-stack">
@@ -378,11 +369,11 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M10 13l2 2 4-4"/></svg>
           </div>
           <div class="n-card-body">
-            <div class="n-card-brand">NOMOS</div>
+            <div class="n-card-brand">Quand ça compte</div>
             <h2 class="n-card-t">Audit</h2>
             <p class="n-card-p">Réalisez vos audits HACCP et suivez vos plans d'actions.</p>
           </div>
-          <span class="n-card-cta" id="ctaAudit">Accéder à Nomos Audit <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+          <span class="n-card-cta" id="ctaAudit">Accéder à l'audit <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
         </div>
       </button>
 
@@ -396,11 +387,11 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
           </div>
           <div class="n-card-body">
-            <div class="n-card-brand">NOMOS</div>
+            <div class="n-card-brand">Au quotidien</div>
             <h2 class="n-card-t">Traça</h2>
             <p class="n-card-p">Assurez la traçabilité de vos produits en 10 secondes par jour.</p>
           </div>
-          <span class="n-card-cta" id="ctaTraca">Accéder à Nomos Traça <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+          <span class="n-card-cta" id="ctaTraca">Accéder à la traçabilité <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
         </div>
       </button>
 
@@ -454,7 +445,7 @@
   var etabName = (sess.info && sess.info.etab) || sess.client || '';
   if (etabName) document.getElementById('topEtab').title = etabName;
 
-  document.getElementById('authedView').style.display = 'block';
+  document.getElementById('authedView').style.display = 'flex';
 
   var cardTraca = document.getElementById('cardTraca');
   var badgeTraca = document.getElementById('badgeTraca');
@@ -467,7 +458,7 @@
     cardTraca.classList.add('locked');
     badgeTraca.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Non souscrit';
     badgeTraca.className = 'n-card-badge n-badge-lock';
-    ctaTraca.innerHTML = 'Découvrir Nomos Traça <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
+    ctaTraca.innerHTML = 'Découvrir Traça <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
   }
 
   var cardAudit = document.getElementById('cardAudit');
@@ -481,7 +472,7 @@
     cardAudit.classList.add('locked');
     badgeAudit.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Non souscrit';
     badgeAudit.className = 'n-card-badge n-badge-lock';
-    ctaAudit.innerHTML = 'Découvrir Nomos Audit <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
+    ctaAudit.innerHTML = 'Découvrir Audit <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
   }
 
   if (access.decouverte && window.NomosAccess && window.NomosAccess.daysLeft) {
