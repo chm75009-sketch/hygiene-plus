@@ -4088,10 +4088,12 @@ window._apLoadClientAudits = function(manual){
   var filters = [];
   if (code) filters.push('client_code.eq.' + encodeURIComponent(code));
   if (etab) filters.push('etab.eq.' + encodeURIComponent(etab));
-  var q = SUPABASE_URL + '/rest/v1/audits?select=id,etab,date_audit,score,visite,auditeur,created_at,published,client_code';
+  var q = SUPABASE_URL + '/rest/v1/audits?select=id,etab,date_audit,score,visite,auditeur,created_at,client_code,rapport_html';
   if (filters.length === 1) q += '&' + filters[0].replace(/\.eq\./, '=eq.');
   else if (filters.length > 1) q += '&or=(' + filters.join(',') + ')';
-  q += '&published=is.true&order=created_at.desc&limit=25';
+  // Marqueur de publication : commentaire HTML invisible en tête du rapport.
+  q += '&rapport_html=like.' + encodeURIComponent('<!--PUB-->*');
+  q += '&order=created_at.desc&limit=25';
   console.log('[client-audits] GET', q);
   if (diag) diag.textContent = 'Recherche : code=' + (code||'∅') + ' · etab=' + (etab||'∅');
   fetch(q, { headers: Object.assign({}, sbHeaders(), { 'Cache-Control':'no-cache' }) })
@@ -10548,6 +10550,14 @@ function saveAudit_remote(d) {
     rapportEl = document.getElementById('rptBody');
   }
   var rapportHtml = (rapportEl && rapportEl.innerHTML && rapportEl.innerHTML.length > 50) ? rapportEl.innerHTML : null;
+  // Pas de colonne `published` en base → on marque l'audit publié via un
+  // commentaire HTML invisible en tête de rapport_html. Côté client, un filtre
+  // PostgREST like.<!--PUB-->* retient uniquement ces audits-là.
+  if (d.published && rapportHtml && rapportHtml.indexOf('<!--PUB-->') !== 0) {
+    rapportHtml = '<!--PUB-->' + rapportHtml;
+  } else if (d.published && !rapportHtml) {
+    rapportHtml = '<!--PUB--><!-- rapport non généré -->';
+  }
   var body = {
     etab:        ci.etab     || d.m.etab  || '',
     resp:        ci.resp     || d.m.resp  || '',
@@ -10565,7 +10575,6 @@ function saveAudit_remote(d) {
     sels:        d.sels      || [],
     obs1:        d.obs1      || '',
     obs2:        d.obs2      || '',
-    published:   !!d.published,
     rapport_html: rapportHtml
   };
   console.log('[saveAudit_remote] POST audits — etab=' + body.etab + ', client_code=' + body.client_code + ', published=' + body.published);
