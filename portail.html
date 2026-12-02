@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0f766e">
+<meta name="theme-color" content="#faf6ea">
 <title>Nomos — Mon espace</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://kiknaxuzpovvivkjqzss.supabase.co wss://kiknaxuzpovvivkjqzss.supabase.co https://zdwdeavcwivvdtrjqwme.supabase.co wss://zdwdeavcwivvdtrjqwme.supabase.co; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <link rel="icon" href="favicon.ico" sizes="any">
@@ -12,228 +12,278 @@
   :root{
     --n-bg:#faf6ea;--n-paper:#fff;--n-cream:#f5efe0;--n-line:#e9e4d6;
     --n-ink:#1f1e1b;--n-ink-2:#4a4e4c;--n-ink-3:#777;
-    --n-teal:#0f766e;--n-teal-dk:#0b5e57;--n-teal-lt:#14b8a6;
-    --n-gold:#c89b2b;--n-gold-dk:#8a6b1a;--n-gold-lt:#e4bd4c;
-    --n-ink-dk:#0f2024;
+    --n-teal:#0f766e;--n-teal-dk:#0b5e57;--n-teal-lt:#14b8a6;--n-teal-soft:#e6f4f1;
+    --n-gold:#c89b2b;--n-gold-dk:#8a6b1a;--n-gold-lt:#e4bd4c;--n-gold-soft:#faf3df;
     --n-ease:cubic-bezier(.22,.6,.36,1);
   }
   *,*::before,*::after{box-sizing:border-box}
-  html,body{margin:0;padding:0;height:100vh;height:100dvh;overflow:hidden;background:var(--n-ink-dk);color:var(--n-ink);font-family:'Inter',system-ui,-apple-system,Segoe UI,sans-serif;-webkit-font-smoothing:antialiased}
+  html,body{margin:0;padding:0;height:100vh;height:100dvh;overflow:hidden;background:var(--n-bg);color:var(--n-ink);font-family:'Inter',system-ui,-apple-system,Segoe UI,sans-serif;-webkit-font-smoothing:antialiased}
 
-  /* Topbar flottante en overlay, compacte */
+  /* Aurora globale animée en PERMANENCE */
+  body::before,body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0}
+  body::before{
+    background:
+      radial-gradient(45vh 40vh at 10% 0%,rgba(15,118,110,.14),transparent 70%),
+      radial-gradient(40vh 35vh at 95% 15%,rgba(200,155,43,.16),transparent 70%),
+      radial-gradient(50vh 45vh at 60% 100%,rgba(124,102,212,.1),transparent 70%);
+    animation:bgAurora 18s ease-in-out infinite alternate;
+  }
+  body::after{
+    background:
+      radial-gradient(35vh 30vh at 80% 60%,rgba(20,184,166,.1),transparent 70%),
+      radial-gradient(30vh 25vh at 20% 40%,rgba(228,189,76,.1),transparent 70%);
+    animation:bgAurora 22s ease-in-out infinite alternate-reverse;
+  }
+  @keyframes bgAurora{
+    0%  {transform:scale(1) rotate(0)}
+    100%{transform:scale(1.15) rotate(8deg)}
+  }
+
+  /* Topbar flottante claire */
   .n-top{
     position:fixed;top:0;left:0;right:0;z-index:30;
-    padding:calc(12px + env(safe-area-inset-top,0px)) 16px 10px;
+    padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;
     display:flex;align-items:center;justify-content:space-between;gap:10px;
-    background:linear-gradient(180deg,rgba(15,32,36,.4),transparent);
-    color:#fff;pointer-events:none;
+    background:rgba(250,246,234,.82);backdrop-filter:saturate(180%) blur(16px);-webkit-backdrop-filter:saturate(180%) blur(16px);
+    border-bottom:1px solid rgba(233,228,214,.6);
   }
-  .n-top > *{pointer-events:auto}
   .n-brand{display:flex;align-items:center;gap:9px;min-width:0}
-  .n-brand-ico{width:30px;height:30px;flex-shrink:0;border-radius:9px;background:rgba(255,255,255,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center}
+  .n-brand-ico{width:30px;height:30px;flex-shrink:0;border-radius:9px;background:linear-gradient(135deg,var(--n-teal),var(--n-teal-dk));color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px -2px rgba(15,118,110,.4)}
   .n-brand-ico svg{width:15px;height:15px}
-  .n-brand-name{font-family:'Instrument Serif',Georgia,serif;font-size:1.2rem;letter-spacing:-.01em}
+  .n-brand-name{font-family:'Instrument Serif',Georgia,serif;font-size:1.2rem;letter-spacing:-.01em;color:var(--n-ink)}
   .n-top-right{display:flex;align-items:center;gap:7px;flex-shrink:0}
-  .n-top-etab{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;background:rgba(255,255,255,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.2);border-radius:999px;font-size:.72rem;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .n-top-etab svg{width:11px;height:11px;flex-shrink:0;opacity:.85}
-  .n-logout{width:30px;height:30px;flex-shrink:0;border:none;cursor:pointer;background:rgba(255,255,255,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.2);border-radius:9px;color:#fff;display:flex;align-items:center;justify-content:center;transition:background .2s}
-  .n-logout:hover{background:rgba(255,255,255,.28)}
+  .n-top-etab{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;background:var(--n-paper);border:1px solid var(--n-line);border-radius:999px;font-size:.72rem;color:var(--n-ink-2);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .n-top-etab svg{width:11px;height:11px;flex-shrink:0;color:var(--n-teal)}
+  .n-logout{width:30px;height:30px;flex-shrink:0;border:none;cursor:pointer;background:var(--n-paper);border:1px solid var(--n-line);border-radius:9px;color:var(--n-ink-2);display:flex;align-items:center;justify-content:center;transition:all .2s}
+  .n-logout:hover{background:var(--n-teal);color:#fff;border-color:var(--n-teal)}
   .n-logout svg{width:13px;height:13px}
 
-  /* Container principal pleine hauteur */
+  /* Container plein écran */
   .n-wrap{
     position:relative;z-index:1;height:100vh;height:100dvh;
     display:flex;flex-direction:column;
-    padding:calc(58px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px));
+    padding:calc(56px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px));
     gap:10px;
   }
 
-  /* Hero compact — eye + titre serif en haut */
-  .n-hero{flex-shrink:0;padding:0 6px;animation:nFadeIn .5s var(--n-ease) .1s both}
-  .n-hero-eye{display:inline-flex;align-items:center;gap:6px;font-size:.6rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--n-gold-lt);margin-bottom:4px}
-  .n-hero-eye::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--n-gold-lt);box-shadow:0 0 12px var(--n-gold-lt);animation:nPulse 1.9s ease-in-out infinite}
-  @keyframes nPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.3)}}
-  .n-hero-h{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:clamp(1.4rem,5.5vw,2.1rem);line-height:1;letter-spacing:-.02em;margin:0;color:#faf3df}
-  .n-hero-h em{font-style:italic;background:linear-gradient(110deg,#faf3df,var(--n-gold-lt) 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  /* Hero */
+  .n-hero{flex-shrink:0;padding:6px 6px 2px;animation:nFadeIn .5s var(--n-ease) .1s both}
+  .n-hero-eye{display:inline-flex;align-items:center;gap:6px;font-size:.6rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--n-teal);margin-bottom:4px}
+  .n-hero-eye::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--n-teal);box-shadow:0 0 0 0 rgba(15,118,110,.55);animation:nPulse 1.9s ease-in-out infinite}
+  @keyframes nPulse{0%{box-shadow:0 0 0 0 rgba(15,118,110,.55)}70%{box-shadow:0 0 0 10px rgba(15,118,110,0)}100%{box-shadow:0 0 0 0 rgba(15,118,110,0)}}
+  .n-hero-h{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:clamp(1.4rem,5.5vw,2.1rem);line-height:1;letter-spacing:-.02em;margin:0;color:var(--n-ink)}
+  .n-hero-h em{font-style:italic;background:linear-gradient(110deg,var(--n-teal-dk),var(--n-teal) 40%,var(--n-gold) 90%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:nShimmer 6.5s linear infinite}
+  @keyframes nShimmer{0%{background-position:0% 50%}100%{background-position:200% 50%}}
 
-  /* Grille 2 cartes qui remplit toute la hauteur restante */
+  /* Grille 2 cartes qui remplit toute la hauteur */
   .n-grid{
     flex:1;display:grid;grid-template-columns:1fr 1fr;gap:10px;
     min-height:0;animation:nFadeIn .5s var(--n-ease) .2s both;
   }
 
-  /* === Cartes immersives === */
+  /* === Cartes claires et vivantes === */
   .n-card{
     position:relative;overflow:hidden;cursor:pointer;
-    border:none;border-radius:22px;padding:0;
+    border:1px solid var(--n-line);border-radius:22px;padding:0;
     display:flex;flex-direction:column;
     font-family:inherit;color:inherit;text-align:left;
-    background:#1a3a3f;
-    box-shadow:0 20px 40px -18px rgba(0,0,0,.5);
-    transition:transform .35s var(--n-ease),box-shadow .35s;
+    background:var(--n-paper);
+    box-shadow:0 1px 2px rgba(11,14,13,.03),0 14px 36px -18px rgba(11,14,13,.2);
+    transition:transform .28s var(--n-ease),box-shadow .28s;
     -webkit-tap-highlight-color:transparent;
+    animation:cardIn .5s var(--n-ease) both;
   }
+  .n-card:nth-child(1){animation-delay:.1s}
+  .n-card:nth-child(2){animation-delay:.2s}
+  @keyframes cardIn{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
   .n-card:active{transform:scale(.97)}
-  .n-card:hover{transform:translateY(-4px);box-shadow:0 30px 60px -20px rgba(0,0,0,.6)}
+  .n-card:hover{transform:translateY(-4px);box-shadow:0 1px 2px rgba(11,14,13,.03),0 22px 48px -18px rgba(11,14,13,.3)}
 
-  /* Fond spécifique à chaque carte */
-  .n-card.traca{
+  /* Fond propre à chaque carte (dégradé doux coloré + orbs) */
+  .n-card-bg{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit}
+  .n-card.traca .n-card-bg{
     background:
-      radial-gradient(circle at 30% 20%,rgba(20,184,166,.5),transparent 55%),
-      radial-gradient(circle at 80% 80%,rgba(200,155,43,.3),transparent 55%),
-      linear-gradient(145deg,#0b5e57 0%,#0f766e 50%,#0a4a44 100%);
+      radial-gradient(circle at 20% 15%,rgba(20,184,166,.35),transparent 60%),
+      radial-gradient(circle at 85% 90%,rgba(200,155,43,.22),transparent 55%),
+      linear-gradient(160deg,#e6f4f1 0%,#fff 50%,#faf3df 100%);
   }
-  .n-card.audit{
+  .n-card.audit .n-card-bg{
     background:
-      radial-gradient(circle at 70% 25%,rgba(228,189,76,.45),transparent 55%),
-      radial-gradient(circle at 20% 85%,rgba(20,184,166,.28),transparent 55%),
-      linear-gradient(145deg,#1f2a2d 0%,#0f2024 50%,#0a1517 100%);
+      radial-gradient(circle at 85% 15%,rgba(228,189,76,.38),transparent 60%),
+      radial-gradient(circle at 15% 85%,rgba(20,184,166,.24),transparent 55%),
+      linear-gradient(160deg,#faf3df 0%,#fff 50%,#e6f4f1 100%);
   }
-  .n-card.locked{
-    background:
-      radial-gradient(circle at 30% 20%,rgba(120,120,120,.3),transparent 55%),
-      linear-gradient(145deg,#4a4740 0%,#36332e 50%,#2a2825 100%);
-    cursor:default;
+  .n-card.locked .n-card-bg{
+    background:linear-gradient(160deg,#f1ede0 0%,#e9e4d6 100%);
   }
-  .n-card.locked:hover{transform:none;box-shadow:0 20px 40px -18px rgba(0,0,0,.5)}
 
-  /* Orbs flottants animés dans la carte */
-  .n-orb{position:absolute;border-radius:50%;filter:blur(30px);pointer-events:none;opacity:.6;animation:nFloat 8s ease-in-out infinite}
-  .n-orb-1{width:60%;padding-bottom:60%;top:-20%;right:-20%}
-  .n-orb-2{width:50%;padding-bottom:50%;bottom:-15%;left:-15%;animation-delay:-3s;animation-duration:10s}
+  /* Orbs flottants PERMANENTS */
+  .n-orb{position:absolute;border-radius:50%;filter:blur(24px);pointer-events:none;animation:nFloat 9s ease-in-out infinite}
+  .n-orb-1{width:55%;padding-bottom:55%;top:-18%;right:-18%;opacity:.55}
+  .n-orb-2{width:45%;padding-bottom:45%;bottom:-12%;left:-15%;animation-delay:-3s;animation-duration:11s;opacity:.4}
   .n-card.traca .n-orb-1{background:var(--n-teal-lt)}
-  .n-card.traca .n-orb-2{background:var(--n-gold-lt);opacity:.4}
+  .n-card.traca .n-orb-2{background:var(--n-gold-lt)}
   .n-card.audit .n-orb-1{background:var(--n-gold-lt)}
-  .n-card.audit .n-orb-2{background:var(--n-teal-lt);opacity:.35}
-  .n-card.locked .n-orb{opacity:.15}
+  .n-card.audit .n-orb-2{background:var(--n-teal-lt)}
+  .n-card.locked .n-orb{display:none}
   @keyframes nFloat{
     0%,100%{transform:translate(0,0) scale(1)}
-    33%{transform:translate(8px,-10px) scale(1.08)}
-    66%{transform:translate(-6px,6px) scale(.95)}
+    33%{transform:translate(10px,-12px) scale(1.1)}
+    66%{transform:translate(-8px,8px) scale(.95)}
   }
 
-  /* Grille SVG subtile par-dessus les orbs */
+  /* Shine qui balaie en PERMANENCE (toutes les 6s) */
+  .n-shine{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit}
+  .n-shine::before{
+    content:"";position:absolute;top:0;left:-100%;width:60%;height:100%;
+    background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);
+    animation:nSweep 6s ease-in-out infinite;
+  }
+  .n-card.audit .n-shine::before{animation-delay:-3s}
+  .n-card.locked .n-shine{display:none}
+  @keyframes nSweep{
+    0%  {left:-100%}
+    100%{left:150%}
+  }
+
+  /* Grille subtile */
   .n-card::before{
-    content:"";position:absolute;inset:0;pointer-events:none;
+    content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
     background-image:
-      linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),
-      linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);
-    background-size:28px 28px;
-    mask-image:radial-gradient(ellipse at center,black 20%,transparent 85%);
-    -webkit-mask-image:radial-gradient(ellipse at center,black 20%,transparent 85%);
+      linear-gradient(rgba(11,14,13,.03) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(11,14,13,.03) 1px,transparent 1px);
+    background-size:24px 24px;
+    mask-image:radial-gradient(ellipse at center,black 10%,transparent 85%);
+    -webkit-mask-image:radial-gradient(ellipse at center,black 10%,transparent 85%);
+    z-index:1;
   }
 
-  /* Shine pattern qui balaie la carte */
-  .n-card::after{
-    content:"";position:absolute;inset:0;pointer-events:none;
-    background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.12) 50%,transparent 70%);
-    background-size:300% 100%;background-position:-150% 0;
-    transition:background-position 1.2s var(--n-ease);
-  }
-  .n-card:hover::after{background-position:250% 0}
-
-  /* Contenu — padding et grille interne */
+  /* Contenu */
   .n-card-inner{
-    position:relative;z-index:1;flex:1;
+    position:relative;z-index:2;flex:1;
     display:flex;flex-direction:column;justify-content:space-between;
-    padding:16px 14px;color:#fff;
+    padding:16px 14px;color:var(--n-ink);
   }
 
   .n-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+
+  /* Icône avec anneau rotatif PERMANENT */
   .n-card-ico-wrap{
     width:46px;height:46px;flex-shrink:0;border-radius:13px;
-    background:rgba(255,255,255,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-    border:1px solid rgba(255,255,255,.22);
+    background:#fff;border:1px solid var(--n-line);
     display:flex;align-items:center;justify-content:center;
-    transition:transform .35s var(--n-ease),background .35s;
     position:relative;
+    box-shadow:0 4px 12px -4px rgba(11,14,13,.1);
   }
-  .n-card:hover .n-card-ico-wrap{background:rgba(255,255,255,.22);transform:scale(1.08) rotate(-4deg)}
-  .n-card-ico-wrap svg{width:22px;height:22px;color:#fff}
   .n-card-ico-wrap::before{
-    content:"";position:absolute;inset:-3px;border-radius:16px;
-    background:conic-gradient(from 0deg,var(--n-gold-lt),var(--n-teal-lt),var(--n-gold-lt));
-    opacity:0;z-index:-1;transition:opacity .35s;
-    animation:nSpin 4s linear infinite;
+    content:"";position:absolute;inset:-2px;border-radius:15px;
+    background:conic-gradient(from 0deg,var(--n-teal) 0deg,transparent 90deg,var(--n-gold) 180deg,transparent 270deg,var(--n-teal) 360deg);
+    z-index:-1;animation:nSpin 5s linear infinite;
+    opacity:.75;
   }
+  .n-card.audit .n-card-ico-wrap::before{
+    background:conic-gradient(from 90deg,var(--n-gold) 0deg,transparent 90deg,var(--n-teal) 180deg,transparent 270deg,var(--n-gold) 360deg);
+  }
+  .n-card.locked .n-card-ico-wrap::before{display:none}
   @keyframes nSpin{to{transform:rotate(360deg)}}
-  .n-card:hover .n-card-ico-wrap::before{opacity:.8}
+  .n-card-ico-wrap svg{width:22px;height:22px;color:var(--n-teal-dk)}
+  .n-card.audit .n-card-ico-wrap svg{color:var(--n-gold-dk)}
+  .n-card.locked .n-card-ico-wrap svg{color:var(--n-ink-3)}
 
   .n-card-badge{
     padding:4px 9px;border-radius:999px;font-size:9px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
-    background:rgba(255,255,255,.18);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-    border:1px solid rgba(255,255,255,.26);color:#fff;white-space:nowrap;
+    background:#fff;border:1px solid rgba(15,118,110,.25);color:var(--n-teal-dk);
+    white-space:nowrap;
+    box-shadow:0 2px 6px -2px rgba(15,118,110,.2);
   }
-  .n-badge-trial{background:rgba(228,189,76,.3);border-color:rgba(228,189,76,.5);color:#fff5d4}
-  .n-badge-lock{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);color:rgba(255,255,255,.7);display:inline-flex;align-items:center;gap:4px}
+  .n-card.audit .n-card-badge{border-color:rgba(200,155,43,.35);color:var(--n-gold-dk);box-shadow:0 2px 6px -2px rgba(200,155,43,.25)}
+  .n-badge-trial{background:linear-gradient(135deg,#fef3c7,#fde68a) !important;border-color:#f59e0b !important;color:#92400e !important}
+  .n-badge-lock{background:#f1ede0 !important;border-color:var(--n-line) !important;color:var(--n-ink-3) !important;display:inline-flex;align-items:center;gap:4px;box-shadow:none !important}
   .n-badge-lock svg{width:9px;height:9px}
 
-  /* Zone centrale : chiffre ou visuel */
+  /* Zone centrale : chiffre géant qui respire */
   .n-card-mid{
     display:flex;align-items:center;justify-content:center;
     flex:1;padding:8px 0;
   }
   .n-card-num{
     font-family:'Instrument Serif',Georgia,serif;font-weight:400;
-    font-size:clamp(2.4rem,14vw,4rem);line-height:.9;letter-spacing:-.04em;
-    background:linear-gradient(180deg,#fff,rgba(255,255,255,.65));
-    -webkit-background-clip:text;background-clip:text;color:transparent;
-    transition:transform .35s var(--n-ease),letter-spacing .35s;
+    font-size:clamp(2.6rem,15vw,4.2rem);line-height:.9;letter-spacing:-.04em;
+    text-align:center;
+    animation:nBreath 3.5s ease-in-out infinite;
   }
-  .n-card:hover .n-card-num{transform:scale(1.08);letter-spacing:-.05em}
-  .n-card-num-sub{display:block;font-family:'Inter',sans-serif;font-size:.6rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.7);margin-top:2px;text-align:center}
-  .n-card.locked .n-card-num{color:rgba(255,255,255,.3);-webkit-text-fill-color:rgba(255,255,255,.3)}
+  .n-card.traca .n-card-num{
+    background:linear-gradient(180deg,var(--n-teal-dk),var(--n-teal-lt));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .n-card.audit .n-card-num{
+    background:linear-gradient(180deg,var(--n-gold-dk),var(--n-gold-lt));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .n-card.locked .n-card-num{color:var(--n-ink-3);-webkit-text-fill-color:var(--n-ink-3);animation:none}
+  @keyframes nBreath{
+    0%,100%{transform:scale(1);filter:drop-shadow(0 2px 8px rgba(15,118,110,.15))}
+    50%{transform:scale(1.04);filter:drop-shadow(0 4px 16px rgba(15,118,110,.3))}
+  }
+  .n-card.audit .n-card-num{animation-name:nBreathGold}
+  @keyframes nBreathGold{
+    0%,100%{transform:scale(1);filter:drop-shadow(0 2px 8px rgba(200,155,43,.2))}
+    50%{transform:scale(1.04);filter:drop-shadow(0 4px 16px rgba(200,155,43,.35))}
+  }
+  .n-card-num-sub{display:block;font-family:'Inter',sans-serif;font-size:.58rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--n-ink-3);margin-top:3px;text-align:center}
 
-  /* Bas de carte : nom + CTA */
-  .n-card-bot{display:flex;flex-direction:column;gap:6px}
-  .n-card-eye{font-size:.58rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.7);line-height:1}
-  .n-card-t{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:clamp(1.35rem,6vw,1.9rem);letter-spacing:-.015em;color:#fff;line-height:1;margin:2px 0 0}
+  /* Bas de carte */
+  .n-card-bot{display:flex;flex-direction:column;gap:5px}
+  .n-card-eye{font-size:.58rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--n-ink-3);line-height:1}
+  .n-card-t{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:clamp(1.3rem,5.5vw,1.8rem);letter-spacing:-.015em;color:var(--n-ink);line-height:1;margin:2px 0 0}
   .n-card-cta{
     margin-top:10px;display:inline-flex;align-items:center;justify-content:space-between;gap:6px;
     padding:9px 14px;border-radius:999px;cursor:pointer;
-    background:rgba(255,255,255,.95);color:var(--n-ink-dk);
+    background:var(--n-ink);color:#fff;
     font-family:inherit;font-size:.75rem;font-weight:600;letter-spacing:-.005em;
     transition:transform .14s,background .22s;white-space:nowrap;
     border:none;
+    box-shadow:0 6px 14px -4px rgba(11,14,13,.3);
   }
-  .n-card:hover .n-card-cta{background:#fff}
+  .n-card.traca:hover .n-card-cta{background:var(--n-teal-dk);box-shadow:0 8px 18px -4px rgba(15,118,110,.5)}
+  .n-card.audit:hover .n-card-cta{background:var(--n-gold-dk);box-shadow:0 8px 18px -4px rgba(200,155,43,.5)}
   .n-card-cta svg{width:11px;height:11px;transition:transform .22s;flex-shrink:0}
   .n-card:hover .n-card-cta svg{transform:translateX(3px)}
-  .n-card.locked .n-card-cta{background:rgba(255,255,255,.18);color:#fff}
+  .n-card.locked .n-card-cta{background:#fff;color:var(--n-ink-2);border:1px solid var(--n-line);box-shadow:none}
 
-  /* Ripple au tap */
-  .n-ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.3);transform:scale(0);animation:nRipple .6s var(--n-ease);pointer-events:none;z-index:2}
+  /* Ripple */
+  .n-ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.5);transform:scale(0);animation:nRipple .6s var(--n-ease);pointer-events:none;z-index:10}
   @keyframes nRipple{to{transform:scale(4);opacity:0}}
 
   /* Note découverte */
   .n-note{
-    flex-shrink:0;padding:10px 14px;background:rgba(255,255,255,.08);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-    border:1px solid rgba(255,255,255,.14);border-radius:12px;
+    flex-shrink:0;padding:10px 14px;background:var(--n-cream);
+    border:1px solid var(--n-line);border-radius:12px;
     display:flex;align-items:flex-start;gap:9px;
-    font-size:.72rem;color:rgba(250,243,223,.85);line-height:1.45;
+    font-size:.72rem;color:var(--n-ink-2);line-height:1.45;
     animation:nFadeIn .5s var(--n-ease) .4s both;
   }
-  .n-note svg{width:13px;height:13px;flex-shrink:0;margin-top:1px;color:var(--n-gold-lt)}
-  .n-note b{color:#faf3df;font-weight:600}
+  .n-note svg{width:13px;height:13px;flex-shrink:0;margin-top:1px;color:var(--n-teal)}
+  .n-note b{color:var(--n-ink);font-weight:600}
 
   /* No-auth */
-  .n-noauth{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:30px;text-align:center;color:#faf3df}
-  .n-noauth svg{width:48px;height:48px;opacity:.6;margin-bottom:12px}
+  .n-noauth{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:30px;text-align:center}
+  .n-noauth svg{width:48px;height:48px;color:var(--n-ink-3);opacity:.6;margin-bottom:12px}
   .n-noauth h2{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:1.6rem;margin:0 0 6px}
-  .n-noauth p{font-size:.85rem;color:rgba(250,243,223,.7);margin:0 0 20px}
-  .n-noauth a{display:inline-block;padding:12px 24px;background:#fff;color:var(--n-ink-dk);text-decoration:none;border-radius:999px;font-weight:600;font-size:.88rem}
+  .n-noauth p{font-size:.85rem;color:var(--n-ink-3);margin:0 0 20px}
+  .n-noauth a{display:inline-block;padding:12px 24px;background:var(--n-teal);color:#fff;text-decoration:none;border-radius:999px;font-weight:600;font-size:.88rem}
 
   @keyframes nFadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 
-  /* Desktop élargi */
+  /* Desktop */
   @media(min-width:780px){
-    .n-wrap{max-width:900px;margin:0 auto;padding:calc(72px + env(safe-area-inset-top,0px)) 20px 24px;gap:14px}
+    .n-wrap{max-width:900px;margin:0 auto;padding:calc(70px + env(safe-area-inset-top,0px)) 20px 24px;gap:14px}
     .n-grid{gap:14px}
     .n-card{border-radius:26px}
     .n-card-inner{padding:24px 22px}
     .n-card-ico-wrap{width:58px;height:58px;border-radius:16px}
     .n-card-ico-wrap svg{width:28px;height:28px}
-    .n-card-num{font-size:clamp(3rem,7vw,5rem)}
+    .n-card-num{font-size:clamp(3rem,7vw,5.2rem)}
     .n-card-cta{padding:11px 18px;font-size:.85rem;gap:8px}
     .n-card-cta svg{width:13px;height:13px}
   }
@@ -259,7 +309,7 @@
   </div>
 </header>
 
-<main class="n-wrap" id="wrap">
+<main class="n-wrap">
 
   <div id="authedView" style="display:none;flex:1;flex-direction:column;gap:10px;min-height:0">
 
@@ -270,10 +320,12 @@
 
     <div class="n-grid">
 
-      <!-- Carte Traça -->
+      <!-- TRAÇA -->
       <button class="n-card traca" id="cardTraca" type="button" onclick="pTap(event,'traca')">
+        <span class="n-card-bg"></span>
         <span class="n-orb n-orb-1"></span>
         <span class="n-orb n-orb-2"></span>
+        <span class="n-shine"></span>
         <div class="n-card-inner">
           <div class="n-card-top">
             <div class="n-card-ico-wrap">
@@ -283,8 +335,8 @@
           </div>
           <div class="n-card-mid">
             <div>
-              <div class="n-card-num" id="numTraca">10<span style="font-size:.55em;letter-spacing:0;vertical-align:top">s</span></div>
-              <span class="n-card-num-sub" id="numTracaSub">par jour</span>
+              <div class="n-card-num">10<span style="font-size:.55em;letter-spacing:0;vertical-align:top">s</span></div>
+              <span class="n-card-num-sub">par jour</span>
             </div>
           </div>
           <div class="n-card-bot">
@@ -295,10 +347,12 @@
         </div>
       </button>
 
-      <!-- Carte Audit -->
+      <!-- AUDIT -->
       <button class="n-card audit" id="cardAudit" type="button" onclick="pTap(event,'audit')">
+        <span class="n-card-bg"></span>
         <span class="n-orb n-orb-1"></span>
         <span class="n-orb n-orb-2"></span>
+        <span class="n-shine"></span>
         <div class="n-card-inner">
           <div class="n-card-top">
             <div class="n-card-ico-wrap">
@@ -308,8 +362,8 @@
           </div>
           <div class="n-card-mid">
             <div>
-              <div class="n-card-num" id="numAudit">101</div>
-              <span class="n-card-num-sub" id="numAuditSub">points HACCP</span>
+              <div class="n-card-num">101</div>
+              <span class="n-card-num-sub">points HACCP</span>
             </div>
           </div>
           <div class="n-card-bot">
@@ -338,7 +392,7 @@
 
 </main>
 
-<script src="nomos-access.js?v=653"></script>
+<script src="nomos-access.js?v=654"></script>
 <script>
 (function(){
   'use strict';
@@ -367,21 +421,15 @@
     document.getElementById('topEtabName').textContent = etabName;
   }
 
-  var authed = document.getElementById('authedView');
-  authed.style.display = 'flex';
+  document.getElementById('authedView').style.display = 'flex';
 
   var cardTraca = document.getElementById('cardTraca');
   var badgeTraca = document.getElementById('badgeTraca');
   var ctaTraca = document.getElementById('ctaTraca');
   if (access.traca) {
     cardTraca.classList.remove('locked');
-    if (access.decouverte) {
-      badgeTraca.textContent = 'Découverte';
-      badgeTraca.className = 'n-card-badge n-badge-trial';
-    } else {
-      badgeTraca.textContent = 'Actif';
-      badgeTraca.className = 'n-card-badge';
-    }
+    if (access.decouverte) { badgeTraca.textContent = 'Découverte'; badgeTraca.className = 'n-card-badge n-badge-trial'; }
+    else { badgeTraca.textContent = 'Actif'; badgeTraca.className = 'n-card-badge'; }
     ctaTraca.innerHTML = 'Ouvrir <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
   } else {
     cardTraca.classList.add('locked');
@@ -413,8 +461,7 @@
         var days = window.NomosAccess.daysLeft(current);
         if (days !== null) {
           document.getElementById('noteDecouverte').style.display = 'flex';
-          document.getElementById('noteDecouverteTxt').innerHTML =
-            '<b>Accès découverte</b> — Il vous reste <b>' + days + ' jour' + (days > 1 ? 's' : '') + '</b> pour tester Traça.';
+          document.getElementById('noteDecouverteTxt').innerHTML = '<b>Accès découverte</b> — Il vous reste <b>' + days + ' jour' + (days > 1 ? 's' : '') + '</b> pour tester Traça.';
         }
       }
     } catch(e){}
@@ -422,7 +469,6 @@
 
   window.pTap = function(ev, which) {
     var card = (which === 'traca') ? cardTraca : cardAudit;
-    // Ripple au point de tap
     try {
       var rect = card.getBoundingClientRect();
       var size = Math.max(rect.width, rect.height);
