@@ -82,15 +82,16 @@
   .n-stack{flex:1;display:flex;flex-direction:column;gap:12px;min-height:0;margin:6px 0 10px}
 
   .n-card{
-    position:relative;overflow:hidden;cursor:pointer;flex:1 1 0;min-height:0;
+    position:relative;overflow:hidden;cursor:pointer;flex:1 1 0;min-height:180px;
     border:none;border-radius:22px;padding:0;
-    display:block;text-align:left;font-family:inherit;
+    display:flex;flex-direction:column;text-align:left;font-family:inherit;
     background:var(--n-paper);
     box-shadow:0 1px 3px rgba(11,14,13,.05),0 14px 36px -18px rgba(11,14,13,.2);
     transition:transform .3s var(--n-ease),box-shadow .3s;
     -webkit-tap-highlight-color:transparent;
     animation:cardSlide .5s var(--n-ease) both;
   }
+  @media(min-width:780px){.n-card{min-height:220px}}
   .n-card:nth-child(1){animation-delay:.15s}
   .n-card:nth-child(2){animation-delay:.25s}
   @keyframes cardSlide{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
@@ -123,16 +124,16 @@
   .n-card.locked .n-card-visual::after{display:none}
   @keyframes visualSweep{0%{background-position:-120% 0}55%{background-position:220% 0}100%{background-position:220% 0}}
 
-  /* Cadrage interne : flex column, pas de grid qui chevauche */
+  /* Cadrage interne : flex column, CTA toujours en bas de la carte */
   .n-card-inner{
     position:relative;z-index:2;height:100%;width:100%;
-    padding:14px 16px;overflow:hidden;
-    display:flex;flex-direction:column;gap:8px;
+    padding:14px 16px;
+    display:flex;flex-direction:column;justify-content:space-between;gap:10px;
   }
-  @media(max-width:380px){.n-card-inner{padding:12px 14px;gap:6px}}
-  @media(min-width:780px){.n-card-inner{padding:18px 22px;gap:12px}}
+  @media(max-width:380px){.n-card-inner{padding:12px 14px;gap:8px}}
+  @media(min-width:780px){.n-card-inner{padding:18px 20px;gap:12px}}
   /* Ligne 1 : logo à GAUCHE + body empilé à DROITE (brand+titre+desc) */
-  .n-card-head{display:flex;align-items:flex-start;gap:14px;flex:1;min-height:0}
+  .n-card-head{display:flex;align-items:flex-start;gap:14px;min-height:0;flex:0 1 auto}
   @media(max-width:380px){.n-card-head{gap:10px}}
 
   /* Logo officiel — fondu dans la carte (fond transparent, pas de cadre blanc) */
@@ -172,23 +173,24 @@
 
   /* CTA pill pleine largeur de la zone contenu */
   .n-card-cta{
-    flex-shrink:0;width:100%;
+    flex:0 0 auto;width:100%;position:relative;z-index:3;
     display:inline-flex;align-items:center;justify-content:center;gap:9px;
-    padding:11px 16px;border:none;border-radius:999px;cursor:pointer;
-    font-family:'Inter',sans-serif;font-weight:700;font-size:.8rem;letter-spacing:.005em;
-    color:#fff !important;
+    padding:12px 16px;border:0;border-radius:999px;cursor:pointer;
+    font-family:'Inter',sans-serif;font-weight:700;font-size:.82rem;letter-spacing:.005em;
+    color:#ffffff !important;
     transition:transform .14s,background .22s,box-shadow .22s;
-    text-shadow:0 1px 0 rgba(0,0,0,.15);
+    text-shadow:0 1px 1px rgba(0,0,0,.25);
+    margin:0;
   }
   .n-card.audit .n-card-cta{
-    background:#0a2540;color:#fff !important;
-    box-shadow:0 6px 18px -4px rgba(10,37,64,.5),inset 0 1px 0 rgba(255,255,255,.1);
+    background:#0a2540 !important;color:#fff !important;
+    box-shadow:0 6px 18px -4px rgba(10,37,64,.55),inset 0 1px 0 rgba(255,255,255,.12);
   }
   .n-card.traca .n-card-cta{
-    background:#0b4e49;color:#fff !important;
-    box-shadow:0 6px 18px -4px rgba(11,78,73,.55),inset 0 1px 0 rgba(255,255,255,.1);
+    background:#0b4e49 !important;color:#fff !important;
+    box-shadow:0 6px 18px -4px rgba(11,78,73,.55),inset 0 1px 0 rgba(255,255,255,.12);
   }
-  .n-card.locked .n-card-cta{background:#5a5750;box-shadow:none}
+  .n-card.locked .n-card-cta{background:#3a3730 !important;color:#fff !important;box-shadow:0 4px 12px -3px rgba(0,0,0,.25)}
   .n-card:hover .n-card-cta{transform:translateY(-1px)}
   .n-card.audit:hover .n-card-cta{background:#061a2c;box-shadow:0 10px 24px -4px rgba(10,37,64,.65),inset 0 1px 0 rgba(255,255,255,.12)}
   .n-card.traca:hover .n-card-cta{background:#083a36;box-shadow:0 10px 24px -4px rgba(11,78,73,.7),inset 0 1px 0 rgba(255,255,255,.12)}
@@ -303,7 +305,7 @@
         <span class="n-card-badge" id="badgeAudit">Actif</span>
         <div class="n-card-inner">
           <div class="n-card-head">
-            <div class="n-card-logo"><img src="img/logo-audit.png?v=666" alt="Logo Nomos Audit"></div>
+            <div class="n-card-logo"><img src="img/logo-audit.png?v=667" alt="Logo Nomos Audit"></div>
             <div class="n-card-body">
               <div class="n-card-brand">NOMOS</div>
               <h2 class="n-card-t">Audit</h2>
@@ -320,7 +322,7 @@
         <span class="n-card-badge" id="badgeTraca">Actif</span>
         <div class="n-card-inner">
           <div class="n-card-head">
-            <div class="n-card-logo"><img src="img/logo-traca.png?v=666" alt="Logo Nomos Traça"></div>
+            <div class="n-card-logo"><img src="img/logo-traca.png?v=667" alt="Logo Nomos Traça"></div>
             <div class="n-card-body">
               <div class="n-card-brand">NOMOS</div>
               <h2 class="n-card-t">Traça</h2>
