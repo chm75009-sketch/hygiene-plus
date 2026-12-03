@@ -2,7 +2,7 @@
 // SW-7 — Jeton de version unique côté application. DOIT correspondre au nom de
 // cache du Service Worker (sw.js : 'haccp-pro-vXX'). Centralisé ici pour éviter
 // des numéros de version désynchronisés affichés dans l'app.
-var APP_BUILD = 'v669';
+var APP_BUILD = 'v670';
 try { if (window.history && 'scrollRestoration' in window.history) window.history.scrollRestoration = 'manual'; } catch(e){}
 // MISE À JOUR FIABLE & UNIVERSELLE — on lit la version RÉELLEMENT déployée (ver.txt,
 // sans cache) et on compare à la version qui tourne. Si l'appareil est sur un vieux
@@ -13937,6 +13937,67 @@ function _chargerHtml2pdf() {
   });
   return window._h2pdfPromesse;
 }
+var _JSPDF_URL = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+var _H2C_URL = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+function _chargerScriptPdf(url, pret) {
+  if (pret()) return Promise.resolve();
+  return new Promise(function(ok, ko) {
+    var sc = document.createElement('script'); sc.src = url; sc.async = true;
+    sc.onload = function(){ pret() ? ok() : ko(new Error('outil PDF absent')); };
+    sc.onerror = function(){ ko(new Error('Chargement impossible (réseau ?)')); };
+    document.head.appendChild(sc);
+  });
+}
+function _chargerOutilsPdf() {
+  return Promise.all([
+    _chargerScriptPdf(_JSPDF_URL, function(){ return !!(window.jspdf && window.jspdf.jsPDF); }),
+    _chargerScriptPdf(_H2C_URL, function(){ return typeof window.html2canvas === 'function'; })
+  ]);
+}
+// Découpe le contenu en blocs de taille raisonnable (on descend dans les blocs trop hauts)
+function _blocsPdf(racine) {
+  var out = [], MAX = 1600;
+  function aDuTexteDirect(el) { for (var i = 0; i < el.childNodes.length; i++) { var n = el.childNodes[i]; if (n.nodeType === 3 && n.textContent.trim()) return true; } return false; }
+  (function parcours(el, prof) {
+    var enfants = Array.prototype.filter.call(el.children, function(c){ return c.offsetHeight > 0; });
+    if (!enfants.length || prof > 8 || aDuTexteDirect(el) || /^(IMG|CANVAS|SVG|TR)$/i.test(el.tagName)) { out.push(el); return; }
+    enfants.forEach(function(c){ if (c.offsetHeight <= MAX) out.push(c); else parcours(c, prof + 1); });
+  })(racine, 0);
+  return out;
+}
+function _pdfParMorceaux(racine, progression) {
+  var jsPDF = window.jspdf.jsPDF;
+  var pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+  var MX = 8, MY = 10, W = 210 - 2 * MX, H = 297 - 2 * MY, y = MY, premier = true;
+  var largeurRef = racine.offsetWidth || 760, mmParPx = W / largeurRef;
+  var origine = racine.getBoundingClientRect();
+  var blocs = _blocsPdf(racine);
+  function rendre(b, i) {
+    if (progression) progression(i + 1, blocs.length);
+    var r = b.getBoundingClientRect(), w = Math.max(1, r.width), h = Math.max(1, r.height);
+    var sc = Math.max(0.5, Math.min(1.6, Math.sqrt(9e6 / (w * h))));
+    var delai = new Promise(function(_, ko){ setTimeout(function(){ ko(new Error('délai dépassé')); }, 30000); });
+    return Promise.race([window.html2canvas(b, { scale: sc, useCORS: true, backgroundColor: '#ffffff', logging: false }), delai]).then(function(c) {
+      var x = MX + Math.max(0, (r.left - origine.left)) * mmParPx, wmm = w * mmParPx, hmm = h * mmParPx;
+      if (hmm <= H) {
+        if (!premier && y + hmm > MY + H) { pdf.addPage(); y = MY; }
+        pdf.addImage(c.toDataURL('image/jpeg', 0.85), 'JPEG', x, y, wmm, hmm); y += hmm + 1; premier = false;
+      } else {
+        // Bloc plus haut qu'une page : découpé en tranches de la hauteur d'une page
+        var tranchePx = Math.floor(H / mmParPx * sc), fait = 0;
+        while (fait < c.height) {
+          var hpx = Math.min(tranchePx, c.height - fait), t = document.createElement('canvas');
+          t.width = c.width; t.height = hpx; t.getContext('2d').drawImage(c, 0, fait, c.width, hpx, 0, 0, c.width, hpx);
+          if (!premier && y > MY + 0.5) { pdf.addPage(); y = MY; }
+          pdf.addImage(t.toDataURL('image/jpeg', 0.85), 'JPEG', x, y, wmm, hpx / sc * mmParPx); y += hpx / sc * mmParPx + 1; premier = false;
+          fait += hpx; t.width = t.height = 0;
+        }
+      }
+      c.width = c.height = 0; // libère la mémoire (important sur iPhone)
+    });
+  }
+  return blocs.reduce(function(p, b, i){ return p.then(function(){ return rendre(b, i); }); }, Promise.resolve()).then(function(){ return pdf.output('blob'); });
+}
 function _packEnvoyerPDF(contenu, nom, btn) {
   if (!contenu) return;
   var lblBtn = btn ? btn.textContent : '';
@@ -13953,16 +14014,12 @@ function _packEnvoyerPDF(contenu, nom, btn) {
   hote.appendChild(copie);
   document.body.appendChild(hote);
   var nettoyer = function(){ try { hote.remove(); } catch(e){} };
-  _chargerHtml2pdf().then(function(h2p) {
-    var opt = {
-      margin: [8, 6, 10, 6],
-      filename: nom,
-      image: { type: 'jpeg', quality: 0.85 },
-      html2canvas: { scale: 1.6, useCORS: true, backgroundColor: '#ffffff', logging: false },
-      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-      pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', 'img'] }
-    };
-    return h2p().set(opt).from(copie).outputPdf('blob');
+  // Fabrication PAR MORCEAUX : un long document (ex. Pack DDPP sur 30 jours) dessiné
+  // d'un seul bloc dépasse la taille d'image maximale de l'iPhone et Safari abandonne
+  // sans erreur (bouton bloqué sur « Création du PDF… »). On dessine chaque bloc
+  // séparément et on remplit les pages A4 une à une.
+  _chargerOutilsPdf().then(function() {
+    return _pdfParMorceaux(copie, function(i, n){ if (btn) btn.textContent = '⏳ PDF ' + i + '/' + n + '…'; });
   }).then(function(blob) {
     nettoyer(); fin();
     var fichier = null;
