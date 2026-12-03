@@ -2,7 +2,7 @@
 // SW-7 — Jeton de version unique côté application. DOIT correspondre au nom de
 // cache du Service Worker (sw.js : 'haccp-pro-vXX'). Centralisé ici pour éviter
 // des numéros de version désynchronisés affichés dans l'app.
-var APP_BUILD = 'v674';
+var APP_BUILD = 'v675';
 try { if (window.history && 'scrollRestoration' in window.history) window.history.scrollRestoration = 'manual'; } catch(e){}
 // MISE À JOUR FIABLE & UNIVERSELLE — on lit la version RÉELLEMENT déployée (ver.txt,
 // sans cache) et on compare à la version qui tourne. Si l'appareil est sur un vieux
@@ -7652,6 +7652,28 @@ function previewPhotoBL(input) {
     });
   };
   reader.readAsDataURL(input.files[0]);
+}
+// Photos de réception encore sur le téléphone (file d'attente avant envoi au cloud),
+// prises jusqu'à 3 h avant et 10 min après le contrôle : { bl: base64, <n° produit>: base64 }.
+function _photosLocalesReception(ts) {
+  return new Promise(function(ok) {
+    try {
+      if (typeof photoQueueDB === 'undefined' || !photoQueueDB || !photoQueueDB.photos) return ok({});
+      var t = new Date(ts).getTime(); if (isNaN(t)) return ok({});
+      Promise.resolve(photoQueueDB.photos.toArray()).then(function(toutes) {
+        var pm = {}, ecarts = {};
+        (toutes || []).forEach(function(p) {
+          if (!p || !p.base64 || (p.source !== 'bon_livraison' && p.source !== 'etiquette_reception')) return;
+          var tp = new Date(p.createdAt).getTime();
+          if (isNaN(tp) || tp > t + 10 * 60000 || tp < t - 3 * 3600000) return;
+          var cle = p.source === 'bon_livraison' ? 'bl' : String(p.controleId);
+          var ec = Math.abs(t - tp);
+          if (ecarts[cle] == null || ec < ecarts[cle]) { ecarts[cle] = ec; pm[cle] = p.base64; }
+        });
+        ok(pm);
+      }, function() { ok({}); });
+    } catch(e) { ok({}); }
+  });
 }
 function imprimerReception(dataOverride, photosOverride) {
   var data = dataOverride || collecterDonnees();
@@ -16843,7 +16865,16 @@ function reimprimerControleCloud(ts) {
           } catch(e) {}
           return pj;
         };
-        var _rendre = function(pj) { try { imprimerReception(row.contenu.reception, _construirePhotosMap(pj)); } catch(e) {} };
+        // Complète avec les photos encore sur le téléphone (pas encore dans le cloud) :
+        // bon de livraison ('bl') et étiquettes (clé = n° du produit). Le cloud reste prioritaire.
+        var _rendre = function(pj) {
+          var pm = {};
+          try { pm = _construirePhotosMap(pj); } catch(e) {}
+          _photosLocalesReception(ts).then(function(loc) {
+            Object.keys(loc).forEach(function(k){ if (!pm[k]) pm[k] = loc[k]; });
+            try { imprimerReception(row.contenu.reception, pm); } catch(e) {}
+          });
+        };
         // FIABILITÉ — on récupère les photos FRAÎCHES dans le cloud (comme le Pack, qui
         // marche à tous les coups), au lieu de dépendre de l'état (parfois incomplet) du
         // cache local. Repli sur le cache si hors-ligne / requête impossible.
