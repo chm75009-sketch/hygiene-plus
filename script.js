@@ -2,7 +2,7 @@
 // SW-7 — Jeton de version unique côté application. DOIT correspondre au nom de
 // cache du Service Worker (sw.js : 'haccp-pro-vXX'). Centralisé ici pour éviter
 // des numéros de version désynchronisés affichés dans l'app.
-var APP_BUILD = 'v672';
+var APP_BUILD = 'v673';
 try { if (window.history && 'scrollRestoration' in window.history) window.history.scrollRestoration = 'manual'; } catch(e){}
 // MISE À JOUR FIABLE & UNIVERSELLE — on lit la version RÉELLEMENT déployée (ver.txt,
 // sans cache) et on compare à la version qui tourne. Si l'appareil est sur un vieux
@@ -14023,21 +14023,120 @@ function _packEnvoyerPDF(contenu, nom, btn) {
     return _pdfParMorceaux(copie, function(i, n){ if (btn) btn.textContent = '⏳ PDF ' + i + '/' + n + '…'; });
   }).then(function(blob) {
     nettoyer(); fin();
+    // Rappel éventuel une fois le fichier remis (ex. rapport hebdomadaire marqué « enregistré »)
+    var ok = function(){ try { if (typeof window._packApresPdf === 'function') window._packApresPdf(); } catch(e){} window._packApresPdf = null; };
     var fichier = null;
     try { fichier = new File([blob], nom, { type: 'application/pdf' }); } catch(e){}
     if (fichier && navigator.canShare && navigator.share && navigator.canShare({ files: [fichier] })) {
-      navigator.share({ files: [fichier], title: nom.replace(/\.pdf$/, '') }).catch(function(err){
+      navigator.share({ files: [fichier], title: nom.replace(/\.pdf$/, '') }).then(ok).catch(function(err){
         if (err && err.name === 'AbortError') return; // l'utilisateur a fermé le menu
-        _packTelechargerBlob(blob, nom);
+        // iPhone : le menu de partage exige un toucher récent ; la création a pris
+        // plusieurs secondes → on propose un bouton à toucher pour ouvrir le menu.
+        if (err && err.name === 'NotAllowedError') { _packBoutonEnregistrer(fichier, blob, nom, ok); return; }
+        _packTelechargerBlob(blob, nom); ok();
       });
       return;
     }
-    _packTelechargerBlob(blob, nom);
+    _packTelechargerBlob(blob, nom); ok();
   }).catch(function(err) {
+    window._packApresPdf = null;
     nettoyer(); fin();
     try { if (typeof showToast==='function') showToast('PDF impossible (' + (err && err.message ? err.message : 'erreur') + ') — utilisez « 💾 Sauvegarder ».', 'warn', 6000); } catch(e){}
   });
 }
+
+// Bouton « 💾 Enregistrer le PDF » : le toucher ouvre le menu du téléphone
+// (Enregistrer dans Fichiers, WhatsApp, Mail…). Utilisé quand le menu n'a pas pu
+// s'ouvrir tout seul après la création du fichier (exigence de l'iPhone).
+function _packBoutonEnregistrer(fichier, blob, nom, ok) {
+  var ancien = document.getElementById('packBtnEnregistrer'); if (ancien) ancien.remove();
+  var b = document.createElement('button');
+  b.id = 'packBtnEnregistrer'; b.type = 'button';
+  b.textContent = '💾 Enregistrer le PDF';
+  b.style.cssText = 'position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2147483647;background:#15803d;color:#fff;border:none;border-radius:999px;padding:16px 26px;font-weight:900;font-size:16px;font-family:Outfit,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.35);cursor:pointer';
+  b.onclick = function() {
+    b.remove();
+    navigator.share({ files: [fichier], title: nom.replace(/\.pdf$/, '') }).then(ok).catch(function(err){
+      if (err && err.name === 'AbortError') return;
+      _packTelechargerBlob(blob, nom); ok();
+    });
+  };
+  document.body.appendChild(b);
+  try { if (typeof showToast==='function') showToast('PDF prêt : touchez « 💾 Enregistrer le PDF ».', 'ok', 6000); } catch(e){}
+}
+
+// ══ RAPPORT DDPP HEBDOMADAIRE — chaque mardi (le lundi est jour de fermeture) ══
+// Couvre les 7 jours précédents (du mardi au lundi). Une alerte reste sur l'accueil
+// tant que le rapport n'a pas été enregistré ; historique des semaines dans l'alerte.
+(function(){
+  var NB_SEMAINES_MAX = 4;
+  function iso(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+  function jj(d){ return String(d.getDate()).padStart(2,'0') + '/' + String(d.getMonth()+1).padStart(2,'0'); }
+  function plus(d, n){ var x = new Date(d); x.setDate(x.getDate() + n); return x; }
+  function mardiCourant(){ var d = new Date(); d.setHours(0,0,0,0); return plus(d, -((d.getDay() + 5) % 7)); } // dernier mardi (aujourd'hui inclus)
+  function cle(){ try { return 'haccp_rapports_hebdo_' + String(localStorage.getItem('haccp_last_code') || '').toUpperCase(); } catch(e){ return 'haccp_rapports_hebdo_'; } }
+  function lire(){ try { return JSON.parse(localStorage.getItem(cle()) || '{}') || {}; } catch(e){ return {}; } }
+  function ecrire(o){ try { localStorage.setItem(cle(), JSON.stringify(o)); } catch(e){} }
+  function semaines(){
+    var st = lire(), m = mardiCourant(), L = [];
+    if (!st.debut) { st.debut = iso(plus(m, -7)); st.faits = st.faits || {}; ecrire(st); } // première utilisation : on part de la dernière semaine écoulée
+    for (var k = 0; k < 8; k++) {
+      var deb = plus(m, -7 * (k + 1)), fin = plus(deb, 6);
+      if (iso(deb) < st.debut) break;
+      L.push({ du: iso(deb), au: iso(fin), libelle: 'du ' + jj(deb) + ' au ' + jj(fin) + '/' + fin.getFullYear(), fait: (st.faits || {})[iso(deb)] || null });
+    }
+    return L;
+  }
+  function connecte(){ try { return !!(typeof ETAB_ID !== 'undefined' && ETAB_ID) && localStorage.getItem('haccp_deconnecte') !== '1'; } catch(e){ return false; } }
+  function marquer(du){ var st = lire(); st.faits = st.faits || {}; st.faits[du] = new Date().toISOString(); ecrire(st); dessiner(true); }
+  window.rapportHebdoEnregistrer = async function(du, au, libelle){
+    try {
+      window._packApresPdf = function(){ marquer(du); };
+      window._sqNomPerso = 'Rapport-DDPP-semaine-' + libelle.replace(/[^0-9]+/g, '-').replace(/^-|-$/g, '');
+      if (typeof lancerPackDDPPAvecPhotos === 'function') await lancerPackDDPPAvecPhotos(du, au, null); else lancerPackDDPP(du, au, null);
+      setTimeout(function(){
+        var ov = document.getElementById('printOverlay'), bt = null;
+        if (ov) Array.prototype.forEach.call(ov.querySelectorAll('button'), function(x){ if (/Envoyer en PDF/.test(x.textContent)) bt = x; });
+        if (bt) bt.click(); else window._packApresPdf = null;
+        setTimeout(function(){ window._sqNomPerso = null; }, 2000);
+      }, 1200);
+    } catch(e) { window._packApresPdf = null; try { showToast('Rapport impossible : ' + (e && e.message ? e.message : e), 'warn', 5000); } catch(_){} }
+  };
+  function dessiner(forcer){
+    try {
+      var home = document.getElementById('page-home'); if (!home) return;
+      var ex = document.getElementById('rapportHebdo');
+      if (!connecte()) { if (ex) ex.remove(); return; }
+      if (ex && !forcer) return;
+      var L = semaines(), aFaire = L.filter(function(s){ return !s.fait; }).slice(0, NB_SEMAINES_MAX);
+      var bloc = ex || document.createElement('div'); bloc.id = 'rapportHebdo';
+      bloc.style.cssText = 'margin:12px 16px 0;font-family:Outfit,Inter,system-ui,sans-serif';
+      var btn = function(s){ return '<button type="button" onclick="rapportHebdoEnregistrer(\'' + s.du + '\',\'' + s.au + '\',\'' + s.libelle + '\')" style="background:#15803d;color:#fff;border:none;border-radius:10px;padding:10px 14px;font-weight:800;font-size:14px;cursor:pointer;white-space:nowrap">💾 Enregistrer</button>'; };
+      var h = '';
+      if (aFaire.length) {
+        h += '<div style="background:#fff7ed;border:2px solid #f59e0b;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px">';
+        aFaire.forEach(function(s){ h += '<div style="display:flex;align-items:center;gap:10px"><span style="flex:1;font-size:14px;color:#7c2d12"><b>📄 Rapport DDPP</b><br>Semaine ' + s.libelle + '</span>' + btn(s) + '</div>'; });
+        h += '<details><summary style="cursor:pointer;font-size:12px;color:#9a3412;font-weight:700">📚 Rapports hebdomadaires</summary>';
+      } else {
+        h += '<details style="background:#f0fdf4;border:1px solid #86efac;border-radius:14px;padding:10px 12px"><summary style="cursor:pointer;font-size:13px;color:#166534;font-weight:800">✅ Rapports DDPP hebdomadaires à jour · 📚 historique</summary>';
+      }
+      h += L.map(function(s){ return '<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid rgba(0,0,0,.06);font-size:13px"><span style="flex:1">' + s.libelle + '</span>'
+        + (s.fait ? '<span style="color:#15803d;font-weight:700">✓ enregistré le ' + new Date(s.fait).toLocaleDateString('fr-FR') + '</span> <button type="button" onclick="rapportHebdoEnregistrer(\'' + s.du + '\',\'' + s.au + '\',\'' + s.libelle + '\')" style="background:none;border:1px solid #d1d5db;border-radius:8px;padding:4px 8px;font-size:12px;cursor:pointer">↻</button>' : '<span style="color:#b45309;font-weight:700">⚠ à enregistrer</span>') + '</div>'; }).join('')
+        + '<p style="margin:6px 0 0;font-size:11px;color:#6b7280">Chaque mardi, le rapport des 7 jours précédents (du mardi au lundi). Enregistrer ouvre le menu du téléphone : Fichiers, WhatsApp, Mail…</p></details>';
+      if (aFaire.length) h += '</div>';
+      bloc.innerHTML = h;
+      if (!ex) {
+        var hero = document.querySelector('#page-home > .hero'), wrap = document.querySelector('#page-home .ph4-wrap');
+        if (hero && hero.parentNode) hero.parentNode.insertBefore(bloc, hero.nextSibling);
+        else if (wrap) wrap.insertBefore(bloc, wrap.firstChild);
+        else home.insertBefore(bloc, home.firstChild);
+      }
+    } catch(e){}
+  }
+  window.rapportHebdoDessiner = dessiner;
+  setInterval(function(){ dessiner(false); }, 2000);
+  try { document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') dessiner(true); }); } catch(e){}
+})();
 
 // V116 — Livraison 3 : wrapper qui récupère les photos de la période avant de lancer le Pack DDPP,
 // puis les injecte directement dans chaque bloc de contrôle après le rendu.
