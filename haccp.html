@@ -183,12 +183,12 @@ html, body { max-width: 100%; overflow-x: hidden; }
      emailjs + dexie passés en defer pour ne plus bloquer le rendu initial de la page. -->
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js" defer onerror="console.warn('CDN non chargé: emailjs')"></script>
 <script src="https://cdn.jsdelivr.net/npm/dexie@3.2.7/dist/dexie.min.js" defer onerror="console.warn('CDN non chargé: dexie')"></script>
-    <link rel="stylesheet" href="style.css?v=671">
-    <script src="pms_secteurs.js?v=671" defer></script>
-    <script src="nomos-access.js?v=671" defer></script>
-    <script src="script.js?v=671" defer></script>
-<script src="patch_photo_bl.js?v=671" defer></script>
-<script src="pms_generateur.js?v=671" defer></script>
+    <link rel="stylesheet" href="style.css?v=672">
+    <script src="pms_secteurs.js?v=672" defer></script>
+    <script src="nomos-access.js?v=672" defer></script>
+    <script src="script.js?v=672" defer></script>
+<script src="patch_photo_bl.js?v=672" defer></script>
+<script src="pms_generateur.js?v=672" defer></script>
 <script src="dossier_admin.js?v=27" defer></script>
 </head>
 <body>
@@ -5276,9 +5276,22 @@ html, body { max-width: 100%; overflow-x: hidden; }
       .app:has(#page-presentation.active) #nomosBarHaccp .nb-brand{flex:1;text-align:center;color:rgba(255,255,255,.55);font-size:.7rem;font-weight:700;letter-spacing:.04em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
       @media print{#nomosBarHaccp{display:none !important}}
     </style>
+    <script>
+      // 🔄 Actualiser : vide les anciennes versions gardées par le téléphone et recharge l'app à jour
+      function nomosActualiser(){
+        if (!confirm('Actualiser l\'application ?\n\nUne saisie en cours non enregistrée peut être perdue.')) return;
+        var b = document.querySelector('#nomosBarHaccp .nb-maj'); if (b) b.textContent = '⏳ Mise à jour…';
+        var fin = function(){ try { location.replace(location.pathname + '?maj=' + Date.now() + location.hash); } catch(e){ location.reload(); } };
+        var etapes = [];
+        try { if (window.caches && caches.keys) etapes.push(caches.keys().then(function(k){ return Promise.all(k.map(function(x){ return caches.delete(x); })); })); } catch(e){}
+        try { if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) etapes.push(navigator.serviceWorker.getRegistrations().then(function(r){ return Promise.all(r.map(function(x){ return x.update().catch(function(){}); })); })); } catch(e){}
+        Promise.all(etapes).then(fin, fin);
+        setTimeout(fin, 4000);
+      }
+    </script>
     <div id="nomosBarHaccp">
       <button class="nb-back" onclick="(typeof appGoBack==='function')?appGoBack():history.back()" aria-label="Retour">← Retour</button>
-      <span class="nb-brand">Nomos Traça · Nomos</span>
+      <button class="nb-maj" onclick="nomosActualiser()" aria-label="Actualiser l'application">🔄 Actualiser</button>
       <button class="nb-home" onclick="location.href='accueil.html'" aria-label="Accueil Nomos">Accueil Nomos</button>
     </div>
 <!-- ============ MODAL — DEVIS CAPTEURS / RELEVÉS AUTOMATIQUES ============ -->
