@@ -2,7 +2,7 @@
 // SW-7 — Jeton de version unique côté application. DOIT correspondre au nom de
 // cache du Service Worker (sw.js : 'haccp-pro-vXX'). Centralisé ici pour éviter
 // des numéros de version désynchronisés affichés dans l'app.
-var APP_BUILD = 'v673';
+var APP_BUILD = 'v674';
 try { if (window.history && 'scrollRestoration' in window.history) window.history.scrollRestoration = 'manual'; } catch(e){}
 // MISE À JOUR FIABLE & UNIVERSELLE — on lit la version RÉELLEMENT déployée (ver.txt,
 // sans cache) et on compare à la version qui tourne. Si l'appareil est sur un vieux
@@ -14127,8 +14127,8 @@ function _packBoutonEnregistrer(fichier, blob, nom, ok) {
       bloc.innerHTML = h;
       if (!ex) {
         var hero = document.querySelector('#page-home > .hero'), wrap = document.querySelector('#page-home .ph4-wrap');
-        if (hero && hero.parentNode) hero.parentNode.insertBefore(bloc, hero.nextSibling);
-        else if (wrap) wrap.insertBefore(bloc, wrap.firstChild);
+        if (hero && hero.parentNode && hero.offsetHeight > 0) hero.parentNode.insertBefore(bloc, hero.nextSibling);
+        else if (wrap) { bloc.style.marginTop = '56px'; wrap.insertBefore(bloc, wrap.firstChild); } // sous le bouton flottant « Installer l'application »
         else home.insertBefore(bloc, home.firstChild);
       }
     } catch(e){}
