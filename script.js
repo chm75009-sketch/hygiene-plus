@@ -2,7 +2,7 @@
 // SW-7 — Jeton de version unique côté application. DOIT correspondre au nom de
 // cache du Service Worker (sw.js : 'haccp-pro-vXX'). Centralisé ici pour éviter
 // des numéros de version désynchronisés affichés dans l'app.
-var APP_BUILD = 'v670';
+var APP_BUILD = 'v671';
 try { if (window.history && 'scrollRestoration' in window.history) window.history.scrollRestoration = 'manual'; } catch(e){}
 // MISE À JOUR FIABLE & UNIVERSELLE — on lit la version RÉELLEMENT déployée (ver.txt,
 // sans cache) et on compare à la version qui tourne. Si l'appareil est sur un vieux
@@ -14007,7 +14007,8 @@ function _packEnvoyerPDF(contenu, nom, btn) {
   // Copie hors écran à largeur fixe (≈ A4) : même mise en page sur téléphone et PC,
   // sans la bordure « mode Modifier ».
   var hote = document.createElement('div');
-  hote.style.cssText = 'position:absolute;left:-10000px;top:0;width:760px;background:#fff';
+  // Derrière la page (et non très loin hors écran) : Safari iPhone dessine parfois en blanc un élément placé à -10000 px
+  hote.style.cssText = 'position:absolute;left:0;top:0;width:760px;background:#fff;z-index:-1;pointer-events:none';
   var copie = contenu.cloneNode(true);
   copie.removeAttribute('id'); copie.removeAttribute('contenteditable');
   copie.style.outline = ''; copie.style.overflowX = 'visible';
