@@ -115,12 +115,15 @@
         if (blocsReception.length === 0) return;
         console.info('[Patch Photo BL Pack DDPP] ' + blocsReception.length + ' bloc(s) Réception trouvé(s)');
 
-        var photosBLLocales = [];
+        var photosBLLocales = [], photosEtiqLocales = [];
         if (typeof photoQueueDB !== 'undefined' && photoQueueDB && photoQueueDB.photos) {
           try {
             var toutes = await photoQueueDB.photos.toArray();
             photosBLLocales = toutes.filter(function(p) {
               return p.source === 'bon_livraison' && p.base64;
+            });
+            photosEtiqLocales = toutes.filter(function(p) {
+              return p.source === 'etiquette_reception' && p.base64;
             });
             console.info('[Patch Photo BL Pack DDPP] ' + photosBLLocales.length + ' photo(s) BL en mémoire locale');
           } catch(eDexie) {
@@ -130,6 +133,9 @@
 
         for (var i = 0; i < blocsReception.length; i++) {
           var bloc = blocsReception[i];
+          // Étiquettes des produits encore sur le téléphone (pas encore dans le cloud) :
+          // placées sous leur produit, uniquement si aucune photo n'y figure déjà.
+          try { injecterEtiquettesLocales(bloc, photosEtiqLocales); } catch(eEt) { console.warn('[Patch Photo Pack DDPP] étiquettes locales:', eEt); }
           if (bloc.querySelector('.patch-bl-pack-ddpp')) continue;
           // V121 — anti-doublon : l'injection Supabase (lancerPackDDPPAvecPhotos) a déjà posé la photo BL
           if (bloc.getAttribute('data-bl-photo-done') === '1') continue;
@@ -186,6 +192,34 @@
         console.warn('[Patch Photo BL Pack DDPP] Erreur:', e);
       }
     }
+
+    // Photo d'étiquette la plus proche de l'heure du contrôle (prise jusqu'à 3 h avant, 10 min après)
+    function injecterEtiquettesLocales(bloc, photosEtiq) {
+      if (!photosEtiq || !photosEtiq.length) return;
+      var tsBloc = new Date(bloc.getAttribute('data-controle-ts')).getTime();
+      if (isNaN(tsBloc)) return;
+      var produits = bloc.querySelectorAll('[data-produit-num]');
+      for (var k = 0; k < produits.length; k++) {
+        var bp = produits[k], num = String(bp.getAttribute('data-produit-num') || '');
+        if (!num || bp.querySelector('img')) continue; // déjà une photo (venue du cloud)
+        var choix = null, ecartChoix = Infinity;
+        photosEtiq.forEach(function(p) {
+          if (String(p.controleId) !== num) return;
+          var tp = new Date(p.createdAt).getTime();
+          if (isNaN(tp) || tp > tsBloc + 10 * 60000 || tp < tsBloc - 3 * 3600000) return;
+          var ec = Math.abs(tsBloc - tp);
+          if (ec < ecartChoix) { ecartChoix = ec; choix = p; }
+        });
+        if (choix) {
+          bp.insertAdjacentHTML('beforeend',
+            '<div class="patch-etiq-pack" style="margin:8px;padding:8px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px">' +
+              '<div style="font-size:10px;font-weight:700;color:#1e1b4b;margin-bottom:6px">📷 Étiquette de réception (1)</div>' +
+              '<img src="' + choix.base64 + '" alt="Étiquette du produit" style="max-width:140px;max-height:140px;border:1px solid #e5e7eb;border-radius:6px;object-fit:cover"/>' +
+            '</div>');
+        }
+      }
+    }
+    window._injecterEtiquettesLocales = injecterEtiquettesLocales; // utilisé aussi par les tests
 
     console.info('[Patch Photo BL] ✓ Patch V118 actif (5 fonctions patchées)');
   }

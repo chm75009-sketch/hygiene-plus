@@ -367,7 +367,7 @@
       var L = cacheProcs.filter(function (p) { return p.salarie_id === id; });
       box.innerHTML = (L.length ? L.map(function (p) {
         var t = TYPES_PROC[p.type] || { titre: p.type };
-        return '<button class="da-item" type="button" data-da="procvoir:' + esc(p.id) + '"><span class="i">' + (p.statut === 'archivee' ? '📦' : (t.lourd ? '🔴' : '🟠')) + '</span><span><b>' + esc(t.titre) + '</b><small>Lettre du ' + esc(dateFr(p.date_lettre)) + '</small></span><span class="ch">›</span></button>';
+        return '<button class="da-item" type="button" data-da="procvoir:' + esc(p.id) + '"><span class="i">' + (p.statut === 'archivee' ? '📦' : (t.lourd ? '🔴' : '🟠')) + '</span><span><b>' + esc(t.titre) + '</b><small>Lettre du ' + esc(dateFr(p.date_lettre)) + '</small>' + (p.statut === 'archivee' ? '' : badgeSuivi(p)) + '</span><span class="ch">›</span></button>';
       }).join('') : '<p class="da-note">Aucune procédure.</p>') + '<button class="da-btn" type="button" data-da="procnew">＋ Nouvelle procédure</button>';
       brancher(box);
     }, function () { var box = o.querySelector('#daFicheProcs'); if (box) box.innerHTML = '<p class="da-err">Pas de connexion internet.</p>'; });
@@ -549,10 +549,24 @@
     var change = false, ignores = ignoresApp();
     cacheDocs = null;
     return Promise.all([chargerSalariesSiBesoin(), chargerDocs(), Promise.resolve(db.docs.toArray())]).then(function (res) {
-      var serveur = res[1] || [], local = res[2] || [], parId = {}, taches = [];
+      var serveur = Array.isArray(res[1]) ? res[1] : [], local = res[2] || [], parId = {}, taches = [];
       serveur.forEach(function (d) { parId[d.id] = d; });
-      // 1) Supprimé du dossier → retiré du module Documents
-      local.forEach(function (f) { if (f.daId && !parId[f.daId]) taches.push(function () { change = true; return db.docs.delete(f.id); }); });
+      // 1) Supprimé du dossier → mis à la CORBEILLE du téléphone (jamais effacé directement).
+      //    Sécurité : liste du serveur vide, ou trop de disparitions d'un coup → on ne touche à rien.
+      var lies = local.filter(function (f) { return f.daId && f.cle !== 'corbeille'; });
+      var absents = lies.filter(function (f) { return !parId[f.daId]; });
+      var suspect = !serveur.length || (absents.length > 2 && absents.length * 2 > lies.length);
+      if (!suspect) absents.forEach(function (f) {
+        taches.push(function () { change = true; return db.docs.update(f.id, { cle: 'corbeille', cleAvant: f.cle, misCorbeilleLe: new Date().toISOString() }); });
+      });
+      local.forEach(function (f) {
+        if (f.cle !== 'corbeille') return;
+        // Revenu dans le dossier → remis à sa place
+        if (f.daId && parId[f.daId] && f.cleAvant) { f.cle = f.cleAvant; taches.push(function () { change = true; return db.docs.update(f.id, { cle: f.cleAvant, misCorbeilleLe: null }); }); return; }
+        // Corbeille vidée après 30 jours
+        var t = new Date(f.misCorbeilleLe || 0).getTime();
+        if (t && Date.now() - t > 30 * 86400000) taches.push(function () { return db.docs.delete(f.id); });
+      });
       // 2) Dossier → module Documents
       serveur.forEach(function (d) {
         var cle = cleApp(d); if (!cle || d.archive || ignores.indexOf(d.id) > -1) return;
@@ -948,6 +962,14 @@
               : '<button class="da-btn" type="button" data-da="ajoutsal:' + esc(s.id) + ':' + typeIndex(types[0]) + (suffixe ? ':' + suffixe : '') + '" style="color:#b45309">＋ Ajouter</button>') + '</div>';
     });
     h += '</div>';
+    // Pièces de procédure (courrier signé, avis de dépôt, accusé…) : repliées, une ligne par procédure
+    var piecesProc = docs.filter(function (d) { return d.categorie === 'Pièce de procédure'; });
+    docs = docs.filter(function (d) { return d.categorie !== 'Pièce de procédure'; });
+    var groupes = {};
+    piecesProc.forEach(function (d) { var k = String(d.titre || '').split(' — ')[0] || 'Procédure'; (groupes[k] = groupes[k] || []).push(d); });
+    Object.keys(groupes).forEach(function (k) {
+      h += '<details class="da-form" style="gap:4px"><summary style="cursor:pointer;font-weight:800">⚖️ ' + esc(k) + ' · 📎 ' + groupes[k].length + ' pièce' + (groupes[k].length > 1 ? 's' : '') + '</summary>' + groupes[k].map(ligneDoc).join('') + '</details>';
+    });
     if (docs.length) h += docs.map(ligneDoc).join('');
     h += '<button class="da-btn" type="button" data-da="ajoutsal:' + esc(s.id) + ':' + typeIndex('Autre document') + (suffixe ? ':' + suffixe : '') + '">＋ Autre document pour ce salarié</button>';
     return h;
@@ -959,8 +981,13 @@
     o.innerHTML = '<div class="da-wrap">' + entete('menu') + '<p class="da-note">Chargement…</p></div>'; brancher(o);
     cacheDocs = null;
     chargerSalariesSiBesoin().then(chargerDocs).then(function () {
+      return rpc('da_procedures_liste', { p_code: codeCompte(), p_pin: pinSession }).then(function (r) { if (r && r.ok) cacheProcs = r.procedures || []; }, function () {});
+    }).then(function () {
+      var enCoursP = (cacheProcs || []).filter(function (p) { return p.statut !== 'archivee' && !procFinie(p); });
       var h = '<div class="da-wrap">' + entete('menu')
         + '<div class="da-item" style="cursor:default"><span class="i">🗄️</span><span><b>Coffre-fort</b><small>✓ reçu · ＋ à ajouter</small></span></div>'
+        + (enCoursP.length ? '<details class="da-form" style="border-color:#fcd9a8;background:#fffaf2"><summary style="cursor:pointer;font-weight:800;color:#b45309">⏳ Procédures en cours · ' + enCoursP.length + '</summary>'
+          + enCoursP.map(function (p) { var t = TYPES_PROC[p.type] || { titre: p.type }; return '<button class="da-item" type="button" data-da="procvoir:' + esc(p.id) + '"><span><b>' + esc(t.titre) + ' — ' + esc(nomSalarie(p.salarie_id) || '?') + '</b>' + badgeSuivi(p) + '</span><span class="ch">›</span></button>'; }).join('') + '</details>' : '')
         + '<button class="da-main" type="button" data-da="import">📥 Importer plusieurs documents</button>'
         + '<p class="da-note">Un document n\'est enregistré qu\'une fois : ajouté ici, dans son pôle ou dans la fiche du salarié, il apparaît partout. Déclaration d\'activité, PMS, contrats nuisibles/biodéchets, formations et visites médicales sont aussi copiés dans le module Documents de l\'app (Pack DDPP), et inversement.</p>';
       // Société : TOUTES les rubriques des pôles Associés et Déclarations (les mêmes documents que dans ces pôles)
@@ -1324,7 +1351,12 @@
     var remise = f.remise === 'lrar' ? 'Lettre recommandée avec avis de réception' : 'Lettre remise en main propre contre décharge';
     if (!t.lourd) {
       h += '<p style="margin-top:16px;font-weight:600">Objet : ' + esc(t.titre) + '<br>' + remise + '</p><p>' + esc(civ) + ',</p>'
-        + '<p>Le ' + v(dateFr(f.date_faits)) + (f.heure ? ' à ' + esc(f.heure) : '') + ', ' + v(f.lieu) + ', ' + v(f.faits) + '.</p>'
+        + (Array.isArray(f.absences) && f.absences.length
+          ? '<p>Nous avons constaté votre absence à votre poste de travail, sans autorisation préalable ni justificatif, '
+            + (f.absences.length === 1 ? 'le ' + esc(jourLong(parseD(f.absences[0]))) : 'aux dates suivantes :</p><ul style="margin:0 0 10px">'
+              + f.absences.map(function (d, i) { return '<li>' + esc(jourLong(parseD(d))) + (i < f.absences.length - 1 ? ' ;' : '.') + '</li>'; }).join('') + '</ul><p style="margin-top:0">')
+            + (f.absences.length === 1 ? '.' : '') + (f.faits ? ' ' + esc(f.faits) + '.' : '') + '</p>'
+          : '<p>Le ' + v(dateFr(f.date_faits)) + (f.heure ? ' à ' + esc(f.heure) : '') + ', ' + v(f.lieu) + ', ' + v(f.faits) + '.</p>')
         + (function () {
           var L = Array.isArray(f.regles) ? f.regles.map(function (r) { return r.t; }) : (f.regle ? [f.regle] : []);
           var poste = 'Nous vous rappelons que votre poste' + (s.poste ? ' de ' + esc(String(s.poste).toLowerCase()) : '') + ' impose ';
@@ -1474,6 +1506,14 @@
     });
   }
 
+  // Lettre en PDF : sur téléphone, le menu de partage permet de l'envoyer par WhatsApp (au gérant pour impression)
+  function envoyerLettrePdf(html, titre, s, btn) {
+    var el = document.createElement('div'); el.style.cssText = 'background:#fff;padding:24px 28px'; el.innerHTML = html;
+    var nom = sansAccent(titre + ' ' + ((s && s.nom) || '') + ' ' + ((s && s.prenom) || '')).trim().replace(/ /g, '-') + '.pdf';
+    if (typeof window._packEnvoyerPDF === 'function') window._packEnvoyerPDF(el, nom, btn);
+    else imprimer(html, titre);
+  }
+
   var cacheProcs = null;
   function vueProcs() {
     if (!encoreOuvert()) return;
@@ -1488,7 +1528,7 @@
       function ligneProc(p) {
         var t = TYPES_PROC[p.type] || { titre: p.type };
         return '<button class="da-item" type="button" data-da="procvoir:' + esc(p.id) + '"><span class="i">' + (p.statut === 'archivee' ? '📦' : (t.lourd ? '🔴' : '🟠')) + '</span><span><b>' + esc(t.titre) + ' — ' + esc(nomSalarie(p.salarie_id) || '?') + '</b><small>'
-          + esc(['Lettre du ' + dateFr(p.date_lettre), p.date_entretien ? 'entretien le ' + dateFr(p.date_entretien) : ''].filter(Boolean).join(' · ')) + '</small></span><span class="ch">›</span></button>';
+          + esc(['Lettre du ' + dateFr(p.date_lettre), p.date_entretien ? 'entretien le ' + dateFr(p.date_entretien) : ''].filter(Boolean).join(' · ')) + '</small>' + (p.statut === 'archivee' ? '' : badgeSuivi(p)) + '</span><span class="ch">›</span></button>';
       }
       var enCours = cacheProcs.filter(function (p) { return p.statut !== 'archivee'; }), archives = cacheProcs.filter(function (p) { return p.statut === 'archivee'; });
       h += enCours.map(ligneProc).join('');
@@ -1504,14 +1544,122 @@
     var html = (p.donnees && p.donnees.html) || '';
     var o = overlay();
     o.innerHTML = '<div class="da-wrap">' + entete('procs') + '<b style="font-size:17px">' + esc(t.titre) + ' — ' + esc(nomSalarie(p.salarie_id)) + '</b>'
-      + '<div style="background:#fff;border-radius:8px;padding:18px;box-shadow:0 6px 24px rgba(0,0,0,.12);overflow-x:auto">' + html + '</div>'
-      + '<button class="da-main" type="button" id="daProcPrint">🖨️ Imprimer</button>'
+      + '<div id="daSuivi"></div>'
+      + '<details class="da-form"><summary style="cursor:pointer;font-weight:800">📄 Voir la lettre</summary><div style="background:#fff;border-radius:8px;padding:18px;box-shadow:0 6px 24px rgba(0,0,0,.12);overflow-x:auto">' + html + '</div></details>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="da-main" type="button" id="daProcPrint">🖨️ Imprimer</button><button class="da-main" type="button" id="daProcPdf" style="background:#25d366">📤 Envoyer en PDF</button></div>'
       + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">'
       + '<button class="da-btn" type="button" data-da="procmod:' + esc(p.id) + '">✏️ Modifier</button>'
       + '<button class="da-btn" type="button" data-da="procarch:' + esc(p.id) + '">' + (p.statut === 'archivee' ? '📤 Désarchiver' : '📦 Archiver') + '</button>'
       + '<button class="da-btn" type="button" data-da="procsuppr:' + esc(p.id) + '" style="color:#b91c1c">🗑️ Supprimer</button></div></div>';
     brancher(o); o.scrollTop = 0;
     o.querySelector('#daProcPrint').addEventListener('click', function () { imprimer(html, t.titre); });
+    o.querySelector('#daProcPdf').addEventListener('click', function () { envoyerLettrePdf(html, t.titre, salDe(p.salarie_id), this); });
+    renderSuivi(o.querySelector('#daSuivi'), p);
+  }
+
+  // ══ Suivi de la remise d'une lettre : une seule étape visible à la fois ══
+  var ETAPES = {
+    a_remettre: '🟠 À remettre au salarié', main_remise: '🟠 Remise en main propre : signée ?', inserer_signee: '🟠 À insérer : courrier signé',
+    inserer_depot: '📮 À insérer : avis de dépôt du recommandé', arrivee: '📮 Recommandé envoyé, en attente', inserer_ar: '📮 À insérer : accusé de réception',
+    inserer_avis_passage: '📬 À insérer : avis de passage', inserer_enveloppe: '↩️ À insérer : enveloppe revenue',
+    signee: '✅ Remise et signée', recue: '✅ Reçue (accusé de réception)', notifiee: '✅ Notifiée (pli non réclamé)'
+  };
+  var ETAPES_FINIES = ['signee', 'recue', 'notifiee'];
+  function suiviDe(p) { var d = (p && p.donnees) || {}; var s = d.suivi || {}; s.etape = s.etape || 'a_remettre'; s.pieces = s.pieces || []; s.hist = s.hist || []; return s; }
+  function joursDepuis(iso) { return iso ? Math.floor((Date.now() - new Date(iso).getTime()) / 86400000) : 0; }
+  function procFinie(p) { return ETAPES_FINIES.indexOf(suiviDe(p).etape) > -1; }
+  function badgeSuivi(p) {
+    var s = suiviDe(p), fini = procFinie(p), j = joursDepuis(s.maj || p.created_at);
+    var retard = !fini && ((s.etape === 'arrivee' && j > 15) || (['a_remettre', 'main_remise', 'inserer_signee'].indexOf(s.etape) > -1 && j > 7));
+    return '<span style="display:block;font-size:12px;font-weight:700;color:' + (fini ? '#15803d' : (retard ? '#b91c1c' : '#b45309')) + '">' + esc(ETAPES[s.etape] || s.etape) + (retard ? ' · en retard (' + j + ' j)' : '') + '</span>';
+  }
+  function renderSuivi(box, p) {
+    if (!box) return;
+    var s = suiviDe(p), t = TYPES_PROC[p.type] || { titre: p.type }, auj = iso(new Date());
+    var titreProc = t.titre + ' du ' + dateFr(p.date_lettre);
+    var ligne = function (txt) { return '<p class="da-note" style="margin:0">' + txt + '</p>'; };
+    var fichier = function (lab) { return '<label for="dsFic">' + esc(lab) + '<input id="dsFic" type="file" accept="image/*,application/pdf"></label>'; };
+    var dateC = function (lab, v) { return '<label for="dsDate">' + esc(lab) + '<input id="dsDate" type="date" value="' + esc(v || auj) + '"></label>'; };
+    var bouton = function (id, lab, coul) { return '<button class="da-main" type="button" id="' + id + '"' + (coul ? ' style="background:' + coul + '"' : '') + '>' + lab + '</button>'; };
+    var choix = function (L) { return '<div style="display:grid;grid-template-columns:' + (L.length > 2 ? '1fr' : '1fr 1fr') + ';gap:8px">' + L.map(function (c) { return '<button class="da-btn" type="button" data-ds="' + c[0] + '" style="padding:12px">' + c[1] + '</button>'; }).join('') + '</div>'; };
+    var corps = '';
+    if (s.etape === 'a_remettre') corps = ligne('Comment allez-vous remettre cette lettre ?') + choix([['main', '✍️ En main propre'], ['lrar', '📮 En recommandé']]);
+    else if (s.etape === 'main_remise') corps = ligne('Le salarié a-t-il signé la lettre (« reçu en main propre ») ?') + choix([['signe', '✅ Oui, signée'], ['refus', '✋ Il refuse de signer']])
+      + '<div id="dsRefus" hidden style="display:flex;flex-direction:column;gap:6px">' + dateC('Date du refus', auj) + '<label for="dsTemoin">Témoin du refus (nom, facultatif)<input id="dsTemoin"></label>' + bouton('dsRefusOk', 'Valider le refus', '#b45309') + '</div>';
+    else if (s.etape === 'inserer_signee') corps = fichier('Photo ou scan du courrier signé') + dateC('Date de remise') + bouton('dsGo', '📷 Insérer le courrier signé', '#15803d');
+    else if (s.etape === 'inserer_depot') corps = (s.refus ? ligne('Refus de signer le ' + esc(dateFr(s.refus.date)) + (s.refus.temoin ? ', témoin : ' + esc(s.refus.temoin) : '') + '. Envoyez maintenant la lettre en <b>recommandé avec accusé de réception</b>.') : '')
+      + fichier('Photo de l\'avis de dépôt (reçu de La Poste)') + '<label for="dsNum">N° du recommandé<input id="dsNum" placeholder="Ex. : 1A 123 456 7890 1"></label>' + dateC('Date d\'envoi') + bouton('dsGo', '📮 Insérer l\'avis de dépôt', '#1e3a5f');
+    else if (s.etape === 'arrivee') corps = ligne('Recommandé n° <b>' + esc((s.lrar && s.lrar.numero) || '?') + '</b> envoyé le ' + esc(dateFr(s.lrar && s.lrar.date_envoi)) + (s.lrar && s.lrar.numero ? ' · <a href="https://www.laposte.fr/outils/suivre-vos-envois?code=' + encodeURIComponent(String(s.lrar.numero).replace(/\s/g, '')) + '" target="_blank" rel="noopener">suivre sur laposte.fr</a>' : '') + '<br>Où en est-il ?')
+      + choix([['ar', '✅ Accusé de réception reçu']].concat(s.avis_passage ? [] : [['passage', '📬 Avis de passage (salarié absent)']]).concat([['retour', '↩️ Revenu non réclamé']]));
+    else if (s.etape === 'inserer_ar') corps = fichier('Photo de l\'accusé de réception signé') + dateC('Date de réception (sur l\'accusé)') + bouton('dsGo', '📷 Insérer l\'accusé de réception', '#15803d');
+    else if (s.etape === 'inserer_avis_passage') corps = fichier('Photo de l\'avis de passage ou capture du suivi La Poste') + dateC('Date de 1re présentation') + bouton('dsGo', '📷 Insérer l\'avis de passage', '#1e3a5f');
+    else if (s.etape === 'inserer_enveloppe') corps = ligne('Gardez l\'enveloppe <b>fermée</b> : c\'est votre preuve. La lettre est considérée comme remise à la date de 1re présentation.')
+      + fichier('Photo de l\'enveloppe revenue') + dateC('Date de 1re présentation', s.date_presentation) + bouton('dsGo', '📷 Insérer l\'enveloppe', '#15803d');
+    else corps = ligne('Remise le <b>' + esc(dateFr(s.date_remise)) + '</b>' + (s.lrar && s.lrar.numero ? ' · recommandé n° ' + esc(s.lrar.numero) : '') + '.');
+    var fini = ETAPES_FINIES.indexOf(s.etape) > -1;
+    var pieces = s.pieces.length ? '<details style="margin-top:4px"><summary style="cursor:pointer;font-weight:700;font-size:13px">📎 ' + s.pieces.length + ' pièce' + (s.pieces.length > 1 ? 's' : '') + '</summary>'
+      + s.pieces.map(function (x) { return '<div class="da-rub" style="padding:6px 8px"><span><b style="font-size:13px">' + esc(x.type) + '</b><small>' + esc(dateFr(x.date)) + '</small></span><button class="da-btn" type="button" data-da="voir:' + esc(x.id) + '">Voir</button></div>'; }).join('') + '</details>' : '';
+    box.innerHTML = '<div class="da-form" style="gap:8px;border-color:' + (fini ? '#86efac' : '#fcd9a8') + ';background:' + (fini ? '#f0fdf4' : '#fffaf2') + '">'
+      + '<b style="font-size:15px">' + esc(ETAPES[s.etape] || s.etape) + '</b>' + corps + '<p class="da-err" id="dsMsg" style="margin:0"></p>' + pieces
+      + (s.hist.length ? '<button class="da-btn" type="button" id="dsRetour" style="font-size:12px;align-self:flex-start">↩︎ Revenir à l\'étape précédente</button>' : '') + '</div>';
+    brancher(box);
+    var $ = function (id) { return box.querySelector('#' + id); }, msg = $('dsMsg');
+    function aller(etape, maj) {
+      if (!encoreOuvert()) return;
+      var s2 = JSON.parse(JSON.stringify(s)); s2.hist.push(s.etape); s2.etape = etape; if (maj) maj(s2); s2.maj = new Date().toISOString();
+      var don = JSON.parse(JSON.stringify(p.donnees || {})); don.suivi = s2;
+      msg.style.color = '#5b5e78'; msg.textContent = 'Enregistrement…';
+      return rpc('da_procedure_modifier', { p_code: codeCompte(), p_pin: pinSession, p_id: p.id, p_p: { donnees: don } }).then(function (r) {
+        if (!r || r.ok !== true) { msg.style.color = '#b91c1c'; msg.textContent = messageRefus(r); return; }
+        p.donnees = don; renderSuivi(box, p);
+      }, function () { msg.style.color = '#b91c1c'; msg.textContent = 'Pas de connexion internet.'; });
+    }
+    // Envoie la pièce dans le coffre-fort du salarié, puis passe à l'étape suivante
+    function inserer(typePiece, etapeSuivante, maj) {
+      var f = $('dsFic') && $('dsFic').files[0], d = $('dsDate') ? $('dsDate').value : auj;
+      if (!f) { msg.style.color = '#b91c1c'; msg.textContent = 'Choisissez la photo ou le fichier.'; return; }
+      if (!encoreOuvert()) return;
+      msg.style.color = '#5b5e78'; msg.textContent = 'Préparation…';
+      lireFichier(f).then(function (x) {
+        if (x.b64.length > 9000000) { msg.style.color = '#b91c1c'; msg.textContent = 'Fichier trop gros (6 Mo maximum).'; return; }
+        return rpcAvecProgression('da_document_ajouter', { p_code: codeCompte(), p_pin: pinSession, p_d: { pole: 'personnel', categorie: 'Pièce de procédure',
+          titre: titreProc + ' — ' + typePiece, salarie_id: p.salarie_id, date_doc: d || auj, nom_fichier: x.nom, type_mime: x.type, taille: Math.round(x.b64.length * 0.75), contenu: x.b64 } },
+          function (pc) { msg.textContent = pc < 100 ? 'Envoi… ' + pc + ' %' : 'Enregistrement…'; }).then(function (r) {
+          if (!r || r.ok !== true) { msg.style.color = '#b91c1c'; msg.textContent = messageRefus(r); return; }
+          cacheDocs = null;
+          return aller(etapeSuivante, function (s2) { s2.pieces.push({ id: r.id, type: typePiece, date: d || auj }); if (maj) maj(s2, d || auj); });
+        });
+      }).catch(function () { msg.style.color = '#b91c1c'; msg.textContent = 'Envoi impossible. Vérifiez la connexion internet.'; });
+    }
+    box.querySelectorAll('[data-ds]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var c = b.getAttribute('data-ds');
+        if (c === 'main') aller('main_remise', function (s2) { s2.mode = 'main'; });
+        else if (c === 'lrar') aller('inserer_depot', function (s2) { s2.mode = 'lrar'; });
+        else if (c === 'signe') aller('inserer_signee');
+        else if (c === 'refus') { var r = $('dsRefus'); r.hidden = false; r.style.display = 'flex'; }
+        else if (c === 'ar') aller('inserer_ar');
+        else if (c === 'passage') aller('inserer_avis_passage');
+        else if (c === 'retour') aller('inserer_enveloppe');
+      });
+    });
+    if ($('dsRefusOk')) $('dsRefusOk').addEventListener('click', function () { var d = $('dsDate').value || auj, tm = $('dsTemoin').value.trim(); aller('inserer_depot', function (s2) { s2.refus = { date: d, temoin: tm }; s2.mode = 'lrar'; }); });
+    if ($('dsGo')) $('dsGo').addEventListener('click', function () {
+      if (s.etape === 'inserer_signee') inserer('courrier signé', 'signee', function (s2, d) { s2.date_remise = d; });
+      else if (s.etape === 'inserer_depot') {
+        var num = ($('dsNum').value || '').trim(); if (!num) { msg.style.color = '#b91c1c'; msg.textContent = 'Indiquez le n° du recommandé.'; return; }
+        inserer('avis de dépôt du recommandé n° ' + num, 'arrivee', function (s2, d) { s2.lrar = { numero: num, date_envoi: d }; });
+      }
+      else if (s.etape === 'inserer_ar') inserer('accusé de réception', 'recue', function (s2, d) { s2.date_remise = d; });
+      else if (s.etape === 'inserer_avis_passage') inserer('avis de passage', 'arrivee', function (s2, d) { s2.date_presentation = d; s2.avis_passage = true; });
+      else if (s.etape === 'inserer_enveloppe') inserer('enveloppe revenue non réclamée', 'notifiee', function (s2, d) { s2.date_presentation = d; s2.date_remise = d; });
+    });
+    if ($('dsRetour')) $('dsRetour').addEventListener('click', function () {
+      if (!encoreOuvert()) return;
+      var s2 = JSON.parse(JSON.stringify(s)); s2.etape = s2.hist.pop() || 'a_remettre'; s2.maj = new Date().toISOString();
+      var don = JSON.parse(JSON.stringify(p.donnees || {})); don.suivi = s2;
+      rpc('da_procedure_modifier', { p_code: codeCompte(), p_pin: pinSession, p_id: p.id, p_p: { donnees: don } }).then(function (r) { if (r && r.ok) { p.donnees = don; renderSuivi(box, p); } });
+    });
   }
   function archiverProc(id) {
     if (!encoreOuvert()) return;
@@ -1542,8 +1690,13 @@
         + '<label for="dap_civ">Civilité<select id="dap_civ"><option>Monsieur</option><option>Madame</option></select></label>'
         + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px" id="dapTypes">' + types + '</div>'
         + '<div id="dapSimple">'
-        + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label for="dap_df">Date des faits<input id="dap_df" type="date" value="' + auj + '"></label><label for="dap_h">Heure<input id="dap_h" type="time"></label></div>'
-        + '<label for="dap_lieu">Lieu<input id="dap_lieu" placeholder="Ex. : en cuisine, pendant le service du midi"></label>'
+        + '<div style="border:1px solid #d9dbe8;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px">'
+        + '<label for="dap_abs" style="flex-direction:row;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="dap_abs" style="width:20px;height:20px"> Absences non justifiées (une ou plusieurs dates)</label>'
+        + '<div id="dapAbsW" hidden style="display:flex;flex-direction:column;gap:6px"><div id="dapAbsListe"></div>'
+        + '<div style="display:flex;gap:6px"><input type="date" id="dap_absd" aria-label="Date d\'absence" style="flex:1;min-width:0"><button type="button" class="da-btn" id="dapAbsAdd">＋ Ajouter</button></div>'
+        + '<div id="dapAbsAlerte"></div></div></div>'
+        + '<div id="dapUneDate"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label for="dap_df">Date des faits<input id="dap_df" type="date" value="' + auj + '"></label><label for="dap_h">Heure<input id="dap_h" type="time"></label></div>'
+        + '<label for="dap_lieu">Lieu<input id="dap_lieu" placeholder="Ex. : en cuisine, pendant le service du midi"></label></div>'
         + '<label for="dap_faits">Ce qui s\'est passé<textarea id="dap_faits" placeholder="Ex. : vous ne portiez pas de coiffe et le sol de la cuisine n\'avait pas été nettoyé"></textarea></label>'
         + '<div style="display:flex;flex-direction:column;gap:6px"><b style="font-size:14px">Règles non respectées <small style="font-weight:500;color:#5b5e78">(une ou plusieurs)</small></b><div id="dapRegles"></div>'
         + '<label for="dap_regle">＋ Ajouter une règle<select id="dap_regle"><option value="">— Choisir une règle —</option>' + optRegle + '</select></label>'
@@ -1562,7 +1715,8 @@
           .map(function (c) { return '<label for="dap_s_' + c[0] + '">' + esc(c[1]) + '<input id="dap_s_' + c[0] + '" value="' + esc(soc[c[0]] || '') + '"></label>'; }).join('')
         + '</details><p class="da-note" id="dapNote"></p></form>'
         + '<b>La lettre, prête à imprimer</b><div id="dapLettre" style="background:#fff;border-radius:8px;padding:18px;box-shadow:0 6px 24px rgba(0,0,0,.12);overflow-x:auto"></div>'
-        + '<button class="da-main" type="button" id="dapPrint">🖨️ Imprimer</button><button class="da-main" type="button" id="dapSave" style="background:#15803d">💾 Enregistrer dans le dossier du salarié</button><p class="da-err" id="dapMsg"></p></div>';
+        + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="da-main" type="button" id="dapPrint">🖨️ Imprimer</button><button class="da-main" type="button" id="dapPdf" style="background:#25d366">📤 Envoyer en PDF</button></div>'
+        + '<button class="da-main" type="button" id="dapSave" style="background:#15803d">💾 Enregistrer dans le dossier du salarié</button><p class="da-err" id="dapMsg"></p></div>';
       brancher(o); o.scrollTop = 0;
       var type = 'rappel', entManuel = false, regles = [];
       function $(id) { return o.querySelector('#' + id); }
@@ -1589,6 +1743,33 @@
       });
       function ajouterAutre() { ajouterRegle($('dap_autre').value, false); $('dap_autre').value = ''; $('dapAutreW').hidden = true; }
       $('dapAutreOk').addEventListener('click', ajouterAutre);
+      // ── Absences non justifiées : plusieurs dates, alerte si jour de repos prévu au contrat ──
+      var absDates = [];
+      var JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+      function dessinerAbs() {
+        var on = $('dap_abs').checked;
+        $('dapAbsW').hidden = !on; $('dapAbsW').style.display = on ? 'flex' : 'none'; $('dapUneDate').hidden = on;
+        $('dapAbsListe').innerHTML = absDates.length ? absDates.map(function (d, i) {
+          return '<div style="display:flex;align-items:center;gap:8px;background:#fff4e5;border:1px solid #fcd9a8;border-radius:10px;padding:7px 10px;font-size:14px"><span style="flex:1">' + esc(jourLong(parseD(d))) + '</span>'
+            + '<button type="button" class="da-btn" data-retabs="' + i + '" aria-label="Retirer cette date" style="padding:4px 9px">✕</button></div>';
+        }).join('') : '<span class="da-note">Aucune date : ajoutez la ou les dates d\'absence.</span>';
+        $('dapAbsListe').querySelectorAll('[data-retabs]').forEach(function (b) { b.addEventListener('click', function () { absDates.splice(+b.getAttribute('data-retabs'), 1); dessinerAbs(); rendre(); }); });
+        var repos = sansAccent(salarie().repos || '');
+        var alerte = absDates.filter(function (d) { return repos && repos.indexOf(JOURS[parseD(d).getDay()]) > -1; });
+        $('dapAbsAlerte').innerHTML = alerte.length ? '<div style="border:2px solid #dc2626;background:#fef2f2;border-radius:10px;padding:8px 10px;font-size:13px;color:#991b1b"><b>⚠ Jour de repos prévu au contrat</b> (' + esc(salarie().repos) + ') : '
+          + esc(alerte.map(function (d) { return jourLong(parseD(d)); }).join(', ')) + '.<br>Ne retenez ces dates que si le planning a été modifié par écrit au moins 7 jours avant.</div>' : '';
+      }
+      function ajouterAbs() {
+        var d = $('dap_absd').value; if (!d) return;
+        if (absDates.indexOf(d) < 0) absDates.push(d);
+        absDates.sort(); $('dap_absd').value = '';
+        ajouterRegle('la justification de toute absence dans les 48 heures', false);
+        dessinerAbs(); rendre();
+      }
+      $('dapAbsAdd').addEventListener('click', ajouterAbs);
+      $('dap_absd').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); ajouterAbs(); } });
+      $('dap_abs').addEventListener('change', function () { dessinerAbs(); rendre(); });
+      $('dap_sal').addEventListener('change', function () { dessinerAbs(); });
       $('dap_autre').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); ajouterAutre(); } });
       if (pEdit && pEdit.donnees) {
         var dv = pEdit.donnees; type = pEdit.type || dv.type || 'rappel'; entManuel = true;
@@ -1597,11 +1778,13 @@
         Object.keys(map).forEach(function (k) { if (map[k] != null && $(k)) $(k).value = map[k]; });
         // Anciennes lettres : une seule règle (dv.regle) ; nouvelles : liste (dv.regles)
         regles = Array.isArray(dv.regles) ? dv.regles.map(function (r) { return { t: r.t, h: !!r.h }; }) : (dv.regle ? [{ t: dv.regle, h: !!dv.hygiene }] : []);
+        if (Array.isArray(dv.absences) && dv.absences.length) { absDates = dv.absences.slice(); $('dap_abs').checked = true; }
         if (dv.soc) Object.keys(dv.soc).forEach(function (k) { if ($('dap_s_' + k)) $('dap_s_' + k).value = dv.soc[k] || ''; });
       }
       function lire() {
         var socv = {}; ['nom', 'forme', 'adresse', 'ids', 'tel', 'ville', 'signataire', 'mairie', 'inspection'].forEach(function (k) { socv[k] = $('dap_s_' + k).value.trim(); });
-        return { type: type, salarie_id: $('dap_sal').value, civ: $('dap_civ').value, date_faits: $('dap_df').value, heure: $('dap_h').value, lieu: $('dap_lieu').value.trim(),
+        var absOn = $('dap_abs').checked && absDates.length;
+        return { type: type, salarie_id: $('dap_sal').value, civ: $('dap_civ').value, absences: absOn ? absDates.slice() : [], date_faits: absOn ? absDates[0] : $('dap_df').value, heure: $('dap_h').value, lieu: $('dap_lieu').value.trim(),
           faits: $('dap_faits').value.trim(), regles: regles.slice(), regle: regles.map(function (r) { return r.t; }).join(' ; '), hygiene: regles.some(function (r) { return r.h; }),
           demande: $('dap_dem').value.trim(), date_ent: $('dap_de').value, heure_ent: $('dap_he').value, lieu_ent: $('dap_le').value.trim(), map_cons: $('dap_mapc').value === '1',
           date_lettre: $('dap_dl').value, remise: $('dap_rem').value, soc: socv };
@@ -1633,6 +1816,7 @@
       $('dapConseil').addEventListener('click', function () { entManuel = false; rendre(); });
       o.querySelectorAll('#dapForm input,#dapForm select,#dapForm textarea').forEach(function (el) { el.addEventListener('input', rendre); el.addEventListener('change', rendre); });
       $('dapPrint').addEventListener('click', function () { imprimer($('dapLettre').innerHTML, TYPES_PROC[type].titre); });
+      $('dapPdf').addEventListener('click', function () { envoyerLettrePdf($('dapLettre').innerHTML, TYPES_PROC[type].titre, salarie(), this); });
       $('dapSave').addEventListener('click', function () {
         if (!encoreOuvert()) return;
         var f = lire(), msg = $('dapMsg');
@@ -1641,6 +1825,7 @@
         memoriserEntete(f.soc);
         msg.style.color = '#5b5e78'; msg.textContent = 'Enregistrement…';
         var donnees = JSON.parse(JSON.stringify(f)); donnees.html = $('dapLettre').innerHTML;
+        if (pEdit && pEdit.donnees && pEdit.donnees.suivi) donnees.suivi = pEdit.donnees.suivi; // garder le suivi de remise
         var donneesProc = {
           salarie_id: f.salarie_id, type: f.type, statut: (pEdit && pEdit.statut) || 'preparee', date_lettre: f.date_lettre || null,
           date_entretien: TYPES_PROC[f.type].lourd && f.date_ent ? f.date_ent + 'T' + (f.heure_ent || '00:00') + ':00' : null, donnees: donnees };
@@ -1651,6 +1836,7 @@
         }, function () { msg.style.color = '#b91c1c'; msg.textContent = 'Pas de connexion internet : rien n\'a été enregistré.'; });
       });
       dessinerRegles();
+      dessinerAbs();
       rendre();
     });
   }

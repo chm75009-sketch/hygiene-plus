@@ -2,7 +2,7 @@
 // SW-7 — Jeton de version unique côté application. DOIT correspondre au nom de
 // cache du Service Worker (sw.js : 'haccp-pro-vXX'). Centralisé ici pour éviter
 // des numéros de version désynchronisés affichés dans l'app.
-var APP_BUILD = 'v668';
+var APP_BUILD = 'v677';
 try { if (window.history && 'scrollRestoration' in window.history) window.history.scrollRestoration = 'manual'; } catch(e){}
 // MISE À JOUR FIABLE & UNIVERSELLE — on lit la version RÉELLEMENT déployée (ver.txt,
 // sans cache) et on compare à la version qui tourne. Si l'appareil est sur un vieux
@@ -7653,6 +7653,28 @@ function previewPhotoBL(input) {
   };
   reader.readAsDataURL(input.files[0]);
 }
+// Photos de réception encore sur le téléphone (file d'attente avant envoi au cloud),
+// prises jusqu'à 3 h avant et 10 min après le contrôle : { bl: base64, <n° produit>: base64 }.
+function _photosLocalesReception(ts) {
+  return new Promise(function(ok) {
+    try {
+      if (typeof photoQueueDB === 'undefined' || !photoQueueDB || !photoQueueDB.photos) return ok({});
+      var t = new Date(ts).getTime(); if (isNaN(t)) return ok({});
+      Promise.resolve(photoQueueDB.photos.toArray()).then(function(toutes) {
+        var pm = {}, ecarts = {};
+        (toutes || []).forEach(function(p) {
+          if (!p || !p.base64 || (p.source !== 'bon_livraison' && p.source !== 'etiquette_reception')) return;
+          var tp = new Date(p.createdAt).getTime();
+          if (isNaN(tp) || tp > t + 10 * 60000 || tp < t - 3 * 3600000) return;
+          var cle = p.source === 'bon_livraison' ? 'bl' : String(p.controleId);
+          var ec = Math.abs(t - tp);
+          if (ecarts[cle] == null || ec < ecarts[cle]) { ecarts[cle] = ec; pm[cle] = p.base64; }
+        });
+        ok(pm);
+      }, function() { ok({}); });
+    } catch(e) { ok({}); }
+  });
+}
 function imprimerReception(dataOverride, photosOverride) {
   var data = dataOverride || collecterDonnees();
   // Photo d'un produit (clé = numéro) ou du bon de livraison (clé = 'bl').
@@ -13937,6 +13959,67 @@ function _chargerHtml2pdf() {
   });
   return window._h2pdfPromesse;
 }
+var _JSPDF_URL = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+var _H2C_URL = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+function _chargerScriptPdf(url, pret) {
+  if (pret()) return Promise.resolve();
+  return new Promise(function(ok, ko) {
+    var sc = document.createElement('script'); sc.src = url; sc.async = true;
+    sc.onload = function(){ pret() ? ok() : ko(new Error('outil PDF absent')); };
+    sc.onerror = function(){ ko(new Error('Chargement impossible (réseau ?)')); };
+    document.head.appendChild(sc);
+  });
+}
+function _chargerOutilsPdf() {
+  return Promise.all([
+    _chargerScriptPdf(_JSPDF_URL, function(){ return !!(window.jspdf && window.jspdf.jsPDF); }),
+    _chargerScriptPdf(_H2C_URL, function(){ return typeof window.html2canvas === 'function'; })
+  ]);
+}
+// Découpe le contenu en blocs de taille raisonnable (on descend dans les blocs trop hauts)
+function _blocsPdf(racine) {
+  var out = [], MAX = 1600;
+  function aDuTexteDirect(el) { for (var i = 0; i < el.childNodes.length; i++) { var n = el.childNodes[i]; if (n.nodeType === 3 && n.textContent.trim()) return true; } return false; }
+  (function parcours(el, prof) {
+    var enfants = Array.prototype.filter.call(el.children, function(c){ return c.offsetHeight > 0; });
+    if (!enfants.length || prof > 8 || aDuTexteDirect(el) || /^(IMG|CANVAS|SVG|TR)$/i.test(el.tagName)) { out.push(el); return; }
+    enfants.forEach(function(c){ if (c.offsetHeight <= MAX) out.push(c); else parcours(c, prof + 1); });
+  })(racine, 0);
+  return out;
+}
+function _pdfParMorceaux(racine, progression) {
+  var jsPDF = window.jspdf.jsPDF;
+  var pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+  var MX = 8, MY = 10, W = 210 - 2 * MX, H = 297 - 2 * MY, y = MY, premier = true;
+  var largeurRef = racine.offsetWidth || 760, mmParPx = W / largeurRef;
+  var origine = racine.getBoundingClientRect();
+  var blocs = _blocsPdf(racine);
+  function rendre(b, i) {
+    if (progression) progression(i + 1, blocs.length);
+    var r = b.getBoundingClientRect(), w = Math.max(1, r.width), h = Math.max(1, r.height);
+    var sc = Math.max(0.5, Math.min(1.6, Math.sqrt(9e6 / (w * h))));
+    var delai = new Promise(function(_, ko){ setTimeout(function(){ ko(new Error('délai dépassé')); }, 30000); });
+    return Promise.race([window.html2canvas(b, { scale: sc, useCORS: true, backgroundColor: '#ffffff', logging: false }), delai]).then(function(c) {
+      var x = MX + Math.max(0, (r.left - origine.left)) * mmParPx, wmm = w * mmParPx, hmm = h * mmParPx;
+      if (hmm <= H) {
+        if (!premier && y + hmm > MY + H) { pdf.addPage(); y = MY; }
+        pdf.addImage(c.toDataURL('image/jpeg', 0.85), 'JPEG', x, y, wmm, hmm); y += hmm + 1; premier = false;
+      } else {
+        // Bloc plus haut qu'une page : découpé en tranches de la hauteur d'une page
+        var tranchePx = Math.floor(H / mmParPx * sc), fait = 0;
+        while (fait < c.height) {
+          var hpx = Math.min(tranchePx, c.height - fait), t = document.createElement('canvas');
+          t.width = c.width; t.height = hpx; t.getContext('2d').drawImage(c, 0, fait, c.width, hpx, 0, 0, c.width, hpx);
+          if (!premier && y > MY + 0.5) { pdf.addPage(); y = MY; }
+          pdf.addImage(t.toDataURL('image/jpeg', 0.85), 'JPEG', x, y, wmm, hpx / sc * mmParPx); y += hpx / sc * mmParPx + 1; premier = false;
+          fait += hpx; t.width = t.height = 0;
+        }
+      }
+      c.width = c.height = 0; // libère la mémoire (important sur iPhone)
+    });
+  }
+  return blocs.reduce(function(p, b, i){ return p.then(function(){ return rendre(b, i); }); }, Promise.resolve()).then(function(){ return pdf.output('blob'); });
+}
 function _packEnvoyerPDF(contenu, nom, btn) {
   if (!contenu) return;
   var lblBtn = btn ? btn.textContent : '';
@@ -13946,40 +14029,136 @@ function _packEnvoyerPDF(contenu, nom, btn) {
   // Copie hors écran à largeur fixe (≈ A4) : même mise en page sur téléphone et PC,
   // sans la bordure « mode Modifier ».
   var hote = document.createElement('div');
-  hote.style.cssText = 'position:absolute;left:-10000px;top:0;width:760px;background:#fff';
+  // Derrière la page (et non très loin hors écran) : Safari iPhone dessine parfois en blanc un élément placé à -10000 px
+  hote.style.cssText = 'position:absolute;left:0;top:0;width:760px;background:#fff;z-index:-1;pointer-events:none';
   var copie = contenu.cloneNode(true);
   copie.removeAttribute('id'); copie.removeAttribute('contenteditable');
   copie.style.outline = ''; copie.style.overflowX = 'visible';
   hote.appendChild(copie);
   document.body.appendChild(hote);
   var nettoyer = function(){ try { hote.remove(); } catch(e){} };
-  _chargerHtml2pdf().then(function(h2p) {
-    var opt = {
-      margin: [8, 6, 10, 6],
-      filename: nom,
-      image: { type: 'jpeg', quality: 0.85 },
-      html2canvas: { scale: 1.6, useCORS: true, backgroundColor: '#ffffff', logging: false },
-      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-      pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', 'img'] }
-    };
-    return h2p().set(opt).from(copie).outputPdf('blob');
+  // Fabrication PAR MORCEAUX : un long document (ex. Pack DDPP sur 30 jours) dessiné
+  // d'un seul bloc dépasse la taille d'image maximale de l'iPhone et Safari abandonne
+  // sans erreur (bouton bloqué sur « Création du PDF… »). On dessine chaque bloc
+  // séparément et on remplit les pages A4 une à une.
+  _chargerOutilsPdf().then(function() {
+    return _pdfParMorceaux(copie, function(i, n){ if (btn) btn.textContent = '⏳ PDF ' + i + '/' + n + '…'; });
   }).then(function(blob) {
     nettoyer(); fin();
+    // Rappel éventuel une fois le fichier remis (ex. rapport hebdomadaire marqué « enregistré »)
+    var ok = function(){ try { if (typeof window._packApresPdf === 'function') window._packApresPdf(); } catch(e){} window._packApresPdf = null; };
     var fichier = null;
     try { fichier = new File([blob], nom, { type: 'application/pdf' }); } catch(e){}
     if (fichier && navigator.canShare && navigator.share && navigator.canShare({ files: [fichier] })) {
-      navigator.share({ files: [fichier], title: nom.replace(/\.pdf$/, '') }).catch(function(err){
+      navigator.share({ files: [fichier], title: nom.replace(/\.pdf$/, '') }).then(ok).catch(function(err){
         if (err && err.name === 'AbortError') return; // l'utilisateur a fermé le menu
-        _packTelechargerBlob(blob, nom);
+        // iPhone : le menu de partage exige un toucher récent ; la création a pris
+        // plusieurs secondes → on propose un bouton à toucher pour ouvrir le menu.
+        if (err && err.name === 'NotAllowedError') { _packBoutonEnregistrer(fichier, blob, nom, ok); return; }
+        _packTelechargerBlob(blob, nom); ok();
       });
       return;
     }
-    _packTelechargerBlob(blob, nom);
+    _packTelechargerBlob(blob, nom); ok();
   }).catch(function(err) {
+    window._packApresPdf = null;
     nettoyer(); fin();
     try { if (typeof showToast==='function') showToast('PDF impossible (' + (err && err.message ? err.message : 'erreur') + ') — utilisez « 💾 Sauvegarder ».', 'warn', 6000); } catch(e){}
   });
 }
+
+// Bouton « 💾 Enregistrer le PDF » : le toucher ouvre le menu du téléphone
+// (Enregistrer dans Fichiers, WhatsApp, Mail…). Utilisé quand le menu n'a pas pu
+// s'ouvrir tout seul après la création du fichier (exigence de l'iPhone).
+function _packBoutonEnregistrer(fichier, blob, nom, ok) {
+  var ancien = document.getElementById('packBtnEnregistrer'); if (ancien) ancien.remove();
+  var b = document.createElement('button');
+  b.id = 'packBtnEnregistrer'; b.type = 'button';
+  b.textContent = '💾 Enregistrer le PDF';
+  b.style.cssText = 'position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2147483647;background:#15803d;color:#fff;border:none;border-radius:999px;padding:16px 26px;font-weight:900;font-size:16px;font-family:Outfit,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.35);cursor:pointer';
+  b.onclick = function() {
+    b.remove();
+    navigator.share({ files: [fichier], title: nom.replace(/\.pdf$/, '') }).then(ok).catch(function(err){
+      if (err && err.name === 'AbortError') return;
+      _packTelechargerBlob(blob, nom); ok();
+    });
+  };
+  document.body.appendChild(b);
+  try { if (typeof showToast==='function') showToast('PDF prêt : touchez « 💾 Enregistrer le PDF ».', 'ok', 6000); } catch(e){}
+}
+
+// ══ RAPPORT DDPP HEBDOMADAIRE — chaque mardi (le lundi est jour de fermeture) ══
+// Couvre les 7 jours précédents (du mardi au lundi). Une alerte reste sur l'accueil
+// tant que le rapport n'a pas été enregistré ; historique des semaines dans l'alerte.
+(function(){
+  var NB_SEMAINES_MAX = 4;
+  function iso(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+  function jj(d){ return String(d.getDate()).padStart(2,'0') + '/' + String(d.getMonth()+1).padStart(2,'0'); }
+  function plus(d, n){ var x = new Date(d); x.setDate(x.getDate() + n); return x; }
+  function mardiCourant(){ var d = new Date(); d.setHours(0,0,0,0); return plus(d, -((d.getDay() + 5) % 7)); } // dernier mardi (aujourd'hui inclus)
+  function cle(){ try { return 'haccp_rapports_hebdo_' + String(localStorage.getItem('haccp_last_code') || '').toUpperCase(); } catch(e){ return 'haccp_rapports_hebdo_'; } }
+  function lire(){ try { return JSON.parse(localStorage.getItem(cle()) || '{}') || {}; } catch(e){ return {}; } }
+  function ecrire(o){ try { localStorage.setItem(cle(), JSON.stringify(o)); } catch(e){} }
+  function semaines(){
+    var st = lire(), m = mardiCourant(), L = [];
+    if (!st.debut) { st.debut = iso(plus(m, -7)); st.faits = st.faits || {}; ecrire(st); } // première utilisation : on part de la dernière semaine écoulée
+    for (var k = 0; k < 8; k++) {
+      var deb = plus(m, -7 * (k + 1)), fin = plus(deb, 6);
+      if (iso(deb) < st.debut) break;
+      L.push({ du: iso(deb), au: iso(fin), libelle: 'du ' + jj(deb) + ' au ' + jj(fin) + '/' + fin.getFullYear(), fait: (st.faits || {})[iso(deb)] || null });
+    }
+    return L;
+  }
+  function connecte(){ try { return !!(typeof ETAB_ID !== 'undefined' && ETAB_ID) && localStorage.getItem('haccp_deconnecte') !== '1'; } catch(e){ return false; } }
+  function marquer(du){ var st = lire(); st.faits = st.faits || {}; st.faits[du] = new Date().toISOString(); ecrire(st); dessiner(true); }
+  window.rapportHebdoEnregistrer = async function(du, au, libelle){
+    try {
+      window._packApresPdf = function(){ marquer(du); };
+      window._sqNomPerso = 'Rapport-DDPP-semaine-' + libelle.replace(/[^0-9]+/g, '-').replace(/^-|-$/g, '');
+      if (typeof lancerPackDDPPAvecPhotos === 'function') await lancerPackDDPPAvecPhotos(du, au, null); else lancerPackDDPP(du, au, null);
+      setTimeout(function(){
+        var ov = document.getElementById('printOverlay'), bt = null;
+        if (ov) Array.prototype.forEach.call(ov.querySelectorAll('button'), function(x){ if (/Envoyer en PDF/.test(x.textContent)) bt = x; });
+        if (bt) bt.click(); else window._packApresPdf = null;
+        setTimeout(function(){ window._sqNomPerso = null; }, 2000);
+      }, 1200);
+    } catch(e) { window._packApresPdf = null; try { showToast('Rapport impossible : ' + (e && e.message ? e.message : e), 'warn', 5000); } catch(_){} }
+  };
+  function dessiner(forcer){
+    try {
+      var home = document.getElementById('page-home'); if (!home) return;
+      var ex = document.getElementById('rapportHebdo');
+      if (!connecte()) { if (ex) ex.remove(); return; }
+      if (ex && !forcer) return;
+      var L = semaines(), aFaire = L.filter(function(s){ return !s.fait; }).slice(0, NB_SEMAINES_MAX);
+      var bloc = ex || document.createElement('div'); bloc.id = 'rapportHebdo';
+      bloc.style.cssText = 'margin:12px 16px 0;font-family:Outfit,Inter,system-ui,sans-serif';
+      var btn = function(s){ return '<button type="button" onclick="rapportHebdoEnregistrer(\'' + s.du + '\',\'' + s.au + '\',\'' + s.libelle + '\')" style="background:#15803d;color:#fff;border:none;border-radius:10px;padding:10px 14px;font-weight:800;font-size:14px;cursor:pointer;white-space:nowrap">💾 Enregistrer</button>'; };
+      var h = '';
+      if (aFaire.length) {
+        h += '<div style="background:#fff7ed;border:2px solid #f59e0b;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px">';
+        aFaire.forEach(function(s){ h += '<div style="display:flex;align-items:center;gap:10px"><span style="flex:1;font-size:14px;color:#7c2d12"><b>📄 Rapport DDPP</b><br>Semaine ' + s.libelle + '</span>' + btn(s) + '</div>'; });
+        h += '<details><summary style="cursor:pointer;font-size:12px;color:#9a3412;font-weight:700">📚 Rapports hebdomadaires</summary>';
+      } else {
+        h += '<details style="background:#f0fdf4;border:1px solid #86efac;border-radius:14px;padding:10px 12px"><summary style="cursor:pointer;font-size:13px;color:#166534;font-weight:800">✅ Rapports DDPP hebdomadaires à jour · 📚 historique</summary>';
+      }
+      h += L.map(function(s){ return '<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid rgba(0,0,0,.06);font-size:13px"><span style="flex:1">' + s.libelle + '</span>'
+        + (s.fait ? '<span style="color:#15803d;font-weight:700">✓ enregistré le ' + new Date(s.fait).toLocaleDateString('fr-FR') + '</span> <button type="button" onclick="rapportHebdoEnregistrer(\'' + s.du + '\',\'' + s.au + '\',\'' + s.libelle + '\')" style="background:none;border:1px solid #d1d5db;border-radius:8px;padding:4px 8px;font-size:12px;cursor:pointer">↻</button>' : '<span style="color:#b45309;font-weight:700">⚠ à enregistrer</span>') + '</div>'; }).join('')
+        + '<p style="margin:6px 0 0;font-size:11px;color:#6b7280">Chaque mardi, le rapport des 7 jours précédents (du mardi au lundi). Enregistrer ouvre le menu du téléphone : Fichiers, WhatsApp, Mail…</p></details>';
+      if (aFaire.length) h += '</div>';
+      bloc.innerHTML = h;
+      if (!ex) {
+        var hero = document.querySelector('#page-home > .hero'), wrap = document.querySelector('#page-home .ph4-wrap');
+        if (hero && hero.parentNode && hero.offsetHeight > 0) hero.parentNode.insertBefore(bloc, hero.nextSibling);
+        else if (wrap) { bloc.style.marginTop = '56px'; wrap.insertBefore(bloc, wrap.firstChild); } // sous le bouton flottant « Installer l'application »
+        else home.insertBefore(bloc, home.firstChild);
+      }
+    } catch(e){}
+  }
+  window.rapportHebdoDessiner = dessiner;
+  setInterval(function(){ dessiner(false); }, 2000);
+  try { document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') dessiner(true); }); } catch(e){}
+})();
 
 // V116 — Livraison 3 : wrapper qui récupère les photos de la période avant de lancer le Pack DDPP,
 // puis les injecte directement dans chaque bloc de contrôle après le rendu.
@@ -16686,7 +16865,16 @@ function reimprimerControleCloud(ts) {
           } catch(e) {}
           return pj;
         };
-        var _rendre = function(pj) { try { imprimerReception(row.contenu.reception, _construirePhotosMap(pj)); } catch(e) {} };
+        // Complète avec les photos encore sur le téléphone (pas encore dans le cloud) :
+        // bon de livraison ('bl') et étiquettes (clé = n° du produit). Le cloud reste prioritaire.
+        var _rendre = function(pj) {
+          var pm = {};
+          try { pm = _construirePhotosMap(pj); } catch(e) {}
+          _photosLocalesReception(ts).then(function(loc) {
+            Object.keys(loc).forEach(function(k){ if (!pm[k]) pm[k] = loc[k]; });
+            try { imprimerReception(row.contenu.reception, pm); } catch(e) {}
+          });
+        };
         // FIABILITÉ — on récupère les photos FRAÎCHES dans le cloud (comme le Pack, qui
         // marche à tous les coups), au lieu de dépendre de l'état (parfois incomplet) du
         // cache local. Repli sur le cache si hors-ligne / requête impossible.
