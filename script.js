@@ -2,7 +2,7 @@
 // SW-7 — Jeton de version unique côté application. DOIT correspondre au nom de
 // cache du Service Worker (sw.js : 'haccp-pro-vXX'). Centralisé ici pour éviter
 // des numéros de version désynchronisés affichés dans l'app.
-var APP_BUILD = 'v677';
+var APP_BUILD = 'v678';
 try { if (window.history && 'scrollRestoration' in window.history) window.history.scrollRestoration = 'manual'; } catch(e){}
 // MISE À JOUR FIABLE & UNIVERSELLE — on lit la version RÉELLEMENT déployée (ver.txt,
 // sans cache) et on compare à la version qui tourne. Si l'appareil est sur un vieux
@@ -2509,6 +2509,21 @@ async function connexion() {
   try { setTimeout(function(){ if (typeof verifierSauvegardeQuotidienne==='function') verifierSauvegardeQuotidienne(); }, 2800); } catch(e){} try { setTimeout(function(){ if (typeof verifierRappelExportMensuel==='function') verifierRappelExportMensuel(); }, 6000); } catch(e){}
   // V102 — Mettre à jour le bandeau du haut avec les vraies infos client
   try { if (typeof updateTopbarEtab === 'function') updateTopbarEtab(); } catch(e){}
+  // Étape 3 — Unification Audit + Traça : si le compte a explicitement accès
+  // à PLUSIEURS apps (code_type === 'complet' ou 'full'), rediriger vers le
+  // portail unifié pour laisser l'utilisateur choisir. Garde strict : les
+  // codes Traça historiques (dont BLU BLU) n'ont pas ce marqueur → ils
+  // gardent exactement l'ancien comportement. NomosAccess doit être chargé
+  // (hygiene-plus uniquement, pas l'original nomos-clean).
+  try {
+    if (window.NomosAccess && typeof window.NomosAccess.getCodeAccess === 'function') {
+      var _ct = (d && d.code_type) ? String(d.code_type) : '';
+      if (_ct === 'complet' || _ct === 'full') {
+        window.location.href = 'portail.html';
+        return;
+      }
+    }
+  } catch(ePortail) { console.warn('[Portail] redir skip:', ePortail); }
   // Indicateur mode local — V106 : bandeau retiré côté client (visible uniquement en console)
   if (MODE_LOCAL) {
     console.info('[V106] Mode local actif — connexion via CODES_LOCAUX (bandeau client supprimé)');

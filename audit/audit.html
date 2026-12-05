@@ -7308,7 +7308,11 @@ function loginClient() {
     } else {
       setSession({ role:'client', code: code, client: found.client, info: found.info || {}, docsUnlocked: true, docsOnly: false, codeType: 'full' });
       document.getElementById('authScreen').style.display = 'none';
-      showClientWelcome();
+      if (window.NomosAccess && window.NomosAccess.getCodeAccess) {
+        window.location.href = '../portail.html';
+      } else {
+        showClientWelcome();
+      }
     }
     return;
   }
@@ -7321,6 +7325,11 @@ function loginClient() {
   }
   setSession({ role:'client', code: code, client: found.client, info: found.info || {}, docsUnlocked: false, codeType: 'audit' });
   document.getElementById('authScreen').style.display = 'none';
+  // Étape 3 : post-login client → portail unifié (si NomosAccess chargé)
+  if (window.NomosAccess && window.NomosAccess.getCodeAccess) {
+    window.location.href = '../portail.html';
+    return;
+  }
   showClientWelcome();
   }); // fin finally
 }
