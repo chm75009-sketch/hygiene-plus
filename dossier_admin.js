@@ -549,10 +549,24 @@
     var change = false, ignores = ignoresApp();
     cacheDocs = null;
     return Promise.all([chargerSalariesSiBesoin(), chargerDocs(), Promise.resolve(db.docs.toArray())]).then(function (res) {
-      var serveur = res[1] || [], local = res[2] || [], parId = {}, taches = [];
+      var serveur = Array.isArray(res[1]) ? res[1] : [], local = res[2] || [], parId = {}, taches = [];
       serveur.forEach(function (d) { parId[d.id] = d; });
-      // 1) Supprimé du dossier → retiré du module Documents
-      local.forEach(function (f) { if (f.daId && !parId[f.daId]) taches.push(function () { change = true; return db.docs.delete(f.id); }); });
+      // 1) Supprimé du dossier → mis à la CORBEILLE du téléphone (jamais effacé directement).
+      //    Sécurité : liste du serveur vide, ou trop de disparitions d'un coup → on ne touche à rien.
+      var lies = local.filter(function (f) { return f.daId && f.cle !== 'corbeille'; });
+      var absents = lies.filter(function (f) { return !parId[f.daId]; });
+      var suspect = !serveur.length || (absents.length > 2 && absents.length * 2 > lies.length);
+      if (!suspect) absents.forEach(function (f) {
+        taches.push(function () { change = true; return db.docs.update(f.id, { cle: 'corbeille', cleAvant: f.cle, misCorbeilleLe: new Date().toISOString() }); });
+      });
+      local.forEach(function (f) {
+        if (f.cle !== 'corbeille') return;
+        // Revenu dans le dossier → remis à sa place
+        if (f.daId && parId[f.daId] && f.cleAvant) { f.cle = f.cleAvant; taches.push(function () { change = true; return db.docs.update(f.id, { cle: f.cleAvant, misCorbeilleLe: null }); }); return; }
+        // Corbeille vidée après 30 jours
+        var t = new Date(f.misCorbeilleLe || 0).getTime();
+        if (t && Date.now() - t > 30 * 86400000) taches.push(function () { return db.docs.delete(f.id); });
+      });
       // 2) Dossier → module Documents
       serveur.forEach(function (d) {
         var cle = cleApp(d); if (!cle || d.archive || ignores.indexOf(d.id) > -1) return;
