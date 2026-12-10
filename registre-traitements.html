@@ -35,7 +35,7 @@ document.addEventListener('DOMContentLoaded',function(){document.body.appendChil
 <main class="doc">
   <span class="doc-sub">Informations légales</span>
   <h1>Registre des activités de traitement</h1>
-  <p class="lede">Établi conformément à l'<strong>article 30 du RGPD</strong>. Couvre les applications <strong>Nomos Traça et Nomos Audit</strong>, éditées par RTH NETGOCE. Dernière mise à jour : 21/06/2026.</p>
+  <p class="lede">Établi conformément à l'<strong>article 30 du RGPD</strong>. Couvre les applications <strong>Nomos Traça et Nomos Audit</strong>, éditées par RTH NETGOCE. Dernière mise à jour : 10/12/2026.</p>
 
   <nav class="nav-legal" aria-label="Documents légaux">
     <a href="mentions.html">Mentions légales</a>
@@ -79,7 +79,7 @@ document.addEventListener('DOMContentLoaded',function(){document.body.appendChil
     <tr><th>Destinataires</th><td>Le client (cloisonnement strict par établissement) ; sous-traitant d'hébergement (Supabase). RTH NETGOCE n'exploite pas ces données.</td></tr>
     <tr><th>Transferts hors UE</th><td>Aucun. Relevés et photos hébergés exclusivement dans l'UE (AWS Irlande).</td></tr>
     <tr><th>Durée de conservation</th><td>Pendant la durée de l'abonnement. Le client est responsable de l'export et de la conservation de ses preuves.</td></tr>
-    <tr><th>Mesures de sécurité</th><td>Cloisonnement par établissement (RLS, JWT), HTTPS, stockage local chiffré par le navigateur pour le mode hors-ligne.</td></tr>
+    <tr><th>Mesures de sécurité</th><td>Cloisonnement par établissement (RLS, JWT), HTTPS, stockage local sur l'appareil pour le mode hors-ligne (protégé par le verrouillage de l'appareil).</td></tr>
   </table>
 
   <h2>Traitement n°3 — Demandes d'inscription et relation commerciale</h2>
@@ -106,7 +106,20 @@ document.addEventListener('DOMContentLoaded',function(){document.body.appendChil
     <tr><th>Mesures de sécurité</th><td>HTTPS, hachage des empreintes, accès restreint.</td></tr>
   </table>
 
-  <h2>Droits des personnes</h2>
+    <h2>Traitement n°5 — Dossier administratif (pour le compte des clients — art. 30.2)</h2>
+    <table class="doc-table">
+      <tr><th>Responsable de traitement</th><td>Le client (employeur). RTH NETGOCE agit en sous-traitant (voir le contrat de sous-traitance).</td></tr>
+      <tr><th>Finalité</th><td>Permettre au client de tenir le dossier de son personnel et ses documents obligatoires : fiches salariés, registre unique du personnel, relevés d'heures, absences, procédures disciplinaires et suivi de remise des courriers, affichages obligatoires.</td></tr>
+      <tr><th>Base légale (pour le client)</th><td>Obligations légales de l'employeur (Code du travail) et exécution du contrat de travail (art. 6.1.b et 6.1.c RGPD).</td></tr>
+      <tr><th>Personnes concernées</th><td>Salariés et anciens salariés du client ; personnes habilitées à ouvrir le dossier.</td></tr>
+      <tr><th>Catégories de données</th><td>Identité, coordonnées, date et lieu de naissance, nationalité, n° de sécurité sociale, titre de séjour, contrat, poste, horaires, copies de pièces justificatives, relevés d'heures signés, absences, sanctions et preuves de remise ; journal des accès (auteur, date, adresse IP, type d'appareil).</td></tr>
+      <tr><th>Destinataires</th><td>Le client et les personnes qu'il habilite ; sous-traitant d'hébergement (Supabase). RTH NETGOCE n'exploite pas ces données.</td></tr>
+      <tr><th>Transferts hors UE</th><td>Aucun. Données hébergées dans l'UE (AWS Irlande).</td></tr>
+      <tr><th>Durée de conservation</th><td>Fixée par le client selon ses obligations d'employeur (repère : 5 ans après le départ du salarié) ; au plus tard, fin de l'abonnement (§6 du contrat de sous-traitance).</td></tr>
+      <tr><th>Mesures de sécurité</th><td>Code d'accès + PIN à 6 chiffres non conservé sur l'appareil, codes nominatifs, journal des accès et des modifications, liens salariés à usage unique et limités dans le temps, HTTPS, hébergement UE, corbeille de 30 jours pour les copies locales.</td></tr>
+    </table>
+
+    <h2>Droits des personnes</h2>
   <p>Droits d'accès, de rectification, d'effacement, de limitation, d'opposition et de portabilité. Exercice à <strong>lea@nomos-haccp.fr</strong> (réponse sous 1 mois). Réclamation possible auprès de la CNIL (<a href="https://www.cnil.fr" target="_blank" rel="noopener">www.cnil.fr</a>).</p>
 
   <hr class="doc-sep">
