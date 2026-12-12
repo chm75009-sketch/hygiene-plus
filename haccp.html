@@ -127,6 +127,15 @@
     }
     function instructions() {
       var ua = navigator.userAgent || '';
+      var estIOS = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+      if (estIOS) {
+        alert("Installer l'application sur iPhone / iPad :\n\n1. Ouvrez ce site dans Safari.\n2. Touchez le bouton Partager (le carré avec une flèche ↑), en bas de l'écran.\n3. Choisissez « Sur l'écran d'accueil », puis « Ajouter ».\n\nUne icône apparaîtra sur l'écran d'accueil, comme une vraie application.");
+        return;
+      }
+      if (/Android/i.test(ua)) {
+        alert("Installer l'application sur Android :\n\nDans Chrome, touchez le menu ⋮ (en haut à droite), puis « Installer l'application » ou « Ajouter à l'écran d'accueil ».\n\nUne icône apparaîtra sur l'écran d'accueil, comme une vraie application.");
+        return;
+      }
       if (/Firefox\//.test(ua) && !/Seamonkey/.test(ua)) {
         alert("Firefox (sur PC) ne permet pas d'installer les applications web.\n\nOuvrez ce même site dans Microsoft Edge (déjà présent sur Windows 10) ou Google Chrome, puis :\n• Edge : menu ··· → Applications → « Installer ce site en tant qu'application ».\n• Chrome : menu ⋮ → « Installer l'application… ».");
         return;
@@ -183,12 +192,12 @@ html, body { max-width: 100%; overflow-x: hidden; }
      emailjs + dexie passés en defer pour ne plus bloquer le rendu initial de la page. -->
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js" defer onerror="console.warn('CDN non chargé: emailjs')"></script>
 <script src="https://cdn.jsdelivr.net/npm/dexie@3.2.7/dist/dexie.min.js" defer onerror="console.warn('CDN non chargé: dexie')"></script>
-    <link rel="stylesheet" href="style.css?v=680">
-    <script src="pms_secteurs.js?v=680" defer></script>
-    <script src="nomos-access.js?v=680" defer></script>
-    <script src="script.js?v=680" defer></script>
-<script src="patch_photo_bl.js?v=680" defer></script>
-<script src="pms_generateur.js?v=680" defer></script>
+    <link rel="stylesheet" href="style.css?v=681">
+    <script src="pms_secteurs.js?v=681" defer></script>
+    <script src="nomos-access.js?v=681" defer></script>
+    <script src="script.js?v=681" defer></script>
+<script src="patch_photo_bl.js?v=681" defer></script>
+<script src="pms_generateur.js?v=681" defer></script>
 <script src="dossier_admin.js?v=28" defer></script>
 </head>
 <body>

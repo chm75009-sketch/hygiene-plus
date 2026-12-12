@@ -34,6 +34,15 @@ if ('serviceWorker' in navigator) {
   }
   function instructions() {
     var ua = navigator.userAgent || '';
+    var estIOS = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    if (estIOS) {
+      alert("Installer l'application sur iPhone / iPad :\n\n1. Ouvrez ce site dans Safari.\n2. Touchez le bouton Partager (le carré avec une flèche ↑), en bas de l'écran.\n3. Choisissez « Sur l'écran d'accueil », puis « Ajouter ».\n\nUne icône apparaîtra sur l'écran d'accueil, comme une vraie application.");
+      return;
+    }
+    if (/Android/i.test(ua)) {
+      alert("Installer l'application sur Android :\n\nDans Chrome, touchez le menu ⋮ (en haut à droite), puis « Installer l'application » ou « Ajouter à l'écran d'accueil ».\n\nUne icône apparaîtra sur l'écran d'accueil, comme une vraie application.");
+      return;
+    }
     if (/Firefox\//.test(ua) && !/Seamonkey/.test(ua)) {
       alert("Firefox (sur PC) ne permet pas d'installer les applications web.\n\nPour installer l'application sur votre PC, ouvrez ce même site dans Microsoft Edge (déjà présent sur Windows 10) ou Google Chrome, puis :\n• Edge : menu ··· → Applications → « Installer ce site en tant qu'application ».\n• Chrome : menu ⋮ → « Installer l'application… ».\n\n(Dans Firefox, vous pouvez seulement créer un raccourci : faites glisser l'adresse du site, à gauche de la barre d'adresse, vers le Bureau.)");
       return;
