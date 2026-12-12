@@ -20,6 +20,8 @@
         ['Salariés', 'Une fiche par salarié : identité, contrat, horaires, salaire, période d\'essai', 'salaries'],
         ['Relevés d\'heures mensuels', 'Avant chaque paie : heures, heures sup., absences, repas, signature (à imprimer)', 'releves'],
         ['Embauche', 'Contrats, avenants, déclarations d\'embauche, pièces d\'identité, titres de séjour'],
+        ['Contrats en attente de signature', 'Contrats et avenants remis, pas encore signés'],
+        ['Contrats signés', 'Contrats et avenants signés par les deux parties'],
         ['Paie', 'Bulletins de salaire'],
         ['Santé et formation', 'Visites médicales, formations hygiène'],
         ['Procédures', 'Rappel à l\'ordre, mise en garde, avertissement, blâme, mise à pied, licenciement', 'procs'],
@@ -259,8 +261,8 @@
         var oblig = OBLIG_SOC.some(function (x) { return x[0] === id && x[1] === titre; });
         total += L.length;
         if (L.length && L.every(avantSign)) {
-          sp.textContent = '⏳ À signer'; sp.style.background = '#eef2ff'; sp.style.color = '#3730a3';
-          if (L.length === 1) row.setAttribute('data-da', 'voirrub:' + id + ':' + i + ':' + L[0].id);
+          sp.textContent = '⏳ À signer' + (L.length > 1 ? ' (' + L.length + ')' : ''); sp.style.background = '#eef2ff'; sp.style.color = '#3730a3';
+          if (L.length === 1 && titre !== RUB_ATT) row.setAttribute('data-da', 'voirrub:' + id + ':' + i + ':' + L[0].id);
         } else if (L.length) {
           sp.textContent = '✓ Voir' + (L.length > 1 ? ' (' + L.length + ')' : ''); sp.style.background = '#e8f6ed'; sp.style.color = '#15803d';
           if (L.length === 1) row.setAttribute('data-da', 'voirrub:' + id + ':' + i + ':' + L[0].id);
@@ -427,6 +429,7 @@
         h += '<div class="da-rub"><span><b>' + esc(d.titre || d.nom_fichier || 'Document') + '</b><small>'
           + esc([sal, d.date_doc ? dateFr(d.date_doc) : '', taille(d.taille)].filter(Boolean).join(' · ')) + '</small></span>'
           + '<span style="display:flex;gap:6px"><button class="da-btn" type="button" data-da="voir:' + esc(d.id) + '">Voir</button>'
+          + (enAttenteSign(d, cacheDocs) ? '<button class="da-btn" type="button" data-da="' + lienVersionSignee(d, '') + '" style="color:#15803d">✍️ Version signée</button>' : '')
           + '<button class="da-btn" type="button" data-da="docmod:' + esc(d.id) + '" aria-label="Modifier">✏️</button>'
           + '<button class="da-btn" type="button" data-da="docarch:' + esc(d.id) + '" aria-label="' + (d.archive ? 'Désarchiver' : 'Archiver') + '">' + (d.archive ? '📤' : '📦') + '</button>'
           + '<button class="da-btn" type="button" data-da="suppr:' + esc(d.id) + '" aria-label="Supprimer">🗑️</button></span></div>';
@@ -468,20 +471,22 @@
     chargerSalariesSiBesoin().then(function (sal) {
       var optSal = '<option value="">— Aucun (document de la société) —</option>' + sal.map(function (s) { return '<option value="' + esc(s.id) + '"' + (s.id === salId ? ' selected' : '') + '>' + esc(((s.prenom || '') + ' ' + (s.nom || '')).trim()) + (s.statut === 'ancien' ? ' (ancien)' : '') + '</option>'; }).join('');
       var types = pole === 'personnel' ? TYPES_PERSO.filter(function (t) { return t[1] === r[0]; }).map(function (t) { return t[0]; }) : [];
+      if (pole === 'personnel' && (r[0] === RUB_ATT || r[0] === RUB_SIG)) types = CONTRATS.slice();
       if (pole === 'personnel' && !types.length) types = TYPES_PERSO.map(function (t) { return t[0]; });
+      var typeSel = typeDefaut || types[0] || r[0], avCoche = !signe && r[0] !== RUB_SIG && (r[0] === RUB_ATT || A_SIGNER.indexOf(typeSel) > -1);
       var optType = types.map(function (t) { return '<option' + (t === typeDefaut ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('');
       o.innerHTML = '<div class="da-wrap">' + entete(retour) + '<form class="da-form" id="daDoc">'
         + '<b style="font-size:17px">' + (signe ? '✍️ Version signée : ' : 'Ajouter : ') + esc(typeDefaut || r[0]) + '</b>'
         + '<label for="daf_fichier">Fichier (photo, PDF ou Word)<input id="daf_fichier" type="file" accept="image/*,application/pdf,.doc,.docx" required></label>'
         + (pole === 'personnel' ? '<label for="daf_type">Type de document<select id="daf_type">' + optType + '</select></label>' : '')
-        + '<label for="daf_avsign" style="flex-direction:row;align-items:center;gap:8px"><input id="daf_avsign" type="checkbox"' + (!signe && A_SIGNER.indexOf(typeDefaut || r[0]) > -1 ? ' checked' : '') + ' style="width:20px;height:20px;flex:none"> ✍️ Version avant signature (en attente de signature)</label>'
+        + '<label for="daf_avsign" style="flex-direction:row;align-items:center;gap:8px"><input id="daf_avsign" type="checkbox"' + (avCoche ? ' checked' : '') + ' style="width:20px;height:20px;flex:none"> ✍️ Version avant signature (en attente de signature)</label>'
         + '<label for="daf_titre">Titre<input id="daf_titre" placeholder="' + (signe ? 'Ex. : Contrat CDI signé' : 'Ex. : Contrat CDI') + '"></label>'
         + (pole === 'personnel' ? '<label for="daf_sal">Salarié concerné<select id="daf_sal">' + optSal + '</select></label>' : '')
         + '<label for="daf_date">Date du document<input id="daf_date" type="date"></label>'
         + '<p class="da-err" id="dafMsg"></p><button class="da-main" type="submit">💾 Enregistrer le document</button></form></div>';
       brancher(o); o.scrollTop = 0;
       var tyS = o.querySelector('#daf_type'), cbS = o.querySelector('#daf_avsign');
-      if (tyS && cbS && !signe) tyS.addEventListener('change', function () { cbS.checked = A_SIGNER.indexOf(tyS.value) > -1; });
+      if (tyS && cbS && !signe && r[0] !== RUB_ATT && r[0] !== RUB_SIG) tyS.addEventListener('change', function () { cbS.checked = A_SIGNER.indexOf(tyS.value) > -1; });
       o.querySelector('#daDoc').addEventListener('submit', function (e) {
         e.preventDefault();
         if (!encoreOuvert()) return;
@@ -941,6 +946,7 @@
   function catBase(c) { c = String(c || ''); return c.slice(-AVANT_SIGN.length) === AVANT_SIGN ? c.slice(0, -AVANT_SIGN.length) : c; }
   function avantSign(d) { return !!d && String(d.categorie || '') !== catBase(d.categorie); }
   // En attente tant qu'aucune version signée du même type (même salarié) n'a été rangée après elle
+  var RUB_ATT = 'Contrats en attente de signature', RUB_SIG = 'Contrats signés', CONTRATS = ['Contrat de travail', 'Avenant'];
   function enAttenteSign(d, docs) {
     if (!avantSign(d) || d.archive) return false;
     var b = catBase(d.categorie), t0 = new Date(d.created_at || 0).getTime();
@@ -962,6 +968,8 @@
   function docDansRubrique(d, pole, titre) {
     if (d.pole !== pole) return false;
     var c = catBase(d.categorie);
+    if (pole === 'personnel' && titre === RUB_ATT) return CONTRATS.indexOf(c) > -1 && enAttenteSign(d, cacheDocs);
+    if (pole === 'personnel' && titre === RUB_SIG) return !avantSign(d) && CONTRATS.indexOf(d.categorie) > -1;
     if (c === titre) return true;
     return pole === 'personnel' && TYPES_PERSO.some(function (t) { return t[0] === c && t[1] === titre; });
   }
