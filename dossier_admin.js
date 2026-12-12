@@ -473,32 +473,39 @@
       var types = pole === 'personnel' ? TYPES_PERSO.filter(function (t) { return t[1] === r[0]; }).map(function (t) { return t[0]; }) : [];
       if (pole === 'personnel' && (r[0] === RUB_ATT || r[0] === RUB_SIG)) types = CONTRATS.slice();
       if (pole === 'personnel' && !types.length) types = TYPES_PERSO.map(function (t) { return t[0]; });
-      var typeSel = typeDefaut || types[0] || r[0], avCoche = !signe && r[0] !== RUB_SIG && (r[0] === RUB_ATT || A_SIGNER.indexOf(typeSel) > -1);
+      // Document à signer : on choisit au dépôt « non signé » ou « signé » (rien n'est coché d'avance)
+      var typeSel = typeDefaut || types[0] || r[0], aSigner = function (t) { return A_SIGNER.indexOf(t) > -1 || r[0] === RUB_ATT || r[0] === RUB_SIG; };
+      var labRadio = 'style="flex-direction:row;align-items:center;gap:8px;font-weight:600"', inRadio = 'style="width:20px;height:20px;flex:none"';
       var optType = types.map(function (t) { return '<option' + (t === typeDefaut ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('');
       o.innerHTML = '<div class="da-wrap">' + entete(retour) + '<form class="da-form" id="daDoc">'
         + '<b style="font-size:17px">' + (signe ? '✍️ Version signée : ' : 'Ajouter : ') + esc(typeDefaut || r[0]) + '</b>'
         + '<label for="daf_fichier">Fichier (photo, PDF ou Word)<input id="daf_fichier" type="file" accept="image/*,application/pdf,.doc,.docx" required></label>'
         + (pole === 'personnel' ? '<label for="daf_type">Type de document<select id="daf_type">' + optType + '</select></label>' : '')
-        + '<label for="daf_avsign" style="flex-direction:row;align-items:center;gap:8px"><input id="daf_avsign" type="checkbox"' + (avCoche ? ' checked' : '') + ' style="width:20px;height:20px;flex:none"> ✍️ Version avant signature (en attente de signature)</label>'
+        + '<div id="dafSign" style="display:' + (aSigner(typeSel) ? 'flex' : 'none') + ';flex-direction:column;gap:6px;border:1.5px solid #c7d2fe;background:#f5f7ff;border-radius:12px;padding:10px 12px"><b>Ce document est :</b>'
+        + '<label ' + labRadio + '><input type="radio" name="daf_sig" value="non" ' + inRadio + '> ⏳ Non signé (en attente de signature)</label>'
+        + '<label ' + labRadio + '><input type="radio" name="daf_sig" value="oui" ' + inRadio + (signe ? ' checked' : '') + '> ✅ Signé</label></div>'
         + '<label for="daf_titre">Titre<input id="daf_titre" placeholder="' + (signe ? 'Ex. : Contrat CDI signé' : 'Ex. : Contrat CDI') + '"></label>'
         + (pole === 'personnel' ? '<label for="daf_sal">Salarié concerné<select id="daf_sal">' + optSal + '</select></label>' : '')
         + '<label for="daf_date">Date du document<input id="daf_date" type="date"></label>'
         + '<p class="da-err" id="dafMsg"></p><button class="da-main" type="submit">💾 Enregistrer le document</button></form></div>';
       brancher(o); o.scrollTop = 0;
-      var tyS = o.querySelector('#daf_type'), cbS = o.querySelector('#daf_avsign');
-      if (tyS && cbS && !signe && r[0] !== RUB_ATT && r[0] !== RUB_SIG) tyS.addEventListener('change', function () { cbS.checked = A_SIGNER.indexOf(tyS.value) > -1; });
+      var tyS = o.querySelector('#daf_type'), boxS = o.querySelector('#dafSign');
+      if (tyS && boxS) tyS.addEventListener('change', function () { boxS.style.display = aSigner(tyS.value) ? 'flex' : 'none'; });
       o.querySelector('#daDoc').addEventListener('submit', function (e) {
         e.preventDefault();
         if (!encoreOuvert()) return;
         var f = o.querySelector('#daf_fichier').files[0], msg = o.querySelector('#dafMsg');
         if (!f) { msg.textContent = 'Choisissez un fichier.'; return; }
+        var boxV = o.querySelector('#dafSign'), choixS = o.querySelector('input[name="daf_sig"]:checked');
+        var aChoisir = boxV && boxV.style.display !== 'none';
+        if (aChoisir && !choixS) { msg.style.color = '#b91c1c'; msg.textContent = 'Indiquez si le document est signé ou non signé.'; boxV.scrollIntoView({ block: 'center' }); return; }
         msg.style.color = '#5b5e78'; msg.textContent = 'Préparation du fichier…';
         lireFichier(f).then(function (x) {
           if (x.b64.length > 9000000) { msg.style.color = '#b91c1c'; msg.textContent = 'Fichier trop gros (6 Mo maximum).'; return; }
           msg.textContent = 'Envoi… 0 %';
           var sel = o.querySelector('#daf_sal'), ty = o.querySelector('#daf_type');
           return rpcAvecProgression('da_document_ajouter', { p_code: codeCompte(), p_pin: pinSession, p_d: {
-            pole: pole, categorie: (ty ? ty.value : r[0]) + (o.querySelector('#daf_avsign') && o.querySelector('#daf_avsign').checked ? AVANT_SIGN : ''), titre: o.querySelector('#daf_titre').value.trim() || x.nom,
+            pole: pole, categorie: (ty ? ty.value : r[0]) + (aChoisir && choixS && choixS.value === 'non' ? AVANT_SIGN : ''), titre: o.querySelector('#daf_titre').value.trim() || x.nom,
             salarie_id: sel && sel.value ? sel.value : null, date_doc: o.querySelector('#daf_date').value || null,
             nom_fichier: x.nom, type_mime: x.type, taille: Math.round(x.b64.length * 0.75), contenu: x.b64 } },
             function (pc) { msg.textContent = pc < 100 ? 'Envoi… ' + pc + ' %' : 'Enregistrement dans le coffre-fort…'; }).then(function (res) {
@@ -913,7 +920,7 @@
         o.innerHTML = '<div class="da-wrap">' + entete(retour) + '<form class="da-form" id="dadm"><b style="font-size:17px">Modifier le document</b>'
           + '<label for="dadm_t">Titre<input id="dadm_t" value="' + esc(d.titre || '') + '"></label>'
           + '<label for="dadm_c">Type<select id="dadm_c">' + cats.map(function (c) { var v = c[0] + '|' + c[1]; return '<option value="' + esc(v) + '"' + (v === val ? ' selected' : '') + '>' + esc(c[2]) + '</option>'; }).join('') + '</select></label>'
-          + '<label for="dadm_av" style="flex-direction:row;align-items:center;gap:8px"><input id="dadm_av" type="checkbox"' + (avantSign(d) ? ' checked' : '') + ' style="width:20px;height:20px;flex:none"> ✍️ Version avant signature</label>'
+          + '<label for="dadm_av" style="flex-direction:row;align-items:center;gap:8px"><input id="dadm_av" type="checkbox"' + (avantSign(d) ? ' checked' : '') + ' style="width:20px;height:20px;flex:none"> ⏳ Non signé (en attente de signature)</label>'
           + '<label for="dadm_s">Salarié<select id="dadm_s">' + optSal + '</select></label>'
           + '<label for="dadm_d">Date du document<input id="dadm_d" type="date" value="' + esc(d.date_doc ? String(d.date_doc).slice(0, 10) : '') + '"></label>'
           + '<p class="da-err" id="dadmMsg"></p><button class="da-main" type="submit">💾 Enregistrer</button></form></div>';
