@@ -924,7 +924,7 @@
   var TYPES_PERSO = [
     ['Contrat de travail', 'Embauche'], ['Avenant', 'Embauche'], ['Déclaration d\'embauche (DPAE)', 'Embauche'],
     ['Pièce d\'identité', 'Embauche'], ['Titre de séjour', 'Embauche'], ['Autorisation de travail', 'Embauche'],
-    ['Carte Vitale', 'Embauche'], ['Bulletin de paie', 'Paie'], ['Visite médicale', 'Santé et formation'],
+    ['Carte Vitale', 'Embauche'], ['Certificat de scolarité', 'Embauche'], ['Bulletin de paie', 'Paie'], ['Visite médicale', 'Santé et formation'],
     ['Formation hygiène', 'Santé et formation'], ['Registre du personnel', 'Registre unique du personnel'], ['Autre document', 'Embauche']
   ];
   // Documents attendus pour chaque salarié (« Pièce d'identité » OU « Titre de séjour » suffit)
@@ -955,7 +955,9 @@
   function blocCoffreSalarie(s, suffixe) {
     var docs = (cacheDocs || []).filter(function (d) { return d.salarie_id === s.id && !d.archive; });
     var h = '<div class="da-form" style="gap:6px">';
-    OBLIG_PERSO.forEach(function (types) {
+    // Étudiant (titre de séjour « étudiant ») : le certificat de scolarité de l'année est attendu
+    var oblig = OBLIG_PERSO.concat(/tudiant/i.test(s.titre_travail_type || '') ? [['Certificat de scolarité']] : []);
+    oblig.forEach(function (types) {
       var ok = docs.some(function (d) { return types.indexOf(d.categorie) > -1; });
       h += '<div class="da-rub" style="border:none;padding:6px 2px;border-bottom:1px solid #eef0f6;border-radius:0"><span>' + esc(types.join(' ou ')) + '</span>'
         + (ok ? '<span class="da-go" style="background:#e8f6ed;color:#15803d">✓ reçu</span>'
@@ -1039,6 +1041,7 @@
       [/sejour|resident/, 'personnel', 'Titre de séjour'],
       [/autorisation de travail|autorisation travail/, 'personnel', 'Autorisation de travail'],
       [/vitale/, 'personnel', 'Carte Vitale'],
+      [/scolarite|certificat d.inscription/, 'personnel', 'Certificat de scolarité'],
       [/ cni |identite|passeport/, 'personnel', 'Pièce d\'identité'],
       [/bulletin|fiche de paye|fiche de paie| paie /, 'personnel', 'Bulletin de paie'],
       [/visite medicale|medecine du travail|aptitude/, 'personnel', 'Visite médicale'],
