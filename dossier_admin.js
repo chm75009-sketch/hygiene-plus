@@ -924,7 +924,7 @@
   var TYPES_PERSO = [
     ['Contrat de travail', 'Embauche'], ['Avenant', 'Embauche'], ['Déclaration d\'embauche (DPAE)', 'Embauche'],
     ['Pièce d\'identité', 'Embauche'], ['Titre de séjour', 'Embauche'], ['Autorisation de travail', 'Embauche'],
-    ['Carte Vitale', 'Embauche'], ['Certificat de scolarité', 'Embauche'], ['Bulletin de paie', 'Paie'], ['Visite médicale', 'Santé et formation'],
+    ['Carte Vitale', 'Embauche'], ['Certificat de scolarité', 'Embauche'], ['Déclaration à la préfecture (étudiant étranger)', 'Embauche'], ['Bulletin de paie', 'Paie'], ['Visite médicale', 'Santé et formation'],
     ['Formation hygiène', 'Santé et formation'], ['Registre du personnel', 'Registre unique du personnel'], ['Autre document', 'Embauche']
   ];
   // Documents attendus pour chaque salarié (« Pièce d'identité » OU « Titre de séjour » suffit)
@@ -956,7 +956,7 @@
     var docs = (cacheDocs || []).filter(function (d) { return d.salarie_id === s.id && !d.archive; });
     var h = '<div class="da-form" style="gap:6px">';
     // Étudiant (titre de séjour « étudiant ») : le certificat de scolarité de l'année est attendu
-    var oblig = OBLIG_PERSO.concat(/tudiant/i.test(s.titre_travail_type || '') ? [['Certificat de scolarité']] : []);
+    var oblig = OBLIG_PERSO.concat(/tudiant/i.test(s.titre_travail_type || '') ? [['Certificat de scolarité'], ['Déclaration à la préfecture (étudiant étranger)']] : []);
     oblig.forEach(function (types) {
       var ok = docs.some(function (d) { return types.indexOf(d.categorie) > -1; });
       h += '<div class="da-rub" style="border:none;padding:6px 2px;border-bottom:1px solid #eef0f6;border-radius:0"><span>' + esc(types.join(' ou ')) + '</span>'
@@ -1035,6 +1035,7 @@
   function devinerType(nomFichier) {
     var n = ' ' + sansAccent(nomFichier) + ' ';
     var R = [
+      [/declaration (nominative|prealable d.emploi)|prefecture/, 'personnel', 'Déclaration à la préfecture (étudiant étranger)'],
       [/ (dpae|due) |declaration prealable|embauche/, 'personnel', 'Déclaration d\'embauche (DPAE)'],
       [/avenant/, 'personnel', 'Avenant'],
       [/contrat (cdi|cdd|de travail)|contratcdi|contratcdd| cdi | cdd /, 'personnel', 'Contrat de travail'],
