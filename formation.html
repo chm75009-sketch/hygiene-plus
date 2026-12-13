@@ -8,6 +8,7 @@
 <style>
   :root { --enc:#1e3a5f; --txt:#1c1f2e; --gris:#5b5e78; --bord:#d9dbe8; --fond:#f4f5fa; --rouge:#b91c1c; --vert:#15803d; --orange:#b45309; }
   * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
   body { margin:0; background:var(--fond); color:var(--txt); font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif; font-size:16px; line-height:1.5; }
   .wrap { max-width:560px; margin:0 auto; padding:16px 16px 48px; display:flex; flex-direction:column; gap:14px; }
   .apercu { background:#fef3c7; color:#92400e; border:1px solid #fcd34d; border-radius:12px; padding:10px 12px; font-size:14px; font-weight:700; }
@@ -26,6 +27,11 @@
   li { margin:4px 0; }
   .retenir { background:#ecfdf5; border:1px solid #a7f3d0; border-radius:12px; padding:12px; }
   .retenir b { color:var(--vert); }
+  .progres { height:8px; background:#e5e7f0; border-radius:99px; overflow:hidden; }
+  .progres span { display:block; height:100%; background:#15803d; transition:width .3s; }
+  .etape.faite { border-color:#86efac; background:#f6fef9; }
+  button.lu { font:inherit; font-weight:800; border:2px solid #15803d; color:#15803d; background:#fff; border-radius:12px; padding:12px; cursor:pointer; font-size:16px; }
+  .valide { color:#15803d; font-weight:800; margin:0; }
   table.recap { width:100%; border-collapse:collapse; font-size:14.5px; }
   table.recap th { background:#1e3a5f; color:#fff; text-align:left; padding:8px 10px; }
   table.recap td { padding:8px 10px; border-bottom:1px solid var(--bord); vertical-align:top; }
@@ -65,42 +71,41 @@
     return fetch(URL_SB + '/rest/v1/rpc/' + nom, { method: 'POST', headers: { apikey: CLE, Authorization: 'Bearer ' + CLE, 'Content-Type': 'application/json' }, body: JSON.stringify(p) }).then(function (r) { return r.json(); });
   }
   var MODULES = [
-    { id: 'mains', ico: '🧼', titre: 'Hygiène des mains et du personnel', duree: '3 min', s: [
-      ['Se laver les mains', ['À l\'arrivée, après les toilettes, après une pause, après avoir touché des produits crus, des déchets, de l\'argent ou son téléphone, après s\'être mouché, et entre deux tâches différentes.',
-        'Eau chaude et savon, frotter au moins 30 secondes (paumes, dos des mains, entre les doigts, ongles, poignets), rincer, sécher avec un essuie-mains à usage unique.']],
-      ['Tenue et comportement', ['Ongles courts et propres, pas de bijoux ni de montre aux mains et aux poignets.', 'Cheveux attachés et couverts en cuisine, vêtements propres.', 'Ne pas manger, boire ni fumer dans les zones de préparation.']],
-      ['Santé', ['Une plaie à la main se protège avec un pansement et un gant.', 'Diarrhée, vomissements, fièvre, angine ou plaie infectée : prévenir le responsable AVANT de prendre son poste. C\'est une obligation (règlement CE 852/2004).']]
+    { id: 'mains', ico: '🧼', titre: 'Hygiène des mains et du personnel', duree: '2 min', s: [
+      ['Quand se laver les mains', ['À l\'arrivée, après les toilettes, une pause, le téléphone ou l\'argent.', 'Après avoir touché des produits crus ou des déchets.', 'Entre deux tâches différentes.']],
+      ['Comment se laver les mains', ['Eau et savon, frotter 30 secondes : paumes, dos des mains, entre les doigts, ongles.', 'Sécher avec un essuie-mains à usage unique.']],
+      ['La tenue', ['Ongles courts, pas de bijoux ni de montre.', 'Cheveux attachés et couverts.', 'Ne pas manger, boire ni fumer en cuisine.']],
+      ['⚠️ Santé : je signale', ['Plaie à la main : pansement et gant.', 'Diarrhée, vomissements, fièvre, angine : prévenir le responsable AVANT de travailler. C\'est une obligation légale.']]
     ], retenir: 'Mains lavées 30 secondes au bon moment, cheveux couverts, pas de bijoux, et toute maladie se signale avant de travailler.' },
     { id: 'froid', ico: '🌡️', titre: 'Chaîne du froid et températures', duree: '3 min', s: [
-      ['Les bonnes températures', ['Réfrigérateurs et chambres froides : entre 0 et +4 °C (viande hachée et poisson frais : +2 °C au plus).', 'Congélateurs : -18 °C ou moins.', 'Plats chauds en attente de service : +63 °C au moins.']],
-      ['Pourquoi c\'est si important', ['Entre +10 °C et +63 °C, c\'est la zone dangereuse : les microbes s\'y multiplient très vite, leur nombre peut doubler toutes les 20 minutes.', 'Le froid ralentit les microbes mais ne les tue pas : un produit sorti du frigo et oublié sur le plan de travail redevient dangereux.', 'Seule une cuisson bien à cœur détruit les microbes.', 'Un produit ne reste jamais à température ambiante plus que le temps de le préparer.']],
-      ['Votre responsabilité', ['Prendre les températures fait partie de votre travail : vous en êtes responsable pendant votre service.', 'Contrôlez les températures des réfrigérateurs, chambres froides et congélateurs plusieurs fois par jour (au minimum à l\'ouverture et à la fermeture).']],
-      ['⚠️ En cas de problème : je signale', ['Température trop haute, porte restée ouverte, appareil en panne, produit oublié hors du froid : signalez-le IMMÉDIATEMENT au responsable.', 'Ne gardez jamais un problème pour vous, même si vous pensez qu\'il est petit.', 'En cas de doute sur un produit, mettez-le de côté et ne le servez pas sans l\'accord du responsable.']],
-      ['Mise en garde', ['Un problème de température non signalé peut rendre des clients malades.', 'Ne pas respecter ces règles, ou ne pas signaler un problème, peut entraîner une sanction disciplinaire, comme le prévoit votre contrat de travail.', 'En cas de contrôle, l\'inspecteur (DDPP) vérifie le respect des températures : votre vigilance protège les clients, le restaurant et vous-même.']],
-      ['Les bons gestes', ['À la livraison : contrôler la température et ranger les produits frais et surgelés immédiatement.', 'Refroidir un plat cuisiné de +63 °C à moins de +10 °C en moins de 2 heures (cellule de refroidissement).', 'Décongeler au réfrigérateur, jamais à température ambiante. Un produit décongelé ne se recongèle jamais.']]
+      ['Votre responsabilité', ['Prendre les températures fait partie de votre travail.', 'Contrôlez frigos, chambres froides et congélateurs plusieurs fois par jour (au minimum à l\'ouverture et à la fermeture).']],
+      ['Pourquoi c\'est important', ['Entre +10 °C et +63 °C, les microbes se multiplient vite : leur nombre peut doubler toutes les 20 minutes.', 'Le froid ralentit les microbes mais ne les tue pas. Seule la cuisson à cœur les détruit.']],
+      ['⚠️ En cas de problème : je signale', ['Température trop haute, porte ouverte, panne, produit oublié hors du froid : prévenez IMMÉDIATEMENT le responsable.', 'En cas de doute, mettez le produit de côté et ne le servez pas sans son accord.']],
+      ['Les bons gestes', ['À la livraison : contrôler la température et ranger tout de suite.', 'Refroidir un plat de +63 °C à moins de +10 °C en moins de 2 heures.', 'Décongeler au réfrigérateur. Ne jamais recongeler un produit décongelé.']],
+      ['Mise en garde', ['Un problème non signalé peut rendre des clients malades.', 'Ne pas respecter ces règles, ou ne pas signaler un problème, peut entraîner une sanction disciplinaire, comme le prévoit votre contrat.']]
     ], tableau: [['Quoi', 'Température'], ['Réfrigérateur, chambre froide', '0 à +4 °C'], ['Viande hachée, poisson frais', '+2 °C maximum'], ['Surgelés, congélateur', '-18 °C ou moins'], ['Plats chauds en attente de service', '+63 °C minimum'], ['Refroidissement d\'un plat cuisiné', '+63 °C → +10 °C en moins de 2 h'], ['!Zone dangereuse (les microbes se multiplient)', 'entre +10 °C et +63 °C']],
-    retenir: 'Je prends les températures plusieurs fois par jour et je signale IMMÉDIATEMENT tout problème au responsable. Froid entre 0 et +4 °C, surgelés à -18 °C, chaud à +63 °C, et jamais de produit oublié entre +10 et +63 °C.' },
-    { id: 'allergenes', ico: '🥜', titre: 'Les allergènes', duree: '3 min', s: [
-      ['Les 14 allergènes à déclarer', ['Gluten, crustacés, œufs, poissons, arachides, soja, lait, fruits à coque, céleri, moutarde, sésame, sulfites, lupin, mollusques.']],
-      ['Informer le client', ['Le client doit pouvoir connaître, par écrit, les allergènes de chaque plat (règlement UE 1169/2011).', 'En cas de doute, ne jamais répondre au hasard : vérifier la fiche du plat ou demander au responsable.']],
-      ['Éviter les mélanges', ['Ustensiles, planches et plans de travail propres pour une commande « sans allergène ».', 'Se laver les mains avant de préparer cette commande, et ne pas modifier une recette sans le dire.']]
+    retenir: 'Je prends les températures plusieurs fois par jour et je signale IMMÉDIATEMENT tout problème au responsable.' },
+    { id: 'allergenes', ico: '🥜', titre: 'Les allergènes', duree: '2 min', s: [
+      ['Les 14 allergènes', ['Gluten, crustacés, œufs, poissons, arachides, soja, lait, fruits à coque, céleri, moutarde, sésame, sulfites, lupin, mollusques.']],
+      ['Informer le client', ['Le client doit pouvoir connaître les allergènes de chaque plat.', 'En cas de doute : ne jamais répondre au hasard, demandez au responsable.']],
+      ['Une commande « sans allergène »', ['Mains lavées, ustensiles et plan de travail propres.', 'Ne jamais changer une recette sans le dire.']]
     ], retenir: '14 allergènes, jamais de réponse au hasard, et du matériel propre pour une commande « sans allergène ».' },
     { id: 'nettoyage', ico: '🧽', titre: 'Nettoyage et désinfection', duree: '2 min', s: [
-      ['La méthode', ['Suivre le plan de nettoyage affiché : quoi, quand, avec quel produit.', 'Respecter le dosage et le temps d\'action indiqués sur le produit, puis rincer si c\'est demandé.', 'Nettoyer du plus propre vers le plus sale, et du haut vers le bas.']],
-      ['Le matériel', ['Planches, couteaux, trancheuse : nettoyés et désinfectés après chaque usage.', 'Lavettes propres ou papier à usage unique, jamais d\'éponge sale.', 'Noter chaque nettoyage fait dans l\'application.']]
-    ], retenir: 'Le bon produit, le bon dosage, le bon temps d\'action, et chaque nettoyage enregistré.' },
+      ['La méthode', ['Suivre le plan de nettoyage : quoi, quand, avec quel produit.', 'Respecter le dosage et le temps d\'action du produit.', 'Du plus propre vers le plus sale, du haut vers le bas.']],
+      ['Le matériel', ['Planches, couteaux, trancheuse : nettoyés et désinfectés après chaque usage.', 'Lavettes propres ou papier à usage unique.']]
+    ], retenir: 'Le bon produit, le bon dosage, le bon temps d\'action, après chaque usage.' },
     { id: 'tracabilite', ico: '🏷️', titre: 'Traçabilité et dates limites', duree: '2 min', s: [
-      ['Les dates', ['DLC (« à consommer jusqu\'au ») : une fois dépassée, le produit est jeté.', 'DDM (« à consommer de préférence avant ») : le goût peut baisser, mais le produit n\'est pas dangereux.', 'Premier entré, premier sorti : les produits les plus anciens devant.']],
-      ['Les étiquettes', ['Garder l\'étiquette d\'origine de chaque produit entamé.', 'Toute préparation maison porte une étiquette : nom, date de fabrication, date limite.', 'Photographier les étiquettes et les bons de livraison dans l\'application à la réception.']]
+      ['Les dates', ['DLC dépassée : le produit est jeté.', 'DDM dépassée : le produit n\'est pas dangereux, mais peut perdre en goût.', 'Premier entré, premier sorti : les plus anciens devant.']],
+      ['Les étiquettes', ['Garder l\'étiquette d\'origine de tout produit entamé.', 'Toute préparation maison : nom, date de fabrication, date limite.']]
     ], retenir: 'DLC dépassée = poubelle, et toute préparation est étiquetée avec sa date.' },
     { id: 'securite', ico: '🦺', titre: 'Sécurité au travail', duree: '2 min', s: [
-      ['Coupures et brûlures', ['Couteau : couper vers l\'extérieur, ne jamais rattraper un couteau qui tombe, le ranger propre et à plat.', 'Poignées des casseroles tournées vers l\'intérieur, manique sèche pour les plats chauds.']],
-      ['Sols et produits', ['Essuyer tout liquide renversé tout de suite, chaussures fermées et antidérapantes.', 'Ne jamais mélanger deux produits d\'entretien (eau de Javel + détartrant = gaz toxique).', 'Porter des gants pour les produits d\'entretien.']]
+      ['Coupures et brûlures', ['Couper vers l\'extérieur, ne jamais rattraper un couteau qui tombe.', 'Poignées des casseroles vers l\'intérieur, manique sèche.']],
+      ['Sols et produits', ['Essuyer tout liquide renversé tout de suite. Chaussures fermées et antidérapantes.', 'Ne jamais mélanger deux produits d\'entretien (eau de Javel + détartrant = gaz toxique). Porter des gants.']]
     ], retenir: 'Sol sec, couteau bien tenu, et jamais deux produits d\'entretien mélangés.' },
     { id: 'incendie', ico: '🧯', titre: 'Consignes incendie', duree: '2 min', s: [
-      ['Feu d\'huile ou de friteuse', ['NE JAMAIS jeter d\'eau.', 'Couper le gaz ou l\'électricité, couvrir avec un couvercle ou la couverture anti-feu, et utiliser l\'extincteur adapté.']],
-      ['Évacuation', ['Connaître l\'emplacement des extincteurs et des sorties de secours.', 'Faire sortir les clients et le personnel, ne jamais revenir chercher ses affaires.', 'Appeler le 18 (pompiers) ou le 112.']]
-    ], retenir: 'Jamais d\'eau sur un feu d\'huile, on couvre et on coupe. Puis on évacue et on appelle le 18.' }
+      ['Feu d\'huile ou de friteuse', ['NE JAMAIS jeter d\'eau.', 'Couper le gaz ou l\'électricité, couvrir (couvercle ou couverture anti-feu), extincteur adapté.']],
+      ['Évacuation', ['Connaître les extincteurs et les sorties de secours.', 'Faire sortir tout le monde, ne jamais revenir chercher ses affaires.', 'Appeler le 18 ou le 112.']]
+    ], retenir: 'Jamais d\'eau sur un feu d\'huile : on coupe et on couvre. Puis on évacue et on appelle le 18.' }
   ];
   var app = document.getElementById('app');
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -140,26 +145,53 @@
     window.scrollTo(0, 0);
   }
 
+  // Lecture paragraphe par paragraphe : chaque partie se valide par « ✓ Lu », la suivante s'ouvre ensuite,
+  // et la signature ne se débloque qu'une fois tout lu.
+  var LUS = [];
+  function etapes(m) {
+    var E = m.s.map(function (s) { return { titre: s[0], html: '<ul>' + s[1].map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' }; });
+    if (m.tableau) E.push({ titre: '📋 Récapitulatif', html: '<table class="recap"><tr>' + m.tableau[0].map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr>' + m.tableau.slice(1).map(function (l) { var d = l[0].charAt(0) === '!'; return '<tr' + (d ? ' class="danger"' : '') + '><td>' + esc(d ? l[0].slice(1) : l[0]) + '</td><td>' + esc(l[1]) + '</td></tr>'; }).join('') + '</table>' });
+    E.push({ titre: '✅ À retenir', html: '<div class="retenir">' + esc(m.retenir) + '</div>' });
+    return E;
+  }
   function module(m) {
+    var E = etapes(m); LUS = [];
     app.innerHTML = bandeau + '<a class="retour" href="#">← Tous les modules</a>'
-      + '<div class="head"><b>' + m.ico + ' ' + esc(m.titre) + '</b><small>' + esc(ETAB) + ' · lecture : ' + m.duree + '</small></div>'
-      + '<div class="carte">' + m.s.map(function (s) { return '<h2>' + esc(s[0]) + '</h2><ul>' + s[1].map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>'; }).join('')
-      + (m.tableau ? '<h2>📋 Récapitulatif</h2><table class="recap"><tr>' + m.tableau[0].map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr>' + m.tableau.slice(1).map(function (l) { var d = l[0].charAt(0) === '!'; return '<tr' + (d ? ' class="danger"' : '') + '><td>' + esc(d ? l[0].slice(1) : l[0]) + '</td><td>' + esc(l[1]) + '</td></tr>'; }).join('') + '</table>' : '')
-      + '<div class="retenir"><b>À retenir :</b> ' + esc(m.retenir) + '</div></div>'
-      + (dejaSigne(m.id) ? '<div class="carte ok"><div class="grand">✅</div><b>Module déjà signé</b><p class="note">Votre attestation est déjà dans votre dossier.</p><a class="retour" href="#">← Tous les modules</a></div>' : '<form class="carte" id="f" novalidate>'
-      + (nomVerrouille() ? '<label for="nom">Nom et prénom<input id="nom" type="text" value="' + esc(nomVerrouille()) + '" readonly style="background:#eef0f6;color:#5b5e78"></label>'
-        : '<label for="nom">Votre prénom et votre nom<input id="nom" type="text" autocomplete="name" placeholder="Prénom NOM"></label>')
-      + '<label class="coche"><input type="checkbox" id="lu"> J\'ai lu et compris ces consignes, et je m\'engage à les appliquer.</label>'
-      + '<span style="font-weight:600;font-size:14px">Signez avec le doigt dans le cadre</span><canvas id="sig" aria-label="Zone de signature"></canvas><button type="button" class="petit" id="effacer">Effacer la signature</button>'
-      + '<p class="err" id="err"></p><button class="go" id="go" type="submit">✍️ Signer et envoyer</button></form>');
+      + '<div class="head"><b>' + m.ico + ' ' + esc(m.titre) + '</b><small>' + esc(ETAB) + ' · ' + E.length + ' parties à lire · ' + m.duree + '</small></div>'
+      + '<div class="progres"><span id="prog" style="width:0%"></span></div><p class="note" id="progTxt">Lisez chaque partie, puis touchez « ✓ Lu ».</p>'
+      + E.map(function (e, i) { return '<div class="carte etape" id="et' + i + '"' + (i ? ' hidden' : '') + '><h2>' + (i + 1) + '. ' + esc(e.titre) + '</h2>' + e.html
+          + '<button class="lu" type="button" data-i="' + i + '">✓ Lu</button><p class="valide" hidden></p></div>'; }).join('')
+      + (dejaSigne(m.id) ? '<div class="carte ok"><div class="grand">✅</div><b>Module déjà signé</b><p class="note">Votre attestation est déjà dans votre dossier.</p><a class="retour" href="#">← Tous les modules</a></div>'
+        : '<form class="carte" id="f" novalidate hidden><h2>✍️ Signature</h2>'
+        + (nomVerrouille() ? '<label for="nom">Nom et prénom<input id="nom" type="text" value="' + esc(nomVerrouille()) + '" readonly style="background:#eef0f6;color:#5b5e78"></label>'
+          : '<label for="nom">Votre prénom et votre nom<input id="nom" type="text" autocomplete="name" placeholder="Prénom NOM"></label>')
+        + '<label class="coche"><input type="checkbox" id="lu"> J\'ai lu et compris ces consignes, et je m\'engage à les appliquer.</label>'
+        + '<span style="font-weight:600;font-size:14px">Signez avec le doigt dans le cadre</span><canvas id="sig" aria-label="Zone de signature"></canvas><button type="button" class="petit" id="effacer">Effacer la signature</button>'
+        + '<p class="err" id="err"></p><button class="go" id="go" type="submit">✍️ Signer et envoyer</button></form>');
     window.scrollTo(0, 0);
-    if (dejaSigne(m.id)) return;
-    var cv = document.getElementById('sig'), ctx, dessin = false, signe = false;
-    function taille() { var r = cv.getBoundingClientRect(), k = window.devicePixelRatio || 1; cv.width = Math.round(r.width * k); cv.height = Math.round(r.height * k); ctx = cv.getContext('2d'); ctx.scale(k, k); ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#111'; signe = false; }
+    var form = document.getElementById('f');
+    app.querySelectorAll('button.lu').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var i = +b.getAttribute('data-i'), h = new Date(), carte = document.getElementById('et' + i);
+        LUS[i] = { titre: E[i].titre, heure: h };
+        b.hidden = true; var v = carte.querySelector('.valide'); v.hidden = false; v.textContent = '✓ Lu à ' + h.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+        carte.classList.add('faite');
+        var fait = LUS.filter(Boolean).length;
+        document.getElementById('prog').style.width = Math.round(100 * fait / E.length) + '%';
+        document.getElementById('progTxt').textContent = fait < E.length ? fait + ' sur ' + E.length + ' parties lues' : 'Tout est lu ✓ Vous pouvez signer.';
+        var suiv = document.getElementById('et' + (i + 1));
+        if (suiv) { suiv.hidden = false; suiv.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+        else if (form) { form.hidden = false; initSignature(m); form.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      });
+    });
+  }
+  function initSignature(m) {
+    var cv = document.getElementById('sig'), ctx, dessin = false, trace = false;
+    function taille() { var r = cv.getBoundingClientRect(), k = window.devicePixelRatio || 1; cv.width = Math.round(r.width * k); cv.height = Math.round(r.height * k); ctx = cv.getContext('2d'); ctx.scale(k, k); ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#111'; trace = false; }
     taille();
     function pos(e) { var r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
     cv.addEventListener('pointerdown', function (e) { e.preventDefault(); dessin = true; try { cv.setPointerCapture(e.pointerId); } catch (x) {} var p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
-    cv.addEventListener('pointermove', function (e) { if (!dessin) return; e.preventDefault(); var p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); signe = true; });
+    cv.addEventListener('pointermove', function (e) { if (!dessin) return; e.preventDefault(); var p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); trace = true; });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) { cv.addEventListener(ev, function () { dessin = false; }); });
     document.getElementById('effacer').addEventListener('click', taille);
     document.getElementById('f').addEventListener('submit', function (e) {
@@ -167,7 +199,7 @@
       var err = document.getElementById('err'), nom = document.getElementById('nom').value.trim();
       if (!nom) { err.textContent = 'Indiquez votre nom et prénom.'; return; }
       if (!document.getElementById('lu').checked) { err.textContent = 'Cochez « J\'ai lu et compris ».'; return; }
-      if (!signe) { err.textContent = 'Signez dans le cadre avant d\'envoyer.'; return; }
+      if (!trace) { err.textContent = 'Signez dans le cadre avant d\'envoyer.'; return; }
       var c = document.createElement('canvas'); c.width = 500; c.height = Math.round(500 * cv.height / cv.width);
       var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(cv, 0, 0, c.width, c.height);
       if (DEMO) return termine(m, nom, c.toDataURL('image/jpeg', 0.9), new Date());
@@ -191,6 +223,7 @@
       m.s.forEach(function (s) { y += 1; ecrire(s[0], 11, true, [30, 58, 95]); s[1].forEach(function (l) { ecrire('•  ' + l, 10); }); });
       if (m.tableau) { y += 1; ecrire('Récapitulatif', 11, true, [30, 58, 95]); m.tableau.slice(1).forEach(function (l) { var dg = l[0].charAt(0) === '!'; ecrire((dg ? l[0].slice(1) : l[0]) + ' : ' + l[1], 10, dg, dg ? [185, 28, 28] : null); }); }
       y += 2; ecrire('À retenir : ' + m.retenir, 10, true, [21, 128, 61]); y += 4;
+      if (LUS.length) { y += 1; ecrire('Parties lues et validées une par une :', 10, true, [30, 58, 95]); LUS.forEach(function (l, k) { if (l) ecrire((k + 1) + '. ' + l.titre + ' : lu à ' + l.heure.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }), 9.5); }); y += 2; }
       ecrire('Je soussigné(e) ' + nom + ' déclare avoir lu et compris ces consignes, et m\'engage à les appliquer.', 11);
       if (rgpdLu) ecrire('Information sur les données personnelles lue le ' + rgpdLu.toLocaleDateString('fr-FR') + ' à ' + rgpdLu.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + '.', 10, false, [91, 94, 120]);
       ecrire('Signé le ' + quand.toLocaleDateString('fr-FR') + ' à ' + quand.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + ', depuis ' + (INFO && INFO.groupe ? 'le lien reçu' : 'le lien personnel reçu') + '.', 10, false, [91, 94, 120]);
