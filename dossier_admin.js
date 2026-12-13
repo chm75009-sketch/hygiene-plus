@@ -41,6 +41,7 @@
     { id: 'declarations', ico: '📋', titre: 'Déclarations et obligations', sous: 'DDPP, URSSAF, assurances, contrats',
       rub: [
         ['Déclaration d\'activité (DDPP)', 'Récépissé Cerfa 13984'],
+        ['Contrôles d\'hygiène (DDPP)', 'Rapports d\'inspection, mises en demeure, réponses et preuves'],
         ['Plan de maîtrise sanitaire (PMS)', ''],
         ['Convention collective HCR', 'À tenir à la disposition des salariés'],
         ['URSSAF', 'Immatriculation, attestations de vigilance'],
