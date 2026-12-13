@@ -121,6 +121,13 @@
       '#daOverlay{position:fixed;inset:0;z-index:99990;background:#f4f5fb;overflow-y:auto;-webkit-overflow-scrolling:touch;font-family:Outfit,Inter,system-ui,sans-serif;color:#1b1a33}'
       + '#daOverlay .da-wrap{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 90px;display:flex;flex-direction:column;gap:12px}'
       + '#daOverlay .da-top{display:flex;align-items:center;gap:10px}'
+      + '#daOverlay .da-rech{display:flex;flex-direction:column;gap:8px}'
+      + '#daOverlay .da-rech-l{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid #c7d2fe;border-radius:14px;padding:6px 6px 6px 12px}'
+      + '#daOverlay .da-rech-l input{flex:1;min-width:0;border:none;outline:none;font:inherit;font-size:16px;background:transparent;color:#1b1a33;padding:6px 0}'
+      + '#daOverlay .da-mic{flex:none;width:42px;height:42px;border:none;border-radius:12px;background:linear-gradient(135deg,#4338ca,#6366f1);color:#fff;font-size:19px;cursor:pointer}'
+      + '#daOverlay .da-mic.on{background:linear-gradient(135deg,#dc2626,#ef4444)}'
+      + '#daOverlay .da-rech-res{display:flex;flex-direction:column;gap:8px}'
+      + '#daOverlay .da-rech-res:empty{display:none}'
       + '#daOverlay .da-btn{border:1px solid #d9dbe8;background:#fff;color:#1b1a33;border-radius:999px;padding:8px 14px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit}'
       + '#daOverlay .da-main{border:none;background:#1e3a5f;color:#fff;border-radius:12px;padding:13px;font-weight:800;font-size:15px;cursor:pointer;font-family:inherit;width:100%}'
       + '#daOverlay .da-head{background:linear-gradient(135deg,#0f172a,#1e3a5f);color:#fff;border-radius:18px;padding:16px;display:flex;gap:12px;align-items:center}'
@@ -167,12 +174,97 @@
     return '<div class="da-top">'
       + (retour ? '<button class="da-btn" type="button" data-da="' + retour + '">← Retour</button>' : '<button class="da-btn" type="button" data-da="fermer">← Accueil</button>')
       + '<button class="da-btn" type="button" data-da="verrou" style="margin-left:auto">🔒 Verrouiller</button></div>'
-      + '<div class="da-head"><span style="font-size:28px">🗂️</span><span><b>Dossier administratif</b><small>' + (quiSession ? 'Ouvert par : ' + esc(quiSession) : 'Réservé au Président') + ' · se verrouille après 5 minutes</small></span></div>';
+      + '<div class="da-head"><span style="font-size:28px">🗂️</span><span><b>Dossier administratif</b><small>' + (quiSession ? 'Ouvert par : ' + esc(quiSession) : 'Réservé au Président') + ' · se verrouille après 5 minutes</small></span></div>'
+      + '<div class="da-rech"><div class="da-rech-l"><span aria-hidden="true">🔎</span><input id="daRechQ" type="search" autocomplete="off" enterkeyhint="search" placeholder="Rechercher : salarié, contrat, document…" aria-label="Rechercher dans le dossier">'
+      + '<button type="button" class="da-mic" id="daRechMic" aria-label="Dicter la recherche">🎤</button></div><div id="daRechRes" class="da-rech-res" aria-live="polite"></div></div>';
+  }
+  // ── Recherche (texte et voix) : les résultats s'affichent dès les premières lettres ──
+  var MOTS_VIDES = ['de', 'du', 'des', 'la', 'le', 'les', 'l', 'd', 'un', 'une', 'pour', 'a', 'au', 'aux', 'et', 'en', 'sur', 'son', 'sa', 'ses', 'mon', 'ma', 'mes'];
+  function indexRecherche() {
+    var L = [];
+    var vus = {};
+    var ajout = function (ico, label, sous, action, mots, rang) { if (vus[action]) return; vus[action] = 1; L.push({ ico: ico, label: label, sous: sous || '', action: action, lab: sansAccent(label), cle: sansAccent(label + ' ' + (sous || '') + ' ' + (mots || '')), rang: rang }); };
+    ajout('🗄️', 'Coffre-fort', 'Documents reçus et manquants', 'coffre', 'documents', 0);
+    ajout('📥', 'Importer des documents', 'Plusieurs fichiers d\'un coup', 'import', 'ajouter telecharger', 0);
+    ajout('🕒', 'Relevés d\'heures du mois', 'Avant la paie', 'releves', 'heures paie', 0);
+    ajout('📒', 'Registre unique du personnel', '', 'registre', 'entrees sorties', 0);
+    ajout('➕', 'Ajouter un salarié', 'Nouvelle fiche', 'nouveau', 'nouveau embauche creer', 0);
+    ajout('⚖️', 'Nouvelle procédure', 'Rappel à l\'ordre, avertissement, blâme, mise à pied, licenciement, absences', 'procnew', 'sanction mise en garde absence absent', 0);
+    ajout('📌', 'Affichages obligatoires', '16 affiches à imprimer', 'affichages', 'affiche', 0);
+    if (!quiSession || /^Président/.test(quiSession)) ajout('🕵️', 'Historique des modifications', 'Qui a fait quoi, quand', 'journal', 'journal ip', 0);
+    POLES.forEach(function (p) {
+      ajout(p.ico, p.titre, p.sous, p.id, '', 0);
+      p.rub.forEach(function (r, i) {
+        var act = r[2] || ((p.id !== 'echeances' && r[0] !== 'Procédures') ? 'doc:' + p.id + ':' + i : '');
+        if (act) ajout('📁', r[0], p.titre, act, r[1], 0);
+      });
+    });
+    (cacheSalaries || []).forEach(function (s) { var n = ((s.prenom || '') + ' ' + (s.nom || '')).trim(); ajout('👤', n || 'Salarié', [s.poste, s.statut === 'ancien' ? 'ancien salarié' : ''].filter(Boolean).join(' · '), 'fiche:' + s.id, (s.nationalite || '') + ' salarie fiche', 1); });
+    (cacheProcs || []).forEach(function (p) { var t = TYPES_PROC[p.type] || { titre: p.type }; ajout('⚖️', t.titre + ' — ' + (nomSalarie(p.salarie_id) || '?'), p.date_lettre ? dateFr(p.date_lettre) : '', 'procvoir:' + p.id, 'procedure', 2); });
+    (cacheDocs || []).forEach(function (d) { if (d.archive) return; ajout('📄', d.titre || d.nom_fichier || 'Document', [catBase(d.categorie) + (avantSign(d) ? ' (non signé)' : ''), d.salarie_id ? nomSalarie(d.salarie_id) : ''].filter(Boolean).join(' · '), 'voir:' + d.id, (d.nom_fichier || '') + (avantSign(d) ? ' non signe attente signature' : ' signe'), 3); });
+    return L;
+  }
+  function chercher(q, L) {
+    var t = sansAccent(q).trim().split(' ').filter(function (w) { return w && MOTS_VIDES.indexOf(w) < 0; });
+    if (!t.length) return [];
+    return L.map(function (e) {
+      var lab = e.lab.split(' '), mots = e.cle.split(' '), sc = 0;
+      for (var k = 0; k < t.length; k++) {
+        var tk = t[k], debut = function (w) { return w.indexOf(tk) === 0; };
+        if (lab.some(debut)) sc += 3; else if (mots.some(debut)) sc += 1; else if (tk.length >= 3 && e.cle.indexOf(tk) > -1) sc += 0.5; else return null;
+      }
+      return { e: e, sc: sc - e.rang * 0.2 };
+    }).filter(Boolean).sort(function (a, b) { return b.sc - a.sc; }).slice(0, 12).map(function (x) { return x.e; });
+  }
+  function brancherRecherche(o) {
+    var q = o.querySelector('#daRechQ'), res = o.querySelector('#daRechRes'), mic = o.querySelector('#daRechMic');
+    if (!q || !res) return;
+    var L = null, charge = null;
+    function charger() {
+      if (charge) return charge;
+      charge = Promise.all([
+        Promise.resolve(chargerSalariesSiBesoin()).catch(function () {}),
+        Promise.resolve(chargerDocs()).catch(function () {}),
+        cacheProcs ? null : rpc('da_procedures_liste', { p_code: codeCompte(), p_pin: pinSession }).then(function (r) { if (r && r.ok) cacheProcs = r.procedures || []; }, function () {})
+      ]).then(function () { L = indexRecherche(); });
+      return charge;
+    }
+    function afficher() {
+      if (!encoreOuvert()) return;
+      var v = q.value;
+      if (!v.trim()) { res.innerHTML = ''; return; }
+      if (!L) { res.innerHTML = '<p class="da-note" style="margin:0">Recherche…</p>'; charger().then(afficher); return; }
+      var R = chercher(v, L);
+      res.innerHTML = R.length ? R.map(function (e) { return '<button class="da-item" type="button" data-da="' + esc(e.action) + '"><span class="i">' + e.ico + '</span><span><b>' + esc(e.label) + '</b>' + (e.sous ? '<small>' + esc(e.sous) + '</small>' : '') + '</span><span class="ch">›</span></button>'; }).join('')
+        : '<p class="da-note" style="margin:0">Aucun résultat pour « ' + esc(v) + ' ».</p>';
+      brancher(res);
+    }
+    q.addEventListener('focus', function () { charger(); });
+    q.addEventListener('input', afficher);
+    q.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); var b1 = res.querySelector('[data-da]'); if (b1) b1.click(); } });
+    // Micro : dictée en français dans Safari (iPhone) et Chrome ; ailleurs, le micro du clavier
+    var iosAutre = /(CriOS|FxiOS|EdgiOS|OPiOS|GSA)\//.test(navigator.userAgent || '');
+    var SR = iosAutre ? null : (window.SpeechRecognition || window.webkitSpeechRecognition), rec = null, minuterie = null;
+    function clavier(m) { try { q.focus(); } catch (e) {} res.innerHTML = '<p class="da-note" style="margin:0">' + esc(m) + '</p>'; }
+    function fin() { mic.textContent = '🎤'; mic.classList.remove('on'); if (minuterie) clearTimeout(minuterie); minuterie = null; rec = null; }
+    if (mic) mic.addEventListener('click', function () {
+      if (rec) { try { rec.stop(); } catch (e) {} return; }
+      if (!SR) return clavier(iosAutre ? 'Sur iPhone, seul Safari sait dicter ici : touchez le micro 🎤 du clavier.' : 'Touchez le micro 🎤 du clavier pour dicter.');
+      try { rec = new SR(); } catch (e) { rec = null; return clavier('Touchez le micro 🎤 du clavier pour dicter.'); }
+      rec.lang = 'fr-FR'; rec.interimResults = true; rec.maxAlternatives = 1;
+      rec.onstart = function () { mic.textContent = '⏹'; mic.classList.add('on'); res.innerHTML = '<p class="da-note" style="margin:0">Je vous écoute… parlez maintenant.</p>'; charger(); minuterie = setTimeout(function () { try { if (rec) rec.stop(); } catch (e) {} }, 10000); };
+      rec.onresult = function (e) { var t = ''; for (var k = 0; k < e.results.length; k++) t += e.results[k][0].transcript; q.value = t; afficher(); };
+      rec.onerror = function (ev) { var c = ev && ev.error; fin(); if (c === 'not-allowed' || c === 'service-not-allowed') clavier('Le micro n\'est pas autorisé : autorisez-le, ou touchez le micro 🎤 du clavier.'); else if (c === 'no-speech') clavier('Je n\'ai rien entendu. Réessayez.'); else if (c !== 'aborted') clavier('Touchez le micro 🎤 du clavier pour dicter.'); };
+      rec.onend = function () { fin(); };
+      try { rec.start(); actif(); } catch (e) { fin(); clavier('Touchez le micro 🎤 du clavier pour dicter.'); }
+    });
   }
   function brancher(o) {
     o.querySelectorAll('[data-da]').forEach(function (b) {
       b.addEventListener('click', function () { allerA(b.getAttribute('data-da'), b); });
     });
+    var rq = o.querySelector && o.querySelector('#daRechQ');
+    if (rq && !rq.getAttribute('data-ok')) { rq.setAttribute('data-ok', '1'); brancherRecherche(o); }
   }
   function allerA(a, b) {
         if (a === 'fermer') fermer();
@@ -439,6 +531,24 @@
     }, function () { o.innerHTML = '<div class="da-wrap">' + entete(pole) + '<p class="da-err">Pas de connexion internet.</p></div>'; brancher(o); });
   }
   // Photo réduite (1600 px, JPEG) pour ne pas alourdir la base ; PDF envoyé tel quel.
+  // ── Tout document est rangé en PDF : une photo devient une page A4 en PDF (Word reste en Word) ──
+  var JSPDF_URL = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+  function chargerJsPdf() {
+    if (window.jspdf && window.jspdf.jsPDF) return Promise.resolve();
+    return new Promise(function (ok, ko) {
+      var sc = document.createElement('script'); sc.src = JSPDF_URL; sc.async = true;
+      sc.onload = function () { if (window.jspdf && window.jspdf.jsPDF) ok(); else ko(new Error('jspdf')); };
+      sc.onerror = function () { ko(new Error('jspdf')); }; document.head.appendChild(sc);
+    });
+  }
+  function imageVersPdf(b64jpeg, w, h) {
+    return chargerJsPdf().then(function () {
+      var pay = w > h, doc = new window.jspdf.jsPDF({ orientation: pay ? 'landscape' : 'portrait', unit: 'mm', format: 'a4' });
+      var pw = pay ? 297 : 210, ph = pay ? 210 : 297, m = 10, k = Math.min((pw - 2 * m) / w, (ph - 2 * m) / h), iw = w * k, ih = h * k;
+      doc.addImage('data:image/jpeg;base64,' + b64jpeg, 'JPEG', (pw - iw) / 2, m, iw, ih);
+      return String(doc.output('datauristring')).split(',')[1];
+    });
+  }
   function lireFichier(f) {
     return new Promise(function (ok, ko) {
       var rd = new FileReader();
@@ -450,8 +560,9 @@
             var max = 1600, w = img.width, h = img.height, k = Math.min(1, max / Math.max(w, h));
             var c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
             c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-            var url = c.toDataURL('image/jpeg', 0.82);
-            ok({ type: 'image/jpeg', b64: url.split(',')[1], nom: f.name.replace(/\.[^.]+$/, '') + '.jpg' });
+            var url = c.toDataURL('image/jpeg', 0.82), base = f.name.replace(/\.[^.]+$/, '');
+            imageVersPdf(url.split(',')[1], c.width, c.height).then(function (pdf) { ok({ type: 'application/pdf', b64: pdf, nom: base + '.pdf' }); },
+              function () { ok({ type: 'image/jpeg', b64: url.split(',')[1], nom: base + '.jpg' }); }); // hors ligne : la photo est gardée telle quelle
           };
           img.onerror = function () { ko(new Error('image')); };
           img.src = rd.result;
@@ -525,11 +636,30 @@
       for (var k = 0; k < bin.length; k++) arr[k] = bin.charCodeAt(k);
       var url = URL.createObjectURL(new Blob([arr], { type: r.type_mime || 'application/octet-stream' }));
       var o = overlay(), retour = docCourant ? 'doc:' + docCourant.pole + ':' + docCourant.i : 'coffre';
-      var vue = /^image\//.test(r.type_mime) ? '<img src="' + url + '" alt="' + esc(r.nom_fichier) + '" style="width:100%;border-radius:12px;background:#fff">'
+      var estImg = /^image\//.test(r.type_mime || ''), estWord = /word|officedocument\.wordprocessing|msword/.test(r.type_mime || '') || /\.docx?$/i.test(r.nom_fichier || '');
+      var estPdf = /pdf/.test(r.type_mime || '') || /\.pdf$/i.test(r.nom_fichier || '');
+      var vue = estImg ? '<img src="' + url + '" alt="' + esc(r.nom_fichier) + '" style="width:100%;border-radius:12px;background:#fff">'
+        : estWord ? '<p class="da-note">Document Word : l\'aperçu n\'est pas possible ici, téléchargez-le pour l\'ouvrir.</p>'
         : '<iframe src="' + url + '" title="' + esc(r.nom_fichier) + '" style="width:100%;height:70vh;border:1px solid #e3e4ef;border-radius:12px;background:#fff"></iframe>';
-      o.innerHTML = '<div class="da-wrap">' + entete(retour) + '<b>' + esc(r.nom_fichier) + '</b>' + vue
-        + '<a class="da-main" style="text-align:center;text-decoration:none" href="' + url + '" download="' + esc(r.nom_fichier) + '" target="_blank" rel="noopener">⬇️ Télécharger / ouvrir</a></div>';
+      var bouton = estImg ? '<button class="da-main" type="button" id="daPdfImg">⬇️ Télécharger en PDF</button>'
+        : '<a class="da-main" style="text-align:center;text-decoration:none" href="' + url + '" download="' + esc(r.nom_fichier) + '" target="_blank" rel="noopener">⬇️ Télécharger' + (estWord ? ' en Word' : estPdf ? ' en PDF' : '') + '</a>';
+      o.innerHTML = '<div class="da-wrap">' + entete(retour) + '<b>' + esc(r.nom_fichier) + '</b>' + vue + bouton + '<p class="da-err" id="daPdfMsg"></p></div>';
       brancher(o); o.scrollTop = 0;
+      var bp = o.querySelector('#daPdfImg');
+      if (bp) bp.addEventListener('click', function () {
+        bp.disabled = true; bp.textContent = 'Préparation du PDF…';
+        var im = new Image();
+        im.onload = function () {
+          var c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0);
+          imageVersPdf(c.toDataURL('image/jpeg', 0.9).split(',')[1], im.width, im.height).then(function (pdf) {
+            var bb = atob(pdf), aa = new Uint8Array(bb.length); for (var j = 0; j < bb.length; j++) aa[j] = bb.charCodeAt(j);
+            var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([aa], { type: 'application/pdf' }));
+            a.download = String(r.nom_fichier || 'document').replace(/\.[^.]+$/, '') + '.pdf'; document.body.appendChild(a); a.click(); a.remove();
+            bp.disabled = false; bp.textContent = '⬇️ Télécharger en PDF';
+          }, function () { bp.disabled = false; bp.textContent = '⬇️ Télécharger en PDF'; var m = o.querySelector('#daPdfMsg'); if (m) m.textContent = 'PDF impossible sans connexion internet.'; });
+        };
+        im.src = url;
+      });
     }, function () { alert('Pas de connexion internet.'); });
   }
   // Suppression en deux touchers (le premier demande confirmation)
