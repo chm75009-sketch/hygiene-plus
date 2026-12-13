@@ -372,7 +372,7 @@
     if (rq && !rq.getAttribute('data-ok')) { rq.setAttribute('data-ok', '1'); brancherRecherche(o); }
   }
   function allerA(a, b) {
-        if (/^(fiche:|doc:|coffre$|assoc:|listeassoc$|salaries$|procvoir:|procs$|registre$|releves$|menu$|personnel$|associes$|declarations$|echeances$)/.test(a)) ecranCourant = a;
+        if (/^(fiche:|doc:|coffre$|assoc:|listeassoc$|salaries$|procvoir:|procs$|registre$|releves$|menu$|personnel$|associes$|declarations$|echeances$|formations$)/.test(a)) ecranCourant = a;
         if (a === 'fermer') fermer();
         else if (a === 'coffre') vueCoffre();
         else if (a === 'import') vueImport();
@@ -392,6 +392,8 @@
         else if (a === 'registre') vueRegistre();
         else if (a === 'affichages') vueAffichages();
         else if (a.indexOf('lien:') === 0) lienFiche(a.slice(5) || null, b);
+        else if (a.indexOf('form:') === 0) lienFormation(a.slice(5) || null, b);
+        else if (a === 'formations') vueFormations();
         else if (a === 'releves') vueReleves();
         else if (a === 'journal') vueJournal();
         else if (a.indexOf('relweb:') === 0) lienReleve(a.slice(7), b);
@@ -427,7 +429,8 @@
       + '<button class="da-item" type="button" data-da="coffre" style="border-color:#93c5fd"><span class="i">🗄️</span><span><b>Coffre-fort</b><small>Documents reçus et manquants : société et chaque salarié</small></span><span class="ch">›</span></button>'
       + '<button class="da-item" type="button" data-da="import" style="border-color:#93c5fd"><span class="i">📥</span><span><b>Importer des documents</b><small>Plusieurs fichiers d\'un coup : contrats, DPAE, titres de séjour, statuts…</small></span><span class="ch">›</span></button>'
       + '<button class="da-item" type="button" data-da="releves" style="border-color:#93c5fd"><span class="i">🕒</span><span><b>Relevés d\'heures du mois</b><small>Avant la paie : à imprimer et faire signer</small></span><span class="ch">›</span></button>'
-      + '<button class="da-item" type="button" data-da="registre" style="border-color:#93c5fd"><span class="i">📒</span><span><b>Registre unique du personnel</b><small>Tous les salariés, entrées et sorties · imprimer, exporter</small></span><span class="ch">›</span></button>';
+      + '<button class="da-item" type="button" data-da="registre" style="border-color:#93c5fd"><span class="i">📒</span><span><b>Registre unique du personnel</b><small>Tous les salariés, entrées et sorties · imprimer, exporter</small></span><span class="ch">›</span></button>'
+      + '<button class="da-item" type="button" data-da="formations" style="border-color:#c4b5fd"><span class="i">📚</span><span><b>Formations et consignes</b><small>Hygiène et sécurité : liens à envoyer, qui a validé quoi, envois à vérifier</small></span><span class="ch">›</span></button>';
     if (!quiSession || /^Président/.test(quiSession)) h += '<button class="da-item" type="button" data-da="journal"><span class="i">🕵️</span><span><b>Historique des modifications</b><small>Qui a fait quoi, quand, adresse IP et appareil · réservé au Président</small></span><span class="ch">›</span></button>';
     POLES.forEach(function (p) {
       h += '<button class="da-item" type="button" data-da="' + p.id + '"><span class="i">' + p.ico + '</span><span><b>' + esc(p.titre) + '</b><small>' + esc(p.sous) + '</small></span><span class="ch">›</span></button>';
@@ -545,6 +548,7 @@
       : (id ? '<div style="border:2px solid #86efac;background:#ecfdf3;border-radius:12px;padding:10px;font-size:13.5px;color:#15803d"><b>✓ Fiche complète</b></div>' : '');
     if (id) h += '<div id="daFicheAssoc"></div>';
     if (id) h += '<button class="da-btn" type="button" data-da="lien:' + esc(id) + '" style="border-color:#16a34a;color:#15803d">🔗 Copier le lien : le salarié remplit lui-même sa fiche</button><div id="daLienBox"></div>';
+    if (id && s.statut !== 'ancien') h += '<button class="da-btn" type="button" data-da="form:' + esc(id) + '" style="border-color:#7c3aed;color:#6d28d9">📚 Envoyer les consignes d\'hygiène et de sécurité (à lire et valider)</button><div id="daFormBox"></div><div id="daFormEtat"></div>';
     h += '<p class="da-note" style="margin:0"><b style="color:#dc2626">*</b> obligatoire (registre du personnel, déclaration d\'embauche, paie)</p>';
     CHAMPS.forEach(function (c) {
       var v = s[c[0]];
@@ -592,6 +596,7 @@
       var box = o.querySelector('#daFicheAssoc'), a = (cacheAssocies || []).filter(function (x) { return x.salarie_id === id && x.statut !== 'ancien'; })[0]; if (!box || !a) return;
       box.innerHTML = '<button class="da-btn" type="button" data-da="assoc:' + esc(a.id) + '" style="border-color:#4338ca;color:#3730a3;width:100%">🏛️ Aussi associé : ' + (+a.actions || 0) + ' actions · ouvrir sa fiche d\'associé</button>'; brancher(box);
     }).catch(function () {});
+    if (id && s.statut !== 'ancien') etatFormationFiche(o, id);
     if (id) chargerDocs().then(function () {
       var box = o.querySelector('#daFicheCoffre'); if (!box) return;
       box.innerHTML = blocCoffreSalarie(s, '') ; brancher(box);
@@ -905,6 +910,121 @@
       box.querySelector('#daLienCopier').addEventListener('click', copier);
       copier();
     }, function () { if (btn) { btn.disabled = false; btn.textContent = lbl; } box.innerHTML = '<p class="da-err">Pas de connexion internet.</p>'; });
+  }
+
+  // ══ Formations et consignes : lien personnel (fiche) ou de groupe, suivi, envois à vérifier ══
+  var MODULES_FORM = [['mains', '🧼', 'Hygiène des mains et du personnel'], ['froid', '🌡️', 'Chaîne du froid et températures'], ['allergenes', '🥜', 'Les allergènes'],
+    ['nettoyage', '🧽', 'Nettoyage et désinfection'], ['tracabilite', '🏷️', 'Traçabilité et dates limites'], ['securite', '🦺', 'Sécurité au travail'], ['incendie', '🧯', 'Consignes incendie']];
+  function titreModule(id) { var m = MODULES_FORM.filter(function (x) { return x[0] === id; })[0]; return m ? m[2] : id; }
+  function chargerFormations() {
+    return rpc('da_formations_liste', { p_code: codeCompte(), p_pin: pinSession }).then(function (r) { if (!r || r.ok !== true) throw r || {}; return r.formations || []; });
+  }
+  function modulesValides(F, salId) {
+    var v = {}; F.forEach(function (f) { if (f.salarie_id === salId && (f.statut === 'rangee' || !f.statut)) v[f.module] = f.signe_le; }); return v;
+  }
+  function lienFormation(salId, btn) {
+    if (!encoreOuvert()) return;
+    var box = document.getElementById('daFormBox'); if (!box) return;
+    var lbl = btn ? btn.textContent : ''; if (btn) { btn.disabled = true; btn.textContent = 'Création du lien…'; }
+    rpc('da_lien_formation_creer', { p_code: codeCompte(), p_pin: pinSession, p_salarie_id: salId || null, p_modules: MODULES_FORM.map(function (m) { return m[0]; }) }).then(function (r) {
+      if (btn) { btn.disabled = false; btn.textContent = lbl; }
+      if (!r || r.ok !== true || !r.jeton) { box.innerHTML = '<p class="da-err">' + esc(r && r.code === 'PGRST202' ? 'Fonction pas encore activée dans la base.' : messageRefus(r)) + '</p>'; return; }
+      var url = new URL('formation.html?t=' + r.jeton, location.href).href;
+      var soc = enteteSociete().nom || 'votre employeur';
+      var s = salId ? (cacheSalaries || []).filter(function (x) { return x.id === salId; })[0] : null;
+      var texte = salId
+        ? 'Bonjour' + (s && s.prenom ? ' ' + s.prenom : '') + ', voici les consignes d\'hygiène et de sécurité de ' + soc + ' à lire et à valider (7 courtes parties). Votre lien personnel, valable 15 jours : ' + url
+        : 'Bonjour, voici les consignes d\'hygiène et de sécurité de ' + soc + ' à lire et à valider (7 courtes parties). Indiquez votre prénom et votre nom au début. Lien valable 30 jours : ' + url;
+      box.innerHTML = '<div class="da-form" style="border-color:#c4b5fd;background:#f5f3ff;gap:8px"><b style="color:#6d28d9">✓ Lien prêt (valable ' + (salId ? '15' : '30') + ' jours)' + (s ? ' pour ' + esc(((s.prenom || '') + ' ' + (s.nom || '')).trim()) : ' pour tout le personnel') + '</b>'
+        + '<input readonly value="' + esc(url) + '" style="font-size:12px" aria-label="Lien de la formation">'
+        + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="da-btn" type="button" id="daFormCopier">📋 Copier le message</button>'
+        + '<a class="da-btn" style="text-align:center;text-decoration:none;background:#25d366;color:#fff;border-color:#25d366" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(texte) + '">WhatsApp</a></div>'
+        + '<span class="da-note">' + (salId ? 'Chaque partie validée range une attestation PDF dans le coffre-fort du salarié.' : 'Lien de groupe : si le nom saisi correspond à un seul salarié en activité, l\'attestation va dans son dossier ; sinon elle arrive dans « Reçus à vérifier ».') + ' Le lien ne permet pas de voir le dossier.</span></div>';
+      var copier = function () {
+        var fin = function () { var b = box.querySelector('#daFormCopier'); if (b) b.textContent = '✓ Copié'; };
+        try { navigator.clipboard.writeText(texte).then(fin, function () { box.querySelector('input').select(); document.execCommand('copy'); fin(); }); }
+        catch (e) { box.querySelector('input').select(); try { document.execCommand('copy'); fin(); } catch (x) {} }
+      };
+      box.querySelector('#daFormCopier').addEventListener('click', copier);
+      copier();
+    }, function () { if (btn) { btn.disabled = false; btn.textContent = lbl; } box.innerHTML = '<p class="da-err">Pas de connexion internet.</p>'; });
+  }
+  function etatFormationFiche(o, salId) {
+    var t = vueN;
+    chargerFormations().then(function (F) {
+      var box = o.querySelector('#daFormEtat'); if (t !== vueN || !box) return;
+      var v = modulesValides(F, salId), n = MODULES_FORM.filter(function (m) { return v[m[0]]; }).length, manque = MODULES_FORM.filter(function (m) { return !v[m[0]]; });
+      box.innerHTML = '<p class="da-note" style="margin:0;color:' + (n === MODULES_FORM.length ? '#15803d' : '#6d28d9') + '"><b>📚 Consignes validées : ' + n + ' / ' + MODULES_FORM.length + '</b>'
+        + (manque.length && n ? ' · reste : ' + esc(manque.map(function (m) { return m[2]; }).join(', ')) : '') + '</p>';
+    }).catch(function () {});
+  }
+  function vueFormations() {
+    if (!encoreOuvert()) return;
+    ecranCourant = 'formations';
+    var o = overlay(), t = vueN;
+    o.innerHTML = '<div class="da-wrap">' + entete('menu') + '<p class="da-note">Chargement…</p></div>'; brancher(o);
+    Promise.all([chargerSalariesSiBesoin(), chargerFormations()]).then(function (res) {
+      if (t !== vueN) return;
+      var F = res[1], actifs = (cacheSalaries || []).filter(function (s) { return s.statut !== 'ancien'; });
+      var aVerif = F.filter(function (f) { return f.statut === 'a_verifier'; }), extras = F.filter(function (f) { return f.statut === 'extra'; });
+      var nomSal = function (s) { return ((s.prenom || '') + ' ' + (s.nom || '')).trim(); };
+      var h = '<div class="da-wrap">' + entete('menu')
+        + '<div class="da-item" style="cursor:default"><span class="i">📚</span><span><b>Formations et consignes</b><small>Hygiène et sécurité : le salarié lit chaque partie et la valide ; une attestation PDF est rangée dans son dossier.</small></span></div>'
+        + '<button class="da-btn" type="button" id="daFormGrp" style="border-color:#7c3aed;color:#6d28d9">🔗 Lien de groupe (extras, stagiaires, tout le personnel)</button><div id="daFormBox"></div>';
+      if (aVerif.length) {
+        h += '<div class="da-sect" style="color:#b45309">📥 Reçus à vérifier · ' + aVerif.length + '</div><p class="da-note" style="margin:0">Nom saisi qui ne correspond à aucun salarié en activité (ou à plusieurs).</p>';
+        aVerif.forEach(function (f) {
+          h += '<div class="da-form" style="border-color:#fcd34d;background:#fffbeb;gap:6px" data-fid="' + esc(f.id) + '"><b>' + esc(f.nom_saisi || 'Nom non indiqué') + '</b><small>' + esc(f.titre || titreModule(f.module)) + ' · validé le ' + esc(new Date(f.signe_le).toLocaleDateString('fr-FR')) + '</small>'
+            + (f.document_id ? '<button class="da-btn" type="button" data-da="voir:' + esc(f.document_id) + '">📄 Voir l\'attestation</button>' : '')
+            + '<label><span>Rattacher à</span><select class="daFormSal"><option value="">— choisir le salarié —</option>' + actifs.map(function (s) { return '<option value="' + esc(s.id) + '">' + esc(nomSal(s)) + '</option>'; }).join('') + '</select></label>'
+            + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px"><button class="da-btn" type="button" data-tri="rattacher">✓ Rattacher</button><button class="da-btn" type="button" data-tri="extra">Extra / stagiaire</button><button class="da-btn" type="button" data-tri="refuser" style="color:#b91c1c">✕ Refuser</button></div>'
+            + '<p class="da-err" style="margin:0"></p></div>';
+        });
+      }
+      h += '<div class="da-sect">Suivi · salariés en activité</div>';
+      if (!actifs.length) h += '<p class="da-note">Aucun salarié en activité.</p>';
+      else {
+        h += '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px;background:#fff;border-radius:12px"><tr><th style="text-align:left;padding:6px">Salarié</th>'
+          + MODULES_FORM.map(function (m) { return '<th title="' + esc(m[2]) + '" style="padding:4px">' + m[1] + '</th>'; }).join('') + '<th style="padding:4px"></th></tr>';
+        actifs.forEach(function (s) {
+          var v = modulesValides(F, s.id), n = MODULES_FORM.filter(function (m) { return v[m[0]]; }).length;
+          h += '<tr style="border-top:1px solid #e3e4ef"><td style="padding:6px"><b>' + esc(nomSal(s)) + '</b><br><small style="color:' + (n === MODULES_FORM.length ? '#15803d' : (n ? '#b45309' : '#5b5e78')) + '">' + n + ' / ' + MODULES_FORM.length + '</small></td>'
+            + MODULES_FORM.map(function (m) { return '<td style="text-align:center;padding:4px" title="' + esc(m[2]) + (v[m[0]] ? ' : validé le ' + esc(new Date(v[m[0]]).toLocaleDateString('fr-FR')) : ' : pas encore validé') + '">' + (v[m[0]] ? '<b style="color:#15803d">✓</b>' : '<span style="color:#c0c2d4">·</span>') + '</td>'; }).join('')
+            + '<td style="padding:4px"><button class="da-btn" type="button" data-envoi="' + esc(s.id) + '" style="padding:6px 8px;font-size:12px">' + (n === MODULES_FORM.length ? 'Renvoyer' : 'Envoyer') + '</button></td></tr>';
+        });
+        h += '</table></div><p class="da-note" style="margin:0">' + MODULES_FORM.map(function (m) { return m[1] + ' ' + esc(m[2]); }).join(' · ') + '</p>';
+      }
+      if (extras.length) {
+        h += '<div class="da-sect">Extras et stagiaires · ' + extras.length + '</div>' + extras.map(function (f) {
+          return '<button class="da-item" type="button"' + (f.document_id ? ' data-da="voir:' + esc(f.document_id) + '"' : '') + '><span class="i">🧾</span><span><b>' + esc(f.nom_saisi || 'Nom non indiqué') + '</b><small>' + esc(f.titre || titreModule(f.module)) + ' · ' + esc(new Date(f.signe_le).toLocaleDateString('fr-FR')) + '</small></span><span class="ch">›</span></button>';
+        }).join('');
+      }
+      h += '</div>';
+      o.innerHTML = h; brancher(o); o.scrollTop = 0;
+      o.querySelector('#daFormGrp').addEventListener('click', function () { lienFormation(null, this); });
+      o.querySelectorAll('[data-envoi]').forEach(function (b) {
+        b.addEventListener('click', function () { lienFormation(b.getAttribute('data-envoi'), b); var x = o.querySelector('#daFormBox'); if (x) x.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+      });
+      o.querySelectorAll('[data-fid]').forEach(function (card) {
+        var err = card.querySelector('.da-err');
+        card.querySelectorAll('[data-tri]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            if (!encoreOuvert()) return;
+            var action = b.getAttribute('data-tri'), sal = card.querySelector('.daFormSal').value || null;
+            if (action === 'rattacher' && !sal) { err.textContent = 'Choisissez d\'abord le salarié.'; return; }
+            if (action === 'refuser' && !confirm('Refuser cet envoi ? L\'attestation sera supprimée.')) return;
+            b.disabled = true; err.textContent = '';
+            rpc('da_formation_trier', { p_code: codeCompte(), p_pin: pinSession, p_id: card.getAttribute('data-fid'), p_action: action, p_salarie_id: action === 'rattacher' ? sal : null }).then(function (r) {
+              if (!r || r.ok !== true) { b.disabled = false; err.textContent = messageRefus(r); return; }
+              cacheDocs = null; vueFormations();
+            }, function () { b.disabled = false; err.textContent = 'Pas de connexion internet.'; });
+          });
+        });
+      });
+    }, function (r) {
+      if (t !== vueN) return;
+      o.innerHTML = '<div class="da-wrap">' + entete('menu') + '<p class="da-err">' + esc(r && r.code === 'PGRST202' ? 'Fonction pas encore activée dans la base.' : 'Suivi des formations indisponible.') + '</p></div>'; brancher(o);
+    });
   }
 
   // ══ Relevé mensuel des heures (avant la paie) : imprimé ou par lien WhatsApp signé au doigt ══
