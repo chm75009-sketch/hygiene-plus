@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Formation et consignes</title>
+<style>
+  :root { --enc:#1e3a5f; --txt:#1c1f2e; --gris:#5b5e78; --bord:#d9dbe8; --fond:#f4f5fa; --rouge:#b91c1c; --vert:#15803d; --orange:#b45309; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--fond); color:var(--txt); font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif; font-size:16px; line-height:1.5; }
+  .wrap { max-width:560px; margin:0 auto; padding:16px 16px 48px; display:flex; flex-direction:column; gap:14px; }
+  .apercu { background:#fef3c7; color:#92400e; border:1px solid #fcd34d; border-radius:12px; padding:10px 12px; font-size:14px; font-weight:700; }
+  .head { background:linear-gradient(135deg,#0f172a,#1e3a5f); color:#fff; border-radius:16px; padding:16px; }
+  .head b { display:block; font-size:19px; }
+  .head small { opacity:.85; }
+  .carte { background:#fff; border:1px solid var(--bord); border-radius:16px; padding:16px; display:flex; flex-direction:column; gap:10px; }
+  .module { display:flex; align-items:center; gap:12px; background:#fff; border:1px solid var(--bord); border-radius:14px; padding:14px; text-decoration:none; color:var(--txt); }
+  .module .i { font-size:28px; }
+  .module b { display:block; }
+  .module small { color:var(--gris); }
+  .module .ch { margin-left:auto; color:var(--gris); font-size:22px; }
+  h1 { font-size:21px; margin:0; }
+  h2 { font-size:16px; margin:6px 0 0; color:var(--enc); }
+  ul { margin:0; padding-left:20px; }
+  li { margin:4px 0; }
+  .retenir { background:#ecfdf5; border:1px solid #a7f3d0; border-radius:12px; padding:12px; }
+  .retenir b { color:var(--vert); }
+  .attention { background:#fef2f2; border:1px solid #fecaca; border-radius:12px; padding:12px; }
+  .attention b { color:var(--rouge); }
+  label { display:flex; flex-direction:column; gap:4px; font-weight:600; font-size:14px; }
+  input[type=text] { font:inherit; padding:11px 12px; border:1px solid var(--bord); border-radius:10px; background:#fafbff; width:100%; }
+  .coche { flex-direction:row; align-items:flex-start; gap:10px; font-weight:700; font-size:15px; }
+  .coche input { width:22px; height:22px; flex-shrink:0; margin-top:1px; }
+  canvas { width:100%; height:170px; border:2px dashed var(--bord); border-radius:12px; background:#fff; touch-action:none; }
+  .note { font-size:13px; color:var(--gris); margin:0; }
+  button.go { font:inherit; font-weight:800; border:none; border-radius:12px; padding:14px; background:#4338ca; color:#fff; cursor:pointer; font-size:16px; }
+  button.go:disabled { opacity:.6; }
+  .petit { font:inherit; font-size:13px; font-weight:700; border:1px solid var(--bord); background:#fff; border-radius:10px; padding:6px 12px; cursor:pointer; align-self:flex-end; }
+  .retour { font:inherit; font-size:14px; font-weight:700; color:var(--enc); text-decoration:none; }
+  .err { color:var(--rouge); font-weight:700; font-size:14px; min-height:1em; margin:0; }
+  .ok { text-align:center; }
+  .ok .grand { font-size:46px; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+(function () {
+  'use strict';
+  // ── APERÇU : rien n'est envoyé. Les modules ci-dessous sont à valider avant la mise en service. ──
+  var ETAB = new URLSearchParams(location.search).get('etab') || 'BLU BLU';
+  var MODULES = [
+    { id: 'mains', ico: '🧼', titre: 'Hygiène des mains et du personnel', duree: '3 min', s: [
+      ['Se laver les mains', ['À l\'arrivée, après les toilettes, après une pause, après avoir touché des produits crus, des déchets, de l\'argent ou son téléphone, après s\'être mouché, et entre deux tâches différentes.',
+        'Eau chaude et savon, frotter au moins 30 secondes (paumes, dos des mains, entre les doigts, ongles, poignets), rincer, sécher avec un essuie-mains à usage unique.']],
+      ['Tenue et comportement', ['Ongles courts et propres, pas de bijoux ni de montre aux mains et aux poignets.', 'Cheveux attachés et couverts en cuisine, vêtements propres.', 'Ne pas manger, boire ni fumer dans les zones de préparation.']],
+      ['Santé', ['Une plaie à la main se protège avec un pansement et un gant.', 'Diarrhée, vomissements, fièvre, angine ou plaie infectée : prévenir le responsable AVANT de prendre son poste. C\'est une obligation (règlement CE 852/2004).']]
+    ], retenir: 'Mains lavées 30 secondes au bon moment, cheveux couverts, pas de bijoux, et toute maladie se signale avant de travailler.' },
+    { id: 'froid', ico: '🌡️', titre: 'Chaîne du froid et températures', duree: '3 min', s: [
+      ['Les bonnes températures', ['Réfrigérateurs et chambres froides : entre 0 et +4 °C (viande hachée et poisson frais : +2 °C au plus).', 'Congélateurs : -18 °C ou moins.', 'Plats chauds en attente de service : +63 °C au moins.']],
+      ['Les bons gestes', ['Relever et noter les températures des frigos chaque jour, et signaler tout écart.', 'À la livraison : contrôler la température et ranger les produits frais et surgelés immédiatement.', 'Refroidir un plat cuisiné de +63 °C à moins de +10 °C en moins de 2 heures (cellule de refroidissement).', 'Décongeler au réfrigérateur, jamais à température ambiante. Un produit décongelé ne se recongèle jamais.']]
+    ], retenir: 'Froid entre 0 et +4 °C, surgelés à -18 °C, chaud à +63 °C, et refroidissement rapide en moins de 2 heures.' },
+    { id: 'allergenes', ico: '🥜', titre: 'Les allergènes', duree: '3 min', s: [
+      ['Les 14 allergènes à déclarer', ['Gluten, crustacés, œufs, poissons, arachides, soja, lait, fruits à coque, céleri, moutarde, sésame, sulfites, lupin, mollusques.']],
+      ['Informer le client', ['Le client doit pouvoir connaître, par écrit, les allergènes de chaque plat (règlement UE 1169/2011).', 'En cas de doute, ne jamais répondre au hasard : vérifier la fiche du plat ou demander au responsable.']],
+      ['Éviter les mélanges', ['Ustensiles, planches et plans de travail propres pour une commande « sans allergène ».', 'Se laver les mains avant de préparer cette commande, et ne pas modifier une recette sans le dire.']]
+    ], retenir: '14 allergènes, jamais de réponse au hasard, et du matériel propre pour une commande « sans allergène ».' },
+    { id: 'nettoyage', ico: '🧽', titre: 'Nettoyage et désinfection', duree: '2 min', s: [
+      ['La méthode', ['Suivre le plan de nettoyage affiché : quoi, quand, avec quel produit.', 'Respecter le dosage et le temps d\'action indiqués sur le produit, puis rincer si c\'est demandé.', 'Nettoyer du plus propre vers le plus sale, et du haut vers le bas.']],
+      ['Le matériel', ['Planches, couteaux, trancheuse : nettoyés et désinfectés après chaque usage.', 'Lavettes propres ou papier à usage unique, jamais d\'éponge sale.', 'Noter chaque nettoyage fait dans l\'application.']]
+    ], retenir: 'Le bon produit, le bon dosage, le bon temps d\'action, et chaque nettoyage enregistré.' },
+    { id: 'tracabilite', ico: '🏷️', titre: 'Traçabilité et dates limites', duree: '2 min', s: [
+      ['Les dates', ['DLC (« à consommer jusqu\'au ») : une fois dépassée, le produit est jeté.', 'DDM (« à consommer de préférence avant ») : le goût peut baisser, mais le produit n\'est pas dangereux.', 'Premier entré, premier sorti : les produits les plus anciens devant.']],
+      ['Les étiquettes', ['Garder l\'étiquette d\'origine de chaque produit entamé.', 'Toute préparation maison porte une étiquette : nom, date de fabrication, date limite.', 'Photographier les étiquettes et les bons de livraison dans l\'application à la réception.']]
+    ], retenir: 'DLC dépassée = poubelle, et toute préparation est étiquetée avec sa date.' },
+    { id: 'securite', ico: '🦺', titre: 'Sécurité au travail', duree: '2 min', s: [
+      ['Coupures et brûlures', ['Couteau : couper vers l\'extérieur, ne jamais rattraper un couteau qui tombe, le ranger propre et à plat.', 'Poignées des casseroles tournées vers l\'intérieur, manique sèche pour les plats chauds.']],
+      ['Sols et produits', ['Essuyer tout liquide renversé tout de suite, chaussures fermées et antidérapantes.', 'Ne jamais mélanger deux produits d\'entretien (eau de Javel + détartrant = gaz toxique).', 'Porter des gants pour les produits d\'entretien.']]
+    ], retenir: 'Sol sec, couteau bien tenu, et jamais deux produits d\'entretien mélangés.' },
+    { id: 'incendie', ico: '🧯', titre: 'Consignes incendie', duree: '2 min', s: [
+      ['Feu d\'huile ou de friteuse', ['NE JAMAIS jeter d\'eau.', 'Couper le gaz ou l\'électricité, couvrir avec un couvercle ou la couverture anti-feu, et utiliser l\'extincteur adapté.']],
+      ['Évacuation', ['Connaître l\'emplacement des extincteurs et des sorties de secours.', 'Faire sortir les clients et le personnel, ne jamais revenir chercher ses affaires.', 'Appeler le 18 (pompiers) ou le 112.']]
+    ], retenir: 'Jamais d\'eau sur un feu d\'huile, on couvre et on coupe. Puis on évacue et on appelle le 18.' }
+  ];
+  var app = document.getElementById('app');
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var bandeau = '<div class="apercu">👀 APERÇU — page de démonstration, rien n\'est envoyé.</div>';
+
+  function liste() {
+    app.innerHTML = bandeau
+      + '<div class="head"><b>Formation et consignes</b><small>' + esc(ETAB) + ' · à lire, puis signer</small></div>'
+      + '<p class="note">Chaque module se lit en 2 à 3 minutes. À la fin, cochez « J\'ai lu et compris » et signez avec le doigt.</p>'
+      + MODULES.map(function (m) { return '<a class="module" href="#' + m.id + '"><span class="i">' + m.ico + '</span><span><b>' + esc(m.titre) + '</b><small>Lecture : ' + m.duree + '</small></span><span class="ch">›</span></a>'; }).join('');
+    window.scrollTo(0, 0);
+  }
+
+  function module(m) {
+    app.innerHTML = bandeau + '<a class="retour" href="#">← Tous les modules</a>'
+      + '<div class="head"><b>' + m.ico + ' ' + esc(m.titre) + '</b><small>' + esc(ETAB) + ' · lecture : ' + m.duree + '</small></div>'
+      + '<div class="carte">' + m.s.map(function (s) { return '<h2>' + esc(s[0]) + '</h2><ul>' + s[1].map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>'; }).join('')
+      + '<div class="retenir"><b>À retenir :</b> ' + esc(m.retenir) + '</div></div>'
+      + '<form class="carte" id="f" novalidate>'
+      + '<label for="nom">Nom et prénom<input id="nom" type="text" autocomplete="name" placeholder="Ex. : Ilyas MAAROUF"></label>'
+      + '<label class="coche"><input type="checkbox" id="lu"> J\'ai lu et compris ces consignes, et je m\'engage à les appliquer.</label>'
+      + '<span style="font-weight:600;font-size:14px">Signez avec le doigt dans le cadre</span><canvas id="sig" aria-label="Zone de signature"></canvas><button type="button" class="petit" id="effacer">Effacer la signature</button>'
+      + '<p class="err" id="err"></p><button class="go" id="go" type="submit">✍️ Signer et envoyer</button></form>';
+    window.scrollTo(0, 0);
+    var cv = document.getElementById('sig'), ctx, dessin = false, signe = false;
+    function taille() { var r = cv.getBoundingClientRect(), k = window.devicePixelRatio || 1; cv.width = Math.round(r.width * k); cv.height = Math.round(r.height * k); ctx = cv.getContext('2d'); ctx.scale(k, k); ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#111'; signe = false; }
+    taille();
+    function pos(e) { var r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+    cv.addEventListener('pointerdown', function (e) { e.preventDefault(); dessin = true; try { cv.setPointerCapture(e.pointerId); } catch (x) {} var p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+    cv.addEventListener('pointermove', function (e) { if (!dessin) return; e.preventDefault(); var p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); signe = true; });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) { cv.addEventListener(ev, function () { dessin = false; }); });
+    document.getElementById('effacer').addEventListener('click', taille);
+    document.getElementById('f').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var err = document.getElementById('err'), nom = document.getElementById('nom').value.trim();
+      if (!nom) { err.textContent = 'Indiquez votre nom et prénom.'; return; }
+      if (!document.getElementById('lu').checked) { err.textContent = 'Cochez « J\'ai lu et compris ».'; return; }
+      if (!signe) { err.textContent = 'Signez dans le cadre avant d\'envoyer.'; return; }
+      var c = document.createElement('canvas'); c.width = 500; c.height = Math.round(500 * cv.height / cv.width);
+      var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(cv, 0, 0, c.width, c.height);
+      termine(m, nom, c.toDataURL('image/jpeg', 0.9), new Date());
+    });
+  }
+
+  // Attestation PDF : ce que le patron recevrait dans le coffre-fort du salarié
+  function chargerJsPdf() {
+    if (window.jspdf && window.jspdf.jsPDF) return Promise.resolve();
+    return new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); });
+  }
+  function attestation(m, nom, sig, quand) {
+    return chargerJsPdf().then(function () {
+      var d = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' }), y = 20, L = 180;
+      var ecrire = function (t, taille, gras, coul) { d.setFont('helvetica', gras ? 'bold' : 'normal'); d.setFontSize(taille); d.setTextColor.apply(d, coul || [28, 31, 46]); var l = d.splitTextToSize(t, L); if (y + l.length * taille * 0.45 > 280) { d.addPage(); y = 20; } d.text(l, 15, y); y += l.length * taille * 0.45 + 2; };
+      ecrire(ETAB, 13, true, [30, 58, 95]);
+      ecrire('ATTESTATION DE PRISE DE CONNAISSANCE', 15, true); y += 2;
+      ecrire('Module : ' + m.titre, 12, true);
+      m.s.forEach(function (s) { y += 1; ecrire(s[0], 11, true, [30, 58, 95]); s[1].forEach(function (l) { ecrire('•  ' + l, 10); }); });
+      y += 2; ecrire('À retenir : ' + m.retenir, 10, true, [21, 128, 61]); y += 4;
+      ecrire('Je soussigné(e) ' + nom + ' déclare avoir lu et compris ces consignes, et m\'engage à les appliquer.', 11);
+      ecrire('Signé le ' + quand.toLocaleDateString('fr-FR') + ' à ' + quand.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + ', depuis le lien personnel reçu.', 10, false, [91, 94, 120]);
+      if (y > 235) { d.addPage(); y = 20; }
+      d.addImage(sig, 'JPEG', 15, y + 2, 70, 28); d.setDrawColor(200); d.rect(15, y + 2, 70, 28);
+      return d.output('blob');
+    });
+  }
+  function termine(m, nom, sig, quand) {
+    app.innerHTML = bandeau + '<div class="carte ok"><div class="grand">✅</div><b style="font-size:19px">Merci ' + esc(nom) + ' !</b>'
+      + '<p class="note">Dans la vraie version, votre signature est envoyée au restaurant et l\'attestation PDF arrive directement dans votre dossier.</p>'
+      + '<button class="go" id="pdf" type="button">📄 Voir l\'attestation PDF (aperçu)</button><a class="retour" href="#">← Tous les modules</a></div>';
+    document.getElementById('pdf').addEventListener('click', function () {
+      var b = this; b.disabled = true; b.textContent = 'Préparation…';
+      attestation(m, nom, sig, quand).then(function (blob) {
+        var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Attestation-' + m.id + '.pdf'; a.target = '_blank'; document.body.appendChild(a); a.click(); a.remove();
+        b.disabled = false; b.textContent = '📄 Voir l\'attestation PDF (aperçu)';
+      }, function () { b.disabled = false; b.textContent = 'PDF impossible sans connexion internet'; });
+    });
+  }
+
+  function route() { var id = location.hash.slice(1), m = MODULES.filter(function (x) { return x.id === id; })[0]; if (m) module(m); else liste(); }
+  window.addEventListener('hashchange', route);
+  route();
+})();
+</script>
+</body>
+</html>
