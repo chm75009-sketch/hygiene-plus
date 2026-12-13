@@ -26,6 +26,11 @@
   li { margin:4px 0; }
   .retenir { background:#ecfdf5; border:1px solid #a7f3d0; border-radius:12px; padding:12px; }
   .retenir b { color:var(--vert); }
+  table.recap { width:100%; border-collapse:collapse; font-size:14.5px; }
+  table.recap th { background:#1e3a5f; color:#fff; text-align:left; padding:8px 10px; }
+  table.recap td { padding:8px 10px; border-bottom:1px solid var(--bord); vertical-align:top; }
+  table.recap td:last-child { font-weight:800; width:44%; }
+  table.recap tr.danger td { background:#fef2f2; color:#b91c1c; }
   .attention { background:#fef2f2; border:1px solid #fecaca; border-radius:12px; padding:12px; }
   .attention b { color:var(--rouge); }
   label { display:flex; flex-direction:column; gap:4px; font-weight:600; font-size:14px; }
@@ -51,8 +56,14 @@
 <script>
 (function () {
   'use strict';
-  // ── APERÇU : rien n'est envoyé. Les modules ci-dessous sont à valider avant la mise en service. ──
-  var ETAB = new URLSearchParams(location.search).get('etab') || 'BLU BLU';
+  // Sans lien (?t=…) : APERÇU, rien n'est envoyé. Avec un lien : la signature part dans le dossier du salarié.
+  var URL_SB = 'https://kiknaxuzpovvivkjqzss.supabase.co';
+  var CLE = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtpa25heHV6cG92dml2a2pxenNzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY4NjQ3OTcsImV4cCI6MjA5MjQ0MDc5N30._LY5my720EJOo-9byuA65zVbUv7PsGeXUK_R2kzkxHA';
+  var jeton = (new URLSearchParams(location.search).get('t') || '').replace(/[^a-f0-9]/gi, ''), DEMO = !jeton, INFO = null;
+  var ETAB = DEMO ? (new URLSearchParams(location.search).get('etab') || 'BLU BLU') : '';
+  function rpc(nom, p) {
+    return fetch(URL_SB + '/rest/v1/rpc/' + nom, { method: 'POST', headers: { apikey: CLE, Authorization: 'Bearer ' + CLE, 'Content-Type': 'application/json' }, body: JSON.stringify(p) }).then(function (r) { return r.json(); });
+  }
   var MODULES = [
     { id: 'mains', ico: '🧼', titre: 'Hygiène des mains et du personnel', duree: '3 min', s: [
       ['Se laver les mains', ['À l\'arrivée, après les toilettes, après une pause, après avoir touché des produits crus, des déchets, de l\'argent ou son téléphone, après s\'être mouché, et entre deux tâches différentes.',
@@ -62,8 +73,11 @@
     ], retenir: 'Mains lavées 30 secondes au bon moment, cheveux couverts, pas de bijoux, et toute maladie se signale avant de travailler.' },
     { id: 'froid', ico: '🌡️', titre: 'Chaîne du froid et températures', duree: '3 min', s: [
       ['Les bonnes températures', ['Réfrigérateurs et chambres froides : entre 0 et +4 °C (viande hachée et poisson frais : +2 °C au plus).', 'Congélateurs : -18 °C ou moins.', 'Plats chauds en attente de service : +63 °C au moins.']],
-      ['Les bons gestes', ['Relever et noter les températures des frigos chaque jour, et signaler tout écart.', 'À la livraison : contrôler la température et ranger les produits frais et surgelés immédiatement.', 'Refroidir un plat cuisiné de +63 °C à moins de +10 °C en moins de 2 heures (cellule de refroidissement).', 'Décongeler au réfrigérateur, jamais à température ambiante. Un produit décongelé ne se recongèle jamais.']]
-    ], retenir: 'Froid entre 0 et +4 °C, surgelés à -18 °C, chaud à +63 °C, et refroidissement rapide en moins de 2 heures.' },
+      ['Pourquoi c\'est si important', ['Entre +10 °C et +63 °C, c\'est la zone dangereuse : les microbes s\'y multiplient très vite, leur nombre peut doubler toutes les 20 minutes.', 'Le froid ralentit les microbes mais ne les tue pas : un produit sorti du frigo et oublié sur le plan de travail redevient dangereux.', 'Seule une cuisson bien à cœur détruit les microbes.', 'Un produit ne reste jamais à température ambiante plus que le temps de le préparer.']],
+      ['Votre responsabilité', ['Contrôler les températures fait partie de votre travail : vous en êtes responsable pendant votre service.', 'Relevez les températures des réfrigérateurs, chambres froides et congélateurs plusieurs fois par jour (au minimum à l\'ouverture et à la fermeture), et notez-les tout de suite dans l\'application.', 'Si une température n\'est pas bonne : prévenez immédiatement le responsable, notez l\'écart et ce qui a été fait. Ne servez jamais un produit douteux sans son accord.', 'En cas de contrôle, l\'inspecteur (DDPP) vérifie ces relevés : ils protègent les clients, le restaurant et vous-même.']],
+      ['Les bons gestes', ['À la livraison : contrôler la température et ranger les produits frais et surgelés immédiatement.', 'Refroidir un plat cuisiné de +63 °C à moins de +10 °C en moins de 2 heures (cellule de refroidissement).', 'Décongeler au réfrigérateur, jamais à température ambiante. Un produit décongelé ne se recongèle jamais.']]
+    ], tableau: [['Quoi', 'Température'], ['Réfrigérateur, chambre froide', '0 à +4 °C'], ['Viande hachée, poisson frais', '+2 °C maximum'], ['Surgelés, congélateur', '-18 °C ou moins'], ['Plats chauds en attente de service', '+63 °C minimum'], ['Refroidissement d\'un plat cuisiné', '+63 °C → +10 °C en moins de 2 h'], ['!Zone dangereuse (les microbes se multiplient)', 'entre +10 °C et +63 °C']],
+    retenir: 'Je contrôle et je note les températures plusieurs fois par jour, je signale tout écart. Froid entre 0 et +4 °C, surgelés à -18 °C, chaud à +63 °C, et jamais de produit oublié entre +10 et +63 °C.' },
     { id: 'allergenes', ico: '🥜', titre: 'Les allergènes', duree: '3 min', s: [
       ['Les 14 allergènes à déclarer', ['Gluten, crustacés, œufs, poissons, arachides, soja, lait, fruits à coque, céleri, moutarde, sésame, sulfites, lupin, mollusques.']],
       ['Informer le client', ['Le client doit pouvoir connaître, par écrit, les allergènes de chaque plat (règlement UE 1169/2011).', 'En cas de doute, ne jamais répondre au hasard : vérifier la fiche du plat ou demander au responsable.']],
@@ -88,7 +102,12 @@
   ];
   var app = document.getElementById('app');
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  var bandeau = '<div class="apercu">👀 APERÇU — page de démonstration, rien n\'est envoyé.</div>';
+  var bandeau = DEMO ? '<div class="apercu">👀 APERÇU — page de démonstration, rien n\'est envoyé.</div>' : '';
+  function mods() { return INFO ? MODULES.filter(function (m) { return (INFO.modules || []).indexOf(m.id) > -1; }) : MODULES; }
+  function dejaSigne(id) { return !!(INFO && (INFO.signes || []).indexOf(id) > -1); }
+  function nomVerrouille() { return INFO && !INFO.groupe ? ((INFO.prenom || '') + ' ' + (INFO.nom || '')).trim() : ''; }
+  function message(ico, titre, texte) { app.innerHTML = '<div class="carte ok"><div class="grand">' + ico + '</div><b style="font-size:19px">' + esc(titre) + '</b><p class="note">' + esc(texte) + '</p></div>'; }
+  var RAISONS = { lien_inconnu: ['⚠️', 'Lien non valable', 'Ce lien n\'existe pas. Demandez un nouveau lien à votre employeur.'], expire: ['⌛', 'Lien expiré', 'Ce lien n\'est plus valable. Demandez un nouveau lien à votre employeur.'] };
 
   var rgpdLu = null;
   function entree() {
@@ -114,7 +133,8 @@
     app.innerHTML = bandeau
       + '<div class="head"><b>Formation et consignes</b><small>' + esc(ETAB) + ' · à lire, puis signer</small></div>'
       + '<p class="note">Chaque module se lit en 2 à 3 minutes. À la fin, cochez « J\'ai lu et compris » et signez avec le doigt.</p>'
-      + MODULES.map(function (m) { return '<a class="module" href="#' + m.id + '"><span class="i">' + m.ico + '</span><span><b>' + esc(m.titre) + '</b><small>Lecture : ' + m.duree + '</small></span><span class="ch">›</span></a>'; }).join('');
+      + (nomVerrouille() ? '<p class="note">Bonjour <b>' + esc(nomVerrouille()) + '</b> 👋</p>' : '')
+      + mods().map(function (m) { return '<a class="module" href="#' + m.id + '"><span class="i">' + m.ico + '</span><span><b>' + esc(m.titre) + '</b><small>' + (dejaSigne(m.id) ? '<span style="color:#15803d;font-weight:800">✅ Signé</span>' : 'Lecture : ' + m.duree) + '</small></span><span class="ch">›</span></a>'; }).join('');
     window.scrollTo(0, 0);
   }
 
@@ -122,13 +142,16 @@
     app.innerHTML = bandeau + '<a class="retour" href="#">← Tous les modules</a>'
       + '<div class="head"><b>' + m.ico + ' ' + esc(m.titre) + '</b><small>' + esc(ETAB) + ' · lecture : ' + m.duree + '</small></div>'
       + '<div class="carte">' + m.s.map(function (s) { return '<h2>' + esc(s[0]) + '</h2><ul>' + s[1].map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>'; }).join('')
+      + (m.tableau ? '<h2>📋 Récapitulatif</h2><table class="recap"><tr>' + m.tableau[0].map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr>' + m.tableau.slice(1).map(function (l) { var d = l[0].charAt(0) === '!'; return '<tr' + (d ? ' class="danger"' : '') + '><td>' + esc(d ? l[0].slice(1) : l[0]) + '</td><td>' + esc(l[1]) + '</td></tr>'; }).join('') + '</table>' : '')
       + '<div class="retenir"><b>À retenir :</b> ' + esc(m.retenir) + '</div></div>'
-      + '<form class="carte" id="f" novalidate>'
-      + '<label for="nom">Nom et prénom<input id="nom" type="text" autocomplete="name" placeholder="Ex. : Ilyas MAAROUF"></label>'
+      + (dejaSigne(m.id) ? '<div class="carte ok"><div class="grand">✅</div><b>Module déjà signé</b><p class="note">Votre attestation est déjà dans votre dossier.</p><a class="retour" href="#">← Tous les modules</a></div>' : '<form class="carte" id="f" novalidate>'
+      + (nomVerrouille() ? '<label for="nom">Nom et prénom<input id="nom" type="text" value="' + esc(nomVerrouille()) + '" readonly style="background:#eef0f6;color:#5b5e78"></label>'
+        : '<label for="nom">Votre prénom et votre nom<input id="nom" type="text" autocomplete="name" placeholder="Prénom NOM"></label>')
       + '<label class="coche"><input type="checkbox" id="lu"> J\'ai lu et compris ces consignes, et je m\'engage à les appliquer.</label>'
       + '<span style="font-weight:600;font-size:14px">Signez avec le doigt dans le cadre</span><canvas id="sig" aria-label="Zone de signature"></canvas><button type="button" class="petit" id="effacer">Effacer la signature</button>'
-      + '<p class="err" id="err"></p><button class="go" id="go" type="submit">✍️ Signer et envoyer</button></form>';
+      + '<p class="err" id="err"></p><button class="go" id="go" type="submit">✍️ Signer et envoyer</button></form>');
     window.scrollTo(0, 0);
+    if (dejaSigne(m.id)) return;
     var cv = document.getElementById('sig'), ctx, dessin = false, signe = false;
     function taille() { var r = cv.getBoundingClientRect(), k = window.devicePixelRatio || 1; cv.width = Math.round(r.width * k); cv.height = Math.round(r.height * k); ctx = cv.getContext('2d'); ctx.scale(k, k); ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#111'; signe = false; }
     taille();
@@ -145,7 +168,8 @@
       if (!signe) { err.textContent = 'Signez dans le cadre avant d\'envoyer.'; return; }
       var c = document.createElement('canvas'); c.width = 500; c.height = Math.round(500 * cv.height / cv.width);
       var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(cv, 0, 0, c.width, c.height);
-      termine(m, nom, c.toDataURL('image/jpeg', 0.9), new Date());
+      if (DEMO) return termine(m, nom, c.toDataURL('image/jpeg', 0.9), new Date());
+      envoyer(m, nom, c.toDataURL('image/jpeg', 0.9), new Date());
     });
   }
 
@@ -162,10 +186,11 @@
       ecrire('ATTESTATION DE PRISE DE CONNAISSANCE', 15, true); y += 2;
       ecrire('Module : ' + m.titre, 12, true);
       m.s.forEach(function (s) { y += 1; ecrire(s[0], 11, true, [30, 58, 95]); s[1].forEach(function (l) { ecrire('•  ' + l, 10); }); });
+      if (m.tableau) { y += 1; ecrire('Récapitulatif', 11, true, [30, 58, 95]); m.tableau.slice(1).forEach(function (l) { var dg = l[0].charAt(0) === '!'; ecrire((dg ? l[0].slice(1) : l[0]) + ' : ' + l[1], 10, dg, dg ? [185, 28, 28] : null); }); }
       y += 2; ecrire('À retenir : ' + m.retenir, 10, true, [21, 128, 61]); y += 4;
       ecrire('Je soussigné(e) ' + nom + ' déclare avoir lu et compris ces consignes, et m\'engage à les appliquer.', 11);
       if (rgpdLu) ecrire('Information sur les données personnelles lue le ' + rgpdLu.toLocaleDateString('fr-FR') + ' à ' + rgpdLu.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + '.', 10, false, [91, 94, 120]);
-      ecrire('Signé le ' + quand.toLocaleDateString('fr-FR') + ' à ' + quand.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + ', depuis le lien personnel reçu.', 10, false, [91, 94, 120]);
+      ecrire('Signé le ' + quand.toLocaleDateString('fr-FR') + ' à ' + quand.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + ', depuis ' + (INFO && INFO.groupe ? 'le lien reçu' : 'le lien personnel reçu') + '.', 10, false, [91, 94, 120]);
       if (y > 235) { d.addPage(); y = 20; }
       d.addImage(sig, 'JPEG', 15, y + 2, 70, 28); d.setDrawColor(200); d.rect(15, y + 2, 70, 28);
       return d.output('blob');
@@ -184,7 +209,39 @@
     });
   }
 
-  function route() { if (!rgpdLu) return entree(); var id = location.hash.slice(1), m = MODULES.filter(function (x) { return x.id === id; })[0]; if (m) module(m); else liste(); }
+  // Envoi réel : l'attestation PDF part dans le dossier du salarié
+  function envoyer(m, nom, sig, quand) {
+    var b = document.getElementById('go'), err = document.getElementById('err'); b.disabled = true; b.textContent = 'Envoi…';
+    var blobPdf = null;
+    attestation(m, nom, sig, quand).then(function (blob) {
+      blobPdf = blob;
+      return new Promise(function (ok) { var rd = new FileReader(); rd.onload = function () { ok(String(rd.result).split(',')[1]); }; rd.readAsDataURL(blob); });
+    }).then(function (b64) {
+      return rpc('formation_signer', { p_jeton: jeton, p_module: m.id, p_titre: m.titre, p_nom: nom, p_rgpd_lu: rgpdLu.toISOString(), p_pdf: b64 });
+    }).then(function (r) {
+      if (!r || r.ok !== true) {
+        b.disabled = false; b.textContent = '✍️ Signer et envoyer';
+        var R = { deja_signe: 'Ce module est déjà signé.', expire: 'Ce lien n\'est plus valable. Demandez un nouveau lien.', nom: 'Indiquez votre prénom et votre nom.' };
+        err.textContent = R[r && r.raison] || 'Envoi impossible. Réessayez dans un instant.'; return;
+      }
+      if (INFO) INFO.signes = (INFO.signes || []).concat([m.id]);
+      app.innerHTML = '<div class="carte ok"><div class="grand">✅</div><b style="font-size:19px">Merci ' + esc(nom) + ' !</b>'
+        + '<p class="note">Votre attestation « ' + esc(m.titre) + ' » est bien envoyée à ' + esc(ETAB) + '.</p>'
+        + '<button class="go" id="copie" type="button">📄 Télécharger ma copie (PDF)</button><a class="retour" href="#">← Tous les modules</a></div>';
+      window.scrollTo(0, 0);
+      document.getElementById('copie').addEventListener('click', function () { var a = document.createElement('a'); a.href = URL.createObjectURL(blobPdf); a.download = 'Attestation-' + m.id + '.pdf'; document.body.appendChild(a); a.click(); a.remove(); });
+    }).catch(function () { b.disabled = false; b.textContent = '✍️ Signer et envoyer'; err.textContent = 'Pas de connexion internet. Réessayez.'; });
+  }
+  function route() {
+    if (!DEMO && !INFO) {
+      app.innerHTML = '<p class="note">Chargement…</p>';
+      rpc('formation_ouvrir', { p_jeton: jeton }).then(function (r) {
+        if (!r || r.ok !== true) { var x = RAISONS[r && r.raison] || RAISONS.lien_inconnu; return message(x[0], x[1], x[2]); }
+        INFO = r; ETAB = r.societe || 'Votre employeur'; route();
+      }, function () { message('📶', 'Pas de connexion', 'Vérifiez votre connexion internet, puis rouvrez le lien.'); });
+      return;
+    }
+    if (!rgpdLu) return entree(); var id = location.hash.slice(1), m = MODULES.filter(function (x) { return x.id === id; })[0]; if (m) module(m); else liste(); }
   window.addEventListener('hashchange', route);
   route();
 })();
