@@ -37,6 +37,9 @@
   button.go { font:inherit; font-weight:800; border:none; border-radius:12px; padding:14px; background:#4338ca; color:#fff; cursor:pointer; font-size:16px; }
   button.go:disabled { opacity:.6; }
   .petit { font:inherit; font-size:13px; font-weight:700; border:1px solid var(--bord); background:#fff; border-radius:10px; padding:6px 12px; cursor:pointer; align-self:flex-end; }
+  .rgpd { border:2px solid var(--enc); background:#eef2ff; border-radius:14px; padding:14px; font-size:14.5px; }
+  .rgpd b.t { color:var(--enc); display:block; font-size:17px; margin-bottom:6px; }
+  .rgpd ul { margin:6px 0; padding-left:18px; }
   .retour { font:inherit; font-size:14px; font-weight:700; color:var(--enc); text-decoration:none; }
   .err { color:var(--rouge); font-weight:700; font-size:14px; min-height:1em; margin:0; }
   .ok { text-align:center; }
@@ -87,6 +90,26 @@
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   var bandeau = '<div class="apercu">👀 APERÇU — page de démonstration, rien n\'est envoyé.</div>';
 
+  var rgpdLu = null;
+  function entree() {
+    app.innerHTML = bandeau
+      + '<div class="head"><b>Formation et consignes</b><small>' + esc(ETAB) + '</small></div>'
+      + '<div class="rgpd" role="note"><b class="t">🔒 Vos données personnelles</b>'
+      + 'Avant de commencer, voici ce que deviennent les informations que vous donnez sur cette page.'
+      + '<ul><li><b>Ce qui est enregistré :</b> votre nom, votre signature, la date et l\'heure de signature, et le module lu.</li>'
+      + '<li><b>Pourquoi :</b> prouver que votre employeur, <b>' + esc(ETAB) + '</b>, vous a informé des règles d\'hygiène et de sécurité, comme la loi le lui impose.</li>'
+      + '<li><b>Qui y a accès :</b> votre employeur, et seulement lui. L\'attestation est rangée dans votre dossier du personnel.</li>'
+      + '<li><b>Combien de temps :</b> pendant votre contrat, puis 5 ans après votre départ.</li>'
+      + '<li><b>Vos droits :</b> vous pouvez demander à votre employeur de voir ces informations ou de les corriger, et vous adresser à la CNIL (cnil.fr) en cas de difficulté.</li></ul></div>'
+      + '<form class="carte" id="fr" novalidate><label class="coche"><input type="checkbox" id="lurgpd"> J\'ai lu l\'information sur mes données personnelles.</label>'
+      + '<p class="err" id="errr"></p><button class="go" type="submit">Continuer →</button></form>';
+    window.scrollTo(0, 0);
+    document.getElementById('fr').addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!document.getElementById('lurgpd').checked) { document.getElementById('errr').textContent = 'Cochez la case pour continuer.'; return; }
+      rgpdLu = new Date(); route();
+    });
+  }
   function liste() {
     app.innerHTML = bandeau
       + '<div class="head"><b>Formation et consignes</b><small>' + esc(ETAB) + ' · à lire, puis signer</small></div>'
@@ -141,6 +164,7 @@
       m.s.forEach(function (s) { y += 1; ecrire(s[0], 11, true, [30, 58, 95]); s[1].forEach(function (l) { ecrire('•  ' + l, 10); }); });
       y += 2; ecrire('À retenir : ' + m.retenir, 10, true, [21, 128, 61]); y += 4;
       ecrire('Je soussigné(e) ' + nom + ' déclare avoir lu et compris ces consignes, et m\'engage à les appliquer.', 11);
+      if (rgpdLu) ecrire('Information sur les données personnelles lue le ' + rgpdLu.toLocaleDateString('fr-FR') + ' à ' + rgpdLu.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + '.', 10, false, [91, 94, 120]);
       ecrire('Signé le ' + quand.toLocaleDateString('fr-FR') + ' à ' + quand.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + ', depuis le lien personnel reçu.', 10, false, [91, 94, 120]);
       if (y > 235) { d.addPage(); y = 20; }
       d.addImage(sig, 'JPEG', 15, y + 2, 70, 28); d.setDrawColor(200); d.rect(15, y + 2, 70, 28);
@@ -160,7 +184,7 @@
     });
   }
 
-  function route() { var id = location.hash.slice(1), m = MODULES.filter(function (x) { return x.id === id; })[0]; if (m) module(m); else liste(); }
+  function route() { if (!rgpdLu) return entree(); var id = location.hash.slice(1), m = MODULES.filter(function (x) { return x.id === id; })[0]; if (m) module(m); else liste(); }
   window.addEventListener('hashchange', route);
   route();
 })();
