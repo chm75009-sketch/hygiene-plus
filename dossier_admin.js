@@ -29,6 +29,7 @@
       ] },
     { id: 'associes', ico: '🏛️', titre: 'Dossier des associés', sous: 'Statuts, assemblées, dirigeants',
       rub: [
+        ['Associés', 'Une fiche par associé : actions, pourcentage, pièces', 'listeassoc'],
         ['Statuts', 'Version en vigueur et anciennes versions'],
         ['Procès-verbaux d\'assemblée', 'Décisions des associés'],
         ['Président', 'Nomination, démission'],
@@ -158,7 +159,9 @@
     document.head.appendChild(s);
   }
 
+  var vueN = 0; // chaque écran ouvert incrémente ce compteur : un chargement arrivé en retard ne s'affiche plus
   function overlay() {
+    vueN++;
     var o = document.getElementById('daOverlay');
     if (!o) {
       o = document.createElement('div');
@@ -178,6 +181,101 @@
       + '<div class="da-head"><span style="font-size:28px">🗂️</span><span><b>Dossier administratif</b><small>' + (quiSession ? 'Ouvert par : ' + esc(quiSession) : 'Réservé au Président') + ' · se verrouille après 5 minutes</small></span></div>'
       + '<div class="da-rech"><div class="da-rech-l"><span aria-hidden="true">🔎</span><input id="daRechQ" type="search" autocomplete="off" enterkeyhint="search" placeholder="Rechercher : salarié, contrat, document…" aria-label="Rechercher dans le dossier">'
       + '<button type="button" class="da-mic" id="daRechMic" aria-label="Dicter la recherche">🎤</button></div><div id="daRechRes" class="da-rech-res" aria-live="polite"></div></div>';
+  }
+  // ── Associés : une fiche par associé (actions, %), reliée à la fiche salarié s'il l'est aussi ──
+  var cacheAssocies = null;
+  function chargerAssocies() {
+    return rpc('da_associes_liste', { p_code: codeCompte(), p_pin: pinSession }).then(function (r) {
+      if (!r || r.ok !== true) throw r || {};
+      cacheAssocies = r.associes || []; return cacheAssocies;
+    });
+  }
+  function nomAssocie(a) { return ((a.prenom || '') + ' ' + (a.nom || '')).trim() || 'Associé'; }
+  function vueAssocies() {
+    if (!encoreOuvert()) return;
+    var o = overlay();
+    o.innerHTML = '<div class="da-wrap">' + entete('associes') + '<p class="da-note">Chargement…</p></div>'; brancher(o);
+    var t = vueN;
+    Promise.all([chargerSalariesSiBesoin(), chargerAssocies()]).then(function () {
+      if (t !== vueN) return;
+      var act = cacheAssocies.filter(function (a) { return a.statut !== 'ancien'; }), anc = cacheAssocies.filter(function (a) { return a.statut === 'ancien'; });
+      var total = act.reduce(function (t, a) { return t + (+a.actions || 0); }, 0);
+      var h = '<div class="da-wrap">' + entete('associes')
+        + '<div class="da-item" style="cursor:default"><span class="i">👥</span><span><b>Associés</b><small>' + act.length + ' associé' + (act.length > 1 ? 's' : '') + ' · ' + total + ' actions au total</small></span></div>'
+        + '<button class="da-main" type="button" data-da="assoc:">＋ Ajouter un associé</button>';
+      if (act.length) {
+        h += '<div class="da-form" style="gap:6px"><b>Répartition du capital</b>' + act.map(function (a) {
+          var pc = total ? Math.round(1000 * (+a.actions || 0) / total) / 10 : 0;
+          return '<button class="da-item" type="button" data-da="assoc:' + esc(a.id) + '"><span class="i">' + (a.salarie_id ? '👤' : '🏛️') + '</span><span><b>' + esc(nomAssocie(a)) + '</b><small>'
+            + (+a.actions || 0) + ' actions · ' + String(pc).replace('.', ',') + ' %' + (a.salarie_id ? ' · aussi salarié' : '') + '</small>'
+            + '<span style="display:block;height:6px;background:#e5e7f0;border-radius:9px;margin-top:6px;overflow:hidden"><span style="display:block;height:100%;width:' + pc + '%;background:#4338ca"></span></span></span><span class="ch">›</span></button>';
+        }).join('') + '</div>';
+      } else h += '<p class="da-note">Aucun associé enregistré pour l\'instant.</p>';
+      if (anc.length) h += '<details class="da-form"><summary style="cursor:pointer;font-weight:800">Anciens associés · ' + anc.length + '</summary>' + anc.map(function (a) { return '<button class="da-item" type="button" data-da="assoc:' + esc(a.id) + '"><span><b>' + esc(nomAssocie(a)) + '</b><small>Sorti le ' + esc(dateFr(a.date_sortie) || '?') + '</small></span><span class="ch">›</span></button>'; }).join('') + '</details>';
+      o.innerHTML = h + '</div>'; brancher(o); o.scrollTop = 0;
+    }, function (r) {
+      o.innerHTML = '<div class="da-wrap">' + entete('associes') + '<p class="da-err">' + esc(r && r.code === 'PGRST202' ? 'Fonction pas encore activée dans la base.' : (r && r.raison ? messageRefus(r) : 'Pas de connexion internet.')) + '</p></div>'; brancher(o);
+    });
+  }
+  var CHAMPS_ASSOC = [
+    ['statut', 'Statut', 'select', [['actuel', 'Associé actuel'], ['ancien', 'Ancien associé']]],
+    ['prenom', 'Prénom', 'text'], ['nom', 'Nom', 'text'],
+    ['naissance_date', 'Date de naissance', 'date'], ['naissance_lieu', 'Lieu de naissance', 'text'], ['nationalite', 'Nationalité', 'text'],
+    ['adresse', 'Adresse', 'text'], ['telephone', 'Téléphone', 'tel'], ['email', 'E-mail', 'email'],
+    ['actions', 'Nombre d\'actions', 'number'], ['date_entree', 'Date d\'entrée au capital', 'date'], ['origine', 'Origine des actions (fondateur, cession du…, augmentation de capital…)', 'text'],
+    ['date_sortie', 'Date de sortie', 'date'], ['notes', 'Notes', 'textarea']
+  ];
+  function vueAssocie(id) {
+    if (!encoreOuvert()) return;
+    var o = overlay();
+    o.innerHTML = '<div class="da-wrap">' + entete('listeassoc') + '<p class="da-note">Chargement…</p></div>'; brancher(o);
+    var t = vueN;
+    Promise.all([chargerSalariesSiBesoin(), cacheAssocies ? cacheAssocies : chargerAssocies(), chargerDocs().catch(function () { return []; })]).then(function () {
+      if (t !== vueN) return;
+      var a = id ? (cacheAssocies.filter(function (x) { return x.id === id; })[0] || {}) : { statut: 'actuel' };
+      var total = cacheAssocies.filter(function (x) { return x.statut !== 'ancien'; }).reduce(function (t, x) { return t + (+x.actions || 0); }, 0);
+      var h = '<div class="da-wrap">' + entete('listeassoc') + '<form class="da-form" id="daAssoc"><b style="font-size:17px">' + (id ? esc(nomAssocie(a)) : 'Nouvel associé') + '</b>';
+      if (id && a.statut !== 'ancien') h += '<div style="border:2px solid #c7d2fe;background:#f5f7ff;border-radius:12px;padding:10px;font-size:14px"><b>' + (+a.actions || 0) + ' actions</b> · ' + (total ? String(Math.round(1000 * (+a.actions || 0) / total) / 10).replace('.', ',') : '0') + ' % du capital</div>';
+      if (a.salarie_id) h += '<button class="da-btn" type="button" data-da="fiche:' + esc(a.salarie_id) + '" style="border-color:#16a34a;color:#15803d">👤 Aussi salarié : ouvrir sa fiche salarié</button>';
+      CHAMPS_ASSOC.forEach(function (c) {
+        var v = a[c[0]] == null ? '' : String(a[c[0]]), lab = '<label for="dac_' + c[0] + '">' + esc(c[1]);
+        if (c[2] === 'select') h += lab + '<select id="dac_' + c[0] + '">' + c[3].map(function (op) { return '<option value="' + op[0] + '"' + (op[0] === (v || 'actuel') ? ' selected' : '') + '>' + esc(op[1]) + '</option>'; }).join('') + '</select></label>';
+        else if (c[2] === 'textarea') h += lab + '<textarea id="dac_' + c[0] + '" rows="3">' + esc(v) + '</textarea></label>';
+        else h += lab + '<input id="dac_' + c[0] + '" type="' + c[2] + '"' + (c[2] === 'number' ? ' min="0" step="1" inputmode="numeric"' : '') + ' value="' + esc(c[2] === 'date' ? v.slice(0, 10) : v) + '"></label>';
+      });
+      h += '<label for="dac_salarie_id">Est aussi salarié de la société<select id="dac_salarie_id"><option value="">— Non —</option>'
+        + (cacheSalaries || []).map(function (s) { return '<option value="' + esc(s.id) + '"' + (s.id === a.salarie_id ? ' selected' : '') + '>' + esc(((s.prenom || '') + ' ' + (s.nom || '')).trim()) + '</option>'; }).join('') + '</select></label>'
+        + '<p class="da-err" id="dacMsg"></p><button class="da-main" type="submit">💾 Enregistrer</button></form>';
+      if (id) {
+        var mots = sansAccent(nomAssocie(a)).split(' ').filter(function (w) { return w.length > 2; });
+        var docs = (cacheDocs || []).filter(function (d) { return d.pole === 'associes' && !d.archive && mots.length && mots.every(function (w) { return sansAccent(d.titre + ' ' + (d.nom_fichier || '')).indexOf(w) > -1; }); });
+        h += '<div class="da-form" style="gap:6px"><b>Documents de cet associé</b>' + (docs.length ? docs.map(ligneDoc).join('') : '<p class="da-note" style="margin:0">Aucun document à son nom.</p>')
+          + '<button class="da-btn" type="button" id="dacDoc">＋ Ajouter un document (pièce d\'identité, cession…)</button></div>'
+          + '<button class="da-btn" type="button" id="dacSuppr" style="color:#b91c1c">🗑️ Supprimer cet associé</button>';
+      }
+      o.innerHTML = h + '</div>'; brancher(o); o.scrollTop = 0;
+      o.querySelector('#daAssoc').addEventListener('submit', function (e) {
+        e.preventDefault(); if (!encoreOuvert()) return;
+        var d = { id: id || null, salarie_id: o.querySelector('#dac_salarie_id').value || null }, msg = o.querySelector('#dacMsg');
+        CHAMPS_ASSOC.forEach(function (c) { var el = o.querySelector('#dac_' + c[0]); var v = el ? el.value.trim() : ''; d[c[0]] = v === '' ? null : v; });
+        if (!d.nom && !d.prenom) { msg.textContent = 'Indiquez au moins le nom ou le prénom.'; return; }
+        msg.style.color = '#5b5e78'; msg.textContent = 'Enregistrement…';
+        rpc('da_associe_enregistrer', { p_code: codeCompte(), p_pin: pinSession, p_a: d }).then(function (r) {
+          if (!r || r.ok !== true) { msg.style.color = '#b91c1c'; msg.textContent = r && r.raison === 'actions_invalides' ? 'Nombre d\'actions invalide.' : messageRefus(r); return; }
+          cacheAssocies = null; vueAssocies();
+        }, function () { msg.style.color = '#b91c1c'; msg.textContent = 'Pas de connexion internet : rien n\'a été enregistré.'; });
+      });
+      var bd = o.querySelector('#dacDoc');
+      if (bd) bd.addEventListener('click', function () {
+        vueAjoutDoc('associes', rubIndex('associes', 'Pouvoirs et pièces d\'identité des dirigeants'), null, null, 'assoc:' + id);
+        setTimeout(function () { var t = document.querySelector('#daf_titre'); if (t && !t.value) t.value = ' — ' + nomAssocie(a); }, 400);
+      });
+      var bs = o.querySelector('#dacSuppr');
+      if (bs) bs.addEventListener('click', function () {
+        if (!confirm('Supprimer la fiche de ' + nomAssocie(a) + ' ? Ses documents restent dans le dossier. Pour un associé qui a cédé ses actions, préférez « Ancien associé ».')) return;
+        rpc('da_associe_supprimer', { p_code: codeCompte(), p_pin: pinSession, p_id: id }).then(function (r) { if (!r || r.ok !== true) { alert(messageRefus(r)); return; } cacheAssocies = null; vueAssocies(); });
+      });
+    }, function () { o.innerHTML = '<div class="da-wrap">' + entete('listeassoc') + '<p class="da-err">Associés indisponibles.</p></div>'; brancher(o); });
   }
   // ── Recherche (texte et voix) : les résultats s'affichent dès les premières lettres ──
   var MOTS_VIDES = ['de', 'du', 'des', 'la', 'le', 'les', 'l', 'd', 'un', 'une', 'pour', 'a', 'au', 'aux', 'et', 'en', 'sur', 'son', 'sa', 'ses', 'mon', 'ma', 'mes'];
@@ -201,6 +299,7 @@
       });
     });
     (cacheSalaries || []).forEach(function (s) { var n = ((s.prenom || '') + ' ' + (s.nom || '')).trim(); ajout('👤', n || 'Salarié', [s.poste, s.statut === 'ancien' ? 'ancien salarié' : ''].filter(Boolean).join(' · '), 'fiche:' + s.id, (s.nationalite || '') + ' salarie fiche', 1); });
+    (cacheAssocies || []).forEach(function (a) { ajout('🏛️', nomAssocie(a), (+a.actions || 0) + ' actions' + (a.statut === 'ancien' ? ' · ancien associé' : ''), 'assoc:' + a.id, 'associe actionnaire', 1); });
     (cacheProcs || []).forEach(function (p) { var t = TYPES_PROC[p.type] || { titre: p.type }; ajout('⚖️', t.titre + ' — ' + (nomSalarie(p.salarie_id) || '?'), p.date_lettre ? dateFr(p.date_lettre) : '', 'procvoir:' + p.id, 'procedure', 2); });
     (cacheDocs || []).forEach(function (d) { if (d.archive) return; ajout('📄', d.titre || d.nom_fichier || 'Document', [catBase(d.categorie) + (avantSign(d) ? ' (non signé)' : ''), d.salarie_id ? nomSalarie(d.salarie_id) : ''].filter(Boolean).join(' · '), 'voir:' + d.id, (d.nom_fichier || '') + (avantSign(d) ? ' non signe attente signature' : ' signe'), 3); });
     return L;
@@ -226,7 +325,8 @@
       charge = Promise.all([
         Promise.resolve(chargerSalariesSiBesoin()).catch(function () {}),
         Promise.resolve(chargerDocs()).catch(function () {}),
-        cacheProcs ? null : rpc('da_procedures_liste', { p_code: codeCompte(), p_pin: pinSession }).then(function (r) { if (r && r.ok) cacheProcs = r.procedures || []; }, function () {})
+        cacheProcs ? null : rpc('da_procedures_liste', { p_code: codeCompte(), p_pin: pinSession }).then(function (r) { if (r && r.ok) cacheProcs = r.procedures || []; }, function () {}),
+        cacheAssocies ? null : Promise.resolve(chargerAssocies()).catch(function () {})
       ]).then(function () { L = indexRecherche(); });
       return charge;
     }
@@ -302,6 +402,8 @@
         else if (a.indexOf('salarch:') === 0) archiverSalarie(a.slice(8));
         else if (a.indexOf('salsuppr:') === 0) supprimerSalarie(a.slice(9), b);
         else if (a === 'procnew') vueProcNouvelle();
+        else if (a === 'listeassoc') vueAssocies();
+        else if (a.indexOf('assoc:') === 0) vueAssocie(a.slice(6) || null);
         else if (a.indexOf('procvoir:') === 0) vueProcVoir(a.slice(9));
         else if (a.indexOf('procsuppr:') === 0) supprimerProc(a.slice(10), b);
         else vuePole(a);
@@ -425,6 +527,7 @@
       ? '<div style="border:2px solid #f59e0b;background:#fff7e6;border-radius:12px;padding:10px;font-size:13.5px"><b style="color:#b45309">⚠ ' + manq.length + ' information' + (manq.length > 1 ? 's' : '') + ' obligatoire' + (manq.length > 1 ? 's' : '') + ' à compléter :</b><br>'
         + manq.map(function (k) { return '<button type="button" class="da-btn" data-aller="' + k + '" style="margin:4px 4px 0 0;color:#b45309">' + esc(libelleChamp(k)) + '</button>'; }).join('') + '</div>'
       : (id ? '<div style="border:2px solid #86efac;background:#ecfdf3;border-radius:12px;padding:10px;font-size:13.5px;color:#15803d"><b>✓ Fiche complète</b></div>' : '');
+    if (id) h += '<div id="daFicheAssoc"></div>';
     if (id) h += '<button class="da-btn" type="button" data-da="lien:' + esc(id) + '" style="border-color:#16a34a;color:#15803d">🔗 Copier le lien : le salarié remplit lui-même sa fiche</button><div id="daLienBox"></div>';
     h += '<p class="da-note" style="margin:0"><b style="color:#dc2626">*</b> obligatoire (registre du personnel, déclaration d\'embauche, paie)</p>';
     CHAMPS.forEach(function (c) {
@@ -469,6 +572,10 @@
       }).join('') : '<p class="da-note">Aucune procédure.</p>') + '<button class="da-btn" type="button" data-da="procnew">＋ Nouvelle procédure</button>';
       brancher(box);
     }, function () { var box = o.querySelector('#daFicheProcs'); if (box) box.innerHTML = '<p class="da-err">Pas de connexion internet.</p>'; });
+    if (id) Promise.resolve(cacheAssocies || chargerAssocies()).then(function () {
+      var box = o.querySelector('#daFicheAssoc'), a = (cacheAssocies || []).filter(function (x) { return x.salarie_id === id && x.statut !== 'ancien'; })[0]; if (!box || !a) return;
+      box.innerHTML = '<button class="da-btn" type="button" data-da="assoc:' + esc(a.id) + '" style="border-color:#4338ca;color:#3730a3;width:100%">🏛️ Aussi associé : ' + (+a.actions || 0) + ' actions · ouvrir sa fiche d\'associé</button>'; brancher(box);
+    }).catch(function () {});
     if (id) chargerDocs().then(function () {
       var box = o.querySelector('#daFicheCoffre'); if (!box) return;
       box.innerHTML = blocCoffreSalarie(s, '') ; brancher(box);
