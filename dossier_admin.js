@@ -123,6 +123,8 @@
       '#daOverlay{position:fixed;inset:0;z-index:99990;background:#f4f5fb;overflow-y:auto;-webkit-overflow-scrolling:touch;font-family:Outfit,Inter,system-ui,sans-serif;color:#1b1a33}'
       + '#daOverlay .da-wrap{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 90px;display:flex;flex-direction:column;gap:12px}'
       + '#daOverlay .da-top{display:flex;align-items:center;gap:10px}'
+      + '#daOverlay .da-clignote{animation:daClig 1.1s ease-in-out infinite}@keyframes daClig{0%,100%{opacity:1}50%{opacity:.25}}'
+      + '@media (prefers-reduced-motion:reduce){#daOverlay .da-clignote{animation:none}}'
       + '#daOverlay .da-rech{display:flex;flex-direction:column;gap:8px}'
       + '#daOverlay .da-rech-l{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid #c7d2fe;border-radius:14px;padding:6px 6px 6px 12px}'
       + '#daOverlay .da-rech-l input{flex:1;min-width:0;border:none;outline:none;font:inherit;font-size:16px;background:transparent;color:#1b1a33;padding:6px 0}'
@@ -421,7 +423,7 @@
     if (!encoreOuvert()) return;
     ecranCourant = 'menu';
     var o = overlay();
-    var h = '<div class="da-wrap">' + entete(null)
+    var h = '<div class="da-wrap">' + entete(null) + '<div id="daMenuAlertes"></div>'
       + '<button class="da-item" type="button" data-da="coffre" style="border-color:#93c5fd"><span class="i">🗄️</span><span><b>Coffre-fort</b><small>Documents reçus et manquants : société et chaque salarié</small></span><span class="ch">›</span></button>'
       + '<button class="da-item" type="button" data-da="import" style="border-color:#93c5fd"><span class="i">📥</span><span><b>Importer des documents</b><small>Plusieurs fichiers d\'un coup : contrats, DPAE, titres de séjour, statuts…</small></span><span class="ch">›</span></button>'
       + '<button class="da-item" type="button" data-da="releves" style="border-color:#93c5fd"><span class="i">🕒</span><span><b>Relevés d\'heures du mois</b><small>Avant la paie : à imprimer et faire signer</small></span><span class="ch">›</span></button>'
@@ -432,6 +434,14 @@
     });
     h += '</div>';
     o.innerHTML = h; brancher(o); o.scrollTop = 0;
+    var t = vueN;
+    Promise.all([chargerSalariesSiBesoin(), chargerDocs().catch(function () { return []; })]).then(function () {
+      if (t !== vueN) return;
+      var L = echeancesSalaries(cacheSalaries, cacheDocs), box = o.querySelector('#daMenuAlertes'); if (!box || !L.length) return;
+      var r = L.filter(function (x) { return x.rouge; }).length;
+      box.innerHTML = '<button class="da-item" type="button" data-da="registre" style="border:2px solid ' + (r ? '#dc2626;background:#fef2f2' : '#f59e0b;background:#fff8eb') + '"><span class="i' + (r ? ' da-clignote' : '') + '">' + (r ? '🔴' : '🟠') + '</span><span><b style="color:' + (r ? '#b91c1c' : '#b45309') + '">' + L.length + ' échéance' + (L.length > 1 ? 's' : '') + ' à surveiller</b><small>' + esc(L.slice(0, 3).map(function (x) { return x.nom + ' : ' + x.quoi.replace(/ \(estimée.*\)/, '').split(' : ')[0] + ' ' + quandEcheance(x.j); }).join(' · ')) + '</small></span><span class="ch">›</span></button>';
+      brancher(box);
+    }).catch(function () {});
   }
   function vuePole(id) {
     if (!encoreOuvert()) return;
@@ -715,6 +725,7 @@
         + '<label for="daf_titre">Titre<input id="daf_titre" placeholder="' + (signe ? 'Ex. : Contrat CDI signé' : 'Ex. : Contrat CDI') + '"></label>'
         + (pole === 'personnel' ? '<label for="daf_sal">Salarié concerné<select id="daf_sal">' + optSal + '</select></label>' : '')
         + '<label for="daf_date">Date du document<input id="daf_date" type="date"></label>'
+        + '<label for="daf_fin">Date d\'expiration (passeport, titre de séjour, visite médicale…) — facultatif<input id="daf_fin" type="date"></label>'
         + '<p class="da-err" id="dafMsg"></p><button class="da-main" type="submit">💾 Enregistrer le document</button></form></div>';
       brancher(o); o.scrollTop = 0;
       var tyS = o.querySelector('#daf_type'), boxS = o.querySelector('#dafSign');
@@ -739,7 +750,9 @@
             function (pc) { msg.textContent = pc < 100 ? 'Envoi… ' + pc + ' %' : 'Enregistrement dans le coffre-fort…'; }).then(function (res) {
             if (!res || res.ok !== true) { msg.style.color = '#b91c1c'; msg.textContent = res && res.raison === 'fichier_trop_gros' ? 'Fichier trop gros (6 Mo maximum).' : messageRefus(res); return; }
             cacheDocs = null;
-            allerA(retour); synchroApp();
+            var fin = o.querySelector('#daf_fin') && o.querySelector('#daf_fin').value;
+            var suite = function () { allerA(retour); synchroApp(); };
+            if (fin && res.id) rpc('da_document_echeance_definir', { p_code: codeCompte(), p_pin: pinSession, p_id: res.id, p_date: fin }).then(suite, suite); else suite();
           });
         }).catch(function () { msg.style.color = '#b91c1c'; msg.textContent = 'Envoi impossible. Vérifiez la connexion internet.'; });
       });
@@ -1170,6 +1183,7 @@
           + '<label for="dadm_av" style="flex-direction:row;align-items:center;gap:8px"><input id="dadm_av" type="checkbox"' + (avantSign(d) ? ' checked' : '') + ' style="width:20px;height:20px;flex:none"> ⏳ Non signé (en attente de signature)</label>'
           + '<label for="dadm_s">Salarié<select id="dadm_s">' + optSal + '</select></label>'
           + '<label for="dadm_d">Date du document<input id="dadm_d" type="date" value="' + esc(d.date_doc ? String(d.date_doc).slice(0, 10) : '') + '"></label>'
+          + '<label for="dadm_fin">Date d\'expiration (passeport, titre de séjour, visite médicale…)<input id="dadm_fin" type="date" value="' + esc(d.date_fin ? String(d.date_fin).slice(0, 10) : '') + '"></label>'
           + '<p class="da-err" id="dadmMsg"></p><button class="da-main" type="submit">💾 Enregistrer</button></form></div>';
         brancher(o); o.scrollTop = 0;
         o.querySelector('#dadm').addEventListener('submit', function (e) {
@@ -1179,7 +1193,9 @@
             titre: o.querySelector('#dadm_t').value.trim(), pole: cv[0], categorie: cv[1] + (o.querySelector('#dadm_av').checked ? AVANT_SIGN : ''), salarie_id: cv[0] === 'personnel' && sv ? sv : null,
             date_doc: o.querySelector('#dadm_d').value || null } }).then(function (r) {
             if (!r || r.ok !== true) { o.querySelector('#dadmMsg').textContent = messageRefus(r); return; }
-            cacheDocs = null; allerA(retour);
+            var fin = o.querySelector('#dadm_fin').value || null, avant = d.date_fin ? String(d.date_fin).slice(0, 10) : null;
+            var suite = function () { cacheDocs = null; allerA(retour); };
+            if (fin !== avant) rpc('da_document_echeance_definir', { p_code: codeCompte(), p_pin: pinSession, p_id: id, p_date: fin }).then(suite, suite); else suite();
           });
         });
       });
@@ -1231,12 +1247,19 @@
     if (cacheDocs) return Promise.resolve(cacheDocs);
     return rpc('da_documents_liste', { p_code: codeCompte(), p_pin: pinSession }).then(function (r) {
       if (!r || r.ok !== true) throw new Error(messageRefus(r));
-      cacheDocs = r.documents || []; return cacheDocs;
+      var docs = r.documents || [];
+      return rpc('da_documents_echeances_liste', { p_code: codeCompte(), p_pin: pinSession }).then(function (e) {
+        var m = {}; ((e && e.ok && e.echeances) || []).forEach(function (x) { m[x.document_id] = x.date_fin; });
+        docs.forEach(function (d) { d.date_fin = m[d.id] || null; });
+        cacheDocs = docs; return cacheDocs;
+      }, function () { cacheDocs = docs; return cacheDocs; });
     });
   }
   function ligneDoc(d) {
     var etq = avantSign(d) ? ' <span style="background:#eef2ff;color:#3730a3;border-radius:6px;padding:1px 6px;font-size:11px;white-space:nowrap">⏳ Avant signature</span>'
       : A_SIGNER.indexOf(d.categorie) > -1 ? ' <span style="background:#e8f6ed;color:#15803d;border-radius:6px;padding:1px 6px;font-size:11px;white-space:nowrap">✅ Après signature</span>' : '';
+    if (d.date_fin) { var jf = Math.round((new Date(String(d.date_fin).slice(0, 10) + 'T00:00:00') - new Date(new Date().toDateString())) / 86400000);
+      etq += ' <span class="' + (jf <= 30 ? 'da-clignote' : '') + '" style="background:' + (jf <= 30 ? '#dc2626;color:#fff' : (jf <= 60 ? '#fff4e5;color:#b45309' : '#f1f2f6;color:#5b5e78')) + ';border-radius:6px;padding:1px 6px;font-size:11px;white-space:nowrap">' + (jf < 0 ? 'Expiré le ' : 'Expire le ') + esc(dateFr(d.date_fin)) + '</span>'; }
     return '<div class="da-rub"><span><b>' + esc(d.titre || d.nom_fichier || 'Document') + '</b>' + etq + '<small>' + esc([catBase(d.categorie), d.date_doc ? dateFr(d.date_doc) : '', taille(d.taille)].filter(Boolean).join(' · ')) + '</small></span>'
       + '<span style="display:flex;gap:6px"><button class="da-btn" type="button" data-da="voir:' + esc(d.id) + '">Voir</button><button class="da-btn" type="button" data-da="docmod:' + esc(d.id) + '" aria-label="Modifier">✏️</button><button class="da-btn" type="button" data-da="docarch:' + esc(d.id) + '" aria-label="' + (d.archive ? 'Désarchiver' : 'Archiver') + '">' + (d.archive ? '📤' : '📦') + '</button><button class="da-btn" type="button" data-da="suppr:' + esc(d.id) + '" aria-label="Supprimer">🗑️</button></span></div>';
   }
@@ -2177,7 +2200,7 @@
     });
   }
   var LIB_MANQUE = { nom: 'nom', prenom: 'prénom', nationalite: 'nationalité', naissance_date: 'date de naissance', sexe: 'sexe', poste: 'emploi', qualification: 'qualification', date_embauche: 'date d\'entrée', contrat: 'type de contrat', titre: 'titre de séjour (type et n°)', date_sortie: 'date de sortie' };
-  function tableRegistre(L, pourImpression) {
+  function tableRegistre(L, pourImpression, alerte) {
     var td = pourImpression ? 'border:1px solid #999;padding:4px 6px;vertical-align:top' : 'border-bottom:1px solid #e3e4ef;padding:6px;vertical-align:top';
     var th = pourImpression ? 'border:1px solid #999;padding:4px 6px;background:#eee;text-align:left' : 'padding:6px;background:#eef0ff;text-align:left;position:sticky;top:0';
     var h = '<table style="border-collapse:collapse;font-size:' + (pourImpression ? '10px' : '12px') + ';min-width:900px;width:100%"><thead><tr>'
@@ -2186,7 +2209,7 @@
     L.forEach(function (l) {
       var s = l.s, v = function (x) { return x ? esc(x) : (pourImpression ? '' : '<span style="color:#b45309">à compléter</span>'); };
       var aut = l.aut === true ? (s.titre_travail_type || s.titre_travail_num ? esc([s.titre_travail_type, s.titre_travail_num].filter(Boolean).join(' n° ')) : v('')) : (l.aut === false ? 'Non requis' : v(''));
-      h += '<tr><td style="' + td + '">' + l.n + '</td><td style="' + td + '"><b>' + esc(String(s.nom || '').toUpperCase()) + '</b> ' + esc(s.prenom || '') + '</td>'
+      h += '<tr><td style="' + td + '">' + l.n + '</td><td style="' + td + '">' + (!pourImpression && alerte && alerte[s.id] ? '<span class="da-clignote" title="Échéance proche">🔴</span> ' : '') + '<b>' + esc(String(s.nom || '').toUpperCase()) + '</b> ' + esc(s.prenom || '') + '</td>'
         + '<td style="' + td + '">' + v(s.nationalite) + '</td><td style="' + td + '">' + v(dateFr(s.naissance_date)) + '</td><td style="' + td + '">' + v(s.sexe) + '</td>'
         + '<td style="' + td + '">' + v(s.poste) + '</td><td style="' + td + '">' + v(s.qualification) + '</td><td style="' + td + '">' + v(dateFr(s.date_embauche)) + '</td>'
         + '<td style="' + td + '">' + (s.date_sortie ? esc(dateFr(s.date_sortie)) : (s.statut === 'ancien' ? v('') : '')) + '</td>'
@@ -2194,12 +2217,54 @@
     });
     return h + '</tbody></table>';
   }
+  // ── Échéances à surveiller : titres de séjour, fins de période d'essai, documents avec une date de fin ──
+  // Rouge clignotant : expiré ou dans 30 jours au plus · orange : dans 31 à 60 jours
+  function isoJour(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function finEssai(s) {
+    if (s.essai_fin) return { date: String(s.essai_fin).slice(0, 10), estimee: false };
+    if (!s.date_embauche) return null;
+    var d = new Date(String(s.date_embauche).slice(0, 10) + 'T00:00:00'); d.setMonth(d.getMonth() + 1); d.setDate(d.getDate() - 1);
+    return { date: isoJour(d), estimee: true };
+  }
+  function echeancesSalaries(sal, docs) {
+    var auj = new Date(), L = []; auj.setHours(0, 0, 0, 0);
+    var actifs = (sal || []).filter(function (s) { return s.statut !== 'ancien'; });
+    var ajoute = function (s, quoi, date, avenir) {
+      var j = Math.round((new Date(String(date).slice(0, 10) + 'T00:00:00') - auj) / 86400000);
+      if (avenir && j < 0) return;
+      if (j > 60) return;
+      L.push({ sid: s.id, nom: ((s.prenom || '') + ' ' + (s.nom || '')).trim(), quoi: quoi, date: String(date).slice(0, 10), j: j, rouge: j <= 30 });
+    };
+    actifs.forEach(function (s) {
+      if (s.titre_sejour_fin) ajoute(s, 'Titre de séjour', s.titre_sejour_fin);
+      var e = finEssai(s); if (e) ajoute(s, e.estimee ? 'Fin de période d\'essai (estimée : 1 mois)' : 'Fin de période d\'essai', e.date, true);
+    });
+    (docs || []).forEach(function (d) {
+      if (d.archive || !d.date_fin || !d.salarie_id) return;
+      var s = actifs.filter(function (x) { return x.id === d.salarie_id; })[0];
+      if (s && L.some(function (x) { return x.sid === s.id && x.date === String(d.date_fin).slice(0, 10); })) return;
+      if (s) ajoute(s, catBase(d.categorie) + ' : ' + (d.titre || ''), d.date_fin);
+    });
+    return L.sort(function (a, b) { return a.j - b.j; });
+  }
+  function quandEcheance(j) { return j < 0 ? 'expiré depuis ' + (-j) + ' j' : (j === 0 ? 'aujourd\'hui' : 'dans ' + j + ' j'); }
+  function blocAlertes(L) {
+    if (!L.length) return '';
+    var r = L.filter(function (x) { return x.rouge; }).length;
+    return '<div class="da-form" style="border:2px solid ' + (r ? '#dc2626;background:#fef2f2' : '#f59e0b;background:#fff8eb') + ';gap:6px">'
+      + '<b class="' + (r ? 'da-clignote' : '') + '" style="color:' + (r ? '#b91c1c' : '#b45309') + ';font-size:16px">' + (r ? '🔴 ' : '🟠 ') + L.length + ' échéance' + (L.length > 1 ? 's' : '') + ' à surveiller</b>'
+      + L.map(function (x) {
+          return '<button type="button" class="da-rub" data-da="fiche:' + esc(x.sid) + '" style="text-align:left;border-color:' + (x.rouge ? '#fca5a5' : '#fcd9a8') + '"><span><b>' + esc(x.nom) + '</b><small>' + esc(x.quoi) + ' · ' + esc(dateFr(x.date)) + '</small></span>'
+            + '<span class="da-go' + (x.rouge ? ' da-clignote' : '') + '" style="background:' + (x.rouge ? '#dc2626;color:#fff' : '#fff4e5;color:#b45309') + '">' + esc(quandEcheance(x.j)) + '</span></button>';
+        }).join('') + '</div>';
+  }
   function vueRegistre() {
     if (!encoreOuvert()) return;
     var o = overlay();
     o.innerHTML = '<div class="da-wrap">' + entete('personnel') + '<p class="da-note">Chargement…</p></div>'; brancher(o);
     cacheSalaries = null;
-    chargerSalariesSiBesoin().then(function (sal) {
+    Promise.all([chargerSalariesSiBesoin(), chargerDocs().catch(function () { return []; })]).then(function (res) {
+      var sal = res[0];
       var L = lignesRegistre(sal), incomplets = L.filter(function (l) { return l.manque.length; });
       var soc = enteteSociete();
       var h = '<div class="da-wrap" style="max-width:1100px">' + entete('personnel')
@@ -2209,12 +2274,15 @@
         + '<span>• Mentions obligatoires : nom, prénoms, nationalité, date de naissance, sexe, emploi, qualification, dates d\'entrée et de sortie, type de contrat (CDD, temps partiel…), et pour un salarié étranger hors UE le type et le numéro de son titre de séjour (articles D1221-23 à D1221-25).</span>'
         + '<span>• Inscription dans l\'ordre des embauches, sans rien effacer. Conservation <b>5 ans après le départ</b> du salarié (article R1221-26).</span>'
         + '<span>• À présenter à l\'inspection du travail sur demande.</span></div>';
+      var alertes = echeancesSalaries(sal, cacheDocs), rougeSal = {};
+      alertes.forEach(function (x) { if (x.rouge) rougeSal[x.sid] = 1; });
+      h += blocAlertes(alertes);
       if (incomplets.length) {
         h += '<div class="da-form" style="border-color:#f59e0b;background:#fff8eb;font-size:13px;gap:4px"><b style="color:#b45309">⚠ ' + incomplets.length + ' ligne' + (incomplets.length > 1 ? 's' : '') + ' incomplète' + (incomplets.length > 1 ? 's' : '') + '</b>'
           + incomplets.map(function (l) { return '<button type="button" class="da-btn" data-da="fiche:' + esc(l.s.id) + '" style="text-align:left">' + esc(((l.s.prenom || '') + ' ' + (l.s.nom || '')).trim()) + ' : ' + esc(l.manque.map(function (k) { return LIB_MANQUE[k]; }).join(', ')) + ' ›</button>'; }).join('')
           + '<span class="da-note">Les anciens salariés partis depuis moins de 5 ans doivent aussi y figurer : ajoutez-les dans Salariés avec le statut « Ancien salarié » et leur date de sortie.</span></div>';
       }
-      h += '<div style="overflow-x:auto;background:#fff;border:1px solid #e3e4ef;border-radius:12px">' + tableRegistre(L, false) + '</div>'
+      h += '<div style="overflow-x:auto;background:#fff;border:1px solid #e3e4ef;border-radius:12px">' + tableRegistre(L, false, rougeSal) + '</div>'
         + '<button class="da-main" type="button" id="daRegPrint">🖨️ Imprimer le registre</button>'
         + '<button class="da-btn" type="button" id="daRegCsv">⬇️ Télécharger (tableur)</button></div>';
       o.innerHTML = h; brancher(o); o.scrollTop = 0;
