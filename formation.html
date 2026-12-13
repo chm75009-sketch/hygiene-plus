@@ -30,6 +30,7 @@
   .progres { height:8px; background:#e5e7f0; border-radius:99px; overflow:hidden; }
   .progres span { display:block; height:100%; background:#15803d; transition:width .3s; }
   .etape.faite { border-color:#86efac; background:#f6fef9; }
+  button.lu:disabled { border-color:#cbd5e1; color:#94a3b8; background:#f1f5f9; cursor:default; }
   button.lu { font:inherit; font-weight:800; border:2px solid #15803d; color:#15803d; background:#fff; border-radius:12px; padding:12px; cursor:pointer; font-size:16px; }
   .valide { color:#15803d; font-weight:800; margin:0; }
   table.recap { width:100%; border-collapse:collapse; font-size:14.5px; }
@@ -158,9 +159,10 @@
     var E = etapes(m); LUS = [];
     app.innerHTML = bandeau + '<a class="retour" href="#">← Tous les modules</a>'
       + '<div class="head"><b>' + m.ico + ' ' + esc(m.titre) + '</b><small>' + esc(ETAB) + ' · ' + E.length + ' parties à lire · ' + m.duree + '</small></div>'
-      + '<div class="progres"><span id="prog" style="width:0%"></span></div><p class="note" id="progTxt">Lisez chaque partie, puis touchez « ✓ Lu ».</p>'
+      + '<div class="progres"><span id="prog" style="width:0%"></span></div><p class="note" id="progTxt">Lisez chaque partie, puis appuyez sur « J\'ai lu et compris ».</p>'
       + E.map(function (e, i) { return '<div class="carte etape" id="et' + i + '"' + (i ? ' hidden' : '') + '><h2>' + (i + 1) + '. ' + esc(e.titre) + '</h2>' + e.html
-          + '<button class="lu" type="button" data-i="' + i + '">✓ Lu</button><p class="valide" hidden></p></div>'; }).join('')
+          + '<p class="note consigne">Lisez attentivement cette partie, puis appuyez sur le bouton.</p>'
+          + '<button class="lu" type="button" data-i="' + i + '" disabled>⏳ Lisez…</button><p class="valide" hidden></p></div>'; }).join('')
       + (dejaSigne(m.id) ? '<div class="carte ok"><div class="grand">✅</div><b>Module déjà signé</b><p class="note">Votre attestation est déjà dans votre dossier.</p><a class="retour" href="#">← Tous les modules</a></div>'
         : '<form class="carte" id="f" novalidate hidden><h2>✍️ Signature</h2>'
         + (nomVerrouille() ? '<label for="nom">Nom et prénom<input id="nom" type="text" value="' + esc(nomVerrouille()) + '" readonly style="background:#eef0f6;color:#5b5e78"></label>'
@@ -170,17 +172,28 @@
         + '<p class="err" id="err"></p><button class="go" id="go" type="submit">✍️ Signer et envoyer</button></form>');
     window.scrollTo(0, 0);
     var form = document.getElementById('f');
+    // Le bouton reste grisé le temps de lire : environ 1 seconde pour 4 mots, au moins 5 secondes
+    function demarrer(i) {
+      var carte = document.getElementById('et' + i), b = carte && carte.querySelector('button.lu'); if (!b) return;
+      var mots = (carte.textContent || '').split(/\s+/).filter(Boolean).length, reste = Math.max(5, Math.min(25, Math.round(mots / 4)));
+      var maj = function () { b.textContent = '⏳ Lisez… ' + reste + ' s'; };
+      maj();
+      var t = setInterval(function () { reste--; if (reste > 0) return maj(); clearInterval(t); b.disabled = false; b.textContent = '✓ J\'ai lu et compris cette partie'; }, 1000);
+    }
+    demarrer(0);
     app.querySelectorAll('button.lu').forEach(function (b) {
       b.addEventListener('click', function () {
         var i = +b.getAttribute('data-i'), h = new Date(), carte = document.getElementById('et' + i);
         LUS[i] = { titre: E[i].titre, heure: h };
-        b.hidden = true; var v = carte.querySelector('.valide'); v.hidden = false; v.textContent = '✓ Lu à ' + h.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+        if (b.disabled) return;
+        b.hidden = true; var cs = carte.querySelector('.consigne'); if (cs) cs.hidden = true;
+        var v = carte.querySelector('.valide'); v.hidden = false; v.textContent = '✓ Lu et compris à ' + h.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
         carte.classList.add('faite');
         var fait = LUS.filter(Boolean).length;
         document.getElementById('prog').style.width = Math.round(100 * fait / E.length) + '%';
         document.getElementById('progTxt').textContent = fait < E.length ? fait + ' sur ' + E.length + ' parties lues' : 'Tout est lu ✓ Vous pouvez signer.';
         var suiv = document.getElementById('et' + (i + 1));
-        if (suiv) { suiv.hidden = false; suiv.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+        if (suiv) { suiv.hidden = false; demarrer(i + 1); suiv.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
         else if (form) { form.hidden = false; initSignature(m); form.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
       });
     });
@@ -223,7 +236,7 @@
       m.s.forEach(function (s) { y += 1; ecrire(s[0], 11, true, [30, 58, 95]); s[1].forEach(function (l) { ecrire('•  ' + l, 10); }); });
       if (m.tableau) { y += 1; ecrire('Récapitulatif', 11, true, [30, 58, 95]); m.tableau.slice(1).forEach(function (l) { var dg = l[0].charAt(0) === '!'; ecrire((dg ? l[0].slice(1) : l[0]) + ' : ' + l[1], 10, dg, dg ? [185, 28, 28] : null); }); }
       y += 2; ecrire('À retenir : ' + m.retenir, 10, true, [21, 128, 61]); y += 4;
-      if (LUS.length) { y += 1; ecrire('Parties lues et validées une par une :', 10, true, [30, 58, 95]); LUS.forEach(function (l, k) { if (l) ecrire((k + 1) + '. ' + l.titre + ' : lu à ' + l.heure.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }), 9.5); }); y += 2; }
+      if (LUS.length) { y += 1; ecrire('Parties lues et validées une par une :', 10, true, [30, 58, 95]); LUS.forEach(function (l, k) { if (l) ecrire((k + 1) + '. ' + l.titre + ' : lu et compris à ' + l.heure.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }), 9.5); }); y += 2; }
       ecrire('Je soussigné(e) ' + nom + ' déclare avoir lu et compris ces consignes, et m\'engage à les appliquer.', 11);
       if (rgpdLu) ecrire('Information sur les données personnelles lue le ' + rgpdLu.toLocaleDateString('fr-FR') + ' à ' + rgpdLu.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + '.', 10, false, [91, 94, 120]);
       ecrire('Signé le ' + quand.toLocaleDateString('fr-FR') + ' à ' + quand.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + ', depuis ' + (INFO && INFO.groupe ? 'le lien reçu' : 'le lien personnel reçu') + '.', 10, false, [91, 94, 120]);
