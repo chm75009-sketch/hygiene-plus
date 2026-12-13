@@ -173,7 +173,7 @@
     return o;
   }
   function fermer() { var o = document.getElementById('daOverlay'); if (o) o.remove(); }
-  function verrouiller() { deverrouilleJusqua = 0; pinSession = ''; quiSession = ''; cacheSalaries = null; fermer(); }
+  function verrouiller() { ecranCourant = ''; deverrouilleJusqua = 0; pinSession = ''; quiSession = ''; cacheSalaries = null; fermer(); }
   function entete(retour) {
     return '<div class="da-top">'
       + (retour ? '<button class="da-btn" type="button" data-da="' + retour + '">← Retour</button>' : '<button class="da-btn" type="button" data-da="fermer">← Accueil</button>')
@@ -193,6 +193,7 @@
   function nomAssocie(a) { return ((a.prenom || '') + ' ' + (a.nom || '')).trim() || 'Associé'; }
   function vueAssocies() {
     if (!encoreOuvert()) return;
+    ecranCourant = 'listeassoc';
     var o = overlay();
     o.innerHTML = '<div class="da-wrap">' + entete('associes') + '<p class="da-note">Chargement…</p></div>'; brancher(o);
     var t = vueN;
@@ -227,6 +228,7 @@
   ];
   function vueAssocie(id) {
     if (!encoreOuvert()) return;
+    ecranCourant = 'assoc:' + (id || '');
     var o = overlay();
     o.innerHTML = '<div class="da-wrap">' + entete('listeassoc') + '<p class="da-note">Chargement…</p></div>'; brancher(o);
     var t = vueN;
@@ -368,6 +370,7 @@
     if (rq && !rq.getAttribute('data-ok')) { rq.setAttribute('data-ok', '1'); brancherRecherche(o); }
   }
   function allerA(a, b) {
+        if (/^(fiche:|doc:|coffre$|assoc:|listeassoc$|salaries$|procvoir:|procs$|registre$|releves$|menu$|personnel$|associes$|declarations$|echeances$)/.test(a)) ecranCourant = a;
         if (a === 'fermer') fermer();
         else if (a === 'coffre') vueCoffre();
         else if (a === 'import') vueImport();
@@ -416,6 +419,7 @@
 
   function vueMenu() {
     if (!encoreOuvert()) return;
+    ecranCourant = 'menu';
     var o = overlay();
     var h = '<div class="da-wrap">' + entete(null)
       + '<button class="da-item" type="button" data-da="coffre" style="border-color:#93c5fd"><span class="i">🗄️</span><span><b>Coffre-fort</b><small>Documents reçus et manquants : société et chaque salarié</small></span><span class="ch">›</span></button>'
@@ -497,6 +501,7 @@
   }
   function vueSalaries() {
     if (!encoreOuvert()) return;
+    ecranCourant = 'salaries';
     var o = overlay();
     o.innerHTML = '<div class="da-wrap">' + entete('personnel') + '<p class="da-note">Chargement…</p></div>';
     brancher(o);
@@ -517,6 +522,7 @@
   }
   function vueFiche(id) {
     if (!encoreOuvert()) return;
+    ecranCourant = 'fiche:' + (id || '');
     docCourant = null;
     var s = id ? ((cacheSalaries || []).filter(function (x) { return x.id === id; })[0] || {}) : { statut: 'actif' };
     var o = overlay();
@@ -601,6 +607,8 @@
 
   // ── Documents du coffre-fort (fichiers gardés dans la base, lus avec le code) ──
   var cacheDocs = null, docCourant = null;
+  // Dernier écran de navigation : un document ouvert ou modifié y ramène avec « Retour » (fiche du salarié, rubrique, coffre…)
+  var ecranCourant = '';
   function rubrique(pole, i) { var p = POLES.filter(function (x) { return x.id === pole; })[0]; return p ? p.rub[i] : null; }
   function nomSalarie(id) { var s = (cacheSalaries || []).filter(function (x) { return x.id === id; })[0]; return s ? ((s.prenom || '') + ' ' + (s.nom || '')).trim() : ''; }
   function chargerSalariesSiBesoin() {
@@ -610,6 +618,7 @@
   function taille(n) { n = +n || 0; return n > 1048576 ? (n / 1048576).toFixed(1) + ' Mo' : Math.max(1, Math.round(n / 1024)) + ' Ko'; }
   function vueDocs(pole, i) {
     if (!encoreOuvert()) return;
+    ecranCourant = 'doc:' + pole + ':' + i;
     var r = rubrique(pole, i); if (!r) return vueMenu();
     docCourant = { pole: pole, i: i };
     var o = overlay();
@@ -743,7 +752,7 @@
       var bin = atob(r.contenu), arr = new Uint8Array(bin.length);
       for (var k = 0; k < bin.length; k++) arr[k] = bin.charCodeAt(k);
       var url = URL.createObjectURL(new Blob([arr], { type: r.type_mime || 'application/octet-stream' }));
-      var o = overlay(), retour = docCourant ? 'doc:' + docCourant.pole + ':' + docCourant.i : 'coffre';
+      var o = overlay(), retour = ecranCourant || (docCourant ? 'doc:' + docCourant.pole + ':' + docCourant.i : 'coffre');
       var estImg = /^image\//.test(r.type_mime || ''), estWord = /word|officedocument\.wordprocessing|msword/.test(r.type_mime || '') || /\.docx?$/i.test(r.nom_fichier || '');
       var estPdf = /pdf/.test(r.type_mime || '') || /\.pdf$/i.test(r.nom_fichier || '');
       var vue = estImg ? '<img src="' + url + '" alt="' + esc(r.nom_fichier) + '" style="width:100%;border-radius:12px;background:#fff">'
@@ -776,7 +785,7 @@
     if (btn.getAttribute('data-confirme') !== '1') { btn.setAttribute('data-confirme', '1'); btn.textContent = 'Confirmer ?'; btn.style.color = '#b91c1c'; return; }
     rpc('da_document_supprimer', { p_code: codeCompte(), p_pin: pinSession, p_id: id }).then(function () {
       cacheDocs = null;
-      if (docCourant) vueDocs(docCourant.pole, docCourant.i); else vueCoffre();
+      if (ecranCourant) allerA(ecranCourant); else if (docCourant) vueDocs(docCourant.pole, docCourant.i); else vueCoffre();
       synchroApp();
     });
   }
@@ -1143,13 +1152,13 @@
     rpc('da_document_modifier', { p_code: codeCompte(), p_pin: pinSession, p_id: id, p_d: { archive: !d.archive } }).then(function (r) {
       if (!r || r.ok !== true) { alert(messageRefus(r)); return; }
       cacheDocs = null;
-      if (docCourant) vueDocs(docCourant.pole, docCourant.i); else vueCoffre();
+      if (ecranCourant) allerA(ecranCourant); else if (docCourant) vueDocs(docCourant.pole, docCourant.i); else vueCoffre();
     });
   }
   // ── Modifier un document (titre, type, salarié, date) ──
   function vueDocModifier(id) {
     if (!encoreOuvert()) return;
-    var retour = docCourant ? 'doc:' + docCourant.pole + ':' + docCourant.i : 'coffre';
+    var retour = ecranCourant || (docCourant ? 'doc:' + docCourant.pole + ':' + docCourant.i : 'coffre');
     chargerDocs().then(function (docs) {
       var d = docs.filter(function (x) { return x.id === id; })[0]; if (!d) return allerA(retour);
       return chargerSalariesSiBesoin().then(function (sal) {
@@ -1260,6 +1269,7 @@
   }
   function vueCoffre() {
     if (!encoreOuvert()) return;
+    ecranCourant = 'coffre';
     docCourant = null;
     var o = overlay();
     o.innerHTML = '<div class="da-wrap">' + entete('menu') + '<p class="da-note">Chargement…</p></div>'; brancher(o);
@@ -1807,6 +1817,7 @@
   var cacheProcs = null;
   function vueProcs() {
     if (!encoreOuvert()) return;
+    ecranCourant = 'procs';
     var o = overlay();
     o.innerHTML = '<div class="da-wrap">' + entete('personnel') + '<p class="da-note">Chargement…</p></div>'; brancher(o);
     chargerSalariesSiBesoin().then(function () { return rpc('da_procedures_liste', { p_code: codeCompte(), p_pin: pinSession }); }).then(function (r) {
@@ -1829,6 +1840,7 @@
   }
   function vueProcVoir(id) {
     if (!encoreOuvert()) return;
+    ecranCourant = 'procvoir:' + id;
     var p = (cacheProcs || []).filter(function (x) { return x.id === id; })[0]; if (!p) return vueProcs();
     var t = TYPES_PROC[p.type] || { titre: p.type };
     var html = (p.donnees && p.donnees.html) || '';
