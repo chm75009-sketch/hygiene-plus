@@ -922,6 +922,9 @@
   function modulesValides(F, salId) {
     var v = {}; F.forEach(function (f) { if (f.salarie_id === salId && (f.statut === 'rangee' || !f.statut)) v[f.module] = f.signe_le; }); return v;
   }
+  function modulesValidesAssocie(F, aId) {
+    var v = {}; F.forEach(function (f) { if (f.associe_id === aId && f.statut === 'associe') v[f.module] = f.signe_le; }); return v;
+  }
   function lienFormation(salId, btn) {
     if (!encoreOuvert()) return;
     var box = document.getElementById('daFormBox'); if (!box) return;
@@ -963,9 +966,10 @@
     ecranCourant = 'formations';
     var o = overlay(), t = vueN;
     o.innerHTML = '<div class="da-wrap">' + entete('menu') + '<p class="da-note">Chargement…</p></div>'; brancher(o);
-    Promise.all([chargerSalariesSiBesoin(), chargerFormations()]).then(function (res) {
+    Promise.all([chargerSalariesSiBesoin(), chargerFormations(), (cacheAssocies ? Promise.resolve(cacheAssocies) : chargerAssocies()).catch(function () { return []; })]).then(function (res) {
       if (t !== vueN) return;
       var F = res[1], actifs = (cacheSalaries || []).filter(function (s) { return s.statut !== 'ancien'; });
+      var assocs = (res[2] || []).filter(function (a) { return a.statut !== 'ancien' && !a.salarie_id; });
       var aVerif = F.filter(function (f) { return f.statut === 'a_verifier'; }), extras = F.filter(function (f) { return f.statut === 'extra'; });
       var nomSal = function (s) { return ((s.prenom || '') + ' ' + (s.nom || '')).trim(); };
       var h = '<div class="da-wrap">' + entete('menu')
@@ -976,7 +980,8 @@
         aVerif.forEach(function (f) {
           h += '<div class="da-form" style="border-color:#fcd34d;background:#fffbeb;gap:6px" data-fid="' + esc(f.id) + '"><b>' + esc(f.nom_saisi || 'Nom non indiqué') + '</b><small>' + esc(f.titre || titreModule(f.module)) + ' · validé le ' + esc(new Date(f.signe_le).toLocaleDateString('fr-FR')) + '</small>'
             + (f.document_id ? '<button class="da-btn" type="button" data-da="voir:' + esc(f.document_id) + '">📄 Voir l\'attestation</button>' : '')
-            + '<label><span>Rattacher à</span><select class="daFormSal"><option value="">— choisir le salarié —</option>' + actifs.map(function (s) { return '<option value="' + esc(s.id) + '">' + esc(nomSal(s)) + '</option>'; }).join('') + '</select></label>'
+            + '<label><span>Rattacher à</span><select class="daFormSal"><option value="">— choisir la personne —</option><optgroup label="Salariés">' + actifs.map(function (s) { return '<option value="s:' + esc(s.id) + '">' + esc(nomSal(s)) + '</option>'; }).join('') + '</optgroup>'
+              + (assocs.length ? '<optgroup label="Associés">' + assocs.map(function (a) { return '<option value="a:' + esc(a.id) + '">' + esc(nomAssocie(a)) + ' (associé)</option>'; }).join('') + '</optgroup>' : '') + '</select></label>'
             + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px"><button class="da-btn" type="button" data-tri="rattacher">✓ Rattacher</button><button class="da-btn" type="button" data-tri="extra">Extra / stagiaire</button><button class="da-btn" type="button" data-tri="refuser" style="color:#b91c1c">✕ Refuser</button></div>'
             + '<p class="da-err" style="margin:0"></p></div>';
         });
@@ -992,7 +997,13 @@
             + MODULES_FORM.map(function (m) { return '<td style="text-align:center;padding:4px" title="' + esc(m[2]) + (v[m[0]] ? ' : validé le ' + esc(new Date(v[m[0]]).toLocaleDateString('fr-FR')) : ' : pas encore validé') + '">' + (v[m[0]] ? '<b style="color:#15803d">✓</b>' : '<span style="color:#c0c2d4">·</span>') + '</td>'; }).join('')
             + '<td style="padding:4px"><button class="da-btn" type="button" data-envoi="' + esc(s.id) + '" style="padding:6px 8px;font-size:12px">' + (n === MODULES_FORM.length ? 'Renvoyer' : 'Envoyer') + '</button></td></tr>';
         });
-        h += '</table></div><p class="da-note" style="margin:0">' + MODULES_FORM.map(function (m) { return m[1] + ' ' + esc(m[2]); }).join(' · ') + '</p>';
+        assocs.forEach(function (a) {
+          var v = modulesValidesAssocie(F, a.id), n = MODULES_FORM.filter(function (m) { return v[m[0]]; }).length;
+          h += '<tr style="border-top:1px solid #e3e4ef;background:#f8f7ff"><td style="padding:6px"><b>' + esc(nomAssocie(a)) + '</b> <small style="color:#4338ca">associé</small><br><small style="color:' + (n === MODULES_FORM.length ? '#15803d' : (n ? '#b45309' : '#5b5e78')) + '">' + n + ' / ' + MODULES_FORM.length + '</small></td>'
+            + MODULES_FORM.map(function (m) { return '<td style="text-align:center;padding:4px" title="' + esc(m[2]) + (v[m[0]] ? ' : validé le ' + esc(new Date(v[m[0]]).toLocaleDateString('fr-FR')) : ' : pas encore validé') + '">' + (v[m[0]] ? '<b style="color:#15803d">✓</b>' : '<span style="color:#c0c2d4">·</span>') + '</td>'; }).join('')
+            + '<td style="padding:4px"><button class="da-btn" type="button" data-envoigrp="1" style="padding:6px 8px;font-size:12px">Envoyer</button></td></tr>';
+        });
+        h += '</table></div>' + (assocs.length ? '<p class="da-note" style="margin:0">Associé : « Envoyer » crée le lien de groupe ; il tape son nom, puis vous rattachez son attestation dans « Reçus à vérifier ».</p>' : '') + '<p class="da-note" style="margin:0">' + MODULES_FORM.map(function (m) { return m[1] + ' ' + esc(m[2]); }).join(' · ') + '</p>';
       }
       if (extras.length) {
         h += '<div class="da-sect">Extras et stagiaires · ' + extras.length + '</div>' + extras.map(function (f) {
@@ -1002,6 +1013,9 @@
       h += '</div>';
       o.innerHTML = h; brancher(o); o.scrollTop = 0;
       o.querySelector('#daFormGrp').addEventListener('click', function () { lienFormation(null, this); });
+      o.querySelectorAll('[data-envoigrp]').forEach(function (b) {
+        b.addEventListener('click', function () { lienFormation(null, b); var x = o.querySelector('#daFormBox'); if (x) x.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+      });
       o.querySelectorAll('[data-envoi]').forEach(function (b) {
         b.addEventListener('click', function () { lienFormation(b.getAttribute('data-envoi'), b); var x = o.querySelector('#daFormBox'); if (x) x.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
       });
@@ -1010,12 +1024,15 @@
         card.querySelectorAll('[data-tri]').forEach(function (b) {
           b.addEventListener('click', function () {
             if (!encoreOuvert()) return;
-            var action = b.getAttribute('data-tri'), sal = card.querySelector('.daFormSal').value || null;
-            if (action === 'rattacher' && !sal) { err.textContent = 'Choisissez d\'abord le salarié.'; return; }
+            var action = b.getAttribute('data-tri'), choix = card.querySelector('.daFormSal').value || '', sal = choix.indexOf('s:') === 0 ? choix.slice(2) : null, asso = choix.indexOf('a:') === 0 ? choix.slice(2) : null;
+            if (action === 'rattacher' && !sal && !asso) { err.textContent = 'Choisissez d\'abord la personne.'; return; }
             if (action === 'refuser' && !confirm('Refuser cet envoi ? L\'attestation sera supprimée.')) return;
             b.disabled = true; err.textContent = '';
-            rpc('da_formation_trier', { p_code: codeCompte(), p_pin: pinSession, p_id: card.getAttribute('data-fid'), p_action: action, p_salarie_id: action === 'rattacher' ? sal : null }).then(function (r) {
-              if (!r || r.ok !== true) { b.disabled = false; err.textContent = messageRefus(r); return; }
+            var appel = (action === 'rattacher' && asso)
+              ? rpc('da_formation_associe', { p_code: codeCompte(), p_pin: pinSession, p_id: card.getAttribute('data-fid'), p_associe_id: asso })
+              : rpc('da_formation_trier', { p_code: codeCompte(), p_pin: pinSession, p_id: card.getAttribute('data-fid'), p_action: action, p_salarie_id: action === 'rattacher' ? sal : null });
+            appel.then(function (r) {
+              if (!r || r.ok !== true) { b.disabled = false; err.textContent = r && r.code === 'PGRST202' ? 'Fonction pas encore activée dans la base.' : messageRefus(r); return; }
               cacheDocs = null; vueFormations();
             }, function () { b.disabled = false; err.textContent = 'Pas de connexion internet.'; });
           });
