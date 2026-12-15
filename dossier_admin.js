@@ -241,6 +241,7 @@
       var h = '<div class="da-wrap">' + entete('listeassoc') + '<form class="da-form" id="daAssoc"><b style="font-size:17px">' + (id ? esc(nomAssocie(a)) : 'Nouvel associé') + '</b>';
       if (id && a.statut !== 'ancien') h += '<div style="border:2px solid #c7d2fe;background:#f5f7ff;border-radius:12px;padding:10px;font-size:14px"><b>' + (+a.actions || 0) + ' actions</b> · ' + (total ? String(Math.round(1000 * (+a.actions || 0) / total) / 10).replace('.', ',') : '0') + ' % du capital</div>';
       if (a.salarie_id) h += '<button class="da-btn" type="button" data-da="fiche:' + esc(a.salarie_id) + '" style="border-color:#16a34a;color:#15803d">👤 Aussi salarié : ouvrir sa fiche salarié</button>';
+      if (id && a.statut !== 'ancien' && !a.salarie_id) h += '<button class="da-btn" type="button" data-da="formasso:' + esc(id) + '" style="border-color:#7c3aed;color:#6d28d9">📚 Envoyer les consignes d\'hygiène et de sécurité (à lire et valider)</button><div id="daFormBox"></div><div id="daFormEtat"></div>';
       CHAMPS_ASSOC.forEach(function (c) {
         var v = a[c[0]] == null ? '' : String(a[c[0]]), lab = '<label for="dac_' + c[0] + '">' + esc(c[1]);
         if (c[2] === 'select') h += lab + '<select id="dac_' + c[0] + '">' + c[3].map(function (op) { return '<option value="' + op[0] + '"' + (op[0] === (v || 'actuel') ? ' selected' : '') + '>' + esc(op[1]) + '</option>'; }).join('') + '</select></label>';
@@ -258,6 +259,11 @@
           + '<button class="da-btn" type="button" id="dacSuppr" style="color:#b91c1c">🗑️ Supprimer cet associé</button>';
       }
       o.innerHTML = h + '</div>'; brancher(o); o.scrollTop = 0;
+      if (id && a.statut !== 'ancien' && !a.salarie_id) chargerFormations().then(function (F) {
+        var box = o.querySelector('#daFormEtat'); if (t !== vueN || !box) return;
+        var v = modulesValidesAssocie(F, id), n = MODULES_FORM.filter(function (m) { return v[m[0]]; }).length;
+        box.innerHTML = '<p class="da-note" style="margin:0;color:' + (n === MODULES_FORM.length ? '#15803d' : '#6d28d9') + '"><b>📚 Consignes validées : ' + n + ' / ' + MODULES_FORM.length + '</b></p>';
+      }).catch(function () {});
       o.querySelector('#daAssoc').addEventListener('submit', function (e) {
         e.preventDefault(); if (!encoreOuvert()) return;
         var d = { id: id || null, salarie_id: o.querySelector('#dac_salarie_id').value || null }, msg = o.querySelector('#dacMsg');
@@ -393,6 +399,7 @@
         else if (a === 'affichages') vueAffichages();
         else if (a.indexOf('lien:') === 0) lienFiche(a.slice(5) || null, b);
         else if (a.indexOf('form:') === 0) lienFormation(a.slice(5) || null, b);
+        else if (a.indexOf('formasso:') === 0) lienFormation(null, b, a.slice(9));
         else if (a === 'formations') vueFormations();
         else if (a === 'releves') vueReleves();
         else if (a === 'journal') vueJournal();
@@ -925,24 +932,27 @@
   function modulesValidesAssocie(F, aId) {
     var v = {}; F.forEach(function (f) { if (f.associe_id === aId && f.statut === 'associe') v[f.module] = f.signe_le; }); return v;
   }
-  function lienFormation(salId, btn) {
+  function lienFormation(salId, btn, assocId) {
     if (!encoreOuvert()) return;
     var box = document.getElementById('daFormBox'); if (!box) return;
     var lbl = btn ? btn.textContent : ''; if (btn) { btn.disabled = true; btn.textContent = 'Création du lien…'; }
-    rpc('da_lien_formation_creer', { p_code: codeCompte(), p_pin: pinSession, p_salarie_id: salId || null, p_modules: MODULES_FORM.map(function (m) { return m[0]; }) }).then(function (r) {
+    var mods = MODULES_FORM.map(function (m) { return m[0]; });
+    (assocId ? rpc('da_lien_formation_associe_creer', { p_code: codeCompte(), p_pin: pinSession, p_associe_id: assocId, p_modules: mods })
+             : rpc('da_lien_formation_creer', { p_code: codeCompte(), p_pin: pinSession, p_salarie_id: salId || null, p_modules: mods })).then(function (r) {
       if (btn) { btn.disabled = false; btn.textContent = lbl; }
       if (!r || r.ok !== true || !r.jeton) { box.innerHTML = '<p class="da-err">' + esc(r && r.code === 'PGRST202' ? 'Fonction pas encore activée dans la base.' : messageRefus(r)) + '</p>'; return; }
       var url = new URL('formation.html?t=' + r.jeton, location.href).href;
       var soc = enteteSociete().nom || 'votre employeur';
-      var s = salId ? (cacheSalaries || []).filter(function (x) { return x.id === salId; })[0] : null;
-      var texte = salId
+      var s = salId ? (cacheSalaries || []).filter(function (x) { return x.id === salId; })[0] : (assocId ? (cacheAssocies || []).filter(function (x) { return x.id === assocId; })[0] : null);
+      var perso = !!(salId || assocId);
+      var texte = perso
         ? 'Bonjour' + (s && s.prenom ? ' ' + s.prenom : '') + ', voici les consignes d\'hygiène et de sécurité de ' + soc + ' à lire et à valider (7 courtes parties). Votre lien personnel, valable 15 jours : ' + url
         : 'Bonjour, voici les consignes d\'hygiène et de sécurité de ' + soc + ' à lire et à valider (7 courtes parties). Indiquez votre prénom et votre nom au début. Lien valable 30 jours : ' + url;
-      box.innerHTML = '<div class="da-form" style="border-color:#c4b5fd;background:#f5f3ff;gap:8px"><b style="color:#6d28d9">✓ Lien prêt (valable ' + (salId ? '15' : '30') + ' jours)' + (s ? ' pour ' + esc(((s.prenom || '') + ' ' + (s.nom || '')).trim()) : ' pour tout le personnel') + '</b>'
+      box.innerHTML = '<div class="da-form" style="border-color:#c4b5fd;background:#f5f3ff;gap:8px"><b style="color:#6d28d9">✓ Lien prêt (valable ' + (perso ? '15' : '30') + ' jours)' + (s ? ' pour ' + esc(((s.prenom || '') + ' ' + (s.nom || '')).trim()) : ' pour tout le personnel') + '</b>'
         + '<input readonly value="' + esc(url) + '" style="font-size:12px" aria-label="Lien de la formation">'
         + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="da-btn" type="button" id="daFormCopier">📋 Copier le message</button>'
         + '<a class="da-btn" style="text-align:center;text-decoration:none;background:#25d366;color:#fff;border-color:#25d366" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(texte) + '">WhatsApp</a></div>'
-        + '<span class="da-note">' + (salId ? 'Chaque partie validée range une attestation PDF dans le coffre-fort du salarié.' : 'Lien de groupe : si le nom saisi correspond à un seul salarié en activité, l\'attestation va dans son dossier ; sinon elle arrive dans « Reçus à vérifier ».') + ' Le lien ne permet pas de voir le dossier.</span></div>';
+        + '<span class="da-note">' + (assocId ? 'Chaque partie validée range une attestation PDF sur sa fiche d\'associé.' : salId ? 'Chaque partie validée range une attestation PDF dans le coffre-fort du salarié.' : 'Lien de groupe : si le nom saisi correspond à un seul salarié en activité, l\'attestation va dans son dossier ; sinon elle arrive dans « Reçus à vérifier ».') + ' Le lien ne permet pas de voir le dossier.</span></div>';
       var copier = function () {
         var fin = function () { var b = box.querySelector('#daFormCopier'); if (b) b.textContent = '✓ Copié'; };
         try { navigator.clipboard.writeText(texte).then(fin, function () { box.querySelector('input').select(); document.execCommand('copy'); fin(); }); }
@@ -1001,9 +1011,9 @@
           var v = modulesValidesAssocie(F, a.id), n = MODULES_FORM.filter(function (m) { return v[m[0]]; }).length;
           h += '<tr style="border-top:1px solid #e3e4ef;background:#f8f7ff"><td style="padding:6px"><b>' + esc(nomAssocie(a)) + '</b> <small style="color:#4338ca">associé</small><br><small style="color:' + (n === MODULES_FORM.length ? '#15803d' : (n ? '#b45309' : '#5b5e78')) + '">' + n + ' / ' + MODULES_FORM.length + '</small></td>'
             + MODULES_FORM.map(function (m) { return '<td style="text-align:center;padding:4px" title="' + esc(m[2]) + (v[m[0]] ? ' : validé le ' + esc(new Date(v[m[0]]).toLocaleDateString('fr-FR')) : ' : pas encore validé') + '">' + (v[m[0]] ? '<b style="color:#15803d">✓</b>' : '<span style="color:#c0c2d4">·</span>') + '</td>'; }).join('')
-            + '<td style="padding:4px"><button class="da-btn" type="button" data-envoigrp="1" style="padding:6px 8px;font-size:12px">Envoyer</button></td></tr>';
+            + '<td style="padding:4px"><button class="da-btn" type="button" data-envoiasso="' + esc(a.id) + '" style="padding:6px 8px;font-size:12px">' + (n === MODULES_FORM.length ? 'Renvoyer' : 'Envoyer') + '</button></td></tr>';
         });
-        h += '</table></div>' + (assocs.length ? '<p class="da-note" style="margin:0">Associé : « Envoyer » crée le lien de groupe ; il tape son nom, puis vous rattachez son attestation dans « Reçus à vérifier ».</p>' : '') + '<p class="da-note" style="margin:0">' + MODULES_FORM.map(function (m) { return m[1] + ' ' + esc(m[2]); }).join(' · ') + '</p>';
+        h += '</table></div>' + (assocs.length ? '<p class="da-note" style="margin:0">Associé : « Envoyer » crée son lien personnel ; ses attestations vont sur sa fiche d\'associé.</p>' : '') + '<p class="da-note" style="margin:0">' + MODULES_FORM.map(function (m) { return m[1] + ' ' + esc(m[2]); }).join(' · ') + '</p>';
       }
       if (extras.length) {
         h += '<div class="da-sect">Extras et stagiaires · ' + extras.length + '</div>' + extras.map(function (f) {
@@ -1013,8 +1023,8 @@
       h += '</div>';
       o.innerHTML = h; brancher(o); o.scrollTop = 0;
       o.querySelector('#daFormGrp').addEventListener('click', function () { lienFormation(null, this); });
-      o.querySelectorAll('[data-envoigrp]').forEach(function (b) {
-        b.addEventListener('click', function () { lienFormation(null, b); var x = o.querySelector('#daFormBox'); if (x) x.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+      o.querySelectorAll('[data-envoiasso]').forEach(function (b) {
+        b.addEventListener('click', function () { lienFormation(null, b, b.getAttribute('data-envoiasso')); var x = o.querySelector('#daFormBox'); if (x) x.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
       });
       o.querySelectorAll('[data-envoi]').forEach(function (b) {
         b.addEventListener('click', function () { lienFormation(b.getAttribute('data-envoi'), b); var x = o.querySelector('#daFormBox'); if (x) x.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
