@@ -20,7 +20,7 @@ try {
   if ('caches' in window) {
     caches.keys().then(function(keys){
       keys.forEach(function(k){
-        if (/^haccp-pro-v(\d+)$/.test(k) && k !== 'haccp-pro-v713') {
+        if (/^haccp-pro-v(\d+)$/.test(k) && k !== 'haccp-pro-v714') {
           try { caches.delete(k); } catch(_){}
         }
       });

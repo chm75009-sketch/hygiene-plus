@@ -2,7 +2,7 @@
 // SW-7 — Jeton de version unique côté application. DOIT correspondre au nom de
 // cache du Service Worker (sw.js : 'haccp-pro-vXX'). Centralisé ici pour éviter
 // des numéros de version désynchronisés affichés dans l'app.
-var APP_BUILD = 'v713';
+var APP_BUILD = 'v714';
 try { if (window.history && 'scrollRestoration' in window.history) window.history.scrollRestoration = 'manual'; } catch(e){}
 // MISE À JOUR FIABLE & UNIVERSELLE — on lit la version RÉELLEMENT déployée (ver.txt,
 // sans cache) et on compare à la version qui tourne. Si l'appareil est sur un vieux
@@ -4263,6 +4263,30 @@ document.getElementById('heroDate').textContent = ds.charAt(0).toUpperCase()+ds.
   try { _trace('initApp — session=' + (!!sessionRead()) + ' marker=' + lsGet('haccp_deconnecte') + ' trialPwd=' + (!!lsGet('haccp_trial_pwd'))); } catch(e){}
   try { if (typeof _pinUiRefresh === 'function') _pinUiRefresh(); } catch(e){} // PIN vocal : afficher/masquer selon l'appareil
   try { _installerFiletSignaturePhotos(); } catch(e){} // SEC-3 — filet de re-signature des photos
+  // ── DEEP-LINKS ACCUEIL : ?connexion=1 ou ?essai=1 sautent la page-presentation ──
+  //    L'accueil (nouveau design Lovable) ouvre directement l'écran utile.
+  try {
+    var _qsDl = (window.location.search || '');
+    if (/[?&]connexion=1(&|$)/.test(_qsDl)) {
+      showPage('page-login');
+      setTimeout(function(){
+        try {
+          var ce = document.getElementById('login_code');
+          var pe = document.getElementById('login_pwd');
+          var lastCode = lsGet('haccp_last_code');
+          if (ce && lastCode) ce.value = lastCode;
+          if (pe) try { pe.focus(); } catch(e){}
+          if (typeof _majLienChangerCompte === 'function') _majLienChangerCompte();
+        } catch(e){}
+      }, 200);
+      return;
+    }
+    if (/[?&]essai=1(&|$)/.test(_qsDl)) {
+      showPage('page-login');
+      setTimeout(function(){ try { if (typeof activerEssaiUniversel === 'function') activerEssaiUniversel(); } catch(e){} }, 300);
+      return;
+    }
+  } catch(eDl) {}
   // ── BYPASS SSO PORTAIL ─────────────────────────────────────────────
   // Si on vient du portail commun Nomos (?from=portail) ET qu'une session
   // valide + un établissement sont déjà en mémoire, on saute toute la
