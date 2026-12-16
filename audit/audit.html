@@ -466,9 +466,13 @@ body{font-family:'Inter',system-ui,sans-serif;background-color:#f5f2ea !importan
 #ovRpt .rpt-body{flex:1 !important;overflow-y:auto !important}
 /* Quand le rapport est ouvert, on cache la topbar Nomos et la bnav
    pour que la topbar du rapport (Imprimer/PDF + Retour) occupe seule
-   le haut du cadre, sans doublon visuel. */
+   le haut du cadre, sans doublon visuel.
+   Deux sélecteurs : :has() (navigateurs récents) + classe body.rpt-open
+   (fallback universel, posée en JS par openRpt/closeRpt). */
 body:has(#ovRpt.open) #appMain > .topbar,
-body:has(#ovRpt.open) #appMain .ap-bnav{display:none !important}
+body:has(#ovRpt.open) #appMain .ap-bnav,
+body.rpt-open #appMain > .topbar,
+body.rpt-open #appMain .ap-bnav{display:none !important}
 
 /* ── HISTORY ── */
 .hist-panel{background:var(--card);border-radius:16px 16px 0 0;width:100%;max-width:960px;max-height:70vh;overflow-y:auto;padding:24px;animation:sUp .3s ease}
@@ -4236,6 +4240,7 @@ window._apOpenResult = function(id){
     if (body) body.innerHTML = html;
     var ov = document.getElementById('ovRpt');
     if (ov) ov.classList.add('open');
+    try { document.body.classList.add('rpt-open'); } catch(e){}
   }
   try {
     var cached = window._apAuditsCache && window._apAuditsCache[String(id)];
@@ -10007,6 +10012,7 @@ function genRapport() {
 
     document.getElementById('rptBody').innerHTML = rBody;
     document.getElementById('ovRpt').classList.add('open');
+    try { document.body.classList.add('rpt-open'); } catch(e){}
 
     // V2.1 — Marquer l'audit comme TERMINÉ uniquement côté client (pas admin)
     // À partir de maintenant, le code est définitivement consommé : impossible de revenir au formulaire d'audit
@@ -10121,7 +10127,7 @@ function printRpt() {
   win.document.close();
 }
 
-function closeRpt() { document.getElementById('ovRpt').classList.remove('open'); }
+function closeRpt() { document.getElementById('ovRpt').classList.remove('open'); try { document.body.classList.remove('rpt-open'); } catch(e){} }
 
 // ── Référence : 14 allergènes (Règl. UE 1169/2011) + étiquetage/traçabilité ──
 var ALLERGENES_14 = [
@@ -12511,6 +12517,7 @@ function loadAudit(id) {
       if (rptBody && ovRpt) {
         rptBody.innerHTML = a.rapportHtml;
         ovRpt.classList.add('open');
+        try { document.body.classList.add('rpt-open'); } catch(e){}
         toast('Rapport complet restauré.', 'ok');
       }
     } else {
