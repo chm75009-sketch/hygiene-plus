@@ -3,16 +3,32 @@
 <head>
 <script>if(self!==top){try{top.location=self.location;}catch(e){document.documentElement.style.display='none';}}</script>
 <script>
-/* bfcache guard : si l'utilisateur revient en arrière depuis haccp.html,
-   le navigateur sert la page accueil telle qu'elle était en mémoire
-   (ancienne version si cache navigateur). On force un reload pour servir
-   la nouvelle version depuis le service worker. */
+/* bfcache guard + purge agressif des anciens caches SW.
+   Si l'utilisateur voit l'ancien design au retour arrière, c'est que
+   le navigateur a mis la page en bfcache ou qu'un ancien cache SW
+   (haccp-pro-v7xx d'une version précédente) ressert l'ancien HTML.
+   On force un reload depuis bfcache et on purge tous les caches
+   dont le nom ne correspond pas à la version courante. */
 window.addEventListener('pageshow', function(e){
-  if (e.persisted || (window.performance && performance.getEntriesByType && performance.getEntriesByType('navigation')[0] && performance.getEntriesByType('navigation')[0].type === 'back_forward')) {
-    try { location.reload(); } catch(_){}
+  var nav = null;
+  try { nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0]; } catch(_){}
+  if (e.persisted || (nav && nav.type === 'back_forward')) {
+    try { location.reload(); } catch(_){ }
   }
 });
+try {
+  if ('caches' in window) {
+    caches.keys().then(function(keys){
+      keys.forEach(function(k){
+        if (/^haccp-pro-v(\d+)$/.test(k) && k !== 'haccp-pro-v713') {
+          try { caches.delete(k); } catch(_){}
+        }
+      });
+    });
+  }
+} catch(_){}
 </script>
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://kiknaxuzpovvivkjqzss.supabase.co wss://kiknaxuzpovvivkjqzss.supabase.co https://zdwdeavcwivvdtrjqwme.supabase.co wss://zdwdeavcwivvdtrjqwme.supabase.co https://api.ubibot.com https://api.emailjs.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com; worker-src 'self' blob:; frame-src 'self' blob: data:; object-src 'none'; base-uri 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
