@@ -514,19 +514,48 @@ footer{border-top:1px solid var(--line);padding:26px 0;background:var(--cream);m
 
   function sendEmail(data){
     var serviceLabel=LABELS[data.service]||data.service;
-    var detail=serviceLabel+'\nClient : '+data.resp+' - '+data.tel+(data.ville?'\nVille : '+data.ville:'')+(data.message?'\nMessage : '+data.message:'');
+    var ligneCoords=
+      'Formule : '+serviceLabel+
+      '\nNom du contact : '+data.resp+
+      '\nEtablissement : '+data.etab+
+      '\nTelephone : '+data.tel+
+      '\nEmail : '+data.email+
+      (data.ville?'\nVille : '+data.ville:'')+
+      (data.message?'\n\nMessage :\n'+data.message:'');
     return emailjs.send('service_84lz31w','template_ti43bkh',{
+      // Destinataire
       to_name:'Administrateur Nomos',
-      to_email:'r.t.h@orange.fr',
-      email:'r.t.h@orange.fr',
+      to_email:'lea@nomos-haccp.fr',
+      email:'lea@nomos-haccp.fr',
       reply_to:data.email,
-      code:'NOUVELLE DEMANDE AUDIT',
-      service:detail,
-      business:data.etab,
-      lien_site:window.location.origin+'/audit/',
+      // Entete
+      code:'NOUVELLE DEMANDE AUDIT - '+serviceLabel,
+      // Bloc detail multi-ligne (variable "service" historique du template)
+      service:ligneCoords,
+      // Alias coordonnees : on envoie sous tous les noms possibles pour
+      // couvrir tous les placeholders que le template peut utiliser
       resp:data.resp,
+      nom:data.resp,
+      name:data.resp,
+      from_name:data.resp,
+      user_name:data.resp,
+      business:data.etab,
+      etab:data.etab,
+      company:data.etab,
+      organisation:data.etab,
       tel:data.tel,
+      telephone:data.tel,
+      phone:data.tel,
       client_email:data.email,
+      from_email:data.email,
+      user_email:data.email,
+      email_prospect:data.email,
+      ville:data.ville||'',
+      codePostal:data.ville||'',
+      city:data.ville||'',
+      message:data.message||'(pas de message)',
+      formule:serviceLabel,
+      lien_site:window.location.origin+'/audit/',
       date:new Date().toLocaleDateString('fr-FR')
     },{publicKey:'EpsrNibYc0mrPUXnR'});
   }
