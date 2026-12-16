@@ -2,7 +2,7 @@
 // SW-7 — Jeton de version unique côté application. DOIT correspondre au nom de
 // cache du Service Worker (sw.js : 'haccp-pro-vXX'). Centralisé ici pour éviter
 // des numéros de version désynchronisés affichés dans l'app.
-var APP_BUILD = 'v710';
+var APP_BUILD = 'v712';
 try { if (window.history && 'scrollRestoration' in window.history) window.history.scrollRestoration = 'manual'; } catch(e){}
 // MISE À JOUR FIABLE & UNIVERSELLE — on lit la version RÉELLEMENT déployée (ver.txt,
 // sans cache) et on compare à la version qui tourne. Si l'appareil est sur un vieux
@@ -28713,6 +28713,16 @@ try {
     var _openEssai = function(){ try { if (typeof activerEssaiUniversel === 'function') activerEssaiUniversel(); } catch(e){} };
     if (document.readyState === 'complete') { setTimeout(_openEssai, 700); }
     else { window.addEventListener('load', function(){ setTimeout(_openEssai, 700); }); }
+  }
+} catch(e){}
+
+// ── Deep-link « connexion » : accueil.html → haccp.html?connexion=1 saute la présentation
+//    et ouvre directement l'écran de login (page-login). Additif, ne touche à rien d'autre.
+try {
+  if (/[?&]connexion=1(&|$)/.test(location.search)) {
+    var _openLogin = function(){ try { if (typeof showPage === 'function') showPage('page-login'); } catch(e){} };
+    if (document.readyState === 'complete') { setTimeout(_openLogin, 400); }
+    else { window.addEventListener('load', function(){ setTimeout(_openLogin, 400); }); }
   }
 } catch(e){}
 
