@@ -48,6 +48,10 @@
     display:flex;align-items:center;justify-content:center;
   }
   .n-brand-ico svg{width:26px;height:26px}
+  .n-brand-letter{
+    font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-style:italic;
+    font-size:1.65rem;line-height:1;color:var(--n-teal-ink);letter-spacing:-.02em;
+  }
   .n-brand-name{
     font-weight:900;font-size:1.7rem;letter-spacing:.06em;
     color:var(--n-teal-ink);
@@ -79,7 +83,7 @@
   .n-hero-p{font-weight:500;font-size:clamp(.78rem,3.3vw,.9rem);line-height:1.4;color:var(--n-ink-2);margin:0;max-width:42ch}
 
   /* === STACK 2 CARTES === */
-  .n-stack{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0;margin:4px 0 6px}
+  .n-stack{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0;margin:4px 0 14px}
 
   .n-card{
     position:relative;overflow:hidden;cursor:pointer;flex:1 1 0;min-height:140px;
@@ -217,6 +221,7 @@
   /* === FOOTER === */
   .n-foot{
     flex-shrink:0;display:flex;align-items:center;justify-content:center;gap:12px;
+    margin-top:12px;padding-top:4px;
     animation:nFadeIn .5s var(--n-ease) .4s both;
   }
   .n-foot::before,.n-foot::after{content:"";flex:1;max-width:60px;height:1px;background:linear-gradient(90deg,transparent,var(--n-teal-soft),transparent)}
@@ -276,15 +281,12 @@
   <header class="n-top">
     <div class="n-brand">
       <div class="n-brand-ico" aria-label="Nomos">
-        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M17 3c-4 0-7 2-9 6-1 2-2 5-2 8 0 1 1 2 2 2 3 0 6-1 8-4 2-3 3-7 1-12z" fill="currentColor"/>
-          <path d="M6 19c2-3 5-7 11-12" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-opacity=".8"/>
-        </svg>
+        <span class="n-brand-letter">N</span>
       </div>
       <div class="n-brand-name">NOMOS</div>
     </div>
-    <button class="n-avatar" type="button" onclick="pLogout()" aria-label="Mon compte">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    <button class="n-avatar" type="button" onclick="pLogout()" aria-label="Se déconnecter" title="Se déconnecter">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
     </button>
   </header>
 
@@ -305,7 +307,7 @@
         <span class="n-card-badge" id="badgeTraca">Actif</span>
         <div class="n-card-inner">
           <div class="n-card-head">
-            <div class="n-card-logo"><img src="img/logo-traca.png?v=696" alt="Logo Nomos Traça"></div>
+            <div class="n-card-logo"><img src="img/logo-traca.png?v=697" alt="Logo Nomos Traça"></div>
             <div class="n-card-body">
               <div class="n-card-brand">NOMOS</div>
               <h2 class="n-card-t">Traça</h2>
@@ -322,7 +324,7 @@
         <span class="n-card-badge" id="badgeAudit">Actif</span>
         <div class="n-card-inner">
           <div class="n-card-head">
-            <div class="n-card-logo"><img src="img/logo-audit.png?v=696" alt="Logo Nomos Audit"></div>
+            <div class="n-card-logo"><img src="img/logo-audit.png?v=697" alt="Logo Nomos Audit"></div>
             <div class="n-card-body">
               <div class="n-card-brand">NOMOS</div>
               <h2 class="n-card-t">Audit</h2>
@@ -360,7 +362,7 @@
 
 </main>
 
-<script src="nomos-access.js?v=696"></script>
+<script src="nomos-access.js?v=697"></script>
 <script>
 (function(){
   'use strict';
