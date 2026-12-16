@@ -192,25 +192,32 @@ html, body { max-width: 100%; overflow-x: hidden; }
      emailjs + dexie passés en defer pour ne plus bloquer le rendu initial de la page. -->
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js" defer onerror="console.warn('CDN non chargé: emailjs')"></script>
 <script src="https://cdn.jsdelivr.net/npm/dexie@3.2.7/dist/dexie.min.js" defer onerror="console.warn('CDN non chargé: dexie')"></script>
-    <link rel="stylesheet" href="style.css?v=708">
-    <script src="pms_secteurs.js?v=708" defer></script>
-    <script src="nomos-access.js?v=708" defer></script>
-    <script src="script.js?v=708" defer></script>
-<script src="patch_photo_bl.js?v=708" defer></script>
-<script src="pms_generateur.js?v=708" defer></script>
+    <link rel="stylesheet" href="style.css?v=710">
+    <script src="pms_secteurs.js?v=710" defer></script>
+    <script src="nomos-access.js?v=710" defer></script>
+    <script src="script.js?v=710" defer></script>
+<script src="patch_photo_bl.js?v=710" defer></script>
+<script src="pms_generateur.js?v=710" defer></script>
 <script src="dossier_admin.js?v=41" defer></script>
 </head>
 <body>
-<!-- Bandeau « COPIE DE TRAVAIL » : affiché uniquement hors du site officiel nomos-haccp.fr -->
+<!-- Bandeau « COPIE DE TRAVAIL » : affiché uniquement hors du site officiel nomos-haccp.fr.
+     v710 — compense sa hauteur sur <body> (padding-top) pour ne plus masquer la topbar. -->
 <script>
 (function(){
   try {
     var h = location.hostname;
     if (h === 'nomos-haccp.fr' || h === 'www.nomos-haccp.fr') return;
     var b = document.createElement('div');
-    b.textContent = ' HYGIÈNE+ — COPIE DE TRAVAIL (site de test, pas le site client)';
-    b.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#dc2626;color:#fff;text-align:center;font:800 11px/1 Inter,system-ui,sans-serif;padding:4px 6px;letter-spacing:.3px;pointer-events:none';
-    document.addEventListener('DOMContentLoaded', function(){ document.body.appendChild(b); });
+    b.textContent = 'HYGIÈNE+ — COPIE DE TRAVAIL (site de test, pas le site client)';
+    b.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#dc2626;color:#fff;text-align:center;font:800 11px/1 Inter,system-ui,sans-serif;padding:4px 6px;padding-top:calc(4px + env(safe-area-inset-top,0px));letter-spacing:.3px;pointer-events:none';
+    document.addEventListener('DOMContentLoaded', function(){
+      document.body.appendChild(b);
+      try {
+        var hpx = Math.ceil(b.getBoundingClientRect().height);
+        document.body.style.paddingTop = hpx + 'px';
+      } catch(ePad){}
+    });
   } catch(e) {}
 })();
 </script>

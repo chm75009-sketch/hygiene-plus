@@ -6,8 +6,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://kiknaxuzpovvivkjqzss.supabase.co wss://kiknaxuzpovvivkjqzss.supabase.co https://zdwdeavcwivvdtrjqwme.supabase.co wss://zdwdeavcwivvdtrjqwme.supabase.co https://api.ubibot.com https://api.emailjs.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com; worker-src 'self' blob:; frame-src 'self' blob: data:; object-src 'none'; base-uri 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Nomos | ExpertAudit HACCP v3 bis — Audit multi-secteurs (tronc commun + spécifique)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Nomos Audit</title>
 <meta name="theme-color" content="#153e35">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -109,7 +109,7 @@ if ('serviceWorker' in navigator) {
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <script>(function(){ emailjs.init({ publicKey: 'EpsrNibYc0mrPUXnR' }); })();</script>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* ══════════════════════════════════════════
    ÉCRAN D'AUTHENTIFICATION
@@ -1592,9 +1592,10 @@ body{background:#fff}
     </div>
     <div class="auth-card" style="background:#fff;border:1px solid #e7e3d9;border-radius:20px;padding:36px 32px;box-shadow:0 30px 60px -20px rgba(10,10,10,.12)">
       <div class="auth-logo" style="text-align:center;margin-bottom:22px">
-        <div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#0f766e,#0d4a43);color:#fff;display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px;box-shadow:0 4px 12px rgba(15,118,110,.25)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
-        <h1 style="font-family:Inter,system-ui,sans-serif;font-size:22px;font-weight:600;letter-spacing:-.025em;color:#0a0a0a;margin-bottom:4px">ExpertAudit HACCP</h1>
-        <p style="font-size:13px;color:#8a8a8a">Accès sécurisé à votre espace</p>
+        <div style="width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#0f766e,#083a36);color:#faf8f3;display:inline-flex;align-items:center;justify-content:center;margin-bottom:14px;box-shadow:0 10px 24px rgba(15,118,110,.22);font-family:'Instrument Serif',Georgia,serif;font-size:32px;font-style:italic;line-height:1">N</div>
+        <div style="font-family:'Instrument Serif',Georgia,serif;font-size:1.8rem;color:#083a36;line-height:1.1;margin-bottom:2px">Bienvenue,</div>
+        <h1 style="font-family:Inter,system-ui,sans-serif;font-size:20px;font-weight:800;letter-spacing:.14em;color:#083a36;margin:2px 0 6px">NOMOS</h1>
+        <p style="font-size:12.5px;color:#4a4a4a;margin:0">Un seul accès pour Nomos Audit et Nomos Traça</p>
       </div>
       <div class="auth-tabs" id="authTabsBar" style="display:flex;background:#f5f2ea;border-radius:999px;padding:3px;margin-bottom:22px">
         <button class="auth-tab active" id="tabBtnAdmin" onclick="switchAuthTab('admin')" style="display:none;flex:1;padding:8px;border:none;background:none;border-radius:999px;font-family:inherit;font-size:13px;font-weight:500;color:#8a8a8a;cursor:pointer">Administrateur</button>
@@ -1634,7 +1635,7 @@ body{background:#fff}
         </div>
       </div>
       <div class="auth-footer" style="color:#8a8a8a;text-align:center;margin-top:20px;font-size:12px">
-        ExpertAudit HACCP 2026 · Accès restreint<br>
+        Nomos 2026 · Accès restreint<br>
         <button onclick="switchAuthTab('admin')" style="background:none;border:none;color:#8a8a8a;font-size:11px;cursor:pointer;margin-top:6px;padding:0;font-family:inherit;text-decoration:underline">Accès administrateur</button>
       </div>
     </div>
@@ -4569,8 +4570,8 @@ window.apAddPhoto = function(btn){
     };
 })();
 </script>
-<script src="../nomos-access.js?v=650"></script>
-<script src="shared.js?v=419"></script>
+<script src="../nomos-access.js?v=710"></script>
+<script src="shared.js?v=710"></script>
 <script>
 // ════════════════════════════════════════════════════
 // SYSTÈME D'AUTORISATION DOCUMENTS
@@ -8077,9 +8078,20 @@ function logout() {
   } else {
     if (!confirm('Se déconnecter ?')) return;
   }
-  try { sessionStorage.removeItem(SESSION_KEY); } catch(e) {}
-  try { localStorage.removeItem('haccp_session_fallback'); } catch(e) {}
-  window.location.href = 'audit.html';
+  // v710 — Logout COMPLET : on efface aussi la session Traça (sinon le bloc
+  // SSO en haut de ce fichier re-synthétise immédiatement la session Audit),
+  // le mot de passe essai, l'établissement local, etc. Marqueur
+  // `haccp_deconnecte=1` pour bloquer les auto-reconnexions essai et SSO.
+  var _SSK = ['haccp_session','haccp_session_v10','nomos_sess','haccp_session_fallback'];
+  var _LSK = ['haccp_etab','haccp_etab_id','haccp_last_code','haccp_trial_pwd',
+              'haccp_offline_cred_v1','haccp_admin_ok','haccp_admin_k','_adm_pwd',
+              'haccp_client_mode','haccp_multi_secteur','haccp_mode'];
+  try { for (var i=0;i<_SSK.length;i++) { sessionStorage.removeItem(_SSK[i]); localStorage.removeItem(_SSK[i]); } } catch(e) {}
+  try { for (var j=0;j<_LSK.length;j++) { localStorage.removeItem(_LSK[j]); sessionStorage.removeItem(_LSK[j]); } } catch(e) {}
+  try { localStorage.setItem('haccp_deconnecte','1'); } catch(e) {}
+  // Pour un client SSO on renvoie au portail, sinon à l'accueil marketing.
+  var _dest = (sessL && sessL.sso) ? '../portail.html' : '../accueil.html';
+  window.location.href = _dest;
 }
 
 function goToAudit() { showApp('admin'); }
@@ -10115,7 +10127,7 @@ function printRpt() {
   win.document.write('<!DOCTYPE html><html lang="fr"><head>');
   win.document.write('<meta charset="UTF-8">');
   win.document.write('<title>Rapport Audit HACCP</title>');
-  win.document.write('<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">');
+  win.document.write('<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">');
   win.document.write('<style>');
   win.document.write(':root{--navy:#153e35;--teal:#2d6f60;--ok:#3aaa7a;--warn:#e8913a;--danger:#e05252;--bg:#f5f2ea;--border:#dfe6e0;--text:#153e35;--muted:#65716b;}');
   win.document.write('*{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}');
@@ -12570,22 +12582,32 @@ function onAuditClientChange(sel) {
 }
 
 window.addEventListener('DOMContentLoaded', function() {
-  // SSO Nomos : si une session Nomos Traça existe avec accès Audit
-  // (code_type='complet' ou 'full'), on crée une session Audit synthétique
-  // → aucun login à redemander. Utilisé pour le passage Portail → Audit.
+  // SSO Nomos (v710) : on ne synthétise la session Audit QUE si :
+  //  - l'utilisateur arrive explicitement du portail (?from=portail), ou
+  //  - il revient d'un autre onglet déjà authentifié Traça,
+  // ET si le marqueur de déconnexion volontaire n'est pas posé.
+  // Sinon la moindre session Traça résiduelle re-logue l'utilisateur après un
+  // logout Audit, et il devient impossible de sortir.
   try {
-    var _tsRaw = sessionStorage.getItem('haccp_session_v10') || localStorage.getItem('haccp_session_v10');
-    var _ts = _tsRaw ? JSON.parse(_tsRaw) : null;
-    if (_ts && (_ts.codeType === 'complet' || _ts.codeType === 'full') && !getSession()) {
-      setSession({
-        role: 'client',
-        code: _ts.code || 'NOMOS-SSO',
-        client: _ts.etabNom || 'Client Nomos',
-        info: { etab: _ts.etabNom || '', adresse: _ts.adresse || '', secteur: _ts.secteur || '' },
-        docsUnlocked: true,
-        docsOnly: false,
-        codeType: _ts.codeType
-      });
+    var _deco = false;
+    try { _deco = (localStorage.getItem('haccp_deconnecte') === '1'); } catch(eDc){}
+    var _fromPortail = false;
+    try { _fromPortail = (window.location.search || '').indexOf('from=portail') !== -1; } catch(eFp){}
+    if (!_deco && _fromPortail) {
+      var _tsRaw = sessionStorage.getItem('haccp_session_v10') || localStorage.getItem('haccp_session_v10');
+      var _ts = _tsRaw ? JSON.parse(_tsRaw) : null;
+      if (_ts && (_ts.codeType === 'complet' || _ts.codeType === 'full') && !getSession()) {
+        setSession({
+          role: 'client',
+          code: _ts.code || 'NOMOS-SSO',
+          client: _ts.etabNom || 'Client Nomos',
+          info: { etab: _ts.etabNom || '', adresse: _ts.adresse || '', secteur: _ts.secteur || '' },
+          docsUnlocked: true,
+          docsOnly: false,
+          codeType: _ts.codeType,
+          sso: true
+        });
+      }
     }
   } catch(eSSO) { console.warn('[SSO] skip:', eSSO); }
   // Vérifier session au chargement

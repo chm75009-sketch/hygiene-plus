@@ -21,7 +21,10 @@
     --n-ease:cubic-bezier(.22,.6,.36,1);
   }
   *,*::before,*::after{box-sizing:border-box}
-  html,body{margin:0;padding:0;height:100vh;height:100dvh;overflow:hidden;background:var(--n-bg);color:var(--n-ink);font-family:'Inter',system-ui,-apple-system,Segoe UI,sans-serif;-webkit-font-smoothing:antialiased}
+  /* overflow-y:auto en secours : si le hero + 2 cartes + footer dépassent la
+     hauteur utile (iPhone SE barre URL visible), on peut scroller au lieu de
+     tronquer le CTA Audit comme c'était le cas en v708/709. */
+  html,body{margin:0;padding:0;min-height:100vh;min-height:100dvh;overflow-x:hidden;overflow-y:auto;background:var(--n-bg);color:var(--n-ink);font-family:'Inter',system-ui,-apple-system,Segoe UI,sans-serif;-webkit-font-smoothing:antialiased}
 
   /* Feuilles décoratives (fixe, discrètes) */
   .leaf{position:fixed;pointer-events:none;z-index:0}
@@ -33,7 +36,7 @@
   /* Container */
   .n-wrap{
     position:relative;z-index:1;
-    height:100vh;height:100dvh;
+    min-height:100vh;min-height:100dvh;
     max-width:560px;margin:0 auto;
     padding:calc(14px + env(safe-area-inset-top,0px)) 18px calc(12px + env(safe-area-inset-bottom,0px));
     display:flex;flex-direction:column;
@@ -307,7 +310,7 @@
         <span class="n-card-badge" id="badgeTraca">Actif</span>
         <div class="n-card-inner">
           <div class="n-card-head">
-            <div class="n-card-logo"><img src="img/logo-traca.png?v=708" alt="Logo Nomos Traça"></div>
+            <div class="n-card-logo"><img src="img/logo-traca.png?v=710" alt="Logo Nomos Traça"></div>
             <div class="n-card-body">
               <div class="n-card-brand">NOMOS</div>
               <h2 class="n-card-t">Traça</h2>
@@ -324,7 +327,7 @@
         <span class="n-card-badge" id="badgeAudit">Actif</span>
         <div class="n-card-inner">
           <div class="n-card-head">
-            <div class="n-card-logo"><img src="img/logo-audit.png?v=708" alt="Logo Nomos Audit"></div>
+            <div class="n-card-logo"><img src="img/logo-audit.png?v=710" alt="Logo Nomos Audit"></div>
             <div class="n-card-body">
               <div class="n-card-brand">NOMOS</div>
               <h2 class="n-card-t">Audit</h2>
@@ -362,7 +365,7 @@
 
 </main>
 
-<script src="nomos-access.js?v=708"></script>
+<script src="nomos-access.js?v=710"></script>
 <script>
 (function(){
   'use strict';
@@ -457,11 +460,19 @@
   };
   window.pLogout = function() {
     if (!confirm('Se déconnecter ?')) return;
-    // On vide TOUTES les clés de session connues pour vraiment couper l'accès
-    // aux deux apps (Traça + Audit).
+    // Nettoyage COMPLET : sessions, établissement local, mot de passe essai,
+    // credentials offline, état admin. Marqueur `haccp_deconnecte=1` pour que
+    // les auto-reconnexions (essai, SSO) respectent la volonté de sortir.
+    var LS_KILL = [
+      'haccp_etab','haccp_etab_id','haccp_last_code','haccp_trial_pwd',
+      'haccp_offline_cred_v1','haccp_admin_ok','haccp_admin_k','_adm_pwd',
+      'haccp_client_mode','haccp_multi_secteur','haccp_mode',
+      'haccp_session_fallback'
+    ];
     try { for (var i=0;i<SESSION_KEYS.length;i++) { sessionStorage.removeItem(SESSION_KEYS[i]); localStorage.removeItem(SESSION_KEYS[i]); } } catch(e){}
-    try { localStorage.removeItem('haccp_session_fallback'); } catch(e){}
-    window.location.href = 'haccp.html';
+    try { for (var j=0;j<LS_KILL.length;j++) { localStorage.removeItem(LS_KILL[j]); sessionStorage.removeItem(LS_KILL[j]); } } catch(e){}
+    try { localStorage.setItem('haccp_deconnecte','1'); } catch(e){}
+    window.location.href = 'accueil.html';
   };
 })();
 </script>
