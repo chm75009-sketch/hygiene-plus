@@ -85,11 +85,9 @@ body{font-family:'Inter',system-ui,-apple-system,Segoe UI,sans-serif;background:
 .btn-arrow i{display:inline-block;transition:transform .2s var(--ease);font-style:normal}
 .btn-arrow:hover i{transform:translateX(3px)}
 
-.hero{position:relative;padding:clamp(28px,4vw,56px) 0 clamp(36px,5vw,64px);overflow:hidden;background:var(--bg)}
-.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(to right,rgba(10,10,10,.03) 1px,transparent 1px),linear-gradient(to bottom,rgba(10,10,10,.03) 1px,transparent 1px);background-size:52px 52px;mask:radial-gradient(900px 500px at 50% 30%,#000,transparent 75%);-webkit-mask:radial-gradient(900px 500px at 50% 30%,#000,transparent 75%);pointer-events:none}
-.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(900px 500px at 85% 0%,rgba(15,118,110,.07),transparent 55%),radial-gradient(700px 400px at 10% 100%,rgba(210,173,70,.05),transparent 55%);animation:mesh-drift 24s ease-in-out infinite alternate;pointer-events:none;z-index:0}
-@keyframes mesh-drift{0%{transform:translate(0,0) scale(1)}100%{transform:translate(-30px,20px) scale(1.06)}}
-@media(prefers-reduced-motion:reduce){.hero::after{animation:none}}
+/* v711 — Hero façon Lovable : deux radial gradients discrets, sans grille ni mesh animé */
+.hero{position:relative;padding:clamp(28px,4vw,56px) 0 clamp(36px,5vw,64px);overflow:hidden;background:var(--bg);isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(960px 500px at 85% 0%,rgba(15,118,110,.08),transparent 60%),radial-gradient(700px 400px at 5% 100%,rgba(210,173,70,.07),transparent 60%)}
 .hero-inner{position:relative;display:grid;grid-template-columns:1.1fr .95fr;gap:clamp(24px,3vw,48px);align-items:center;z-index:1}
 @media(max-width:920px){.hero-inner{grid-template-columns:1fr;gap:28px}}
 
@@ -99,8 +97,8 @@ body{font-family:'Inter',system-ui,-apple-system,Segoe UI,sans-serif;background:
 .badge .b-dot::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent);animation:dot-pulse 1.8s ease-in-out infinite}
 @keyframes dot-pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.4);opacity:.6}}
 
-h1.hero-title{font-size:clamp(32px,4.5vw,56px);line-height:1.02;letter-spacing:-.035em;font-weight:600;color:var(--ink)}
-h1.hero-title .serif{color:var(--ink);font-size:1.02em;line-height:1}
+h1.hero-title{font-size:clamp(32px,4.5vw,56px);line-height:1.02;letter-spacing:-.035em;font-weight:600;color:var(--ink);text-wrap:balance}
+h1.hero-title .serif{color:var(--accent);font-size:1.02em;line-height:1;font-style:italic;font-weight:400}
 h1.hero-title em{font-style:normal;color:var(--accent)}
 
 .hero-sub{margin:18px 0 0;max-width:460px;font-size:16px;line-height:1.5;color:var(--ink-2)}
@@ -111,15 +109,12 @@ h1.hero-title em{font-style:normal;color:var(--accent)}
 .hero-trust .stars{color:var(--gold);letter-spacing:1px;font-size:14px}
 .hero-trust b{color:var(--ink);font-weight:600}
 
-.mockup-wrap{position:relative;perspective:1500px}
-.mockup{position:relative;background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:14px 14px 18px;box-shadow:0 50px 80px -30px rgba(10,10,10,.18),0 20px 40px -20px rgba(15,118,110,.12),0 0 0 1px rgba(10,10,10,.03);transform:rotateY(-6deg) rotateX(4deg);transform-origin:center;transition:transform .6s var(--ease),box-shadow .6s var(--ease)}
-.mockup-wrap:hover .mockup{transform:rotateY(-2deg) rotateX(1deg);box-shadow:0 60px 100px -30px rgba(10,10,10,.22),0 25px 50px -20px rgba(15,118,110,.18)}
-@media(max-width:920px){.mockup{transform:none}}
-.mockup::after{content:"";position:absolute;inset:-1px;border-radius:18px;background:linear-gradient(135deg,rgba(15,118,110,.25),transparent 40%,rgba(210,173,70,.2));z-index:-1;filter:blur(20px);opacity:.5}
-.m-head{display:flex;align-items:center;gap:8px;padding:0 4px 10px;border-bottom:1px solid var(--line-soft)}
-.m-dots{display:flex;gap:4px}
+/* v711 — Mockup simplifié façon Lovable (sans perspective 3D, dots neutres) */
+.mockup-wrap{position:relative;max-width:460px;width:100%;margin-inline:auto}
+.mockup{position:relative;background:var(--bg);border:1px solid var(--line);border-radius:24px;padding:18px;box-shadow:0 30px 60px -30px rgba(10,10,10,.22),0 16px 32px -20px rgba(15,118,110,.18)}
+.m-head{display:flex;align-items:center;gap:8px;padding:0 2px 12px;border-bottom:1px solid var(--line-soft)}
+.m-dots{display:flex;gap:5px}
 .m-dots span{width:9px;height:9px;border-radius:50%;background:var(--line)}
-.m-dots span:first-child{background:#ff5f57}.m-dots span:nth-child(2){background:#ffbd2e}.m-dots span:nth-child(3){background:#28c941}
 .m-title{font-size:11.5px;color:var(--ink-3);margin-left:auto;font-weight:500;letter-spacing:-.01em}
 .m-title b{color:var(--ink)}
 .m-body{padding:14px 4px 4px;display:flex;flex-direction:column;gap:10px}
@@ -141,12 +136,12 @@ h1.hero-title em{font-style:normal;color:var(--accent)}
 .m-cta .pulse-dot{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 0 rgba(210,173,70,.6);animation:nomos-pulse 2s ease-in-out infinite}
 @keyframes nomos-pulse{0%,100%{box-shadow:0 0 0 0 rgba(210,173,70,.6)}50%{box-shadow:0 0 0 10px rgba(210,173,70,0)}}
 
-.sticker{position:absolute;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 14px;box-shadow:0 20px 40px -20px rgba(10,10,10,.15),0 2px 6px rgba(10,10,10,.05);font-size:12px;color:var(--ink);font-weight:500;display:flex;align-items:center;gap:8px;animation:float 6s ease-in-out infinite}
-@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-.sticker .ico{font-size:16px}
-.sticker-1{top:-14px;left:-18px;animation-delay:0s}
-.sticker-2{bottom:-10px;right:-14px;animation-delay:1.5s}
+/* v711 — Stickers flottants plus discrets façon Lovable */
+.sticker{position:absolute;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 12px;box-shadow:0 1px 2px rgba(10,10,10,.04),0 12px 32px -16px rgba(10,10,10,.12);font-size:12px;color:var(--ink);font-weight:500;display:inline-flex;align-items:center;gap:8px}
+.sticker .ico{flex-shrink:0}
 .sticker b{color:var(--accent)}
+.sticker-tl{top:-14px;left:-8px}
+@media(max-width:600px){.sticker-tl{top:-14px;left:8px}}
 
 section{padding:clamp(48px,6vw,80px) 0;position:relative;isolation:isolate}
 /* Fondus doux entre sections à fond crème et sections blanches */
@@ -182,6 +177,17 @@ section[style*="background: var(--cream)"]::after{
 @media(prefers-reduced-motion:reduce){.marquee-track{animation:none}}
 
 /* Flow moderne — 3 bulles reliées par des flèches avec dot qui glisse */
+/* v711 — Étapes en grille 3 colonnes, façon Lovable */
+.steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:1040px;margin-inline:auto}
+@media(max-width:860px){.steps{grid-template-columns:1fr}}
+.step{background:var(--bg);border:1px solid var(--line);border-radius:var(--r-xl);padding:24px}
+.step-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.step-ico{width:48px;height:48px;border-radius:14px;background:var(--accent-soft);color:var(--accent);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.step-ico svg{width:24px;height:24px}
+.step-n{font-size:14px;font-weight:600;color:var(--ink-3);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.step h4{font-size:16px;font-weight:600;letter-spacing:-.015em;color:var(--ink);margin:0 0 8px}
+.step p{font-size:14px;color:var(--ink-2);line-height:1.55;margin:0}
+
 .flow{
   display:flex;align-items:flex-start;justify-content:center;gap:4px;
   max-width:820px;margin:0 auto;padding:4px 0;
@@ -238,9 +244,46 @@ section[style*="background: var(--cream)"]::after{
   .flow-arrow .arrow-dot{animation-duration:2s}
 }
 
-/* ── PRODUITS côte à côte, chacun reproduit la vraie interface ── */
+/* ── PRODUITS (v711 — refonte épurée façon Lovable) ── */
 .products-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media(max-width:860px){.products-grid{grid-template-columns:1fr}}
+.pcard{
+  display:flex;flex-direction:column;gap:20px;
+  padding:24px;border-radius:var(--r-xl);position:relative;overflow:hidden;
+  text-decoration:none;color:inherit;
+  transition:transform .2s var(--ease), box-shadow .2s var(--ease), border-color .2s;
+}
+@media(min-width:640px){.pcard{padding:28px}}
+.pcard-light{background:var(--bg);border:1px solid var(--line)}
+.pcard-dark{background:linear-gradient(160deg,var(--ink),#000);color:#fff}
+.pcard:hover{transform:translateY(-2px)}
+.pcard-light:hover{box-shadow:0 1px 2px rgba(10,10,10,.04),0 12px 32px -16px rgba(10,10,10,.12)}
+.pcard-dark:hover{box-shadow:0 30px 60px -30px rgba(10,10,10,.22),0 16px 32px -20px rgba(15,118,110,.18)}
+.pcard-head{display:flex;align-items:center;gap:12px}
+.pcard-logo{width:48px;height:48px;border-radius:12px;background:var(--bg);border:1px solid var(--line);object-fit:contain;flex-shrink:0}
+.pcard-dark .pcard-logo{border:none}
+.pcard-name{font-size:18px;font-weight:600;letter-spacing:-.02em;line-height:1;margin:0}
+.pcard-dark .pcard-name{color:#fff}
+.pcard-tag{font-size:20px;line-height:1.3;letter-spacing:-.025em;font-weight:500;color:var(--ink);text-wrap:balance;margin:0}
+.pcard-dark .pcard-tag{color:#fff}
+.pcard-score{border:1px solid var(--line);background:var(--cream);border-radius:16px;padding:14px 16px}
+.pcard-score-lbl{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.pcard-score-row{margin-top:8px;display:flex;align-items:flex-end;gap:12px}
+.pcard-score-n{font-size:36px;font-weight:700;letter-spacing:-.02em;color:var(--accent);line-height:1;font-variant-numeric:tabular-nums}
+.pcard-score-bar{flex:1;height:8px;border-radius:999px;background:var(--line);overflow:hidden;margin-bottom:6px}
+.pcard-score-bar span{display:block;height:100%;background:var(--accent);border-radius:999px}
+.pcard-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0}
+.pcard-kpis > div{text-align:center;padding:12px 6px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:12px}
+.pcard-kpis dd{margin:0;font-size:15px;font-weight:700;letter-spacing:-.01em;color:#fff;font-variant-numeric:tabular-nums}
+.pcard-kpis dt{margin-top:2px;font-size:10.5px;color:rgba(255,255,255,.6)}
+.pcard-sub{font-size:14px;color:var(--ink-2);line-height:1.5;margin:0}
+.pcard-dark .pcard-sub{color:rgba(255,255,255,.7)}
+.pcard-arrow{margin-top:auto;display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:500;color:var(--ink)}
+.pcard-arrow.light{color:#fff}
+.pcard-arrow i{font-style:normal;transition:transform .2s var(--ease)}
+.pcard:hover .pcard-arrow i{transform:translateX(3px)}
+.pcard-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pcard-chip{background:var(--gold);color:#3b2c05;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:600;letter-spacing:.01em;white-space:nowrap}
 .product-card{
   display:flex;flex-direction:column;gap:14px;
   padding:22px 22px 20px;border-radius:var(--r-xl);position:relative;overflow:hidden;
@@ -325,6 +368,37 @@ section[style*="background: var(--cream)"]::after{
 .mini-traca .mt-kpi .l{font-size:6.5px;font-weight:700;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.06em;margin-top:3px}
 
 #compare{padding:clamp(28px,3.5vw,44px) 0}
+/* v711 — Bandeau d'appel final (gradient ink, CTA démo) */
+.cta-final{padding:0 0 clamp(36px,5vw,80px)}
+.cta-card{
+  display:flex;flex-direction:column;align-items:flex-start;gap:20px;
+  padding:clamp(28px,4vw,48px);border-radius:var(--r-xl);
+  background:linear-gradient(160deg,var(--ink),#000);color:#fff;
+}
+@media(min-width:720px){.cta-card{flex-direction:row;align-items:center;justify-content:space-between;gap:32px}}
+.cta-left{max-width:520px}
+.cta-eyebrow{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:12px}
+.cta-card h2{font-size:clamp(22px,2.6vw,30px);line-height:1.15;letter-spacing:-.025em;font-weight:600;color:#fff;margin:0;text-wrap:balance}
+.cta-card p{margin-top:12px;font-size:14px;color:rgba(255,255,255,.7);line-height:1.5}
+.cta-btn{width:100%}
+@media(min-width:720px){.cta-btn{width:auto;flex-shrink:0}}
+
+/* v711 — Nouveau comparateur Avant/Après (Lovable) */
+.cmp2{max-width:560px;margin-inline:auto}
+.cmp2-toggle{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--line);background:var(--bg);border-radius:999px;margin:0 auto 20px;max-width:320px}
+.cmp2-btn{height:40px;border:none;border-radius:999px;background:transparent;color:var(--ink-3);font-family:inherit;font-size:14px;font-weight:500;cursor:pointer;transition:background .2s var(--ease),color .2s}
+.cmp2-btn:hover{color:var(--ink)}
+.cmp2-btn.active{background:var(--ink);color:#fff}
+.cmp2-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+.cmp2-item{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:16px;padding:16px;background:var(--bg);border:1px solid var(--line);border-radius:16px}
+.cmp2-badge{width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--line-soft);color:var(--ink-3);transition:background .2s,color .2s}
+.cmp2[data-active="on"] .cmp2-badge{background:var(--accent);color:#fff}
+.cmp2-badge::before{content:"";width:12px;height:12px;background-repeat:no-repeat;background-position:center;background-size:contain;filter:none}
+.cmp2[data-active="on"] .cmp2-badge::before{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><polyline points='20 6 9 17 4 12'/></svg>")}
+.cmp2[data-active="off"] .cmp2-badge::before{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8a8a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><line x1='18' y1='6' x2='6' y2='18'/><line x1='6' y1='6' x2='18' y2='18'/></svg>")}
+.cmp2-lbl{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin:0}
+.cmp2-val{font-size:15px;font-weight:500;color:var(--ink);margin:2px 0 0;line-height:1.4}
+
 .compare{background:var(--bg);border:1px solid var(--line);border-radius:var(--r-xl);padding:clamp(14px,2vw,22px);position:relative;overflow:hidden;box-shadow:0 2px 20px rgba(10,10,10,.03)}
 .compare-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .compare-title-wrap{display:flex;flex-direction:column;gap:2px;max-width:360px}
@@ -503,7 +577,7 @@ document.addEventListener('DOMContentLoaded',function(){document.body.insertBefo
         <span>Deux apps, <b style="color:var(--ink);font-weight:600">un seul objectif</b> : zéro stress DDPP</span>
       </span>
       <h1 class="hero-title" data-reveal data-reveal-delay="1">
-        L'hygiène <span class="serif">alimentaire</span>,<br><em>sans la paperasse</em>.
+        L'hygiène alimentaire, <span class="serif">sans la paperasse</span>.
       </h1>
       <p class="hero-sub" data-reveal data-reveal-delay="2">
         <b style="color:var(--ink);font-weight:600">Nomos Audit</b> pour savoir où vous en êtes. <b style="color:var(--ink);font-weight:600">Nomos Traça</b> pour piloter au quotidien et sortir votre Pack DDPP en 60 s. Restaurateurs, boulangers, bouchers, traiteurs.
@@ -521,8 +595,13 @@ document.addEventListener('DOMContentLoaded',function(){document.body.insertBefo
     <div class="mockup-wrap" data-reveal="right" data-reveal-delay="2">
       <div class="mockup">
         <div class="m-head">
-          <div class="m-dots"><span></span><span></span><span></span></div>
+          <div class="m-dots" aria-hidden="true"><span></span><span></span><span></span></div>
           <div class="m-title"><b>Nomos Traça</b> · Journée du 26/11</div>
+        </div>
+        <!-- v711 — sticker façon Lovable, en haut-gauche du mockup -->
+        <div class="sticker sticker-tl">
+          <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent)"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          <span>Conforme <b>DDPP</b></span>
         </div>
         <div class="m-body">
           <div class="m-section-title">Indicateurs du jour</div>
@@ -545,10 +624,6 @@ document.addEventListener('DOMContentLoaded',function(){document.body.insertBefo
         </div>
       </div>
 
-      <div class="sticker sticker-2">
-        <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent)"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-        <span>Conforme <b>DDPP</b></span>
-      </div>
     </div>
 
   </div>
@@ -563,79 +638,41 @@ document.addEventListener('DOMContentLoaded',function(){document.body.insertBefo
     </div>
     <div class="products-grid">
 
-      <!-- Nomos Audit : mini reproduction de audit/index.html -->
-      <a class="product-card light" href="audit/index.html" data-reveal="left">
-        <span class="p-tag">Nomos Audit</span>
-        <h3>Préparez le contrôle comme un inspecteur l'aurait fait.</h3>
-        <div class="app-frame">
-          <div class="af-bar">
-            <div class="af-dots"><span></span><span></span><span></span></div>
-            <div class="af-url">nomos-haccp.fr/audit</div>
-          </div>
-          <div class="mini-audit">
-            <div class="ma-nav">
-              <div class="ma-brand"><span class="ma-logo">N</span><span class="ma-brand-name">NOMOS</span></div>
-              <span class="ma-cta">Accès client</span>
-            </div>
-            <div class="ma-title">Audit et prévention des risques sanitaires pour les établissements alimentaires</div>
-            <div class="ma-poles">
-              <div class="ma-pole">
-                <div class="ma-eyebrow">Évaluation</div>
-                <div class="ma-pole-h">Votre établissement risque-t-il une fermeture ?</div>
-                <span class="ma-pole-btn">Tester</span>
-              </div>
-              <div class="ma-pole gold">
-                <div class="ma-eyebrow">ExpertAudit</div>
-                <div class="ma-pole-h">Sauvegarder mon activité</div>
-                <span class="ma-pole-btn">S'inscrire</span>
-              </div>
-            </div>
-            <div class="ma-board">
-              <div class="ma-board-txt"><div class="lbl">Tableau de bord Nomos</div><div class="big">Score global d'hygiène</div></div>
-              <div class="ma-score"><span>79</span></div>
-            </div>
+      <!-- Nomos Audit — carte épurée façon Lovable -->
+      <a class="pcard pcard-light" href="audit/index.html" data-reveal="left">
+        <div class="pcard-head">
+          <img class="pcard-logo" src="img/logo-audit.png?v=710" alt="" loading="lazy" width="48" height="48">
+          <h3 class="pcard-name">Nomos Audit</h3>
+        </div>
+        <p class="pcard-tag">Préparez le contrôle comme un inspecteur l'aurait fait.</p>
+        <div class="pcard-score">
+          <div class="pcard-score-lbl">Score global d'hygiène</div>
+          <div class="pcard-score-row">
+            <span class="pcard-score-n">79</span>
+            <div class="pcard-score-bar"><span style="width:79%"></span></div>
           </div>
         </div>
-        <p>Audit guidé, rapport clair, plan d'action priorisé.</p>
-        <div class="p-cta">
-          <span class="btn btn-primary btn-sm btn-arrow">Préparer mon contrôle <i>→</i></span>
-        </div>
+        <p class="pcard-sub">Audit guidé, rapport clair, plan d'action priorisé.</p>
+        <span class="pcard-arrow">Préparer mon contrôle <i>→</i></span>
       </a>
 
-      <!-- Nomos Traça : mini reproduction de haccp.html -->
-      <a class="product-card dark" href="haccp.html" data-reveal="right">
-        <span class="p-tag">Nomos Traça</span>
-        <h3>Pilotez l'hygiène au quotidien, sans y penser.</h3>
-        <div class="app-frame">
-          <div class="af-bar">
-            <div class="af-dots"><span></span><span></span><span></span></div>
-            <div class="af-url">nomos-haccp.fr/haccp</div>
-          </div>
-          <div class="mini-traca">
-            <div class="mt-nav">
-              <div class="mt-brand">
-                <span class="mt-shield"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
-                <span class="mt-brand-name">Nomos <em>Traça</em></span>
-              </div>
-              <span class="mt-install">Installer</span>
-            </div>
-            <div class="mt-title">Votre HACCP en règle,<br><em>sans paperasse, sans stress.</em></div>
-            <div class="mt-cta-row">
-              <span class="mt-cta">Se connecter</span>
-              <span class="mt-cta ghost">S'inscrire</span>
-            </div>
-            <div class="mt-kpis">
-              <div class="mt-kpi"><div class="n">19</div><div class="l">Modules</div></div>
-              <div class="mt-kpi"><div class="n">5</div><div class="l">Secteurs</div></div>
-              <div class="mt-kpi"><div class="n gold">1 clic</div><div class="l">Pack DDPP</div></div>
-              <div class="mt-kpi"><div class="n">100%</div><div class="l">Mobile</div></div>
-            </div>
-          </div>
+      <!-- Nomos Traça — carte gradient ink -->
+      <a class="pcard pcard-dark" href="haccp.html" data-reveal="right">
+        <div class="pcard-head">
+          <img class="pcard-logo" src="img/logo-traca.png?v=710" alt="" loading="lazy" width="48" height="48">
+          <h3 class="pcard-name">Nomos Traça</h3>
         </div>
-        <p>Relevés, traçabilité, Pack DDPP prêt en 60 s.</p>
-        <div class="p-cta">
-          <span class="btn btn-sm btn-arrow" style="background:var(--gold);color:#3b2c05">Démarrer l'essai <i>→</i></span>
-          <span style="font-size:12px;color:var(--gold);font-weight:500">10 j · sans CB</span>
+        <p class="pcard-tag">Pilotez l'hygiène au quotidien, sans y penser.</p>
+        <dl class="pcard-kpis">
+          <div><dd>19</dd><dt>Modules</dt></div>
+          <div><dd>5</dd><dt>Secteurs</dt></div>
+          <div><dd>1 clic</dd><dt>Pack DDPP</dt></div>
+          <div><dd>100%</dd><dt>Mobile</dt></div>
+        </dl>
+        <p class="pcard-sub">Relevés, traçabilité, Pack DDPP prêt en 60 s.</p>
+        <div class="pcard-foot">
+          <span class="pcard-arrow light">Démarrer l'essai <i>→</i></span>
+          <span class="pcard-chip">10 j · sans CB</span>
         </div>
       </a>
 
@@ -650,60 +687,51 @@ document.addEventListener('DOMContentLoaded',function(){document.body.insertBefo
       <h2 class="sec-title">De l'<em>installation</em> au <em>contrôle sanitaire</em>, en trois étapes.</h2>
       <p class="sec-sub">Nomos remplace vos classeurs papier. Les inspections sont guidées, les relevés horodatés, et toutes vos preuves sont réunies en un seul PDF prêt à présenter à l'inspecteur DDPP.</p>
     </div>
-    <div class="flow" data-reveal="fade">
-      <div class="flow-step">
-        <div class="flow-ball" data-num="01">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7"/>
-            <path d="M14 3v4a1 1 0 0 0 1 1h4"/>
-            <circle cx="16.5" cy="16.5" r="3"/>
-            <path d="m18.7 18.7 2 2"/>
-          </svg>
+    <ol class="steps" data-reveal="fade">
+      <li class="step">
+        <div class="step-h">
+          <span class="step-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7"/>
+              <path d="M14 3v4a1 1 0 0 0 1 1h4"/>
+              <circle cx="16.5" cy="16.5" r="3"/>
+              <path d="m18.7 18.7 2 2"/>
+            </svg>
+          </span>
+          <span class="step-n">01</span>
         </div>
         <h4>Faites votre premier audit</h4>
         <p>Un parcours guidé de 20 minutes qui balaie vos points critiques — sans jargon HACCP.</p>
-      </div>
-
-      <div class="flow-arrow" aria-hidden="true">
-        <svg viewBox="0 0 100 14" preserveAspectRatio="none">
-          <line x1="0" y1="7" x2="86" y2="7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
-          <path d="M86 3 L94 7 L86 11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <span class="arrow-dot"></span>
-      </div>
-
-      <div class="flow-step featured">
-        <div class="flow-ball" data-num="02">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="5" y="2" width="14" height="20" rx="2.4"/>
-            <path d="m9 11.5 2 2 4-4"/>
-            <circle cx="12" cy="18.3" r=".9" fill="currentColor"/>
-          </svg>
+      </li>
+      <li class="step">
+        <div class="step-h">
+          <span class="step-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="5" y="2" width="14" height="20" rx="2.4"/>
+              <path d="m9 11.5 2 2 4-4"/>
+              <circle cx="12" cy="18.3" r=".9" fill="currentColor"/>
+            </svg>
+          </span>
+          <span class="step-n">02</span>
         </div>
         <h4>Saisissez vos relevés quotidiens</h4>
         <p>Températures, bons de livraison, nettoyage — depuis votre téléphone, en quelques secondes.</p>
-      </div>
-
-      <div class="flow-arrow" aria-hidden="true">
-        <svg viewBox="0 0 100 14" preserveAspectRatio="none">
-          <line x1="0" y1="7" x2="86" y2="7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
-          <path d="M86 3 L94 7 L86 11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <span class="arrow-dot"></span>
-      </div>
-
-      <div class="flow-step">
-        <div class="flow-ball" data-num="03">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2Z"/>
-            <path d="M14 2v6h6"/>
-            <path d="m9 15 2 2 4-4"/>
-          </svg>
+      </li>
+      <li class="step">
+        <div class="step-h">
+          <span class="step-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2Z"/>
+              <path d="M14 2v6h6"/>
+              <path d="m9 15 2 2 4-4"/>
+            </svg>
+          </span>
+          <span class="step-n">03</span>
         </div>
         <h4>Présentez votre dossier au contrôle</h4>
         <p>Vos preuves sont réunies dans un seul PDF — le Pack DDPP, prêt à imprimer en 60 secondes.</p>
-      </div>
-    </div>
+      </li>
+    </ol>
   </div>
 </section>
 
@@ -713,23 +741,30 @@ document.addEventListener('DOMContentLoaded',function(){document.body.insertBefo
       <span class="sec-eyebrow">Avant · Après</span>
       <h2 class="sec-title" style="font-size:clamp(20px,2.6vw,28px)">Un seul clic. Tout <em>change</em>.</h2>
     </div>
-    <div class="compare" id="cmp">
-      <div class="compare-head">
-        <div class="compare-title-wrap">
-          <div class="compare-title">Votre quotidien, avec et sans Nomos.</div>
-          <div class="compare-hint">basculez entre les deux vues</div>
-        </div>
-        <div class="compare-toggle" role="button" tabindex="0" data-toggle-target="#cmp" aria-pressed="false">
-          <span class="off-label">Sans Nomos</span>
-          <span class="on-label">Avec Nomos</span>
-        </div>
+    <!-- v711 — Comparaison façon Lovable : toggle Sans/Avec puis liste de cartes-ligne -->
+    <div class="cmp2" id="cmp" data-active="on">
+      <div class="cmp2-toggle" role="tablist" aria-label="Comparer avec et sans Nomos">
+        <button type="button" class="cmp2-btn" data-cmp="off" aria-pressed="false">Sans Nomos</button>
+        <button type="button" class="cmp2-btn active" data-cmp="on" aria-pressed="true">Avec Nomos</button>
       </div>
-      <div class="compare-grid">
-        <div class="compare-item"><div class="lbl">Relevés T°</div><div class="val"><span class="off">Classeur papier, oublis fréquents</span><span class="on">Saisie 10 s, horodatée, signée</span></div></div>
-        <div class="compare-item"><div class="lbl">Traçabilité</div><div class="val"><span class="off">Bons de livraison perdus</span><span class="on">Photos + lots retrouvables</span></div></div>
-        <div class="compare-item"><div class="lbl">Pack DDPP</div><div class="val"><span class="off">À reconstituer la veille</span><span class="on">Prêt en 60 s, exportable</span></div></div>
-        <div class="compare-item"><div class="lbl">Contrôle DDPP</div><div class="val"><span class="off">Nuit blanche à ressortir les preuves</span><span class="on">On ouvre l'app, on présente</span></div></div>
-      </div>
+      <ul class="cmp2-list">
+        <li class="cmp2-item" data-off="Classeur papier, oublis fréquents" data-on="Saisie 10 s, horodatée, signée">
+          <span class="cmp2-badge"></span>
+          <div><p class="cmp2-lbl">Relevés T°</p><p class="cmp2-val"></p></div>
+        </li>
+        <li class="cmp2-item" data-off="Bons de livraison perdus" data-on="Photos + lots retrouvables">
+          <span class="cmp2-badge"></span>
+          <div><p class="cmp2-lbl">Traçabilité</p><p class="cmp2-val"></p></div>
+        </li>
+        <li class="cmp2-item" data-off="À reconstituer la veille" data-on="Prêt en 60 s, exportable">
+          <span class="cmp2-badge"></span>
+          <div><p class="cmp2-lbl">Pack DDPP</p><p class="cmp2-val"></p></div>
+        </li>
+        <li class="cmp2-item" data-off="Nuit blanche à ressortir les preuves" data-on="On ouvre l'app, on présente">
+          <span class="cmp2-badge"></span>
+          <div><p class="cmp2-lbl">Contrôle DDPP</p><p class="cmp2-val"></p></div>
+        </li>
+      </ul>
     </div>
   </div>
 </section>
@@ -744,6 +779,20 @@ document.addEventListener('DOMContentLoaded',function(){document.body.insertBefo
       <div class="faq-item"><button class="faq-q" type="button" onclick="this.parentNode.classList.toggle('open')">Est-ce compatible avec un contrôle DDPP ?<span class="faq-plus">+</span></button><div class="faq-a">Oui. Nomos s'appuie sur le règlement (CE) 852/2004 et l'arrêté du 21/12/2009. Vous générez un Pack DDPP qui regroupe vos relevés, vos bons et vos preuves de traçabilité, prêt à présenter.</div></div>
       <div class="faq-item"><button class="faq-q" type="button" onclick="this.parentNode.classList.toggle('open')">Combien de temps pour démarrer ?<span class="faq-plus">+</span></button><div class="faq-a">Dix minutes. Création du compte, ajout de votre établissement, premier relevé. Vous gardez 10 jours d'essai, sans carte bancaire.</div></div>
       <div class="faq-item"><button class="faq-q" type="button" onclick="this.parentNode.classList.toggle('open')">Mes données sont-elles en sécurité ?<span class="faq-plus">+</span></button><div class="faq-a">Hébergement Supabase (AWS Irlande, UE), chiffrement HTTPS, cloisonnement strict par établissement, RGPD. Vos preuves restent votre propriété.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- v711 — Appel final façon Lovable : bandeau gradient ink + CTA démo -->
+<section class="cta-final">
+  <div class="container">
+    <div class="cta-card" data-reveal>
+      <div class="cta-left">
+        <span class="cta-eyebrow">Démo · 10 min</span>
+        <h2>On vous montre Nomos en direct.</h2>
+        <p>Un échange rapide pour vous présenter l'app, répondre à vos questions et vous aider à démarrer.</p>
+      </div>
+      <button type="button" class="btn btn-accent btn-lg btn-arrow cta-btn" onclick="openRdv('AppelFinal')">Demander une démo <i>→</i></button>
     </div>
   </div>
 </section>
@@ -817,6 +866,23 @@ document.addEventListener('DOMContentLoaded',function(){document.body.insertBefo
 <script>
 /* Nav scrolled state */
 (function(){var n=document.querySelector('.nav');if(!n)return;function s(){if(window.scrollY>12)n.classList.add('scrolled');else n.classList.remove('scrolled');}window.addEventListener('scroll',s,{passive:true});s();})();
+
+/* v711 — Toggle du comparateur Avant/Après (Sans/Avec) */
+(function(){
+  var cmp=document.getElementById('cmp'); if(!cmp)return;
+  var btns=cmp.querySelectorAll('.cmp2-btn');
+  var items=cmp.querySelectorAll('.cmp2-item');
+  function apply(mode){
+    cmp.setAttribute('data-active', mode);
+    btns.forEach(function(b){ var on=(b.getAttribute('data-cmp')===mode); b.classList.toggle('active',on); b.setAttribute('aria-pressed',on?'true':'false'); });
+    items.forEach(function(li){
+      var v=li.querySelector('.cmp2-val'); if(!v)return;
+      v.textContent=(mode==='on')?(li.getAttribute('data-on')||''):(li.getAttribute('data-off')||'');
+    });
+  }
+  btns.forEach(function(b){ b.addEventListener('click',function(){ apply(b.getAttribute('data-cmp')); }); });
+  apply('on');
+})();
 
 function openMenu(){var m=document.getElementById('menu'),o=document.getElementById('menuOverlay');m.classList.add('open');o.classList.add('open');m.setAttribute('aria-hidden','false');}
 function closeMenu(){var m=document.getElementById('menu'),o=document.getElementById('menuOverlay');m.classList.remove('open');o.classList.remove('open');m.setAttribute('aria-hidden','true');}
