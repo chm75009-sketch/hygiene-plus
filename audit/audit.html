@@ -6585,6 +6585,11 @@ function setSession(obj) {
   if (obj && obj.role === 'admin') {
     obj.lastActivity = Date.now();
   }
+  // v710 — toute connexion Audit lève le marqueur global `haccp_deconnecte`,
+  // sinon Traça (qui le respecte dans initApp) refuse l'auto-reconnexion et
+  // le bloc SSO continue de skip ses synthèses. Centralisé ici : couvre tous
+  // les chemins de login (admin, client code, client SSO, docs-only, essai).
+  try { localStorage.removeItem('haccp_deconnecte'); } catch(eDeco) {}
   var val = JSON.stringify(obj);
   // Session admin ET client : sessionStorage + localStorage fallback
   // (mobiles iOS Safari bloquent sessionStorage en cas de switch d'app, mise en veille...)
@@ -12581,13 +12586,27 @@ function onAuditClientChange(sel) {
   showAdminClientInfo(codes[idx]);
 }
 
+// v710 — Synchronisation multi-onglets : si un autre onglet pose
+// `haccp_deconnecte=1` (logout Traça ou portail), cet onglet Audit se vide
+// immédiatement et retourne à l'accueil. Même symétrie que script.js:21038.
+try {
+  window.addEventListener('storage', function(ev){
+    try {
+      if (ev && ev.key === 'haccp_deconnecte' && ev.newValue === '1') {
+        try { sessionStorage.removeItem('haccp_session'); } catch(e1){}
+        try { localStorage.removeItem('haccp_session_fallback'); } catch(e2){}
+        window.location.href = '../accueil.html';
+      }
+    } catch(eStor) {}
+  });
+} catch(eLs) {}
+
 window.addEventListener('DOMContentLoaded', function() {
-  // SSO Nomos (v710) : on ne synthétise la session Audit QUE si :
-  //  - l'utilisateur arrive explicitement du portail (?from=portail), ou
-  //  - il revient d'un autre onglet déjà authentifié Traça,
-  // ET si le marqueur de déconnexion volontaire n'est pas posé.
-  // Sinon la moindre session Traça résiduelle re-logue l'utilisateur après un
-  // logout Audit, et il devient impossible de sortir.
+  // SSO Nomos (v710) : on ne synthétise la session Audit QUE si l'utilisateur
+  // arrive explicitement du portail (?from=portail) ET si le marqueur de
+  // déconnexion volontaire n'est pas posé. Toute autre entrée (lien direct,
+  // bookmark) passe par le login standard pour éviter qu'une session Traça
+  // résiduelle re-logue silencieusement après un logout Audit.
   try {
     var _deco = false;
     try { _deco = (localStorage.getItem('haccp_deconnecte') === '1'); } catch(eDc){}

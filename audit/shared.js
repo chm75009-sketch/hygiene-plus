@@ -40,6 +40,10 @@ function getSession() {
   return null;
 }
 function setSession(obj) {
+  // v710 — toute connexion Audit lève le marqueur global `haccp_deconnecte`
+  // (pris en compte par Traça et par le bloc SSO) pour éviter que l'utilisateur
+  // reste semi-coincé entre les deux apps après un logout.
+  try { localStorage.removeItem('haccp_deconnecte'); } catch(eDeco) {}
   var val = JSON.stringify(obj);
   try { sessionStorage.setItem(SESSION_KEY, val); } catch(e) {}
   try { localStorage.setItem('haccp_session_fallback', val); } catch(e) {}
