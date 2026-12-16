@@ -13,141 +13,263 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800;900&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<script>
-if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('../sw.js',{updateViaCache:'none'}).catch(function(){});});}
-</script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>try{emailjs.init({publicKey:'EpsrNibYc0mrPUXnR'});}catch(e){}</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('../sw.js',{updateViaCache:'none'}).catch(function(){});});}</script>
 <style>
 :root{
   --bg:oklch(0.99 0.005 180);
   --cream:oklch(0.96 0.015 172);
   --fg:oklch(0.22 0.03 172);
   --fg-2:oklch(0.5 0.02 172);
+  --fg-3:oklch(0.62 0.015 172);
   --line:oklch(0.9 0.012 172);
   --brand:oklch(0.5 0.1 170);
   --brand-2:oklch(0.42 0.095 172);
   --brand-soft:oklch(0.95 0.035 172);
   --ring:oklch(0.5 0.1 170 / 0.22);
   --gold:oklch(0.78 0.13 85);
+  --grad:linear-gradient(135deg,oklch(0.5 0.1 170) 0%,oklch(0.42 0.095 172) 100%);
+  --grad-text:linear-gradient(110deg,oklch(0.62 0.14 158),oklch(0.5 0.1 170) 50%,oklch(0.42 0.09 205));
   --r:1.25rem;
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{font-family:'Geist',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--fg);line-height:1.55;-webkit-font-smoothing:antialiased}
+body{font-family:'Geist',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--fg);line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 a{color:inherit;text-decoration:none}
+button{font-family:inherit}
 
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 22px;border-radius:999px;font-family:inherit;font-weight:600;font-size:14px;cursor:pointer;border:1px solid transparent;transition:transform .12s,box-shadow .18s,background .18s}
-.btn:active{transform:scale(.98)}
-.btn-primary{background:linear-gradient(135deg,var(--brand) 0%,var(--brand-2) 100%);color:#fff;box-shadow:0 6px 18px var(--ring)}
+/* ── FX fonds ── */
+.fx{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.bg-grid{position:absolute;inset:0;background-image:linear-gradient(to right,oklch(0.2 0.02 175 / 5%) 1px,transparent 1px),linear-gradient(to bottom,oklch(0.2 0.02 175 / 5%) 1px,transparent 1px);background-size:3.5rem 3.5rem;mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 25%,transparent 80%);-webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 25%,transparent 80%)}
+.aurora{position:absolute;border-radius:9999px;filter:blur(120px);animation:aurora 16s ease-in-out infinite}
+.a1{top:-14rem;left:50%;transform:translateX(-50%);width:46rem;height:46rem;background:oklch(0.5 0.1 170 / 18%)}
+.a2{top:4rem;right:-10rem;width:26rem;height:26rem;background:oklch(0.78 0.13 85 / 15%);animation-delay:-8s}
+.a3{bottom:-6rem;left:-8rem;width:28rem;height:28rem;background:oklch(0.62 0.14 158 / 14%);animation-delay:-4s}
+@keyframes aurora{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(3rem,2rem,0) scale(1.15)}}
+
+/* ── Animations ── */
+@keyframes rise{from{opacity:0;transform:translateY(18px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.rise{animation:rise 700ms cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,0ms)}
+@keyframes pulse-dot{0%{box-shadow:0 0 0 0 oklch(0.5 0.1 170 / 55%)}100%{box-shadow:0 0 0 .6rem oklch(0.5 0.1 170 / 0%)}}
+.pulse-dot{animation:pulse-dot 1.8s ease-out infinite}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+.reveal.on{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.rise,.reveal,.aurora,.pulse-dot{animation:none !important;transition:none !important;opacity:1 !important;transform:none !important}}
+
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 22px;border-radius:999px;font-weight:600;font-size:14px;cursor:pointer;border:1px solid transparent;transition:transform .12s,box-shadow .18s,background .18s,color .18s;position:relative;overflow:hidden;isolation:isolate}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--grad);color:#fff;box-shadow:0 6px 18px var(--ring)}
+.btn-primary::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(120deg,transparent 20%,rgba(255,255,255,.22) 50%,transparent 80%);transform:translateX(-120%);transition:transform .7s ease}
+.btn-primary:hover::before{transform:translateX(120%)}
 .btn-primary:hover{box-shadow:0 10px 26px var(--ring)}
 .btn-outline{background:#fff;color:var(--fg);border-color:var(--line)}
-.btn-outline:hover{border-color:var(--brand)}
-.btn-lg{height:54px;padding:0 30px;font-size:15px}
+.btn-outline:hover{border-color:var(--brand);color:var(--brand)}
+.btn-lg{height:54px;padding:0 28px;font-size:15px}
+.btn-arrow::after{content:"→";display:inline-block;transition:transform .25s;margin-left:2px;font-weight:400}
+.btn-arrow:hover::after{transform:translateX(4px)}
 
 /* ── HERO ── */
-.hero{max-width:900px;margin:0 auto;padding:clamp(56px,10vw,120px) clamp(16px,3vw,28px) clamp(32px,5vw,56px);text-align:center}
-.brand-top{display:inline-flex;align-items:center;gap:10px;margin-bottom:36px;font-weight:700;letter-spacing:-.02em}
-.brand-mark{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--brand) 0%,var(--brand-2) 100%);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;box-shadow:0 4px 12px var(--ring)}
-.brand-top span:last-child{font-size:15px}
-.eyebrow{display:inline-block;font-family:'Geist Mono',monospace;font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--brand-2);padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--brand-soft);margin-bottom:22px}
-h1{font-size:clamp(2rem,5vw,3.25rem);line-height:1.08;letter-spacing:-.03em;font-weight:700;margin-bottom:18px}
-h1 em{font-style:normal;color:var(--brand)}
-.lede{font-size:clamp(1rem,1.6vw,1.15rem);color:var(--fg-2);max-width:580px;margin:0 auto 32px}
+.hero{position:relative;max-width:900px;margin:0 auto;padding:clamp(48px,7vw,80px) clamp(16px,3vw,28px) clamp(20px,3vw,32px);text-align:center}
+.brand-top{display:inline-flex;align-items:center;gap:10px;margin-bottom:28px;font-weight:700;letter-spacing:-.02em}
+.brand-mark{width:34px;height:34px;border-radius:10px;background:var(--grad);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;box-shadow:0 4px 12px var(--ring)}
+.brand-top span:last-child{font-size:16px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:'Geist Mono',monospace;font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--brand-2);padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.65);backdrop-filter:blur(8px);margin-bottom:22px}
+.eyebrow-dot{width:6px;height:6px;border-radius:9999px;background:var(--brand)}
+h1{font-size:clamp(2rem,6vw,3.5rem);line-height:1.04;letter-spacing:-.035em;font-weight:700;margin-bottom:18px}
+h1 em{font-style:normal;background-image:var(--grad-text);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{font-size:clamp(1rem,1.6vw,1.15rem);color:var(--fg-2);max-width:560px;margin:0 auto 28px}
 .hero-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.hero-atouts{margin-top:22px;list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 26px;font-size:13px;color:var(--fg-2)}
+.hero-atouts li{display:inline-flex;align-items:center;gap:6px}
+.hero-atouts svg{color:var(--brand);width:14px;height:14px;stroke-width:2.6}
 
-section{max-width:1000px;margin:0 auto;padding:clamp(40px,6vw,72px) clamp(16px,3vw,28px)}
-.sec-title{font-size:clamp(1.6rem,3vw,2.25rem);letter-spacing:-.025em;font-weight:700;text-align:center;margin-bottom:12px}
-.sec-sub{text-align:center;color:var(--fg-2);max-width:560px;margin:0 auto 44px}
+/* ── Sections ── */
+section{max-width:1100px;margin:0 auto;padding:clamp(40px,6vw,72px) clamp(16px,3vw,28px)}
+.sec-head{text-align:center;max-width:620px;margin:0 auto 40px}
+.sec-tag{display:inline-flex;align-items:center;gap:8px;font-family:'Geist Mono',monospace;font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--brand);background:var(--brand-soft);padding:5px 12px;border-radius:999px;margin-bottom:14px}
+.sec-title{font-size:clamp(1.65rem,3.4vw,2.4rem);letter-spacing:-.025em;font-weight:700;margin-bottom:10px}
+.sec-sub{color:var(--fg-2);font-size:clamp(.95rem,1.4vw,1.05rem)}
 
-/* ── AVANTAGES ── */
-.util{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+/* ── Avantages ── */
+.util{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 @media(max-width:820px){.util{grid-template-columns:1fr}}
-.util-card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:28px 24px;transition:transform .18s,box-shadow .22s,border-color .18s}
-.util-card:hover{transform:translateY(-3px);box-shadow:0 14px 36px rgba(15,118,110,.08);border-color:var(--brand-soft)}
-.util-icon{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--brand) 0%,var(--brand-2) 100%);color:#fff;display:inline-flex;align-items:center;justify-content:center;margin-bottom:16px}
-.util-icon svg{width:22px;height:22px}
+.util-card{position:relative;background:rgba(255,255,255,.72);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:var(--r);padding:28px 24px;transition:transform .18s,box-shadow .22s,border-color .18s;overflow:hidden}
+.util-card::before{content:"";position:absolute;inset:0;background:radial-gradient(400px 120px at 20% 0%,oklch(0.5 0.1 170 / 7%),transparent 70%);opacity:0;transition:opacity .25s}
+.util-card:hover{transform:translateY(-3px);box-shadow:0 18px 44px rgba(15,118,110,.1);border-color:var(--brand-soft)}
+.util-card:hover::before{opacity:1}
+.util-icon{width:44px;height:44px;border-radius:12px;background:var(--grad);color:#fff;display:inline-flex;align-items:center;justify-content:center;margin-bottom:16px;box-shadow:0 4px 14px var(--ring)}
+.util-icon svg{width:22px;height:22px;stroke-width:2}
 .util h3{font-size:1.1rem;font-weight:600;letter-spacing:-.015em;margin-bottom:8px}
-.util p{color:var(--fg-2);font-size:.95rem}
+.util p{color:var(--fg-2);font-size:.94rem}
+.util-stat{display:flex;align-items:baseline;gap:8px;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+.util-stat b{font-size:1.5rem;letter-spacing:-.02em;color:var(--brand);font-weight:700}
+.util-stat span{font-size:.82rem;color:var(--fg-3)}
 
-/* ── FORMULES ── */
-.pricing{background:var(--cream);border-radius:calc(var(--r) * 1.4);padding:clamp(28px,4vw,48px) clamp(20px,3vw,32px)}
-.formules{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+/* ── Chiffres chocs ── */
+.proofs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:860px;margin:0 auto}
+@media(max-width:700px){.proofs{grid-template-columns:1fr}}
+.proof{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:22px 20px;text-align:center}
+.proof-n{font-size:2.5rem;font-weight:800;letter-spacing:-.03em;background:var(--grad-text);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1}
+.proof-t{margin-top:6px;font-size:.9rem;color:var(--fg-2)}
+
+/* ── Formules ── */
+.pricing{background:var(--cream);border-radius:calc(var(--r) * 1.4);padding:clamp(28px,4vw,48px) clamp(20px,3vw,32px);position:relative;overflow:hidden}
+.pricing::before{content:"";position:absolute;top:-6rem;right:-4rem;width:22rem;height:22rem;border-radius:9999px;background:oklch(0.78 0.13 85 / 10%);filter:blur(80px);pointer-events:none}
+.formules{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 @media(max-width:920px){.formules{grid-template-columns:1fr}}
-.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:28px 24px;display:flex;flex-direction:column;gap:14px;position:relative;transition:transform .18s,box-shadow .22s,border-color .18s}
-.card:hover{transform:translateY(-3px);box-shadow:0 14px 36px rgba(15,118,110,.1)}
-.card.featured{border-color:var(--brand);box-shadow:0 10px 30px var(--ring)}
-.badge{position:absolute;top:-10px;left:24px;background:var(--gold);color:#3b2c05;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;letter-spacing:.03em}
-.card h3{font-size:1.1rem;font-weight:600;letter-spacing:-.015em}
-.price{font-size:2.25rem;font-weight:800;letter-spacing:-.03em;color:var(--brand)}
-.price small{font-size:.9rem;font-weight:500;color:var(--fg-2);margin-left:4px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:28px 24px;display:flex;flex-direction:column;gap:14px;position:relative;transition:transform .2s,box-shadow .22s,border-color .18s}
+.card:hover{transform:translateY(-4px);box-shadow:0 18px 44px rgba(15,118,110,.11)}
+.card.featured{border-color:var(--brand);box-shadow:0 12px 36px var(--ring);background:linear-gradient(180deg,#fff 0%,oklch(0.98 0.012 172) 100%)}
+.badge{position:absolute;top:-10px;left:24px;background:var(--gold);color:#3b2c05;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;letter-spacing:.03em;display:inline-flex;align-items:center;gap:6px}
+.badge::before{content:"";width:5px;height:5px;border-radius:9999px;background:#3b2c05;animation:pulse-dot 1.8s ease-out infinite;box-shadow:0 0 0 0 rgba(59,44,6,.4)}
+.card h3{font-size:1.15rem;font-weight:600;letter-spacing:-.015em}
+.price{font-size:2.4rem;font-weight:800;letter-spacing:-.03em;color:var(--brand);line-height:1}
+.price small{font-size:.85rem;font-weight:500;color:var(--fg-2);margin-left:4px}
 .card p{color:var(--fg-2);font-size:.92rem;flex:1}
-.card ul{list-style:none;display:flex;flex-direction:column;gap:7px;margin:6px 0 2px}
+.card ul{list-style:none;display:flex;flex-direction:column;gap:7px;margin:2px 0}
 .card li{font-size:.9rem;color:var(--fg);display:flex;gap:10px;align-items:flex-start}
 .card li::before{content:"";width:16px;height:16px;flex-shrink:0;margin-top:3px;background:var(--brand);mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='currentColor' d='M7.5 13.6 4.1 10.2l-1.4 1.4 4.8 4.8L17.3 6.6l-1.4-1.4z'/%3E%3C/svg%3E") no-repeat center/contain;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='currentColor' d='M7.5 13.6 4.1 10.2l-1.4 1.4 4.8 4.8L17.3 6.6l-1.4-1.4z'/%3E%3C/svg%3E") no-repeat center/contain}
+.card .btn{margin-top:6px;width:100%}
 
-/* ── CONTACT ── */
-.contact-wrap{max-width:720px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:calc(var(--r) * 1.4);padding:clamp(32px,5vw,56px) clamp(20px,4vw,48px);text-align:center}
-.contact-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px}
-@media(max-width:620px){.contact-row{grid-template-columns:1fr}}
-.contact-card{background:var(--cream);border-radius:var(--r);padding:22px 20px;display:flex;flex-direction:column;align-items:center;gap:8px;transition:transform .18s,box-shadow .22s}
+/* ── Bande de confiance ── */
+.strip{margin:0 auto;max-width:900px;padding:16px 20px;background:#fff;border:1px solid var(--line);border-radius:999px;display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;justify-content:center;font-size:.85rem;color:var(--fg-2);box-shadow:0 2px 10px rgba(15,118,110,.04)}
+.strip svg{color:var(--brand);width:14px;height:14px;stroke-width:2.5;margin-right:4px;vertical-align:-2px}
+
+/* ── Contact direct ── */
+.contact{max-width:720px;margin:0 auto}
+.contact-wrap{background:#fff;border:1px solid var(--line);border-radius:calc(var(--r) * 1.4);padding:clamp(28px,5vw,48px) clamp(20px,4vw,40px);text-align:center;position:relative;overflow:hidden}
+.contact-wrap::before{content:"";position:absolute;top:-4rem;left:50%;transform:translateX(-50%);width:20rem;height:10rem;background:var(--grad);opacity:.1;filter:blur(60px);pointer-events:none}
+.contact-row{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}
+@media(max-width:560px){.contact-row{grid-template-columns:1fr}}
+.contact-card{background:var(--cream);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .18s,box-shadow .22s}
 .contact-card:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(15,118,110,.09)}
-.contact-icon{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--brand) 0%,var(--brand-2) 100%);color:#fff;display:inline-flex;align-items:center;justify-content:center;margin-bottom:4px}
-.contact-icon svg{width:20px;height:20px}
-.contact-label{font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-2)}
-.contact-val{font-size:1.05rem;font-weight:600;color:var(--fg);letter-spacing:-.01em}
-.contact-note{font-size:.88rem;color:var(--fg-2);margin-top:20px}
+.contact-icon{width:40px;height:40px;border-radius:12px;background:var(--grad);color:#fff;display:inline-flex;align-items:center;justify-content:center;margin-bottom:2px;box-shadow:0 4px 12px var(--ring)}
+.contact-icon svg{width:18px;height:18px;stroke-width:2.2}
+.contact-label{font-family:'Geist Mono',monospace;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-2)}
+.contact-val{font-size:1rem;font-weight:600;color:var(--fg);letter-spacing:-.01em}
+.contact-note{font-size:.85rem;color:var(--fg-2);margin-top:16px;position:relative}
 
-footer{border-top:1px solid var(--line);padding:28px 0;background:var(--cream);margin-top:60px}
-.foot-row{max-width:1000px;margin:0 auto;padding:0 clamp(16px,3vw,28px);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--fg-2)}
+/* ── Footer ── */
+footer{border-top:1px solid var(--line);padding:26px 0;background:var(--cream);margin-top:48px}
+.foot-row{max-width:1100px;margin:0 auto;padding:0 clamp(16px,3vw,28px);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--fg-2)}
 .foot-row a:hover{color:var(--fg)}
 
-@media(max-width:600px){
-  .hero{padding-top:48px}
-  h1{font-size:2rem}
-}
+/* ── MODAL FORMULAIRE ── */
+.modal{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(10,30,26,.5);backdrop-filter:blur(8px);animation:fadeBg .22s ease}
+.modal.open{display:flex}
+@keyframes fadeBg{from{opacity:0}to{opacity:1}}
+.modal-card{background:#fff;border-radius:calc(var(--r) * 1.4);width:min(540px,100%);max-height:90vh;overflow-y:auto;box-shadow:0 30px 80px rgba(0,0,0,.25);animation:popIn .32s cubic-bezier(.2,.7,.2,1)}
+@keyframes popIn{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:none}}
+.modal-head{padding:24px 28px 0;display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.modal-h3{font-size:1.25rem;font-weight:700;letter-spacing:-.02em}
+.modal-sub{font-size:.9rem;color:var(--fg-2);margin-top:4px}
+.modal-close{width:36px;height:36px;border:none;border-radius:10px;background:var(--cream);cursor:pointer;color:var(--fg-2);display:inline-flex;align-items:center;justify-content:center;transition:background .18s,color .18s;flex-shrink:0}
+.modal-close:hover{background:var(--brand-soft);color:var(--brand)}
+.modal-close svg{width:16px;height:16px;stroke-width:2.4}
+.modal-body{padding:18px 28px 24px}
+.chosen{display:inline-flex;align-items:center;gap:8px;background:var(--brand-soft);color:var(--brand-2);padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600;margin-bottom:14px}
+.chosen b{font-weight:800}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.field label{font-size:12px;font-weight:600;color:var(--fg-2);letter-spacing:.01em}
+.field input,.field textarea,.field select{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-family:inherit;font-size:14px;color:var(--fg);background:#fff;transition:border-color .18s,box-shadow .18s}
+.field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 4px var(--ring)}
+.field textarea{resize:vertical;min-height:80px}
+.field.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:480px){.field.row2{grid-template-columns:1fr}}
+.field.row2 label{grid-column:1/-1;margin-bottom:-2px}
+.honey{position:absolute;left:-9999px;top:-9999px}
+.err{display:none;background:oklch(0.95 0.03 25);color:oklch(0.4 0.14 25);border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:10px}
+.err.on{display:block}
+.modal-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:6px}
+.modal-footer .hint{font-size:11.5px;color:var(--fg-3)}
+.ok{text-align:center;padding:12px 0 6px}
+.ok-badge{width:56px;height:56px;border-radius:9999px;background:var(--grad);color:#fff;display:inline-flex;align-items:center;justify-content:center;margin:0 auto 14px;box-shadow:0 8px 24px var(--ring)}
+.ok-badge svg{width:28px;height:28px;stroke-width:3}
+.ok h4{font-size:1.1rem;font-weight:700;letter-spacing:-.015em;margin-bottom:6px}
+.ok p{color:var(--fg-2);font-size:.92rem;margin-bottom:16px}
+
+@media(max-width:600px){.hero{padding-top:36px}h1{font-size:2.1rem}}
 </style>
 </head>
 <body>
 
+<div class="fx" aria-hidden="true">
+  <div class="bg-grid"></div>
+  <div class="aurora a1"></div>
+  <div class="aurora a2"></div>
+  <div class="aurora a3"></div>
+</div>
+
 <main class="hero">
-  <div class="brand-top">
+  <div class="brand-top rise" style="--d:0ms">
     <span class="brand-mark">N</span>
     <span>Nomos <em style="font-style:normal;color:var(--brand)">Audit</em></span>
   </div>
-  <span class="eyebrow">Audit HACCP sur site</span>
-  <h1>Un audit <em>hygiène</em> réalisé par un expert, chez vous.</h1>
-  <p class="lede">Un passage dans votre cuisine, un rapport clair, les affiches et documents réglementaires. Trois formules, un prix fixe, aucun abonnement.</p>
-  <div class="hero-cta">
-    <a href="#formules" class="btn btn-primary btn-lg">Voir les formules</a>
+  <span class="eyebrow rise" style="--d:80ms">
+    <span class="eyebrow-dot pulse-dot"></span> Audit HACCP sur site
+  </span>
+  <h1 class="rise" style="--d:160ms">
+    L'audit <em>hygiène</em> réalisé par un expert, chez vous.
+  </h1>
+  <p class="lede rise" style="--d:240ms">
+    Un passage dans votre établissement, un rapport clair, les affiches et documents réglementaires. Trois formules, prix fixe, zéro abonnement.
+  </p>
+  <div class="hero-cta rise" style="--d:320ms">
+    <button type="button" class="btn btn-primary btn-lg btn-arrow" data-open="audit_essentiel">Choisir ma formule</button>
     <a href="#contact" class="btn btn-outline btn-lg">Nous contacter</a>
   </div>
+  <ul class="hero-atouts rise" style="--d:400ms">
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Devis 24 h</li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Intervention sous 10 jours</li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Prix fixe</li>
+  </ul>
 </main>
 
 <section>
-  <h2 class="sec-title">À quoi ça sert</h2>
-  <p class="sec-sub">Être prêt pour un contrôle DDPP, corriger les non-conformités invisibles et obtenir les documents HACCP exigés par la loi.</p>
+  <div class="sec-head reveal">
+    <span class="sec-tag">Pourquoi faire un audit</span>
+    <h2 class="sec-title">3 raisons d'anticiper un contrôle</h2>
+    <p class="sec-sub">Un œil extérieur, un rapport chiffré, les documents en règle.</p>
+  </div>
   <div class="util">
-    <div class="util-card">
+    <div class="util-card reveal" style="transition-delay:0ms">
       <div class="util-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
-      <h3>Éviter les sanctions</h3>
-      <p>Les contrôles DDPP se multiplient. Un passage préalable réduit le risque d'amende, de mise en demeure ou de fermeture administrative.</p>
+      <h3>Éviter l'amende DDPP</h3>
+      <p>Les contrôles se multiplient. Un passage préalable réduit le risque de mise en demeure, d'amende ou de fermeture administrative.</p>
+      <div class="util-stat"><b>jusqu'à 15 000 €</b><span>d'amende en cas de non-conformité grave</span></div>
     </div>
-    <div class="util-card">
+    <div class="util-card reveal" style="transition-delay:80ms">
       <div class="util-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
       <h3>Un œil extérieur</h3>
-      <p>On repère ce que vos équipes ne voient plus : stockage, températures, traçabilité, PMS. Rapport chiffré et préconisations concrètes.</p>
+      <p>On repère ce que vos équipes ne voient plus : stockage, températures, traçabilité, PMS. Rapport chiffré et plan d'action concret.</p>
+      <div class="util-stat"><b>+ de 80 points</b><span>vérifiés sur chaque audit</span></div>
     </div>
-    <div class="util-card">
+    <div class="util-card reveal" style="transition-delay:160ms">
       <div class="util-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6"/><path d="M9 17h6"/></svg></div>
-      <h3>Les documents obligatoires</h3>
-      <p>Affiches et plan de maîtrise sanitaire fournis selon la formule. Vous êtes en règle le jour même.</p>
+      <h3>Documents en règle</h3>
+      <p>Affiches obligatoires et plan de maîtrise sanitaire fournis selon la formule. Vous êtes en règle le jour même.</p>
+      <div class="util-stat"><b>Conformité</b><span>Paquet hygiène européen</span></div>
     </div>
   </div>
 </section>
 
+<section>
+  <div class="proofs">
+    <div class="proof reveal"><div class="proof-n">24 h</div><div class="proof-t">Devis après contact</div></div>
+    <div class="proof reveal" style="transition-delay:100ms"><div class="proof-n">10 j</div><div class="proof-t">Délai moyen d'intervention</div></div>
+    <div class="proof reveal" style="transition-delay:200ms"><div class="proof-n">100 %</div><div class="proof-t">Prix fixe, zéro surprise</div></div>
+  </div>
+</section>
+
 <section id="formules">
-  <div class="pricing">
-    <h2 class="sec-title">Trois formules, un prix fixe</h2>
-    <p class="sec-sub">Tarifs HT, hors frais de déplacement. Devis signé avant intervention.</p>
+  <div class="pricing reveal">
+    <div class="sec-head" style="margin-bottom:30px">
+      <span class="sec-tag">Les formules</span>
+      <h2 class="sec-title">Trois formules, un prix fixe</h2>
+      <p class="sec-sub">Tarifs HT, hors frais de déplacement. Devis signé avant intervention.</p>
+    </div>
     <div class="formules">
 
       <article class="card">
@@ -156,9 +278,10 @@ footer{border-top:1px solid var(--line);padding:28px 0;background:var(--cream);m
         <p>Audit sur site + rapport détaillé des anomalies et préconisations.</p>
         <ul>
           <li>Visite d'un expert</li>
-          <li>Rapport écrit</li>
+          <li>Rapport écrit chiffré</li>
           <li>Plan d'action</li>
         </ul>
+        <button type="button" class="btn btn-outline btn-arrow" data-open="audit_diagnostic">Choisir cette formule</button>
       </article>
 
       <article class="card featured">
@@ -171,6 +294,7 @@ footer{border-top:1px solid var(--line);padding:28px 0;background:var(--cream);m
           <li>Affiches HACCP</li>
           <li>Support 30 jours</li>
         </ul>
+        <button type="button" class="btn btn-primary btn-arrow" data-open="audit_essentiel">Choisir cette formule</button>
       </article>
 
       <article class="card">
@@ -182,16 +306,23 @@ footer{border-top:1px solid var(--line);padding:28px 0;background:var(--cream);m
           <li>Plan de maîtrise sanitaire</li>
           <li>Documents personnalisés</li>
         </ul>
+        <button type="button" class="btn btn-outline btn-arrow" data-open="audit_complet">Choisir cette formule</button>
       </article>
 
+    </div>
+    <div class="strip reveal" style="margin-top:28px">
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Rapport sous 48 h</span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Expert certifié</span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Toute la France</span>
     </div>
   </div>
 </section>
 
-<section id="contact">
-  <div class="contact-wrap">
-    <h2 class="sec-title">Nous contacter</h2>
-    <p class="sec-sub">Devis gratuit sous 24 h. Intervention en moyenne sous 10 jours ouvrés.</p>
+<section id="contact" class="contact">
+  <div class="contact-wrap reveal">
+    <span class="sec-tag" style="margin-bottom:10px">Nous contacter</span>
+    <h2 class="sec-title">Besoin d'en discuter d'abord ?</h2>
+    <p class="sec-sub">On vous répond dans la journée.</p>
     <div class="contact-row">
       <a class="contact-card" href="tel:+33661476165">
         <div class="contact-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
@@ -205,6 +336,9 @@ footer{border-top:1px solid var(--line);padding:28px 0;background:var(--cream);m
       </a>
     </div>
     <p class="contact-note">Du lundi au vendredi, 9 h – 18 h.</p>
+    <div style="margin-top:22px">
+      <button type="button" class="btn btn-primary btn-arrow" data-open="contact">Envoyer un message</button>
+    </div>
   </div>
 </section>
 
@@ -220,6 +354,178 @@ footer{border-top:1px solid var(--line);padding:28px 0;background:var(--cream);m
     </span>
   </div>
 </footer>
+
+<!-- ─────────── MODAL FORMULAIRE ─────────── -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <h3 class="modal-h3" id="modalTitle">Demander mon audit</h3>
+        <p class="modal-sub">On vous rappelle sous 24 h ouvrées.</p>
+      </div>
+      <button type="button" class="modal-close" id="modalClose" aria-label="Fermer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div id="modalContent">
+        <div class="chosen" id="chosenPill"><span>Formule :</span><b id="chosenLbl">Audit Essentiel — 690 € HT</b></div>
+        <div class="err" id="formErr"></div>
+        <form id="auditForm" novalidate>
+          <input type="text" name="website" class="honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <div class="field">
+            <label for="f_resp">Votre nom *</label>
+            <input type="text" id="f_resp" name="resp" required autocomplete="name">
+          </div>
+          <div class="field">
+            <label for="f_etab">Nom de l'établissement *</label>
+            <input type="text" id="f_etab" name="etab" required autocomplete="organization">
+          </div>
+          <div class="field row2">
+            <label>Email et téléphone *</label>
+            <input type="email" id="f_email" name="email" placeholder="Email" required autocomplete="email">
+            <input type="tel" id="f_tel" name="tel" placeholder="Téléphone" required autocomplete="tel">
+          </div>
+          <div class="field">
+            <label for="f_ville">Ville / code postal</label>
+            <input type="text" id="f_ville" name="ville" autocomplete="address-level2">
+          </div>
+          <div class="field">
+            <label for="f_message">Message (optionnel)</label>
+            <textarea id="f_message" name="message" placeholder="Secteur d'activité, spécificités, créneau souhaité…"></textarea>
+          </div>
+          <input type="hidden" id="f_service" name="service" value="audit_essentiel">
+          <div class="modal-footer">
+            <span class="hint">* champs obligatoires</span>
+            <button type="submit" class="btn btn-primary btn-arrow" id="submitBtn"><span id="submitTxt">Envoyer ma demande</span></button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var LABELS={
+    audit_diagnostic:'Audit Diagnostic — 390 € HT',
+    audit_essentiel:'Audit Essentiel — 690 € HT',
+    audit_complet:'Audit Complet — 1 490 € HT',
+    contact:'Message libre'
+  };
+  var modal=document.getElementById('modal');
+  var modalClose=document.getElementById('modalClose');
+  var modalContent=document.getElementById('modalContent');
+  var chosenPill=document.getElementById('chosenPill');
+  var chosenLbl=document.getElementById('chosenLbl');
+  var hiddenService=document.getElementById('f_service');
+  var form=document.getElementById('auditForm');
+  var errBox=document.getElementById('formErr');
+  var btn=document.getElementById('submitBtn');
+  var btnTxt=document.getElementById('submitTxt');
+  var modalTitle=document.getElementById('modalTitle');
+
+  function openModal(service){
+    hiddenService.value=service;
+    var lbl=LABELS[service]||LABELS.audit_essentiel;
+    chosenLbl.textContent=lbl;
+    if(service==='contact'){
+      chosenPill.style.display='none';
+      modalTitle.textContent='Envoyer un message';
+    } else {
+      chosenPill.style.display='inline-flex';
+      modalTitle.textContent='Demander mon audit';
+    }
+    errBox.classList.remove('on');errBox.textContent='';
+    modal.classList.add('open');
+    document.body.style.overflow='hidden';
+    setTimeout(function(){var f=document.getElementById('f_resp');if(f)f.focus();},120);
+  }
+  function closeModal(){
+    modal.classList.remove('open');
+    document.body.style.overflow='';
+  }
+  document.querySelectorAll('[data-open]').forEach(function(b){
+    b.addEventListener('click',function(){openModal(b.getAttribute('data-open'));});
+  });
+  modalClose.addEventListener('click',closeModal);
+  modal.addEventListener('click',function(e){if(e.target===modal)closeModal();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&modal.classList.contains('open'))closeModal();});
+
+  function showError(msg){
+    errBox.textContent=msg;errBox.classList.add('on');
+    errBox.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+
+  function sendEmail(data){
+    var serviceLabel=LABELS[data.service]||data.service;
+    return emailjs.send('service_84lz31w','template_ti43bkh',{
+      to_name:'Administrateur Nomos',
+      to_email:'lea@nomos-haccp.fr',
+      email:'lea@nomos-haccp.fr',
+      code:'NOUVELLE DEMANDE AUDIT',
+      service:serviceLabel+'\nClient : '+data.resp+' — '+data.tel+'\n'+(data.ville?'Ville : '+data.ville:'')+(data.message?'\nMessage : '+data.message:''),
+      business:data.etab,
+      lien_site:window.location.origin+'/audit/',
+      resp:data.resp,tel:data.tel,client_email:data.email,
+      date:new Date().toLocaleDateString('fr-FR')
+    });
+  }
+
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    errBox.classList.remove('on');errBox.textContent='';
+    var data={
+      resp:form.resp.value.trim(),
+      etab:form.etab.value.trim(),
+      email:form.email.value.trim(),
+      tel:form.tel.value.trim(),
+      ville:form.ville.value.trim(),
+      message:form.message.value.trim(),
+      service:form.service.value,
+      honey:form.website.value
+    };
+    if(data.honey) return;
+    if(!data.resp||!data.etab||!data.email||!data.tel){
+      showError('Merci de remplir au minimum votre nom, l\'établissement, votre email et votre téléphone.');return;
+    }
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)){
+      showError('L\'adresse email ne semble pas valide.');return;
+    }
+    btn.disabled=true;btnTxt.textContent='Envoi…';
+    sendEmail(data).then(function(){
+      modalContent.innerHTML=
+        '<div class="ok">'+
+          '<div class="ok-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>'+
+          '<h4>Demande envoyée, merci.</h4>'+
+          '<p>On vous recontacte sous 24 h ouvrées pour convenir d\'un créneau.</p>'+
+          '<button type="button" class="btn btn-outline" id="okClose">Fermer</button>'+
+        '</div>';
+      document.getElementById('okClose').addEventListener('click',closeModal);
+    }).catch(function(){
+      btn.disabled=false;btnTxt.textContent='Envoyer ma demande';
+      showError('Envoi impossible pour le moment. Appelez-nous au 06 61 47 61 65 ou écrivez à lea@nomos-haccp.fr.');
+    });
+  });
+
+  // Reveal on scroll
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){if(en.isIntersecting){en.target.classList.add('on');io.unobserve(en.target);}});
+    },{threshold:.15,rootMargin:'0px 0px -40px 0px'});
+    document.querySelectorAll('.reveal').forEach(function(el){io.observe(el);});
+  } else {
+    document.querySelectorAll('.reveal').forEach(function(el){el.classList.add('on');});
+  }
+
+  // Ouverture via ?service=audit_xxx
+  try{
+    var p=new URLSearchParams(window.location.search);
+    var s=p.get('service');
+    if(s&&LABELS[s]) setTimeout(function(){openModal(s);},300);
+  }catch(e){}
+})();
+</script>
 
 </body>
 </html>
