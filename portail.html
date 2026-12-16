@@ -62,27 +62,27 @@
   .n-avatar svg{width:20px;height:20px}
 
   /* === HERO === */
-  .n-hero{flex-shrink:0;margin-bottom:12px;animation:nFadeIn .5s var(--n-ease) .1s both}
+  .n-hero{flex-shrink:0;margin-bottom:6px;animation:nFadeIn .5s var(--n-ease) .1s both}
   .n-hero-greet{
     font-family:'Instrument Serif',Georgia,serif;font-weight:400;
-    font-size:clamp(2.1rem,8.5vw,2.8rem);line-height:1;letter-spacing:-.02em;
+    font-size:clamp(1.7rem,6.8vw,2.3rem);line-height:1;letter-spacing:-.02em;
     color:var(--n-ink);margin:0;
   }
   .n-hero-greet em{font-style:italic;color:var(--n-teal)}
   .n-hero-sub{
-    font-weight:500;font-size:clamp(1.05rem,4.4vw,1.3rem);line-height:1.2;
+    font-weight:500;font-size:clamp(.95rem,3.8vw,1.1rem);line-height:1.2;
     color:var(--n-ink-2);margin:4px 0 0;
   }
   .n-hero-sub strong{font-weight:800;color:var(--n-teal-ink);letter-spacing:.04em}
-  .n-hero-rule{display:block;width:60px;height:2px;margin:10px 0 8px;background:linear-gradient(90deg,var(--n-teal),transparent);border-radius:2px;transform-origin:left;animation:ruleGrow 1s var(--n-ease) .4s both}
+  .n-hero-rule{display:block;width:60px;height:2px;margin:6px 0 4px;background:linear-gradient(90deg,var(--n-teal),transparent);border-radius:2px;transform-origin:left;animation:ruleGrow 1s var(--n-ease) .4s both}
   @keyframes ruleGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
   .n-hero-p{font-weight:500;font-size:clamp(.78rem,3.3vw,.9rem);line-height:1.4;color:var(--n-ink-2);margin:0;max-width:42ch}
 
   /* === STACK 2 CARTES === */
-  .n-stack{flex:1;display:flex;flex-direction:column;gap:12px;min-height:0;margin:6px 0 10px}
+  .n-stack{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0;margin:4px 0 6px}
 
   .n-card{
-    position:relative;overflow:hidden;cursor:pointer;flex:1 1 0;min-height:180px;
+    position:relative;overflow:hidden;cursor:pointer;flex:1 1 0;min-height:140px;
     border:none;border-radius:22px;padding:0;
     display:flex;flex-direction:column;text-align:left;font-family:inherit;
     background:var(--n-paper);
@@ -91,7 +91,7 @@
     -webkit-tap-highlight-color:transparent;
     animation:cardSlide .5s var(--n-ease) both;
   }
-  @media(min-width:780px){.n-card{min-height:220px}}
+  @media(min-width:780px){.n-card{min-height:180px}}
   .n-card:nth-child(1){animation-delay:.15s}
   .n-card:nth-child(2){animation-delay:.25s}
   @keyframes cardSlide{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
@@ -127,18 +127,18 @@
   /* Cadrage interne : flex column, CTA toujours en bas de la carte */
   .n-card-inner{
     position:relative;z-index:2;height:100%;width:100%;
-    padding:14px 16px;
-    display:flex;flex-direction:column;justify-content:space-between;gap:10px;
+    padding:11px 14px;
+    display:flex;flex-direction:column;justify-content:space-between;gap:7px;
   }
-  @media(max-width:380px){.n-card-inner{padding:12px 14px;gap:8px}}
-  @media(min-width:780px){.n-card-inner{padding:18px 20px;gap:12px}}
+  @media(max-width:380px){.n-card-inner{padding:10px 12px;gap:6px}}
+  @media(min-width:780px){.n-card-inner{padding:16px 18px;gap:10px}}
   /* Ligne 1 : logo à GAUCHE + body empilé à DROITE (brand+titre+desc) */
   .n-card-head{display:flex;align-items:flex-start;gap:14px;min-height:0;flex:0 1 auto}
   @media(max-width:380px){.n-card-head{gap:10px}}
 
   /* Logo officiel — fondu dans la carte (fond transparent, pas de cadre blanc) */
   .n-card-logo{
-    width:72px;height:72px;flex-shrink:0;
+    width:60px;height:60px;flex-shrink:0;
     display:flex;align-items:center;justify-content:center;
   }
   .n-card-logo img{
@@ -146,8 +146,8 @@
     filter:drop-shadow(0 4px 10px rgba(11,14,13,.12));
   }
   .n-card.locked .n-card-logo img{filter:grayscale(.85) opacity(.55) drop-shadow(0 4px 10px rgba(11,14,13,.12))}
-  @media(min-width:780px){.n-card-logo{width:88px;height:88px}}
-  @media(max-width:380px){.n-card-logo{width:62px;height:62px}}
+  @media(min-width:780px){.n-card-logo{width:80px;height:80px}}
+  @media(max-width:380px){.n-card-logo{width:52px;height:52px}}
 
   /* Corps texte à droite du logo : brand + titre + description EMPILÉS */
   .n-card-body{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1;min-height:0}
@@ -158,8 +158,8 @@
   .n-card.traca .n-card-brand{color:var(--n-teal-ink);opacity:.7}
   .n-card-t{
     font-family:'Instrument Serif',Georgia,serif;font-weight:400;
-    font-size:clamp(1.7rem,6vw,2.2rem);line-height:.95;letter-spacing:-.02em;
-    margin:1px 0 4px;color:var(--n-ink);
+    font-size:clamp(1.5rem,5.2vw,1.9rem);line-height:.95;letter-spacing:-.02em;
+    margin:1px 0 3px;color:var(--n-ink);
   }
   .n-card.audit .n-card-t{color:var(--n-audit-dk)}
   .n-card.traca .n-card-t{color:var(--n-teal-ink)}
@@ -175,7 +175,7 @@
   .n-card-cta{
     flex:0 0 auto;width:100%;position:relative;z-index:3;
     display:inline-flex;align-items:center;justify-content:center;gap:9px;
-    padding:12px 16px;border:0;border-radius:999px;cursor:pointer;
+    padding:10px 14px;border:0;border-radius:999px;cursor:pointer;
     font-family:'Inter',sans-serif;font-weight:700;font-size:.82rem;letter-spacing:.005em;
     color:#ffffff !important;
     transition:transform .14s,background .22s,box-shadow .22s;
@@ -299,30 +299,13 @@
 
     <div class="n-stack">
 
-      <!-- AUDIT -->
-      <button class="n-card audit" id="cardAudit" type="button" onclick="pTap(event,'audit')">
-        <span class="n-card-visual"></span>
-        <span class="n-card-badge" id="badgeAudit">Actif</span>
-        <div class="n-card-inner">
-          <div class="n-card-head">
-            <div class="n-card-logo"><img src="img/logo-audit.png?v=695" alt="Logo Nomos Audit"></div>
-            <div class="n-card-body">
-              <div class="n-card-brand">NOMOS</div>
-              <h2 class="n-card-t">Audit</h2>
-              <p class="n-card-p">Réalisez vos audits et suivez vos plans d'actions.</p>
-            </div>
-          </div>
-          <span class="n-card-cta" id="ctaAudit">Accéder à Nomos Audit <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
-        </div>
-      </button>
-
-      <!-- TRAÇA -->
+      <!-- TRAÇA (en haut) -->
       <button class="n-card traca" id="cardTraca" type="button" onclick="pTap(event,'traca')">
         <span class="n-card-visual"></span>
         <span class="n-card-badge" id="badgeTraca">Actif</span>
         <div class="n-card-inner">
           <div class="n-card-head">
-            <div class="n-card-logo"><img src="img/logo-traca.png?v=695" alt="Logo Nomos Traça"></div>
+            <div class="n-card-logo"><img src="img/logo-traca.png?v=696" alt="Logo Nomos Traça"></div>
             <div class="n-card-body">
               <div class="n-card-brand">NOMOS</div>
               <h2 class="n-card-t">Traça</h2>
@@ -330,6 +313,23 @@
             </div>
           </div>
           <span class="n-card-cta" id="ctaTraca">Accéder à Nomos Traça <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+        </div>
+      </button>
+
+      <!-- AUDIT (en bas) -->
+      <button class="n-card audit" id="cardAudit" type="button" onclick="pTap(event,'audit')">
+        <span class="n-card-visual"></span>
+        <span class="n-card-badge" id="badgeAudit">Actif</span>
+        <div class="n-card-inner">
+          <div class="n-card-head">
+            <div class="n-card-logo"><img src="img/logo-audit.png?v=696" alt="Logo Nomos Audit"></div>
+            <div class="n-card-body">
+              <div class="n-card-brand">NOMOS</div>
+              <h2 class="n-card-t">Audit</h2>
+              <p class="n-card-p">Réalisez vos audits et suivez vos plans d'actions.</p>
+            </div>
+          </div>
+          <span class="n-card-cta" id="ctaAudit">Accéder à Nomos Audit <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
         </div>
       </button>
 
@@ -360,7 +360,7 @@
 
 </main>
 
-<script src="nomos-access.js?v=695"></script>
+<script src="nomos-access.js?v=696"></script>
 <script>
 (function(){
   'use strict';
