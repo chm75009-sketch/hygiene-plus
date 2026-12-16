@@ -5,9 +5,12 @@
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://kiknaxuzpovvivkjqzss.supabase.co wss://kiknaxuzpovvivkjqzss.supabase.co https://zdwdeavcwivvdtrjqwme.supabase.co wss://zdwdeavcwivvdtrjqwme.supabase.co https://api.ubibot.com https://api.emailjs.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com; worker-src 'self' blob:; frame-src 'self' blob: data:; object-src 'none'; base-uri 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Nomos HACCP — Hygiène alimentaire & contrôles DDPP</title>
-<meta name="description" content="Pilotez votre hygiène alimentaire. Audit guidé, relevés automatiques, Pack DDPP prêt en 60 s. Pour restaurateurs, boulangers, bouchers, traiteurs.">
+<meta name="description" content="Nomos Audit pour savoir où vous en êtes. Nomos Traça pour piloter au quotidien et sortir votre Pack DDPP en 60 s. Restaurateurs, boulangers, bouchers, traiteurs.">
+<meta property="og:title" content="Nomos HACCP — L'hygiène alimentaire, sans la paperasse">
+<meta property="og:description" content="Nomos Audit pour savoir où vous en êtes. Nomos Traça pour piloter au quotidien et sortir votre Pack DDPP en 60 s.">
+<meta property="og:type" content="website">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffffff">
 <meta name="mobile-web-app-capable" content="yes">
@@ -38,899 +41,1316 @@ if ('serviceWorker' in navigator) {
 <script>try{emailjs.init({publicKey:'EpsrNibYc0mrPUXnR'});}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
 <style>
 :root{
-  --ink:#0a0a0a;--ink-2:#4a4a4a;--ink-3:#8a8a8a;--ink-4:#b4b4b4;
-  --bg:#ffffff;--cream:#faf8f3;--line:#ececec;--line-soft:#f5f5f3;
-  --accent:#0f766e;--accent-2:#0d4a43;--accent-soft:#eefaf6;
-  --gold:#d2ad46;--alert:#dc2626;--alert-soft:#fff1f1;
-  --r:14px;--r-lg:22px;--r-xl:28px;--max:1240px;
-  --ease:cubic-bezier(.22,.6,.36,1);
+  --radius:0.875rem;
+  --background:oklch(0.993 0.002 170);
+  --foreground:oklch(0.19 0.016 175);
+  --card:oklch(1 0 0);
+  --card-foreground:oklch(0.19 0.016 175);
+  --primary:oklch(0.21 0.02 175);
+  --primary-foreground:oklch(1 0 0);
+  --secondary:oklch(0.963 0.006 170);
+  --muted-foreground:oklch(0.47 0.016 175);
+  --accent:oklch(0.96 0.02 170);
+  --destructive:oklch(0.577 0.215 27.3);
+  --border:oklch(0.2 0.02 175 / 9%);
+  --input:oklch(0.2 0.02 175 / 16%);
+  --ring:oklch(0.5 0.1 170);
+  --brand:oklch(0.5 0.1 170);
+  --brand-deep:oklch(0.38 0.08 172);
+  --brand-soft:oklch(0.5 0.1 170 / 9%);
+  --brand-foreground:oklch(1 0 0);
+  --cream:oklch(0.975 0.005 170);
+  --gold:oklch(0.78 0.13 85);
+  --gold-deep:oklch(0.5 0.1 80);
+  --gold-soft:oklch(0.78 0.13 85 / 18%);
+  --subtle:oklch(0.6 0.012 175);
+  --ink:oklch(0.25 0.035 172);
+  --ink-deep:oklch(0.17 0.02 175);
+  --ink-foreground:oklch(1 0 0);
+  --grad-brand:linear-gradient(135deg, oklch(0.6 0.13 162), var(--brand-deep));
+  --grad-ink:linear-gradient(160deg, var(--ink), var(--ink-deep));
+  --shadow-soft:0 1px 2px oklch(0.2 0.03 175 / 5%), 0 14px 34px -18px oklch(0.2 0.03 175 / 16%);
+  --shadow-lift:0 0 0 1px oklch(0.2 0.02 175 / 5%), 0 44px 90px -36px oklch(0.2 0.03 175 / 32%), 0 24px 60px -30px oklch(0.5 0.1 170 / 30%);
+  --shadow-glow:0 1px 0 oklch(1 0 0 / 25%) inset, 0 10px 26px -10px oklch(0.5 0.1 170 / 65%);
+  --font-sans:"Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono:"Geist Mono", ui-monospace, "SF Mono", monospace;
 }
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;border-color:var(--border)}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{font-family:'Inter',system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
-.serif{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-style:italic}
-.container{max-width:var(--max);margin:0 auto;padding:0 clamp(16px,3vw,28px)}
+body{font-family:var(--font-sans);background:var(--background);color:var(--foreground);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-feature-settings:"ss01","cv11";overflow-x:hidden}
+::selection{background:oklch(0.5 0.1 170 / 22%)}
+img{max-width:100%;display:block}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+svg{display:inline-block;vertical-align:middle;flex-shrink:0}
 
-.nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.72);backdrop-filter:saturate(180%) blur(14px);-webkit-backdrop-filter:saturate(180%) blur(14px);border-bottom:1px solid transparent;transition:border-color .3s var(--ease),box-shadow .3s var(--ease),background .3s var(--ease)}
-.nav.scrolled{background:rgba(255,255,255,.88);border-bottom-color:var(--line-soft);box-shadow:0 1px 20px rgba(10,10,10,.04)}
-.nav-row{max-width:var(--max);margin:0 auto;padding:12px clamp(16px,3vw,28px);display:flex;align-items:center;gap:20px}
-.brand{display:inline-flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink);font-weight:600}
-.brand-mark{width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;letter-spacing:-.02em;box-shadow:0 2px 6px rgba(15,118,110,.25)}
-.brand-name{font-size:15px;letter-spacing:-.02em}
-.nav-links{display:none;flex:1;justify-content:center;gap:4px}
-.nav-links a{color:var(--ink-2);font-size:13.5px;font-weight:500;text-decoration:none;padding:7px 12px;border-radius:999px;transition:background .15s,color .15s}
-.nav-links a:hover{color:var(--ink);background:var(--line-soft)}
-.nav-cta{margin-left:auto;display:flex;align-items:center;gap:8px}
-.nav-burger{width:38px;height:38px;border:1px solid var(--line);border-radius:10px;background:var(--bg);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink)}
-@media(min-width:900px){.nav-links{display:flex}.nav-burger{display:none}}
+/* ====== LAYOUT ====== */
+.wrap{min-height:100vh;display:flex;flex-direction:column;background:var(--background)}
+.main{flex:1}
+.container{width:100%;max-width:72rem;margin:0 auto;padding-left:1rem;padding-right:1rem}
+@media(min-width:640px){.container{padding-left:1.5rem;padding-right:1.5rem}}
 
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:40px;padding:0 18px;border-radius:999px;font-family:inherit;font-weight:500;font-size:14px;letter-spacing:-.005em;text-decoration:none;cursor:pointer;border:1px solid transparent;transition:background .18s var(--ease),border-color .18s,color .18s,transform .12s;white-space:nowrap;position:relative;overflow:hidden}
+/* ====== BANDEAU COPIE DE TRAVAIL ====== */
+#copie-bandeau{display:none;position:sticky;top:0;z-index:70;background:#dc2626;color:#fff;font-size:12px;font-weight:600;letter-spacing:.05em;text-align:center;padding:6px 10px}
+
+/* ====== HEADER ====== */
+.site-header{position:sticky;top:0;z-index:50;padding:.75rem .75rem 0}
+.site-header .bar{max-width:64rem;margin:0 auto;height:3.5rem;display:flex;align-items:center;gap:1rem;padding-left:1rem;padding-right:.5rem;border:1px solid var(--border);background:color-mix(in oklab, var(--card) 72%, transparent);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);box-shadow:0 1px 2px oklch(0.2 0.03 175 / 5%), 0 14px 36px -20px oklch(0.2 0.03 175 / 22%);border-radius:9999px}
+.brand{display:inline-flex;align-items:center;gap:.625rem;font-size:15px;font-weight:600;letter-spacing:-.01em;color:var(--foreground)}
+.brand-mark{display:inline-flex;align-items:center;justify-content:center;width:1.75rem;height:1.75rem;flex-shrink:0;border-radius:.5rem;background:var(--grad-brand);color:var(--brand-foreground);font-size:13px;font-weight:700;letter-spacing:-.02em}
+.nav-primary{display:none;flex:1;justify-content:center;gap:.25rem}
+@media(min-width:1024px){.nav-primary{display:flex}}
+.nav-link{padding:.5rem .75rem;border-radius:9999px;font-size:13.5px;font-weight:500;color:var(--muted-foreground);transition:color .2s, background-color .2s}
+.nav-link:hover{background:oklch(0.19 0.016 175 / 10%);color:var(--foreground)}
+.header-actions{margin-left:auto;display:flex;align-items:center;gap:.5rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;white-space:nowrap;border-radius:9999px;font-size:14px;font-weight:500;cursor:pointer;transition:background-color .2s, border-color .2s, color .2s, transform .2s, filter .2s;height:2.5rem;padding:0 1.25rem}
 .btn:active{transform:scale(.98)}
-.btn-primary{background:var(--ink);color:#fff}
-.btn-primary:hover{background:#262626}
-.btn-outline{background:var(--bg);color:var(--ink);border-color:var(--line)}
-.btn-outline:hover{background:var(--line-soft);border-color:#dcdcdc}
-.btn-ghost{background:transparent;color:var(--ink-2)}
-.btn-ghost:hover{color:var(--ink);background:var(--line-soft)}
-.btn-accent{background:var(--accent);color:#fff}
-.btn-accent:hover{background:var(--accent-2)}
-.btn-sm{height:32px;padding:0 14px;font-size:13px}
-.btn-lg{height:46px;padding:0 22px;font-size:15px}
-.btn-primary::after,.btn-accent::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.18) 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s var(--ease)}
-.btn-primary:hover::after,.btn-accent:hover::after{transform:translateX(120%)}
-.btn-arrow i{display:inline-block;transition:transform .2s var(--ease);font-style:normal}
-.btn-arrow:hover i{transform:translateX(3px)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.sm{height:2.25rem;padding:0 1rem;font-size:13px}
+.btn.lg{height:3rem;padding:0 1.5rem;font-size:15px}
+.btn.icon{width:2.5rem;height:2.5rem;padding:0}
+.btn-default{background:var(--primary);color:var(--primary-foreground)}
+.btn-default:hover{background:color-mix(in oklab, var(--primary) 85%, transparent)}
+.btn-brand{background:var(--grad-brand);color:var(--brand-foreground);font-weight:600;box-shadow:var(--shadow-glow)}
+.btn-brand:hover{filter:brightness(1.1)}
+.btn-outline{border:1px solid var(--input);background:oklch(0.19 0.016 175 / 3%)}
+.btn-outline:hover{background:oklch(0.19 0.016 175 / 10%)}
+.btn-ghost{color:var(--muted-foreground)}
+.btn-ghost:hover{background:var(--secondary);color:var(--foreground)}
+.btn svg{width:1rem;height:1rem;pointer-events:none;flex-shrink:0}
+.hide-sm{display:none}
+@media(min-width:640px){.hide-sm{display:inline-flex}}
+.only-lg{display:none}
+@media(min-width:1024px){.only-lg{display:block}}
+.hide-lg{display:inline-flex}
+@media(min-width:1024px){.hide-lg{display:none}}
 
-/* v711 — Hero façon Lovable : deux radial gradients discrets, sans grille ni mesh animé */
-.hero{position:relative;padding:clamp(28px,4vw,56px) 0 clamp(36px,5vw,64px);overflow:hidden;background:var(--bg);isolation:isolate}
-.hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(960px 500px at 85% 0%,rgba(15,118,110,.08),transparent 60%),radial-gradient(700px 400px at 5% 100%,rgba(210,173,70,.07),transparent 60%)}
-.hero-inner{position:relative;display:grid;grid-template-columns:1.1fr .95fr;gap:clamp(24px,3vw,48px);align-items:center;z-index:1}
-@media(max-width:920px){.hero-inner{grid-template-columns:1fr;gap:28px}}
+/* ====== HERO ====== */
+.hero{position:relative;isolation:isolate;overflow:hidden;margin-top:-4.25rem;padding-top:4.25rem}
+.hero-fx{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.bg-grid{position:absolute;inset:0;background-image:linear-gradient(to right, oklch(0.2 0.02 175 / 5%) 1px, transparent 1px),linear-gradient(to bottom, oklch(0.2 0.02 175 / 5%) 1px, transparent 1px);background-size:3.5rem 3.5rem;mask-image:radial-gradient(ellipse 70% 60% at 50% 0%, black 30%, transparent 75%);-webkit-mask-image:radial-gradient(ellipse 70% 60% at 50% 0%, black 30%, transparent 75%)}
+.aurora{position:absolute;border-radius:9999px;filter:blur(120px);animation:aurora 16s ease-in-out infinite}
+.aurora-1{top:-12rem;left:50%;transform:translateX(-50%);width:46rem;height:46rem;background:oklch(0.5 0.1 170 / 15%)}
+.aurora-2{top:2.5rem;right:-10rem;width:26rem;height:26rem;background:oklch(0.78 0.13 85 / 15%);filter:blur(110px);animation-delay:-8s}
+@keyframes aurora{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(3rem,2rem,0) scale(1.15)}}
+.hero-inner{max-width:56rem;margin:0 auto;display:flex;flex-direction:column;align-items:center;text-align:center;padding:2rem 1rem 2rem}
+@media(min-width:640px){.hero-inner{padding:3rem 1.5rem 2.5rem}}
+.hero h1{font-size:clamp(1.875rem, 8vw, 4.75rem);line-height:1.02;font-weight:600;letter-spacing:-.045em}
+.text-gradient{background-image:linear-gradient(110deg, oklch(0.62 0.14 158), var(--brand) 50%, oklch(0.42 0.09 205));-webkit-background-clip:text;background-clip:text;color:transparent;display:block}
+.hero-sub{margin-top:1rem;max-width:36rem;font-size:16px;line-height:1.7;color:var(--muted-foreground)}
+@media(min-width:640px){.hero-sub{font-size:17px}}
+.hero-ctas{margin-top:1.5rem;display:flex;flex-direction:column;gap:.625rem;width:100%}
+@media(min-width:640px){.hero-ctas{flex-direction:row;width:auto}}
+.hero-atouts{margin-top:1.25rem;list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem 1.25rem;font-size:13px;color:var(--muted-foreground)}
+.hero-atouts li{display:inline-flex;align-items:center;gap:.375rem}
+.hero-atouts svg{color:var(--brand);width:.875rem;height:.875rem;stroke-width:2.5}
 
-.hero-left{max-width:580px}
-.badge{display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 7px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--ink-2);font-size:12.5px;font-weight:500;margin-bottom:20px;box-shadow:0 1px 2px rgba(10,10,10,.04)}
-.badge .b-dot{width:16px;height:16px;border-radius:50%;background:var(--accent-soft);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
-.badge .b-dot::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent);animation:dot-pulse 1.8s ease-in-out infinite}
-@keyframes dot-pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.4);opacity:.6}}
+/* ====== ANIMATIONS ====== */
+.animate-rise{animation:rise 700ms cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--delai,0ms)}
+@keyframes rise{from{opacity:0;transform:translateY(18px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes reveal-up{from{opacity:0;transform:translateY(28px) scale(.985)}to{opacity:1;transform:none}}
+.reveal{animation:reveal-up 700ms cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--delai,0ms)}
+@media(prefers-reduced-motion:reduce){.animate-rise,.reveal,.aurora{animation:none!important}html{scroll-behavior:auto}}
+@keyframes pulse-dot{0%{box-shadow:0 0 0 0 oklch(0.5 0.1 170 / 45%)}100%{box-shadow:0 0 0 .5rem oklch(0.5 0.1 170 / 0%)}}
+.pulse-dot{animation:pulse-dot 1.8s ease-out infinite}
+@keyframes marquee{to{transform:translateX(-25%)}}
+.marquee{animation:marquee 32s linear infinite}
+@keyframes fade-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.fade-in{animation:fade-in 300ms ease-out both}
+@keyframes zoom-in{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}
+.zoom-in{animation:zoom-in 200ms ease-out both}
 
-h1.hero-title{font-size:clamp(32px,4.5vw,56px);line-height:1.02;letter-spacing:-.035em;font-weight:600;color:var(--ink);text-wrap:balance}
-h1.hero-title .serif{color:var(--accent);font-size:1.02em;line-height:1;font-style:italic;font-weight:400}
-h1.hero-title em{font-style:normal;color:var(--accent)}
+/* ====== DEMONSTRATION ====== */
+.demo{position:relative;scroll-margin-top:6rem;padding-bottom:2.5rem}
+@media(min-width:640px){.demo{padding-bottom:3.5rem}}
+.demo-wrap{position:relative;max-width:72rem;margin:0 auto;padding:0 .75rem}
+@media(min-width:640px){.demo-wrap{padding:0 1.5rem}}
+.demo-glow{position:absolute;inset:0 1.5rem 2.5rem;top:-1.5rem;z-index:-1;border-radius:3rem;background:var(--grad-brand);opacity:.2;filter:blur(48px)}
+.plateforme{position:relative;overflow:hidden;border-radius:1.75rem;background:var(--card);box-shadow:var(--shadow-lift)}
+.plateforme-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.75rem;border-bottom:1px solid var(--border);padding:.75rem 1rem}
+.plateforme-id{display:flex;min-width:0;align-items:center;gap:.75rem}
+.plateforme-pills{display:none;gap:.375rem}
+@media(min-width:640px){.plateforme-pills{display:inline-flex}}
+.plateforme-pills span{width:.625rem;height:.625rem;border-radius:9999px;background:var(--input)}
+.plateforme-title{font-size:13px;font-weight:600;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plateforme-title .light{font-weight:400;color:var(--subtle)}
+.plateforme-actions{display:flex;align-items:center;gap:.375rem}
+.badge-demo{display:inline-flex;align-items:center;gap:.375rem;border-radius:9999px;background:var(--brand-soft);color:var(--brand);padding:.25rem .625rem;font-size:11px;font-weight:600}
+.badge-demo::before{content:"";width:.375rem;height:.375rem;border-radius:9999px;background:var(--brand);animation:pulse-dot 1.8s ease-out infinite}
+.pas{display:inline-flex;width:2rem;height:2rem;align-items:center;justify-content:center;border-radius:9999px;color:var(--muted-foreground);transition:background-color .2s, color .2s}
+.pas:hover{background:var(--secondary);color:var(--foreground)}
+.pas:active{transform:scale(.95)}
+.plateforme-body{display:flex;flex-direction:column}
+@media(min-width:1024px){.plateforme-body{display:grid;grid-template-columns:14.5rem minmax(0,1fr)}}
+.plateforme-nav{position:relative;display:flex;gap:.25rem;overflow-x:auto;border-bottom:1px solid var(--border);padding:.5rem;scrollbar-width:none}
+.plateforme-nav::-webkit-scrollbar{display:none}
+@media(min-width:1024px){.plateforme-nav{flex-direction:column;gap:.125rem;overflow:visible;border-right:1px solid var(--border);border-bottom:0;padding:.75rem}}
+.plateforme-group{display:none}
+@media(min-width:1024px){.plateforme-group{display:block;font-family:var(--font-mono);font-size:10.5px;font-weight:500;letter-spacing:.12em;color:var(--subtle);text-transform:uppercase;padding:.75rem .625rem .375rem}}
+.plateforme-group.first{padding-top:.25rem}
+.module-btn{display:inline-flex;min-height:2.5rem;flex-shrink:0;align-items:center;gap:.375rem;border-radius:9999px;padding:0 .875rem;font-size:13px;font-weight:500;white-space:nowrap;color:var(--muted-foreground);transition:background-color .2s, color .2s}
+.module-btn:hover{background:color-mix(in oklab, var(--secondary) 60%, transparent);color:var(--foreground)}
+.module-btn.active{background:var(--brand-soft);color:var(--brand)}
+@media(min-width:1024px){.module-btn{min-height:0;gap:.625rem;border-radius:.75rem;padding:.5rem .625rem;font-size:13.5px}.module-btn.active{background:var(--secondary);color:var(--foreground)}.module-btn.active svg{color:var(--brand)}}
+.module-btn svg{width:1rem;height:1rem;stroke-width:1.8}
+.plateforme-suivi{display:none;margin-top:auto;align-items:center;gap:.75rem;border:1px solid var(--border);border-radius:1rem;background:var(--card);padding:.75rem;box-shadow:0 1px 2px oklch(0.2 0.03 175 / 4%)}
+@media(min-width:1024px){.plateforme-suivi{display:flex}}
+.plateforme-suivi-txt{min-width:0}
+.plateforme-suivi-txt p:first-child{font-size:12.5px;font-weight:600}
+.plateforme-suivi-txt p:last-child{font-size:11.5px;color:var(--subtle)}
+.plateforme-ecran{display:flex;min-width:0;flex-direction:column;background:var(--cream);height:28rem}
+@media(min-width:640px){.plateforme-ecran{height:31rem}}
+@media(min-width:1024px){.plateforme-ecran{height:33rem}}
+.ecran-head{padding:.75rem 1rem 0}
+@media(min-width:640px){.ecran-head{padding:1rem 1.5rem 0}}
+@media(min-width:1024px){.ecran-head{padding-top:1.5rem}}
+.ecran-head h3{font-size:18px;font-weight:600;letter-spacing:-.02em}
+.ecran-head p{margin-top:.25rem;font-size:13px;color:var(--muted-foreground);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(min-width:640px){.ecran-head p{font-size:13.5px}}
+.ecran-body{min-height:0;flex:1;overflow-y:auto;padding:.625rem 1rem;animation:fade-in 300ms ease-out both}
+@media(min-width:640px){.ecran-body{padding:1rem 1.5rem}}
+.ecran-info{display:flex;align-items:center;gap:.5rem;border-top:1px solid var(--border);padding:.75rem 1rem;font-size:12.5px;color:var(--muted-foreground);animation:fade-in 300ms ease-out both}
+@media(min-width:640px){.ecran-info{padding-left:1.5rem;padding-right:1.5rem}}
+.ecran-info .check{width:1rem;height:1rem;flex-shrink:0;border-radius:9999px;background:var(--brand-soft);color:var(--brand);display:inline-flex;align-items:center;justify-content:center}
+.ecran-info .check svg{width:.625rem;height:.625rem;stroke-width:3}
+.ecran-info span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-.hero-sub{margin:18px 0 0;max-width:460px;font-size:16px;line-height:1.5;color:var(--ink-2)}
+/* ====== DEMO : COMPOSANTS INTERNES ====== */
+.libelle{font-family:var(--font-mono);font-size:10.5px;font-weight:500;letter-spacing:.12em;color:var(--subtle);text-transform:uppercase}
+.ligne{border:1px solid var(--border);background:var(--card);border-radius:1rem;padding:.625rem;box-shadow:0 1px 2px oklch(0.2 0.03 175 / 4%)}
+@media(min-width:640px){.ligne{padding:.875rem}}
+.cliquable{cursor:pointer;text-align:left;transition:border-color .2s, box-shadow .2s, transform .2s;width:100%}
+.cliquable:hover{border-color:color-mix(in oklab, var(--brand) 40%, transparent);box-shadow:var(--shadow-soft)}
+.cliquable:active{transform:scale(.995)}
+.pastille{display:inline-flex;flex-shrink:0;align-items:center;gap:.375rem;border-radius:9999px;padding:.125rem .5rem;font-size:11px;font-weight:600;transition:background-color .2s, color .2s}
+.pastille.ok{background:var(--brand-soft);color:var(--brand)}
+.pastille.ko{background:var(--gold-soft);color:var(--gold-deep)}
+.pastille::before{content:"";width:.375rem;height:.375rem;border-radius:9999px}
+.pastille.ok::before{background:var(--brand)}
+.pastille.ko::before{background:var(--gold)}
+.coche{display:inline-flex;width:1.25rem;height:1.25rem;flex-shrink:0;align-items:center;justify-content:center;border-radius:9999px;transition:background-color .2s, transform .2s}
+.coche.ko{border:1px solid var(--input)}
+.coche.ok{background:var(--brand);color:var(--brand-foreground)}
+.coche svg{width:.75rem;height:.75rem;stroke-width:3;animation:zoom-in 200ms ease-out both}
+.barre{height:.375rem;overflow:hidden;border-radius:9999px;background:var(--secondary)}
+.barre > span{display:block;height:100%;border-radius:9999px;background:var(--grad-brand);transition:width .5s ease-out}
+.anneau{display:inline-flex;align-items:center;justify-content:center;border-radius:9999px;flex-shrink:0;background:conic-gradient(var(--brand) var(--v, 0%), var(--secondary) 0)}
+.anneau.petit{width:2.75rem;height:2.75rem;padding:.25rem}
+.anneau.grand{width:5rem;height:5rem;padding:.375rem}
+@media(min-width:640px){.anneau.grand{width:8rem;height:8rem;padding:.625rem}}
+.anneau-core{display:flex;width:100%;height:100%;flex-direction:column;align-items:center;justify-content:center;border-radius:9999px;background:var(--card)}
+.anneau-core > span:first-child{font-family:var(--font-mono);font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1}
+.anneau.petit .anneau-core > span{font-size:10px}
+.anneau.grand .anneau-core > span:first-child{font-size:20px}
+@media(min-width:640px){.anneau.grand .anneau-core > span:first-child{font-size:30px}}
+.anneau.grand .anneau-core > span:nth-child(2){margin-top:.25rem;font-size:11px;color:var(--subtle);display:none}
+@media(min-width:640px){.anneau.grand .anneau-core > span:nth-child(2){display:block}}
+.anneau-core .score{color:var(--brand)}
+@media(min-width:640px){.anneau.grand .anneau-core .score{font-size:36px}}
+.jauge{position:relative;height:.375rem;border-radius:9999px;background:var(--secondary)}
+.jauge-zone{position:absolute;top:0;bottom:0;border-radius:9999px;background:oklch(0.5 0.1 170 / 25%)}
+.jauge-point{position:absolute;top:50%;width:.75rem;height:.75rem;transform:translate(-50%,-50%);border-radius:9999px;border:2px solid var(--card);transition:left .3s ease-out, background-color .3s ease-out}
+.jauge-point.ok{background:var(--brand)}
+.jauge-point.ko{background:var(--gold)}
+.stepper{display:inline-flex;align-items:center;border-radius:9999px;border:1px solid var(--border);background:var(--background);padding:.125rem}
+.stepper-val{width:4rem;text-align:center;font-family:var(--font-mono);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+@media(min-width:640px){.stepper-val{width:4.75rem;font-size:14px}}
 
-.hero-cta{margin-top:24px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+/* ====== CHIFFRES MARQUEE ====== */
+.chiffres{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--cream)}
+.chiffres-scroll{overflow-x:auto;scrollbar-width:none}
+.chiffres-scroll::-webkit-scrollbar{display:none}
+.chiffres-rail{display:flex;width:max-content}
+.chiffres-rail dl{display:flex;flex-shrink:0}
+.chiffres-rail .item{display:flex;flex-shrink:0;flex-direction:row-reverse;align-items:baseline;gap:.5rem;padding:1rem 2rem;white-space:nowrap}
+.chiffres-rail dt{font-size:13.5px;color:var(--muted-foreground)}
+.chiffres-rail dd{font-size:24px;font-weight:600;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.chiffres-toggle{display:flex;height:100%;width:3rem;align-items:center;justify-content:center;border-left:1px solid var(--border);color:var(--muted-foreground);transition:background-color .2s, color .2s}
+.chiffres-toggle:hover{background:color-mix(in oklab, var(--secondary) 60%, transparent);color:var(--foreground)}
+.chiffres-toggle svg{width:.875rem;height:.875rem}
 
-.hero-trust{margin-top:22px;display:inline-flex;align-items:center;gap:10px;font-size:12.5px;color:var(--ink-3)}
-.hero-trust .stars{color:var(--gold);letter-spacing:1px;font-size:14px}
-.hero-trust b{color:var(--ink);font-weight:600}
+/* ====== SECTIONS ====== */
+.section{scroll-margin-top:6rem;padding:3rem 0}
+@media(min-width:640px){.section{padding:4rem 0}}
+.section-cream{background:var(--cream);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.section-head{max-width:40rem;margin:0 auto 2rem;text-align:center;animation:reveal-up 700ms cubic-bezier(.2,.7,.2,1) both}
+.eyebrow{display:inline-flex;align-items:center;gap:.5rem;border:1px solid var(--border);background:oklch(0.19 0.016 175 / 3%);padding:.25rem .75rem .25rem .625rem;border-radius:9999px;font-family:var(--font-mono);font-size:11px;font-weight:500;letter-spacing:.12em;color:var(--muted-foreground);text-transform:uppercase}
+.eyebrow::before{content:"";width:.375rem;height:.375rem;border-radius:9999px;background:var(--brand)}
+.section-head h2{margin-top:1rem;font-size:clamp(1.75rem,3.6vw,2.75rem);line-height:1.08;font-weight:600;letter-spacing:-.035em;text-wrap:balance}
+.section-head p{margin-top:.75rem;font-size:15.5px;line-height:1.7;color:var(--muted-foreground)}
 
-/* v711 — Mockup simplifié façon Lovable (sans perspective 3D, dots neutres) */
-.mockup-wrap{position:relative;max-width:460px;width:100%;margin-inline:auto}
-.mockup{position:relative;background:var(--bg);border:1px solid var(--line);border-radius:24px;padding:18px;box-shadow:0 30px 60px -30px rgba(10,10,10,.22),0 16px 32px -20px rgba(15,118,110,.18)}
-.m-head{display:flex;align-items:center;gap:8px;padding:0 2px 12px;border-bottom:1px solid var(--line-soft)}
-.m-dots{display:flex;gap:5px}
-.m-dots span{width:9px;height:9px;border-radius:50%;background:var(--line)}
-.m-title{font-size:11.5px;color:var(--ink-3);margin-left:auto;font-weight:500;letter-spacing:-.01em}
-.m-title b{color:var(--ink)}
-.m-body{padding:14px 4px 4px;display:flex;flex-direction:column;gap:10px}
-.m-section-title{font-size:10px;font-weight:600;color:var(--ink-3);text-transform:uppercase;letter-spacing:.08em;padding:0 2px}
-.m-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.m-kpi{background:var(--cream);border:1px solid var(--line-soft);border-radius:10px;padding:10px 12px}
-.m-kpi .n{font-size:18px;font-weight:700;color:var(--ink);letter-spacing:-.02em;line-height:1}
-.m-kpi .l{font-size:10px;color:var(--ink-3);margin-top:4px;line-height:1.2}
-.m-kpi.ok .n{color:var(--accent)}
-.m-kpi.warn .n{color:var(--gold)}
-.m-list{display:flex;flex-direction:column;gap:6px;margin-top:4px}
-.m-row{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--cream);border:1px solid var(--line-soft);border-radius:10px;transition:background .3s var(--ease)}
-.m-row:hover{background:var(--accent-soft);border-color:rgba(15,118,110,.15)}
-.m-check{width:16px;height:16px;border-radius:50%;background:var(--accent);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0}
-.m-row.pending .m-check{background:#fff;border:1.5px dashed var(--ink-4);color:transparent}
-.m-row-txt{font-size:11.5px;color:var(--ink);font-weight:500;flex:1;line-height:1.3}
-.m-row-time{font-size:10px;color:var(--ink-3);font-weight:500}
-.m-cta{margin-top:10px;background:var(--ink);color:#fff;border-radius:10px;padding:10px;display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:500}
-.m-cta .pulse-dot{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 0 rgba(210,173,70,.6);animation:nomos-pulse 2s ease-in-out infinite}
-@keyframes nomos-pulse{0%,100%{box-shadow:0 0 0 0 rgba(210,173,70,.6)}50%{box-shadow:0 0 0 10px rgba(210,173,70,0)}}
+/* ====== PRODUITS ====== */
+.produits-grid{display:grid;gap:1rem}
+@media(min-width:768px){.produits-grid{grid-template-columns:1fr 1fr}}
+.carte{display:flex;flex-direction:column;gap:1.25rem;overflow:hidden;border:1px solid var(--border);background:var(--card);box-shadow:0 1px 2px oklch(0.2 0.03 175 / 4%);border-radius:1.75rem;padding:1.5rem;transition:transform .3s, box-shadow .3s, border-color .3s;animation:reveal-up 700ms cubic-bezier(.2,.7,.2,1) both;position:relative}
+@media(min-width:640px){.carte{padding:2rem}}
+.carte:hover{transform:translateY(-.25rem);border-color:color-mix(in oklab, var(--brand) 30%, transparent);box-shadow:var(--shadow-lift)}
+.carte-head{display:flex;align-items:center;gap:.75rem}
+.carte-head img{width:3rem;height:3rem;border-radius:1rem;border:1px solid var(--border);background:var(--card);object-fit:contain;padding:.25rem}
+.carte-head h3{font-size:18px;font-weight:600;letter-spacing:-.01em}
+.carte-head .tag{margin-left:auto;border-radius:9999px;background:var(--gold-soft);color:var(--gold-deep);padding:.25rem .625rem;font-size:11px;font-weight:600}
+.carte-head svg.arrow{margin-left:auto;width:1.25rem;height:1.25rem;color:var(--subtle);transition:transform .3s, color .3s}
+.carte:hover .carte-head svg.arrow{transform:translate(.125rem,-.125rem);color:var(--brand)}
+.carte-pitch{font-size:24px;line-height:1.15;font-weight:600;letter-spacing:-.03em;text-wrap:balance}
+.carte-modules{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.carte-modules li{display:flex;align-items:center;gap:.5rem;border-radius:.75rem;background:var(--cream);padding:.625rem .75rem;font-size:13px;font-weight:500}
+.carte-modules svg{width:.875rem;height:.875rem;color:var(--brand);stroke-width:2.5;flex-shrink:0}
+.carte-modules span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.carte-foot{margin-top:auto;display:inline-flex;align-items:center;gap:.375rem;font-size:14px;font-weight:600;color:var(--brand)}
+.carte-foot svg{width:1rem;height:1rem;transition:transform .3s}
+.carte:hover .carte-foot svg{transform:translateX(.25rem)}
+.carte-desc{font-size:14px;color:var(--muted-foreground)}
+.score-card{border-radius:1rem;background:var(--cream);padding:1rem}
+.score-card .line1{display:flex;align-items:baseline;justify-content:space-between}
+.score-card .line1 p:first-child{font-family:var(--font-mono);font-size:10.5px;font-weight:500;letter-spacing:.12em;color:var(--subtle);text-transform:uppercase}
+.score-card .line1 p:last-child{font-family:var(--font-mono);font-size:30px;font-weight:600;letter-spacing:-.02em;color:var(--brand);font-variant-numeric:tabular-nums}
+.score-card .bar{margin-top:.75rem;height:.375rem;overflow:hidden;border-radius:9999px;background:var(--secondary)}
+.score-card .bar > span{display:block;height:100%;border-radius:9999px;background:var(--grad-brand);width:79%}
 
-/* v711 — Stickers flottants plus discrets façon Lovable */
-.sticker{position:absolute;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 12px;box-shadow:0 1px 2px rgba(10,10,10,.04),0 12px 32px -16px rgba(10,10,10,.12);font-size:12px;color:var(--ink);font-weight:500;display:inline-flex;align-items:center;gap:8px}
-.sticker .ico{flex-shrink:0}
-.sticker b{color:var(--accent)}
-.sticker-tl{top:-14px;left:-8px}
-@media(max-width:600px){.sticker-tl{top:-14px;left:8px}}
+/* ====== ETAPES ====== */
+.etapes{position:relative;display:grid;gap:1rem;list-style:none}
+@media(min-width:768px){.etapes{grid-template-columns:repeat(3,1fr)}}
+.etapes-ligne{display:none}
+@media(min-width:768px){.etapes-ligne{display:block;position:absolute;top:3rem;left:16%;right:16%;height:1px;background:linear-gradient(to right, transparent, oklch(0.5 0.1 170 / 40%), transparent)}}
+.etape{border:1px solid var(--border);background:var(--card);box-shadow:0 1px 2px oklch(0.2 0.03 175 / 4%);border-radius:1.75rem;padding:1.5rem;transition:transform .3s, box-shadow .3s;animation:reveal-up 700ms cubic-bezier(.2,.7,.2,1) both}
+@media(min-width:640px){.etape{padding:1.75rem}}
+.etape:hover{transform:translateY(-.25rem);box-shadow:var(--shadow-soft)}
+.etape-top{display:flex;align-items:center;justify-content:space-between}
+.etape-icone{display:inline-flex;width:3rem;height:3rem;align-items:center;justify-content:center;border-radius:1rem;background:var(--grad-brand);color:var(--brand-foreground);box-shadow:var(--shadow-glow)}
+.etape-icone svg{width:1.5rem;height:1.5rem;stroke-width:1.6}
+.etape-num{font-family:var(--font-mono);font-size:14px;font-weight:500;color:var(--subtle);font-variant-numeric:tabular-nums}
+.etape h3{margin-top:1.5rem;font-size:17px;font-weight:600;letter-spacing:-.01em}
+.etape p{margin-top:.5rem;font-size:14px;line-height:1.6;color:var(--muted-foreground)}
 
-section{padding:clamp(48px,6vw,80px) 0;position:relative;isolation:isolate}
-/* Fondus doux entre sections à fond crème et sections blanches */
-section[style*="background:var(--cream)"]::before,
-section[style*="background: var(--cream)"]::before{
-  content:"";position:absolute;top:0;left:0;right:0;height:60px;
-  background:linear-gradient(to bottom,var(--bg) 0%,transparent 100%);
-  pointer-events:none;z-index:-1;
-}
-section[style*="background:var(--cream)"]::after,
-section[style*="background: var(--cream)"]::after{
-  content:"";position:absolute;bottom:0;left:0;right:0;height:60px;
-  background:linear-gradient(to top,var(--bg) 0%,transparent 100%);
-  pointer-events:none;z-index:-1;
-}
-.sec-eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--accent);letter-spacing:.06em;text-transform:uppercase;background:var(--accent-soft);padding:4px 10px;border-radius:999px;margin-bottom:14px}
-.sec-title{font-size:clamp(24px,3.2vw,36px);line-height:1.1;letter-spacing:-.025em;font-weight:600;color:var(--ink);max-width:640px}
-.sec-title em{font-style:normal;color:var(--accent)}
-.sec-title .serif{letter-spacing:-.01em}
-.sec-sub{margin-top:12px;font-size:15px;color:var(--ink-2);line-height:1.55;max-width:560px}
-.sec-head-center{text-align:center;margin:0 auto 36px;max-width:640px}
-.sec-head-center .sec-title,.sec-head-center .sec-sub{margin-left:auto;margin-right:auto}
+/* ====== AVANT / APRES ====== */
+.cmp{max-width:48rem;margin:0 auto}
+.cmp-switch{position:relative;display:grid;grid-template-columns:1fr 1fr;width:100%;max-width:20rem;margin:0 auto 1.5rem;border:1px solid var(--border);background:var(--card);box-shadow:0 1px 2px oklch(0.2 0.03 175 / 4%);border-radius:9999px;padding:.25rem}
+.cmp-glisse{position:absolute;top:.25rem;bottom:.25rem;left:.25rem;width:calc(50% - .25rem);background:var(--primary);border-radius:9999px;transition:transform .3s ease-out}
+.cmp-switch.avec .cmp-glisse{transform:translateX(100%)}
+.cmp-switch button{position:relative;height:2.5rem;border-radius:9999px;font-size:14px;font-weight:500;color:var(--muted-foreground);transition:color .3s}
+.cmp-switch button:hover{color:var(--foreground)}
+.cmp-switch button.active{color:var(--primary-foreground)}
+.cmp-list{list-style:none;display:flex;flex-direction:column;gap:.5rem}
+.cmp-item{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:1rem;border:1px solid var(--border);background:var(--card);box-shadow:0 1px 2px oklch(0.2 0.03 175 / 4%);border-radius:1rem;padding:1rem;transition:border-color .3s}
+.cmp-switch.avec ~ .cmp-list .cmp-item{border-color:color-mix(in oklab, var(--brand) 25%, transparent)}
+.cmp-icon{display:inline-flex;width:2.25rem;height:2.25rem;align-items:center;justify-content:center;border-radius:9999px;background:var(--secondary);color:var(--subtle);transition:background-color .3s, color .3s}
+.cmp-switch.avec ~ .cmp-list .cmp-icon{background:var(--brand);color:var(--brand-foreground)}
+.cmp-icon svg{width:1rem;height:1rem}
+.cmp-sujet{font-family:var(--font-mono);font-size:10.5px;font-weight:500;letter-spacing:.12em;color:var(--subtle);text-transform:uppercase}
+.cmp-txt{margin-top:.125rem;font-size:15px;font-weight:500;animation:fade-in 300ms ease-out both}
 
-.marquee{position:relative;padding:28px 0;background:var(--cream);border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft);overflow:hidden}
-.marquee-label{text-align:center;font-size:12px;color:var(--ink-3);font-weight:500;letter-spacing:.04em;margin-bottom:14px}
-.marquee-label b{color:var(--ink);font-weight:600}
-.marquee-track{display:flex;gap:40px;animation:marquee 32s linear infinite;width:max-content}
-.marquee:hover .marquee-track{animation-play-state:paused}
-.marquee-chip{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;background:var(--bg);border:1px solid var(--line);border-radius:999px;font-size:13px;font-weight:500;color:var(--ink-2);white-space:nowrap}
-.marquee-chip .ico{font-size:15px}
-.marquee-chip b{color:var(--ink);font-weight:600}
-@keyframes marquee{to{transform:translateX(-50%)}}
-@media(prefers-reduced-motion:reduce){.marquee-track{animation:none}}
+/* ====== QUESTIONS ====== */
+.questions-list{max-width:36rem;margin:0 auto;display:flex;flex-direction:column;gap:.5rem}
+.question{border:1px solid var(--border);background:var(--card);box-shadow:0 1px 2px oklch(0.2 0.03 175 / 4%);border-radius:1rem;transition:box-shadow .3s}
+.question[open]{box-shadow:var(--shadow-soft)}
+.question summary{display:flex;align-items:center;justify-content:space-between;list-style:none;cursor:pointer;padding:1.125rem 1.25rem;font-size:15px;font-weight:500}
+.question summary::-webkit-details-marker{display:none}
+.question summary::after{content:"";width:1rem;height:1rem;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a2a2b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");background-repeat:no-repeat;background-position:center;transition:transform .3s}
+.question[open] summary::after{transform:rotate(180deg)}
+.question-body{padding:0 1.25rem 1.25rem;font-size:14px;line-height:1.7;color:var(--muted-foreground)}
 
-/* Flow moderne — 3 bulles reliées par des flèches avec dot qui glisse */
-/* v711 — Étapes en grille 3 colonnes, façon Lovable */
-.steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:1040px;margin-inline:auto}
-@media(max-width:860px){.steps{grid-template-columns:1fr}}
-.step{background:var(--bg);border:1px solid var(--line);border-radius:var(--r-xl);padding:24px}
-.step-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
-.step-ico{width:48px;height:48px;border-radius:14px;background:var(--accent-soft);color:var(--accent);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
-.step-ico svg{width:24px;height:24px}
-.step-n{font-size:14px;font-weight:600;color:var(--ink-3);font-variant-numeric:tabular-nums;letter-spacing:.02em}
-.step h4{font-size:16px;font-weight:600;letter-spacing:-.015em;color:var(--ink);margin:0 0 8px}
-.step p{font-size:14px;color:var(--ink-2);line-height:1.55;margin:0}
+/* ====== APPEL FINAL ====== */
+.appel{padding:2.5rem 1rem}
+@media(min-width:640px){.appel{padding:3.5rem 1.5rem}}
+.appel-inner{position:relative;isolation:isolate;max-width:72rem;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:1.75rem;overflow:hidden;border-radius:2rem;background:var(--grad-ink);color:var(--ink-foreground);padding:2.5rem 1.5rem;text-align:center;animation:reveal-up 700ms cubic-bezier(.2,.7,.2,1) both}
+@media(min-width:640px){.appel-inner{padding:3.5rem}}
+.appel-fx{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.appel-fx .aurora{top:-8rem;left:50%;transform:translateX(-50%);width:30rem;height:30rem;background:oklch(0.5 0.1 170 / 40%);filter:blur(110px)}
+.appel-eyebrow{display:inline-flex;align-items:center;gap:.5rem;font-family:var(--font-mono);font-size:11px;font-weight:500;letter-spacing:.12em;color:var(--gold);text-transform:uppercase}
+.appel-eyebrow svg{width:.875rem;height:.875rem}
+.appel h2{margin-top:1rem;font-size:clamp(1.9rem,4.4vw,3.25rem);line-height:1.04;font-weight:600;letter-spacing:-.04em;text-wrap:balance;max-width:36rem}
+.appel p{margin-top:1rem;font-size:15.5px;line-height:1.7;color:oklch(1 0 0 / 70%);max-width:36rem}
 
-.flow{
-  display:flex;align-items:flex-start;justify-content:center;gap:4px;
-  max-width:820px;margin:0 auto;padding:4px 0;
-}
-.flow-step{
-  flex:1 1 0;max-width:200px;text-align:center;position:relative;
-}
-.flow-ball{
-  width:72px;height:72px;border-radius:50%;margin:0 auto 14px;
-  background:var(--bg);border:1px solid var(--line);
-  display:inline-flex;align-items:center;justify-content:center;
-  position:relative;box-shadow:0 2px 10px rgba(10,10,10,.04);
-  transition:transform .35s var(--ease),box-shadow .35s,border-color .35s;
-  color:var(--ink);
-}
-.flow-ball svg{width:30px;height:30px;stroke-width:1.6;transition:transform .4s var(--ease)}
-.flow-step:hover .flow-ball svg{transform:scale(1.1) rotate(-4deg)}
-.flow-ball::before{
-  content:attr(data-num);position:absolute;top:-10px;left:50%;transform:translateX(-50%);
-  font-size:10px;font-weight:600;letter-spacing:.08em;color:var(--ink-3);
-  background:var(--bg);padding:1px 8px;border:1px solid var(--line);border-radius:999px;
-}
-.flow-step:hover .flow-ball{transform:translateY(-4px);box-shadow:0 14px 28px rgba(10,10,10,.08);border-color:#dcdcdc}
-.flow-step.featured .flow-ball{background:var(--ink);color:#fff;border-color:var(--ink);box-shadow:0 10px 26px rgba(10,10,10,.22)}
-.flow-step.featured .flow-ball::before{background:var(--accent);color:#fff;border-color:var(--accent)}
-.flow-step.featured:hover .flow-ball{box-shadow:0 18px 32px rgba(10,10,10,.28)}
-.flow-step h4{font-size:14px;font-weight:600;color:var(--ink);letter-spacing:-.015em;line-height:1.2}
-.flow-step p{font-size:12.5px;color:var(--ink-3);margin-top:5px;line-height:1.4;max-width:200px;margin-left:auto;margin-right:auto}
+/* ====== FOOTER ====== */
+.footer{border-top:1px solid var(--border);background:var(--cream)}
+.footer-grid{max-width:72rem;margin:0 auto;display:grid;gap:2.5rem;padding:3rem 1rem}
+@media(min-width:640px){.footer-grid{padding-left:1.5rem;padding-right:1.5rem}}
+@media(min-width:768px){.footer-grid{grid-template-columns:1.4fr 1fr 1fr 1fr}}
+.footer-col p.titre{font-family:var(--font-mono);font-size:11px;font-weight:600;letter-spacing:.08em;color:var(--subtle);text-transform:uppercase}
+.footer-col a,.footer-col button{display:block;font-size:14px;color:var(--muted-foreground);transition:color .2s;padding-top:.625rem}
+.footer-col a:first-of-type,.footer-col button:first-of-type{padding-top:0}
+.footer-col a:hover,.footer-col button:hover{color:var(--foreground)}
+.footer-desc{max-width:20rem}
+.footer-desc p{margin-top:.75rem;font-size:14px;line-height:1.7;color:var(--muted-foreground)}
+.footer-legal{border-top:1px solid var(--border)}
+.footer-legal-inner{max-width:72rem;margin:0 auto;padding:1.5rem 1rem;font-size:12px;line-height:1.7;color:var(--subtle)}
+@media(min-width:640px){.footer-legal-inner{padding-left:1.5rem;padding-right:1.5rem}}
+.footer-legal-inner p:last-child{margin-top:.5rem;max-width:48rem}
 
-.flow-arrow{
-  flex:0 0 auto;width:clamp(44px,6vw,86px);height:72px;
-  display:flex;align-items:center;position:relative;color:var(--ink-4);
-}
-.flow-arrow svg{width:100%;height:14px;overflow:visible}
-.flow-arrow .arrow-dot{
-  position:absolute;top:50%;left:0;width:6px;height:6px;border-radius:50%;
-  background:var(--accent);transform:translate(-3px,-50%);
-  animation:flow-slide 2.6s cubic-bezier(.65,0,.35,1) infinite;
-  box-shadow:0 0 0 3px rgba(15,118,110,.18);
-}
-.flow-arrow:nth-of-type(4) .arrow-dot{animation-delay:.3s}
-@keyframes flow-slide{
-  0%{left:0;opacity:0}
-  10%{opacity:1}
-  85%{opacity:1}
-  100%{left:100%;opacity:0}
-}
-@media(prefers-reduced-motion:reduce){.flow-arrow .arrow-dot{animation:none;opacity:1;left:50%}}
+/* ====== DIALOG (démo + menu mobile) ====== */
+.overlay{position:fixed;inset:0;z-index:60;background:oklch(0 0 0 / 50%);display:none;align-items:center;justify-content:center;padding:1rem;animation:fade-in 200ms ease-out both}
+.overlay.open{display:flex}
+.overlay-card{position:relative;width:100%;max-width:28rem;max-height:92dvh;overflow-y:auto;background:var(--card);border-radius:1.5rem;padding:1.5rem;box-shadow:var(--shadow-lift);animation:zoom-in 200ms ease-out both}
+.overlay-close{position:absolute;top:.75rem;right:.75rem;width:2rem;height:2rem;border-radius:9999px;color:var(--muted-foreground);display:inline-flex;align-items:center;justify-content:center}
+.overlay-close:hover{background:var(--secondary);color:var(--foreground)}
+.overlay-eyebrow{font-size:11px;font-weight:600;letter-spacing:.08em;color:var(--brand);text-transform:uppercase}
+.overlay h3{margin-top:.25rem;font-size:24px;font-weight:600;letter-spacing:-.02em}
+.overlay-desc{margin-top:.25rem;font-size:14px;color:var(--muted-foreground);line-height:1.6}
+.form-row{display:flex;flex-direction:column;gap:.375rem;min-width:0}
+.form-row label{font-size:13px;font-weight:500}
+.form-row label .req{color:var(--brand)}
+.form-row input,.form-row textarea{width:100%;height:2.75rem;border:1px solid var(--input);background:var(--card);border-radius:.75rem;padding:0 .875rem;font:inherit;color:inherit;transition:border-color .2s, box-shadow .2s}
+.form-row textarea{height:auto;padding:.625rem .875rem;resize:vertical;min-height:4rem}
+.form-row input:focus,.form-row textarea:focus{outline:none;border-color:var(--ring);box-shadow:0 0 0 3px oklch(0.5 0.1 170 / 20%)}
+.form-2col{display:grid;grid-template-columns:1.4fr 1fr;gap:.75rem}
+.form-piege{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none}
+.form-note{font-size:12px;line-height:1.6;color:var(--subtle)}
+.form-ok{display:flex;flex-direction:column;align-items:center;gap:.75rem;padding:1.5rem 0;text-align:center}
+.form-ok-badge{display:inline-flex;width:3rem;height:3rem;align-items:center;justify-content:center;border-radius:9999px;background:var(--brand-soft);color:var(--brand)}
+.form-ok-badge svg{width:1.5rem;height:1.5rem}
+.form-ok h3{font-size:20px}
 
-@media(max-width:720px){
-  .flow{flex-direction:column;gap:4px;max-width:260px}
-  .flow-step{max-width:none}
-  .flow-arrow{width:72px;height:36px;align-self:center;transform:rotate(90deg);margin:2px 0}
-  .flow-arrow .arrow-dot{animation-duration:2s}
-}
+/* ====== MENU MOBILE ====== */
+.sheet{position:fixed;top:0;right:0;bottom:0;width:86vw;max-width:24rem;background:var(--card);z-index:61;overflow-y:auto;padding:1.5rem;transform:translateX(100%);transition:transform .3s ease-out;box-shadow:var(--shadow-lift)}
+.sheet.open{transform:translateX(0)}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem}
+.sheet-head h2{font-size:18px;font-weight:600}
+.sheet-section{margin-top:1.5rem}
+.sheet-section p.titre{padding:0 .75rem .25rem;font-size:11px;font-weight:600;letter-spacing:.08em;color:var(--subtle);text-transform:uppercase}
+.sheet-link{display:flex;align-items:center;padding:.75rem;font-size:16px;font-weight:500;color:var(--foreground);border-radius:.75rem;transition:background-color .2s}
+.sheet-link:hover{background:var(--secondary)}
+.sheet-actions{display:flex;flex-direction:column;gap:.5rem;margin-top:1.5rem}
 
-/* ── PRODUITS (v711 — refonte épurée façon Lovable) ── */
-.products-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-@media(max-width:860px){.products-grid{grid-template-columns:1fr}}
-.pcard{
-  display:flex;flex-direction:column;gap:20px;
-  padding:24px;border-radius:var(--r-xl);position:relative;overflow:hidden;
-  text-decoration:none;color:inherit;
-  transition:transform .2s var(--ease), box-shadow .2s var(--ease), border-color .2s;
-}
-@media(min-width:640px){.pcard{padding:28px}}
-.pcard-light{background:var(--bg);border:1px solid var(--line)}
-.pcard-dark{background:linear-gradient(160deg,var(--ink),#000);color:#fff}
-.pcard:hover{transform:translateY(-2px)}
-.pcard-light:hover{box-shadow:0 1px 2px rgba(10,10,10,.04),0 12px 32px -16px rgba(10,10,10,.12)}
-.pcard-dark:hover{box-shadow:0 30px 60px -30px rgba(10,10,10,.22),0 16px 32px -20px rgba(15,118,110,.18)}
-.pcard-head{display:flex;align-items:center;gap:12px}
-.pcard-logo{width:48px;height:48px;border-radius:12px;background:var(--bg);border:1px solid var(--line);object-fit:contain;flex-shrink:0}
-.pcard-dark .pcard-logo{border:none}
-.pcard-name{font-size:18px;font-weight:600;letter-spacing:-.02em;line-height:1;margin:0}
-.pcard-dark .pcard-name{color:#fff}
-.pcard-tag{font-size:20px;line-height:1.3;letter-spacing:-.025em;font-weight:500;color:var(--ink);text-wrap:balance;margin:0}
-.pcard-dark .pcard-tag{color:#fff}
-.pcard-score{border:1px solid var(--line);background:var(--cream);border-radius:16px;padding:14px 16px}
-.pcard-score-lbl{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
-.pcard-score-row{margin-top:8px;display:flex;align-items:flex-end;gap:12px}
-.pcard-score-n{font-size:36px;font-weight:700;letter-spacing:-.02em;color:var(--accent);line-height:1;font-variant-numeric:tabular-nums}
-.pcard-score-bar{flex:1;height:8px;border-radius:999px;background:var(--line);overflow:hidden;margin-bottom:6px}
-.pcard-score-bar span{display:block;height:100%;background:var(--accent);border-radius:999px}
-.pcard-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0}
-.pcard-kpis > div{text-align:center;padding:12px 6px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:12px}
-.pcard-kpis dd{margin:0;font-size:15px;font-weight:700;letter-spacing:-.01em;color:#fff;font-variant-numeric:tabular-nums}
-.pcard-kpis dt{margin-top:2px;font-size:10.5px;color:rgba(255,255,255,.6)}
-.pcard-sub{font-size:14px;color:var(--ink-2);line-height:1.5;margin:0}
-.pcard-dark .pcard-sub{color:rgba(255,255,255,.7)}
-.pcard-arrow{margin-top:auto;display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:500;color:var(--ink)}
-.pcard-arrow.light{color:#fff}
-.pcard-arrow i{font-style:normal;transition:transform .2s var(--ease)}
-.pcard:hover .pcard-arrow i{transform:translateX(3px)}
-.pcard-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.pcard-chip{background:var(--gold);color:#3b2c05;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:600;letter-spacing:.01em;white-space:nowrap}
-.product-card{
-  display:flex;flex-direction:column;gap:14px;
-  padding:22px 22px 20px;border-radius:var(--r-xl);position:relative;overflow:hidden;
-  text-decoration:none;color:inherit;
-  transition:transform .35s var(--ease),box-shadow .35s var(--ease),border-color .35s;
-}
-.product-card.light{background:var(--bg);border:1px solid var(--line)}
-.product-card.dark{background:radial-gradient(500px 240px at 90% 0%,rgba(210,173,70,.12),transparent 60%),linear-gradient(160deg,#0e1f1b,#050c0a);color:#fff;border:1px solid rgba(255,255,255,.05)}
-.product-card:hover{transform:translateY(-4px)}
-.product-card.light:hover{border-color:rgba(15,118,110,.3);box-shadow:0 30px 60px -30px rgba(10,10,10,.14)}
-.product-card.dark:hover{box-shadow:0 30px 60px -30px rgba(15,118,110,.35),0 0 40px -10px rgba(210,173,70,.15)}
-.product-card .p-tag{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
-.product-card.dark .p-tag{color:var(--gold)}
-.p-tag::before{content:"";width:7px;height:7px;border-radius:2px;background:var(--accent)}
-.product-card.dark .p-tag::before{background:var(--gold)}
-.product-card h3{font-size:18px;font-weight:600;letter-spacing:-.02em;line-height:1.2;color:var(--ink)}
-.product-card.dark h3{color:#fff}
-.product-card p{font-size:13.5px;color:var(--ink-2);line-height:1.5}
-.product-card.dark p{color:rgba(255,255,255,.72)}
-.product-card .p-cta{margin-top:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:4px}
-
-/* Browser-frame compact qui contient la mini-interface */
-.app-frame{
-  border-radius:12px;overflow:hidden;position:relative;
-  box-shadow:0 20px 40px -20px rgba(10,10,10,.22),0 0 0 1px rgba(10,10,10,.06);
-  margin:4px 0 2px;
-  transition:transform .4s var(--ease);
-}
-.product-card:hover .app-frame{transform:translateY(-2px) scale(1.01)}
-.product-card.dark .app-frame{box-shadow:0 20px 40px -20px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.08)}
-.af-bar{display:flex;align-items:center;gap:6px;padding:7px 10px;background:#f3f1ec;border-bottom:1px solid rgba(10,10,10,.08)}
-.product-card.dark .af-bar{background:#0c1612;border-bottom-color:rgba(255,255,255,.06)}
-.af-dots{display:flex;gap:4px}
-.af-dots span{width:7px;height:7px;border-radius:50%;background:#c0bcae}
-.af-dots span:first-child{background:#ff5f57}.af-dots span:nth-child(2){background:#ffbd2e}.af-dots span:nth-child(3){background:#28c941}
-.af-url{flex:1;background:rgba(10,10,10,.05);border-radius:999px;padding:2px 10px;font-size:9.5px;color:var(--ink-3);letter-spacing:.01em;text-align:center}
-.product-card.dark .af-url{background:rgba(255,255,255,.05);color:rgba(255,255,255,.4)}
-
-/* ─ Mini Nomos Audit (reprend audit/index.html) ─ */
-.mini-audit{background:#f5f2ea;padding:14px 14px 16px;font-family:'Inter',sans-serif}
-.mini-audit .ma-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-.mini-audit .ma-brand{display:flex;align-items:center;gap:7px}
-.mini-audit .ma-logo{width:22px;height:22px;background:#1f5649;color:#fff;border-radius:6px;font-size:9px;font-weight:800;display:flex;align-items:center;justify-content:center;letter-spacing:.05em}
-.mini-audit .ma-brand-name{font-size:10.5px;font-weight:800;color:#153e35;letter-spacing:.08em}
-.mini-audit .ma-cta{background:#fff;border:1.5px solid #153e35;color:#153e35;font-size:9px;font-weight:800;padding:4px 10px;border-radius:999px}
-.mini-audit .ma-title{font-size:13px;font-weight:700;color:#153e35;line-height:1.2;margin-bottom:10px;max-width:92%}
-.mini-audit .ma-poles{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
-.mini-audit .ma-pole{background:#fff;border:1px solid rgba(21,62,53,.14);border-radius:10px;padding:8px}
-.mini-audit .ma-pole.gold{background:linear-gradient(180deg,#fff,#fdf5e6);border-color:rgba(183,144,41,.3)}
-.mini-audit .ma-eyebrow{font-size:7px;font-weight:800;color:#1f5649;text-transform:uppercase;letter-spacing:.08em;background:#fff;border:1px solid rgba(31,86,73,.15);padding:2px 6px;border-radius:999px;display:inline-block;margin-bottom:4px}
-.mini-audit .ma-pole.gold .ma-eyebrow{color:#b79029;border-color:rgba(183,144,41,.3)}
-.mini-audit .ma-pole-h{font-size:9px;font-weight:700;color:#153e35;line-height:1.2;margin-bottom:4px}
-.mini-audit .ma-pole-btn{display:inline-block;background:linear-gradient(135deg,#2d6f60,#153e35);color:#fff;font-size:8px;font-weight:800;padding:4px 8px;border-radius:999px}
-.mini-audit .ma-pole.gold .ma-pole-btn{background:linear-gradient(135deg,#d2ad46,#b79029);color:#201806}
-.mini-audit .ma-board{background:linear-gradient(135deg,#2d6f60,#153e35);border-radius:10px;padding:10px;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.mini-audit .ma-board-txt .lbl{font-size:8.5px;opacity:.75}
-.mini-audit .ma-board-txt .big{font-size:11px;font-weight:700;margin-top:2px}
-.mini-audit .ma-score{width:42px;height:42px;border-radius:50%;background:conic-gradient(#d2ad46 0 280deg,rgba(255,255,255,.2) 280deg 360deg);display:flex;align-items:center;justify-content:center;position:relative;flex-shrink:0}
-.mini-audit .ma-score::before{content:"";position:absolute;inset:4px;background:#fff;border-radius:50%}
-.mini-audit .ma-score span{position:relative;z-index:1;font-size:13px;font-weight:800;color:#153e35}
-
-/* ─ Mini Nomos Traça (reprend haccp.html) ─ */
-.mini-traca{background:linear-gradient(150deg,#0a0e1a 0%,#1a2535 100%);padding:14px 14px 16px;color:#fff;font-family:'Inter',sans-serif;position:relative;overflow:hidden}
-.mini-traca::before{content:"";position:absolute;top:-30px;right:-20px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(16,185,129,.18) 0%,transparent 70%);pointer-events:none}
-.mini-traca .mt-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;position:relative;z-index:1}
-.mini-traca .mt-brand{display:flex;align-items:center;gap:7px}
-.mini-traca .mt-shield{width:22px;height:22px;background:linear-gradient(135deg,#10b981,#34d399);border-radius:6px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(16,185,129,.4)}
-.mini-traca .mt-shield svg{width:12px;height:12px}
-.mini-traca .mt-brand-name{font-size:11px;font-weight:800;color:#fff}
-.mini-traca .mt-brand-name em{color:#d2ad46;font-style:normal}
-.mini-traca .mt-install{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#fff;font-size:8.5px;font-weight:700;padding:3px 9px;border-radius:999px}
-.mini-traca .mt-title{font-size:13px;font-weight:800;line-height:1.15;margin-bottom:10px;position:relative;z-index:1}
-.mini-traca .mt-title em{color:#d2ad46;font-style:normal}
-.mini-traca .mt-cta-row{display:flex;gap:5px;margin-bottom:10px;position:relative;z-index:1}
-.mini-traca .mt-cta{flex:1;background:#fff;color:#153e35;border-radius:8px;padding:6px 8px;font-size:8.5px;font-weight:700;text-align:center;display:flex;align-items:center;justify-content:center;gap:4px}
-.mini-traca .mt-cta.ghost{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#fff}
-.mini-traca .mt-cta .ic{width:9px;height:9px;flex-shrink:0}
-.mini-traca .mt-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding-top:10px;border-top:1px solid rgba(255,255,255,.1);position:relative;z-index:1}
-.mini-traca .mt-kpi{text-align:center}
-.mini-traca .mt-kpi .n{font-size:13px;font-weight:800;color:#fff;letter-spacing:-.025em;line-height:1}
-.mini-traca .mt-kpi .n.gold{color:#d2ad46}
-.mini-traca .mt-kpi .l{font-size:6.5px;font-weight:700;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.06em;margin-top:3px}
-
-#compare{padding:clamp(28px,3.5vw,44px) 0}
-/* v711 — Bandeau d'appel final (gradient ink, CTA démo) */
-.cta-final{padding:0 0 clamp(36px,5vw,80px)}
-.cta-card{
-  display:flex;flex-direction:column;align-items:flex-start;gap:20px;
-  padding:clamp(28px,4vw,48px);border-radius:var(--r-xl);
-  background:linear-gradient(160deg,var(--ink),#000);color:#fff;
-}
-@media(min-width:720px){.cta-card{flex-direction:row;align-items:center;justify-content:space-between;gap:32px}}
-.cta-left{max-width:520px}
-.cta-eyebrow{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:12px}
-.cta-card h2{font-size:clamp(22px,2.6vw,30px);line-height:1.15;letter-spacing:-.025em;font-weight:600;color:#fff;margin:0;text-wrap:balance}
-.cta-card p{margin-top:12px;font-size:14px;color:rgba(255,255,255,.7);line-height:1.5}
-.cta-btn{width:100%}
-@media(min-width:720px){.cta-btn{width:auto;flex-shrink:0}}
-
-/* v711 — Nouveau comparateur Avant/Après (Lovable) */
-.cmp2{max-width:560px;margin-inline:auto}
-.cmp2-toggle{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--line);background:var(--bg);border-radius:999px;margin:0 auto 20px;max-width:320px}
-.cmp2-btn{height:40px;border:none;border-radius:999px;background:transparent;color:var(--ink-3);font-family:inherit;font-size:14px;font-weight:500;cursor:pointer;transition:background .2s var(--ease),color .2s}
-.cmp2-btn:hover{color:var(--ink)}
-.cmp2-btn.active{background:var(--ink);color:#fff}
-.cmp2-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
-.cmp2-item{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:16px;padding:16px;background:var(--bg);border:1px solid var(--line);border-radius:16px}
-.cmp2-badge{width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--line-soft);color:var(--ink-3);transition:background .2s,color .2s}
-.cmp2[data-active="on"] .cmp2-badge{background:var(--accent);color:#fff}
-.cmp2-badge::before{content:"";width:12px;height:12px;background-repeat:no-repeat;background-position:center;background-size:contain;filter:none}
-.cmp2[data-active="on"] .cmp2-badge::before{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><polyline points='20 6 9 17 4 12'/></svg>")}
-.cmp2[data-active="off"] .cmp2-badge::before{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8a8a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><line x1='18' y1='6' x2='6' y2='18'/><line x1='6' y1='6' x2='18' y2='18'/></svg>")}
-.cmp2-lbl{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin:0}
-.cmp2-val{font-size:15px;font-weight:500;color:var(--ink);margin:2px 0 0;line-height:1.4}
-
-.compare{background:var(--bg);border:1px solid var(--line);border-radius:var(--r-xl);padding:clamp(14px,2vw,22px);position:relative;overflow:hidden;box-shadow:0 2px 20px rgba(10,10,10,.03)}
-.compare-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-.compare-title-wrap{display:flex;flex-direction:column;gap:2px;max-width:360px}
-.compare-title{font-size:clamp(16px,1.9vw,20px);font-weight:600;letter-spacing:-.02em;color:var(--ink);line-height:1.2}
-.compare-hint{font-size:11px;color:var(--ink-3);font-weight:500;display:flex;align-items:center;gap:6px}
-.compare-hint::before{content:"";display:inline-block;width:14px;height:1px;background:var(--ink-4)}
-.compare-toggle{position:relative;display:inline-flex;background:var(--bg);border:1.5px solid var(--ink);border-radius:999px;padding:3px;cursor:pointer;font-size:13px;font-weight:600;box-shadow:0 4px 16px rgba(15,118,110,.14),0 0 0 4px rgba(15,118,110,.08);transition:box-shadow .3s var(--ease),transform .2s var(--ease)}
-.compare-toggle:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(15,118,110,.2),0 0 0 5px rgba(15,118,110,.12)}
-.compare-toggle::before{content:"CLIQUEZ";position:absolute;top:-10px;right:-14px;font-size:9px;font-weight:700;letter-spacing:.08em;background:var(--gold);color:#3b2c05;padding:2px 7px;border-radius:999px;box-shadow:0 2px 6px rgba(210,173,70,.3);animation:toggle-nudge 2.2s ease-in-out infinite}
-.compare.on .compare-toggle::before{display:none}
-@keyframes toggle-nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
-.compare-toggle span{padding:9px 20px;border-radius:999px;color:var(--ink-3);transition:all .22s var(--ease);user-select:none}
-.compare .off-label{background:var(--alert-soft);color:var(--alert);box-shadow:0 1px 2px rgba(0,0,0,.05)}
-.compare.on .off-label{background:transparent;color:var(--ink-4);box-shadow:none}
-.compare.on .on-label{background:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(15,118,110,.25)}
-.compare-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-@media(max-width:1060px){.compare-grid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:560px){.compare-grid{grid-template-columns:1fr}}
-.compare-item{background:var(--bg);border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 12px;transition:background .4s var(--ease),border-color .4s,transform .4s var(--ease)}
-.compare-item{transform:translateY(0)}
-.compare.on .compare-item{animation:compare-pop .5s var(--ease) both}
-.compare-item:nth-child(1){animation-delay:0s}
-.compare-item:nth-child(2){animation-delay:.05s}
-.compare-item:nth-child(3){animation-delay:.1s}
-.compare-item:nth-child(4){animation-delay:.15s}
-@keyframes compare-pop{0%{transform:translateY(4px) scale(.98);opacity:.6}100%{transform:translateY(0) scale(1);opacity:1}}
-.compare-item .lbl{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin-bottom:4px}
-.compare-item .val{font-size:12.5px;line-height:1.35}
-.compare-item .on{display:none}
-.compare:not(.on) .compare-item{background:var(--alert-soft);border-color:#fecaca}
-.compare:not(.on) .compare-item .val{color:#991b1b;font-weight:500}
-.compare:not(.on) .compare-item .val::before{content:"✕ ";color:var(--alert);font-weight:700}
-.compare.on .compare-item{background:var(--accent-soft);border-color:rgba(15,118,110,.2)}
-.compare.on .compare-item .val{color:var(--accent-2);font-weight:600}
-.compare.on .compare-item .off{display:none}
-.compare.on .compare-item .on{display:inline}
-.compare.on .compare-item .val::before{content:"✓ ";color:var(--accent);font-weight:700}
-
-.faq{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
-.faq-item{background:var(--bg);border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:border-color .2s}
-.faq-item:hover{border-color:#dcdcdc}
-.faq-q{width:100%;background:transparent;border:0;cursor:pointer;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:14px;font-family:inherit;font-size:14.5px;font-weight:500;text-align:left;color:var(--ink)}
-.faq-plus{width:22px;height:22px;border-radius:50%;background:var(--line-soft);display:inline-flex;align-items:center;justify-content:center;font-size:15px;color:var(--ink-2);font-weight:400;transition:transform .25s var(--ease),background .2s;flex-shrink:0}
-.faq-item.open .faq-plus{transform:rotate(45deg);background:var(--ink);color:#fff}
-.faq-a{max-height:0;overflow:hidden;padding:0 18px;color:var(--ink-2);font-size:13.5px;line-height:1.6;transition:max-height .4s var(--ease),padding .4s var(--ease),opacity .3s ease;opacity:0}
-.faq-item.open .faq-a{max-height:300px;padding:0 18px 18px;opacity:1}
-
-footer.site{background:var(--bg);border-top:1px solid var(--line);padding:28px 0 20px}
-.foot-row{max-width:var(--max);margin:0 auto;padding:0 clamp(16px,3vw,28px);display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:28px}
-@media(max-width:820px){.foot-row{grid-template-columns:1fr 1fr}}
-@media(max-width:480px){.foot-row{grid-template-columns:1fr}}
-.foot-col h5{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);margin-bottom:8px}
-.foot-col a{display:block;color:var(--ink-3);text-decoration:none;font-size:13px;padding:3px 0;transition:color .12s}
-.foot-col a:hover{color:var(--ink)}
-.foot-about p{font-size:13px;color:var(--ink-3);line-height:1.55;max-width:300px;margin-top:8px}
-.foot-bottom{max-width:var(--max);margin:0 auto;padding:20px clamp(16px,3vw,28px) 0;border-top:1px solid var(--line-soft);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--ink-4);margin-top:28px}
-.foot-bottom .legal{display:flex;gap:14px;flex-wrap:wrap}
-.foot-bottom a{color:var(--ink-4);text-decoration:none}
-.foot-bottom a:hover{color:var(--ink-2)}
-.foot-note{margin-top:14px;font-size:11px;color:var(--ink-4);line-height:1.55;max-width:720px}
-
-.menu-overlay{position:fixed;inset:0;background:rgba(10,10,10,.4);opacity:0;visibility:hidden;transition:.2s;z-index:70}
-.menu-overlay.open{opacity:1;visibility:visible}
-.menu{position:fixed;top:0;right:0;height:100%;width:min(340px,86vw);background:var(--bg);border-left:1px solid var(--line);transform:translateX(102%);transition:transform .25s var(--ease);z-index:80;display:flex;flex-direction:column;overflow-y:auto}
-.menu.open{transform:none}
-.menu-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line)}
-.menu-close{width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:var(--bg);cursor:pointer;color:var(--ink);display:inline-flex;align-items:center;justify-content:center}
-.menu-body{padding:10px 14px 20px;display:flex;flex-direction:column;gap:2px}
-.menu-group{font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-4);padding:14px 10px 4px}
-.menu a.mlink{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:500;font-size:14px;padding:10px;border-radius:10px;transition:background .12s}
-.menu a.mlink:hover{background:var(--line-soft)}
-.menu .mcta{display:flex;align-items:center;justify-content:center;gap:7px;background:var(--ink);color:#fff;font-weight:500;font-size:14px;padding:12px;border-radius:999px;text-decoration:none;margin:2px 0 10px}
-.menu .mcta:hover{background:#262626}
-
-.rdv-overlay{position:fixed;inset:0;background:rgba(10,10,10,.56);opacity:0;visibility:hidden;transition:.2s;z-index:90;display:flex;align-items:center;justify-content:center;padding:14px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
-.rdv-overlay.open{opacity:1;visibility:visible}
-.rdv{width:min(440px,100%);max-height:92vh;overflow-y:auto;background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:26px 24px 22px;position:relative;color:var(--ink);transform:translateY(12px) scale(.98);transition:transform .22s var(--ease);box-shadow:0 30px 80px rgba(10,10,10,.22)}
-.rdv-overlay.open .rdv{transform:none}
-.rdv .x{position:absolute;top:12px;right:12px;background:var(--line-soft);border:1px solid var(--line);color:var(--ink);width:32px;height:32px;border-radius:9px;font-size:14px;cursor:pointer}
-.rdv .pre{display:inline-block;font-size:11.5px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:999px;letter-spacing:.04em;margin-bottom:12px}
-.rdv h3{font-size:20px;font-weight:600;letter-spacing:-.025em;line-height:1.14;margin-bottom:6px}
-.rdv .lead{color:var(--ink-2);font-size:13.5px;line-height:1.55;margin-bottom:16px}
-.rdv .f{display:flex;flex-direction:column;gap:8px}
-.rdv input,.rdv textarea,.rdv select{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--ink);font-family:inherit;font-size:14px;padding:11px 13px;border-radius:10px;outline:none;transition:border-color .12s,box-shadow .12s}
-.rdv input:focus,.rdv textarea:focus,.rdv select:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(15,118,110,.14)}
-.rdv input::placeholder,.rdv textarea::placeholder{color:var(--ink-4)}
-.rdv .send{margin-top:4px;background:var(--ink);color:#fff;border:none;border-radius:999px;padding:12px;font-family:inherit;font-weight:500;font-size:14px;cursor:pointer;transition:background .12s}
-.rdv .send:hover{background:#262626}
-.rdv .send:disabled{opacity:.6;cursor:default}
-.rdv .note{margin-top:8px;font-size:11px;color:var(--ink-4);line-height:1.55;text-align:center}
-.rdv .note a{color:var(--accent)}
-.rdv .ok{text-align:center;padding:8px 6px}
-.rdv .ok .big{font-size:36px;margin-bottom:6px;color:var(--accent)}
-.rdv .ok h4{font-size:18px;font-weight:600;letter-spacing:-.02em;margin-bottom:6px}
-.rdv .ok p{color:var(--ink-2);font-size:13.5px;line-height:1.55}
-
-[data-reveal]{opacity:0;transform:translateY(20px);transition:opacity .7s var(--ease),transform .7s var(--ease);will-change:opacity,transform}
-[data-reveal="fade"]{transform:none}
-[data-reveal="scale"]{transform:scale(.97)}
-[data-reveal="left"]{transform:translateX(-24px)}
-[data-reveal="right"]{transform:translateX(24px)}
-[data-reveal].revealed{opacity:1;transform:none}
-[data-reveal-delay="1"]{transition-delay:.08s}
-[data-reveal-delay="2"]{transition-delay:.16s}
-[data-reveal-delay="3"]{transition-delay:.24s}
-[data-reveal-delay="4"]{transition-delay:.32s}
+/* ====== UTILITIES ====== */
+.spin{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 </style>
 </head>
 <body>
 
+<div id="copie-bandeau">COPIE DE TRAVAIL · ne pas utiliser en production</div>
 <script>
-(function(){try{var h=location.hostname;if(h==='nomos-haccp.fr'||h==='www.nomos-haccp.fr')return;
-var b=document.createElement('div');b.textContent='HYGIÈNE+ — COPIE DE TRAVAIL (site de test, pas le site client)';
-// v710 — en position:sticky, le bandeau prend sa place dans le flow et pousse
-// naturellement la nav sticky en dessous. Pas de calcul JS, pas de régression
-// sur les pages à body scrollable (accueil, pages légales, blog).
-b.style.cssText='position:sticky;top:0;z-index:2147483647;background:#dc2626;color:#fff;text-align:center;font:600 11px/1 Inter,system-ui,sans-serif;padding:4px 6px;padding-top:calc(4px + env(safe-area-inset-top,0px));letter-spacing:.3px;pointer-events:none';
-document.addEventListener('DOMContentLoaded',function(){document.body.insertBefore(b,document.body.firstChild);});}catch(e){}})();
+(function(){
+  try{
+    var h=location.hostname;
+    if(h && h!=='nomos-haccp.fr' && h!=='www.nomos-haccp.fr'){
+      document.getElementById('copie-bandeau').style.display='block';
+    }
+  }catch(e){}
+})();
 </script>
 
-<header class="nav">
-  <div class="nav-row">
-    <a class="brand" href="accueil.html">
+<div class="wrap">
+
+<!-- ====== HEADER ====== -->
+<header class="site-header">
+  <div class="bar">
+    <a href="accueil.html" class="brand">
       <span class="brand-mark">N</span>
-      <span class="brand-name">Nomos</span>
+      Nomos
     </a>
-    <nav class="nav-links" aria-label="Navigation">
-      <a href="#steps">Fonctionnement</a>
-      <a href="#produits">Produits</a>
-      <a href="#compare">Avant / Après</a>
-      <a href="#faq">Questions</a>
-      <a href="blog/index.html">Blog</a>
+    <nav class="nav-primary" aria-label="Navigation principale">
+      <a href="#fonctionnement" class="nav-link">Fonctionnement</a>
+      <a href="#produits" class="nav-link">Produits</a>
+      <a href="#avant-apres" class="nav-link">Avant / Après</a>
+      <a href="#questions" class="nav-link">Questions</a>
+      <a href="tarifs.html" class="nav-link">Tarifs</a>
     </nav>
-    <div class="nav-cta">
-      <a class="btn btn-ghost btn-sm" href="haccp.html">Se connecter</a>
-      <a class="btn btn-primary btn-sm btn-arrow" href="haccp.html?essai=1">Essai gratuit <i>→</i></a>
-      <button class="nav-burger" aria-label="Menu" onclick="openMenu()">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    <div class="header-actions">
+      <a href="portail.html" class="btn btn-ghost sm hide-sm">Se connecter</a>
+      <a href="haccp.html" class="btn btn-brand sm">Essai gratuit</a>
+      <button type="button" class="btn btn-ghost icon hide-lg" id="menu-ouvrir" aria-label="Ouvrir le menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
       </button>
     </div>
   </div>
 </header>
 
-<div class="menu-overlay" id="menuOverlay" onclick="closeMenu()"></div>
-<nav class="menu" id="menu" aria-hidden="true">
-  <div class="menu-head">
-    <a class="brand" href="accueil.html"><span class="brand-mark">N</span><span class="brand-name">Nomos</span></a>
-    <button class="menu-close" onclick="closeMenu()" aria-label="Fermer">✕</button>
-  </div>
-  <div class="menu-body">
-    <a class="mcta" href="#" onclick="closeMenu();openRdv('Menu');return false;">Demander une démo</a>
-    <div class="menu-group">Navigation</div>
-    <a class="mlink" href="#steps" onclick="closeMenu()">Fonctionnement</a>
-    <a class="mlink" href="#produits" onclick="closeMenu()">Produits</a>
-    <a class="mlink" href="#compare" onclick="closeMenu()">Avant / Après</a>
-    <a class="mlink" href="#faq" onclick="closeMenu()">Questions</a>
-    <div class="menu-group">Produits</div>
-    <a class="mlink" href="audit/index.html">Nomos Audit</a>
-    <a class="mlink" href="haccp.html">Nomos Traça</a>
-    <a class="mlink" href="audit/tarifs.html">Tarifs</a>
-    <div class="menu-group">Ressources</div>
-    <a class="mlink" href="blog/index.html">Blog</a>
-    <a class="mlink" href="#" onclick="closeMenu();installNomos();return false;">Installer l'app</a>
-    <a class="mlink" href="#" onclick="closeMenu();partagerNomos();return false;">Partager Nomos</a>
-  </div>
-</nav>
+<main class="main">
 
-<main>
-
-<section class="hero">
-  <div class="container hero-inner">
-
-    <div class="hero-left">
-      <span class="badge" data-reveal="fade">
-        <span class="b-dot"></span>
-        <span>Deux apps, <b style="color:var(--ink);font-weight:600">un seul objectif</b> : zéro stress DDPP</span>
-      </span>
-      <h1 class="hero-title" data-reveal data-reveal-delay="1">
-        L'hygiène alimentaire, <span class="serif">sans la paperasse</span>.
+  <!-- ====== HERO ====== -->
+  <section class="hero">
+    <div class="hero-fx" aria-hidden="true">
+      <div class="bg-grid"></div>
+      <div class="aurora aurora-1"></div>
+      <div class="aurora aurora-2"></div>
+    </div>
+    <div class="hero-inner">
+      <h1 class="animate-rise" style="--delai:80ms">
+        L'hygiène alimentaire,
+        <span class="text-gradient">sans la paperasse.</span>
       </h1>
-      <p class="hero-sub" data-reveal data-reveal-delay="2">
-        <b style="color:var(--ink);font-weight:600">Nomos Audit</b> pour savoir où vous en êtes. <b style="color:var(--ink);font-weight:600">Nomos Traça</b> pour piloter au quotidien et sortir votre Pack DDPP en 60 s. Restaurateurs, boulangers, bouchers, traiteurs.
+      <p class="hero-sub animate-rise" style="--delai:160ms">
+        Nomos Audit pour savoir où vous en êtes. Nomos Traça pour piloter au quotidien et sortir votre Pack DDPP en 60 s. Restaurateurs, boulangers, bouchers, traiteurs.
       </p>
-      <div class="hero-cta" data-reveal data-reveal-delay="3">
-        <a class="btn btn-primary btn-lg btn-arrow" href="haccp.html?essai=1">Essai gratuit 10 jours <i>→</i></a>
-        <a class="btn btn-outline btn-lg btn-arrow" href="audit/index.html">Tester mon niveau <i>→</i></a>
+      <div class="hero-ctas animate-rise" style="--delai:240ms">
+        <a href="haccp.html" class="btn btn-brand lg">
+          Essai gratuit 10 jours
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
       </div>
-      <div class="hero-trust" data-reveal data-reveal-delay="4">
-        <span class="stars">★★★★★</span>
-        <span><b>Plébiscité</b> par les métiers de bouche</span>
-      </div>
-    </div>
-
-    <div class="mockup-wrap" data-reveal="right" data-reveal-delay="2">
-      <div class="mockup">
-        <div class="m-head">
-          <div class="m-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-          <div class="m-title"><b>Nomos Traça</b> · Journée du 26/11</div>
-        </div>
-        <!-- v711 — sticker façon Lovable, en haut-gauche du mockup -->
-        <div class="sticker sticker-tl">
-          <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent)"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-          <span>Conforme <b>DDPP</b></span>
-        </div>
-        <div class="m-body">
-          <div class="m-section-title">Indicateurs du jour</div>
-          <div class="m-kpis">
-            <div class="m-kpi ok"><div class="n">100%</div><div class="l">Relevés OK</div></div>
-            <div class="m-kpi"><div class="n">12/12</div><div class="l">Enceintes</div></div>
-            <div class="m-kpi warn"><div class="n">1</div><div class="l">NC à lever</div></div>
-          </div>
-          <div class="m-section-title" style="margin-top:4px">Contrôles d'aujourd'hui</div>
-          <div class="m-list">
-            <div class="m-row"><span class="m-check">✓</span><span class="m-row-txt">Température chambre froide (+2°C)</span><span class="m-row-time">08:12</span></div>
-            <div class="m-row"><span class="m-check">✓</span><span class="m-row-txt">Réception fournisseur + photo BL</span><span class="m-row-time">09:34</span></div>
-            <div class="m-row"><span class="m-check">✓</span><span class="m-row-txt">Plan de nettoyage — soir</span><span class="m-row-time">17:45</span></div>
-            <div class="m-row pending"><span class="m-check">✓</span><span class="m-row-txt">Prélèvement huile de friture</span><span class="m-row-time">en cours</span></div>
-          </div>
-          <div class="m-cta">
-            <span><span class="pulse-dot" style="display:inline-block;vertical-align:middle;margin-right:7px"></span>Pack DDPP prêt à présenter</span>
-            <span style="color:var(--gold);font-weight:600">Exporter →</span>
-          </div>
-        </div>
-      </div>
-
-    </div>
-
-  </div>
-</section>
-
-<section id="produits" style="background:var(--cream)">
-  <div class="container">
-    <div class="sec-head-center" data-reveal>
-      <span class="sec-eyebrow">Deux outils, un objectif</span>
-      <h2 class="sec-title">L'audit pour <em>savoir</em>. L'app pour <em>prouver</em>.</h2>
-      <p class="sec-sub">Utilisez l'un, l'autre, ou les deux. Le fil conducteur reste le même : zéro stress face aux inspecteurs.</p>
-    </div>
-    <div class="products-grid">
-
-      <!-- Nomos Audit — carte épurée façon Lovable -->
-      <a class="pcard pcard-light" href="audit/index.html" data-reveal="left">
-        <div class="pcard-head">
-          <img class="pcard-logo" src="img/logo-audit.png?v=710" alt="" loading="lazy" width="48" height="48">
-          <h3 class="pcard-name">Nomos Audit</h3>
-        </div>
-        <p class="pcard-tag">Préparez le contrôle comme un inspecteur l'aurait fait.</p>
-        <div class="pcard-score">
-          <div class="pcard-score-lbl">Score global d'hygiène</div>
-          <div class="pcard-score-row">
-            <span class="pcard-score-n">79</span>
-            <div class="pcard-score-bar"><span style="width:79%"></span></div>
-          </div>
-        </div>
-        <p class="pcard-sub">Audit guidé, rapport clair, plan d'action priorisé.</p>
-        <span class="pcard-arrow">Préparer mon contrôle <i>→</i></span>
-      </a>
-
-      <!-- Nomos Traça — carte gradient ink -->
-      <a class="pcard pcard-dark" href="haccp.html" data-reveal="right">
-        <div class="pcard-head">
-          <img class="pcard-logo" src="img/logo-traca.png?v=710" alt="" loading="lazy" width="48" height="48">
-          <h3 class="pcard-name">Nomos Traça</h3>
-        </div>
-        <p class="pcard-tag">Pilotez l'hygiène au quotidien, sans y penser.</p>
-        <dl class="pcard-kpis">
-          <div><dd>19</dd><dt>Modules</dt></div>
-          <div><dd>5</dd><dt>Secteurs</dt></div>
-          <div><dd>1 clic</dd><dt>Pack DDPP</dt></div>
-          <div><dd>100%</dd><dt>Mobile</dt></div>
-        </dl>
-        <p class="pcard-sub">Relevés, traçabilité, Pack DDPP prêt en 60 s.</p>
-        <div class="pcard-foot">
-          <span class="pcard-arrow light">Démarrer l'essai <i>→</i></span>
-          <span class="pcard-chip">10 j · sans CB</span>
-        </div>
-      </a>
-
-    </div>
-  </div>
-</section>
-
-<section id="steps" style="padding:clamp(36px,4vw,56px) 0">
-  <div class="container">
-    <div class="sec-head-center" data-reveal style="margin-bottom:24px">
-      <span class="sec-eyebrow">Comment ça marche</span>
-      <h2 class="sec-title">De l'<em>installation</em> au <em>contrôle sanitaire</em>, en trois étapes.</h2>
-      <p class="sec-sub">Nomos remplace vos classeurs papier. Les inspections sont guidées, les relevés horodatés, et toutes vos preuves sont réunies en un seul PDF prêt à présenter à l'inspecteur DDPP.</p>
-    </div>
-    <ol class="steps" data-reveal="fade">
-      <li class="step">
-        <div class="step-h">
-          <span class="step-ico">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7"/>
-              <path d="M14 3v4a1 1 0 0 0 1 1h4"/>
-              <circle cx="16.5" cy="16.5" r="3"/>
-              <path d="m18.7 18.7 2 2"/>
-            </svg>
-          </span>
-          <span class="step-n">01</span>
-        </div>
-        <h4>Faites votre premier audit</h4>
-        <p>Un parcours guidé de 20 minutes qui balaie vos points critiques — sans jargon HACCP.</p>
-      </li>
-      <li class="step">
-        <div class="step-h">
-          <span class="step-ico">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="5" y="2" width="14" height="20" rx="2.4"/>
-              <path d="m9 11.5 2 2 4-4"/>
-              <circle cx="12" cy="18.3" r=".9" fill="currentColor"/>
-            </svg>
-          </span>
-          <span class="step-n">02</span>
-        </div>
-        <h4>Saisissez vos relevés quotidiens</h4>
-        <p>Températures, bons de livraison, nettoyage — depuis votre téléphone, en quelques secondes.</p>
-      </li>
-      <li class="step">
-        <div class="step-h">
-          <span class="step-ico">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2Z"/>
-              <path d="M14 2v6h6"/>
-              <path d="m9 15 2 2 4-4"/>
-            </svg>
-          </span>
-          <span class="step-n">03</span>
-        </div>
-        <h4>Présentez votre dossier au contrôle</h4>
-        <p>Vos preuves sont réunies dans un seul PDF — le Pack DDPP, prêt à imprimer en 60 secondes.</p>
-      </li>
-    </ol>
-  </div>
-</section>
-
-<section id="compare" style="background:var(--cream)">
-  <div class="container">
-    <div class="sec-head-center" data-reveal style="margin-bottom:18px">
-      <span class="sec-eyebrow">Avant · Après</span>
-      <h2 class="sec-title" style="font-size:clamp(20px,2.6vw,28px)">Un seul clic. Tout <em>change</em>.</h2>
-    </div>
-    <!-- v711 — Comparaison façon Lovable : toggle Sans/Avec puis liste de cartes-ligne -->
-    <div class="cmp2" id="cmp" data-active="on">
-      <div class="cmp2-toggle" role="tablist" aria-label="Comparer avec et sans Nomos">
-        <button type="button" class="cmp2-btn" data-cmp="off" aria-pressed="false">Sans Nomos</button>
-        <button type="button" class="cmp2-btn active" data-cmp="on" aria-pressed="true">Avec Nomos</button>
-      </div>
-      <ul class="cmp2-list">
-        <li class="cmp2-item" data-off="Classeur papier, oublis fréquents" data-on="Saisie 10 s, horodatée, signée">
-          <span class="cmp2-badge"></span>
-          <div><p class="cmp2-lbl">Relevés T°</p><p class="cmp2-val"></p></div>
-        </li>
-        <li class="cmp2-item" data-off="Bons de livraison perdus" data-on="Photos + lots retrouvables">
-          <span class="cmp2-badge"></span>
-          <div><p class="cmp2-lbl">Traçabilité</p><p class="cmp2-val"></p></div>
-        </li>
-        <li class="cmp2-item" data-off="À reconstituer la veille" data-on="Prêt en 60 s, exportable">
-          <span class="cmp2-badge"></span>
-          <div><p class="cmp2-lbl">Pack DDPP</p><p class="cmp2-val"></p></div>
-        </li>
-        <li class="cmp2-item" data-off="Nuit blanche à ressortir les preuves" data-on="On ouvre l'app, on présente">
-          <span class="cmp2-badge"></span>
-          <div><p class="cmp2-lbl">Contrôle DDPP</p><p class="cmp2-val"></p></div>
-        </li>
+      <ul class="hero-atouts animate-rise" style="--delai:320ms">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Sans carte bancaire</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Prêt en 10 minutes</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Pensé pour le téléphone</li>
       </ul>
     </div>
-  </div>
-</section>
+  </section>
 
-<section id="faq">
-  <div class="container">
-    <div class="sec-head-center" data-reveal>
-      <span class="sec-eyebrow">Questions</span>
-      <h2 class="sec-title">Vous vous demandiez…</h2>
+  <!-- ====== DEMONSTRATION ====== -->
+  <section class="demo" id="demonstration">
+    <div class="demo-wrap">
+      <div class="demo-glow" aria-hidden="true"></div>
+      <div id="plateforme-demo" class="plateforme reveal" style="--delai:420ms"></div>
+      <p style="margin-top:1.25rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.25rem .5rem;text-align:center;font-size:12.5px;color:var(--subtle)">
+        <span style="font-weight:500;color:var(--muted-foreground)">Essayez, sans créer de compte.</span>
+        Données d'exemple, rien n'est enregistré.
+      </p>
     </div>
-    <div class="faq">
-      <div class="faq-item"><button class="faq-q" type="button" onclick="this.parentNode.classList.toggle('open')">Est-ce compatible avec un contrôle DDPP ?<span class="faq-plus">+</span></button><div class="faq-a">Oui. Nomos s'appuie sur le règlement (CE) 852/2004 et l'arrêté du 21/12/2009. Vous générez un Pack DDPP qui regroupe vos relevés, vos bons et vos preuves de traçabilité, prêt à présenter.</div></div>
-      <div class="faq-item"><button class="faq-q" type="button" onclick="this.parentNode.classList.toggle('open')">Combien de temps pour démarrer ?<span class="faq-plus">+</span></button><div class="faq-a">Dix minutes. Création du compte, ajout de votre établissement, premier relevé. Vous gardez 10 jours d'essai, sans carte bancaire.</div></div>
-      <div class="faq-item"><button class="faq-q" type="button" onclick="this.parentNode.classList.toggle('open')">Mes données sont-elles en sécurité ?<span class="faq-plus">+</span></button><div class="faq-a">Hébergement Supabase (AWS Irlande, UE), chiffrement HTTPS, cloisonnement strict par établissement, RGPD. Vos preuves restent votre propriété.</div></div>
-    </div>
-  </div>
-</section>
+  </section>
 
-<!-- v711 — Appel final façon Lovable : bandeau gradient ink + CTA démo -->
-<section class="cta-final">
-  <div class="container">
-    <div class="cta-card" data-reveal>
-      <div class="cta-left">
-        <span class="cta-eyebrow">Démo · 10 min</span>
+  <!-- ====== CHIFFRES ====== -->
+  <section class="chiffres" aria-label="Nomos en chiffres">
+    <div class="chiffres-scroll">
+      <div class="chiffres-rail marquee" id="chiffres-rail">
+        <!-- 4 copies générées en JS -->
+      </div>
+    </div>
+    <button type="button" class="chiffres-toggle" id="chiffres-toggle" aria-label="Mettre le défilement en pause">
+      <svg id="chiffres-icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+    </button>
+  </section>
+
+  <!-- ====== PRODUITS ====== -->
+  <section class="section" id="produits">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Deux outils, un objectif</span>
+        <h2>L'audit pour savoir. L'app pour <span class="text-gradient" style="display:inline">prouver.</span></h2>
+        <p>Utilisez l'un, l'autre, ou les deux. Le fil conducteur reste le même : zéro stress face aux inspecteurs.</p>
+      </div>
+      <div class="produits-grid">
+
+        <a href="haccp.html" class="carte">
+          <div class="carte-head">
+            <img src="img/logo-traca.png?v=710" alt="" loading="lazy">
+            <h3>Nomos Traça</h3>
+            <span class="tag">10 j · sans CB</span>
+          </div>
+          <p class="carte-pitch">Pilotez l'hygiène au quotidien, sans y penser.</p>
+          <ul class="carte-modules">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Relevés de température</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Réception et lots</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Plan de nettoyage</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Pack DDPP en 1 clic</span></li>
+          </ul>
+          <p class="carte-desc">Relevés, traçabilité, Pack DDPP prêt en 60 s.</p>
+          <span class="carte-foot">
+            Démarrer l'essai
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </span>
+        </a>
+
+        <a href="audit/index.html" class="carte">
+          <div class="carte-head">
+            <img src="img/logo-audit.png?v=710" alt="" loading="lazy">
+            <h3>Nomos Audit</h3>
+            <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+          </div>
+          <p class="carte-pitch">Préparez le contrôle comme un inspecteur l'aurait fait.</p>
+          <div class="score-card">
+            <div class="line1">
+              <p>Score global d'hygiène</p>
+              <p>79</p>
+            </div>
+            <div class="bar"><span></span></div>
+          </div>
+          <p class="carte-desc">Audit guidé, rapport clair, plan d'action priorisé.</p>
+          <span class="carte-foot">
+            Préparer mon contrôle
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </span>
+        </a>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== ETAPES ====== -->
+  <section class="section section-cream" id="fonctionnement">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Comment ça marche</span>
+        <h2>De l'installation au <span class="text-gradient" style="display:inline">contrôle sanitaire</span>, en trois étapes.</h2>
+        <p>Nomos remplace vos classeurs papier. Les inspections sont guidées, les relevés horodatés, et toutes vos preuves sont réunies en un seul PDF prêt à présenter à l'inspecteur DDPP.</p>
+      </div>
+      <ol class="etapes">
+        <span class="etapes-ligne" aria-hidden="true"></span>
+
+        <li class="etape">
+          <div class="etape-top">
+            <span class="etape-icone">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><path d="m9 14 2 2 4-4"/></svg>
+            </span>
+            <span class="etape-num">01</span>
+          </div>
+          <h3>Faites votre premier audit</h3>
+          <p>Un parcours guidé de 20 minutes qui balaie vos points critiques — sans jargon HACCP.</p>
+        </li>
+
+        <li class="etape">
+          <div class="etape-top">
+            <span class="etape-icone">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>
+            </span>
+            <span class="etape-num">02</span>
+          </div>
+          <h3>Saisissez vos relevés quotidiens</h3>
+          <p>Températures, bons de livraison, nettoyage — depuis votre téléphone, en quelques secondes.</p>
+        </li>
+
+        <li class="etape">
+          <div class="etape-top">
+            <span class="etape-icone">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg>
+            </span>
+            <span class="etape-num">03</span>
+          </div>
+          <h3>Présentez votre dossier au contrôle</h3>
+          <p>Vos preuves sont réunies dans un seul PDF — le Pack DDPP, prêt à imprimer en 60 secondes.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ====== AVANT / APRES ====== -->
+  <section class="section" id="avant-apres">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Avant · Après</span>
+        <h2>Un seul clic. <span class="text-gradient" style="display:inline">Tout change.</span></h2>
+        <p>Votre quotidien, avec et sans Nomos.</p>
+      </div>
+      <div class="cmp">
+        <div class="cmp-switch avec" id="cmp-switch" role="group" aria-label="Comparer avec et sans Nomos">
+          <span class="cmp-glisse" aria-hidden="true"></span>
+          <button type="button" data-val="sans" aria-pressed="false">Sans Nomos</button>
+          <button type="button" data-val="avec" class="active" aria-pressed="true">Avec Nomos</button>
+        </div>
+        <ul class="cmp-list" id="cmp-list"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== QUESTIONS ====== -->
+  <section class="section section-cream" id="questions">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Questions</span>
+        <h2>Vous vous demandiez…</h2>
+      </div>
+      <div class="questions-list">
+        <details class="question">
+          <summary>Est-ce compatible avec un contrôle DDPP ?</summary>
+          <div class="question-body">Oui. Nomos s'appuie sur le règlement (CE) 852/2004 et l'arrêté du 21/12/2009. Vous générez un Pack DDPP qui regroupe vos relevés, vos bons et vos preuves de traçabilité, prêt à présenter.</div>
+        </details>
+        <details class="question">
+          <summary>Combien de temps pour démarrer ?</summary>
+          <div class="question-body">Dix minutes. Création du compte, ajout de votre établissement, premier relevé. Vous gardez 10 jours d'essai, sans carte bancaire.</div>
+        </details>
+        <details class="question">
+          <summary>Mes données sont-elles en sécurité ?</summary>
+          <div class="question-body">Chiffrement HTTPS, cloisonnement strict par établissement, RGPD. Vos preuves restent votre propriété.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== APPEL FINAL ====== -->
+  <section class="appel">
+    <div class="appel-inner">
+      <div class="appel-fx"><div class="aurora"></div></div>
+      <div style="max-width:36rem">
+        <p class="appel-eyebrow">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Démo · 10 min
+        </p>
         <h2>On vous montre Nomos en direct.</h2>
         <p>Un échange rapide pour vous présenter l'app, répondre à vos questions et vous aider à démarrer.</p>
       </div>
-      <button type="button" class="btn btn-accent btn-lg btn-arrow cta-btn" onclick="openRdv('AppelFinal')">Demander une démo <i>→</i></button>
+      <button type="button" class="btn btn-brand lg" id="ouvrir-demo">
+        Demander une démo
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </button>
     </div>
-  </div>
-</section>
+  </section>
 
 </main>
 
-<footer class="site">
-  <div class="foot-row">
-    <div class="foot-col foot-about">
-      <a class="brand" href="accueil.html"><span class="brand-mark">N</span><span class="brand-name">Nomos HACCP</span></a>
+<!-- ====== FOOTER ====== -->
+<footer class="footer">
+  <div class="footer-grid">
+    <div class="footer-col footer-desc">
+      <a href="accueil.html" class="brand">
+        <span class="brand-mark">N</span>
+        Nomos HACCP
+      </a>
       <p>Outils d'aide à la gestion et à la mise en conformité HACCP, pensés pour les métiers de bouche.</p>
     </div>
-    <div class="foot-col">
-      <h5>Produits</h5>
-      <a href="audit/index.html">Nomos Audit</a>
+    <div class="footer-col">
+      <p class="titre">Produits</p>
       <a href="haccp.html">Nomos Traça</a>
-      <a href="audit/tarifs.html">Tarifs</a>
+      <a href="audit/index.html">Nomos Audit</a>
+      <a href="tarifs.html">Tarifs</a>
     </div>
-    <div class="foot-col">
-      <h5>Ressources</h5>
-      <a href="blog/index.html">Blog</a>
-      <a href="#faq">Questions</a>
-      <a href="#" onclick="installNomos();return false;">Installer l'app</a>
+    <div class="footer-col">
+      <p class="titre">Ressources</p>
+      <a href="#questions">Questions</a>
+      <a href="portail.html">Portail</a>
+      <a href="blog.html">Blog</a>
     </div>
-    <div class="foot-col">
-      <h5>Contact</h5>
-      <a href="#" onclick="openRdv('Footer');return false;">Demander une démo</a>
+    <div class="footer-col">
+      <p class="titre">Contact</p>
+      <button type="button" id="ouvrir-demo-footer">Demander une démo</button>
       <a href="mailto:lea@nomos-haccp.fr">lea@nomos-haccp.fr</a>
     </div>
   </div>
-  <div class="foot-bottom">
-    <div>© Nomos HACCP · <span id="nomosVer">Version V298</span></div>
-    <div class="legal">
-      <a href="mentions.html">Mentions légales</a>
-      <a href="politique-confidentialite.html">Confidentialité</a>
-      <a href="cgv.html">CGV</a>
-      <a href="cgu.html">CGU</a>
-      <a href="registre-traitements.html">Registre RGPD</a>
+  <div class="footer-legal">
+    <div class="footer-legal-inner">
+      <p>© Nomos HACCP — RTH NETGOCE · 49 rue de Douai, 75009 Paris</p>
+      <p>Nomos HACCP est un outil d'aide à la gestion et à la mise en conformité. Il ne remplace pas l'obligation légale de formation ni la mise en place d'un Plan de Maîtrise Sanitaire.</p>
     </div>
   </div>
-  <div class="container"><p class="foot-note">Nomos HACCP est un outil d'aide à la gestion et à la mise en conformité. Il ne remplace pas l'obligation légale de formation ni la mise en place d'un Plan de Maîtrise Sanitaire.</p></div>
 </footer>
 
-<div class="rdv-overlay" id="rdvOverlay" onclick="if(event.target===this)closeRdv()">
-  <div class="rdv" role="dialog" aria-modal="true" aria-labelledby="rdvTitle">
-    <button class="x" onclick="closeRdv()" aria-label="Fermer">✕</button>
-    <div id="rdvForm">
-      <span class="pre">Démo · 10 min</span>
-      <h3 id="rdvTitle">On vous montre Nomos en direct.</h3>
-      <p class="lead">Un échange rapide pour vous présenter l'app, répondre à vos questions et vous aider à démarrer.</p>
-      <div class="f">
-        <input type="text" id="rdvWebsite" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0;pointer-events:none">
-        <input type="text" id="rdvNom" placeholder="Votre nom / établissement" autocomplete="name">
-        <input type="email" id="rdvEmail" placeholder="Email" autocomplete="email">
-        <input type="tel" id="rdvTel" placeholder="Téléphone" autocomplete="tel">
-        <input type="text" id="rdvCp" placeholder="Code postal" inputmode="numeric" autocomplete="postal-code">
-        <textarea id="rdvMsg" rows="2" placeholder="Un message ? (facultatif)"></textarea>
-        <button class="send" id="rdvSend" onclick="sendRdv()">Réserver ma démo →</button>
-        <div class="note">Vos coordonnées servent uniquement à vous recontacter. Aucune donnée revendue. Traitement conforme à notre <a href="politique-confidentialite.html">politique de confidentialité</a>.</div>
-      </div>
-    </div>
-    <div id="rdvOk" class="ok" style="display:none">
-      <div class="big">✓</div>
-      <h4>C'est noté, merci.</h4>
-      <p>On vous recontacte très vite pour convenir d'un créneau.</p>
-      <button class="send" style="margin-top:14px" onclick="closeRdv()">Fermer</button>
+</div><!-- /wrap -->
+
+<!-- ====== MENU MOBILE ====== -->
+<div class="overlay" id="sheet-overlay"></div>
+<aside class="sheet" id="sheet" aria-hidden="true">
+  <div class="sheet-head">
+    <h2>Menu</h2>
+    <button type="button" class="pas" id="sheet-fermer" aria-label="Fermer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="sheet-section">
+    <p class="titre">Navigation</p>
+    <a href="#fonctionnement" class="sheet-link" data-close>Fonctionnement</a>
+    <a href="#produits" class="sheet-link" data-close>Produits</a>
+    <a href="#avant-apres" class="sheet-link" data-close>Avant / Après</a>
+    <a href="#questions" class="sheet-link" data-close>Questions</a>
+  </div>
+  <div class="sheet-section">
+    <p class="titre">Produits</p>
+    <a href="haccp.html" class="sheet-link">Nomos Traça</a>
+    <a href="audit/index.html" class="sheet-link">Nomos Audit</a>
+    <a href="tarifs.html" class="sheet-link">Tarifs</a>
+  </div>
+  <div class="sheet-actions">
+    <a href="portail.html" class="btn btn-outline lg">Se connecter</a>
+    <button type="button" class="btn btn-brand lg" id="sheet-demo">Demander une démo</button>
+  </div>
+</aside>
+
+<!-- ====== DIALOG DEMO ====== -->
+<div class="overlay" id="demo-overlay">
+  <div class="overlay-card" role="dialog" aria-labelledby="demo-title" aria-modal="true">
+    <button type="button" class="overlay-close" id="demo-fermer" aria-label="Fermer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <div id="demo-contenu">
+      <p class="overlay-eyebrow">Démo · 10 min</p>
+      <h3 id="demo-title">On vous montre Nomos en direct.</h3>
+      <p class="overlay-desc">Un échange rapide pour vous présenter l'app, répondre à vos questions et vous aider à démarrer.</p>
+      <form id="demo-form" novalidate style="position:relative;display:flex;flex-direction:column;gap:.75rem;margin-top:1rem">
+        <input class="form-piege" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="form-row">
+          <label for="d-nom">Votre nom / établissement <span class="req">*</span></label>
+          <input id="d-nom" name="nom" autocomplete="name" required>
+        </div>
+        <div class="form-row">
+          <label for="d-email">Email <span class="req">*</span></label>
+          <input id="d-email" name="email" type="email" autocomplete="email" required>
+        </div>
+        <div class="form-2col">
+          <div class="form-row">
+            <label for="d-tel">Téléphone <span class="req">*</span></label>
+            <input id="d-tel" name="telephone" type="tel" autocomplete="tel" required>
+          </div>
+          <div class="form-row">
+            <label for="d-cp">Code postal</label>
+            <input id="d-cp" name="codePostal" inputmode="numeric" autocomplete="postal-code">
+          </div>
+        </div>
+        <div class="form-row">
+          <label for="d-msg">Un message ? (facultatif)</label>
+          <textarea id="d-msg" name="message" rows="2"></textarea>
+        </div>
+        <p id="demo-err" role="alert" style="display:none;font-size:14px;color:var(--destructive)"></p>
+        <button type="submit" class="btn btn-default lg" id="demo-submit" style="margin-top:.25rem">
+          <span id="demo-submit-txt">Réserver ma démo</span>
+        </button>
+        <p class="form-note">Vos coordonnées servent uniquement à vous recontacter. Aucune donnée revendue.</p>
+      </form>
     </div>
   </div>
 </div>
 
 <script>
-/* Nav scrolled state */
-(function(){var n=document.querySelector('.nav');if(!n)return;function s(){if(window.scrollY>12)n.classList.add('scrolled');else n.classList.remove('scrolled');}window.addEventListener('scroll',s,{passive:true});s();})();
+/* ============================================================
+   Nomos — Accueil vanilla, design Lovable.
+   ============================================================ */
 
-/* v711 — Toggle du comparateur Avant/Après (Sans/Avec) */
+/* ---------- NAV MOBILE ---------- */
 (function(){
-  var cmp=document.getElementById('cmp'); if(!cmp)return;
-  var btns=cmp.querySelectorAll('.cmp2-btn');
-  var items=cmp.querySelectorAll('.cmp2-item');
-  function apply(mode){
-    cmp.setAttribute('data-active', mode);
-    btns.forEach(function(b){ var on=(b.getAttribute('data-cmp')===mode); b.classList.toggle('active',on); b.setAttribute('aria-pressed',on?'true':'false'); });
-    items.forEach(function(li){
-      var v=li.querySelector('.cmp2-val'); if(!v)return;
-      v.textContent=(mode==='on')?(li.getAttribute('data-on')||''):(li.getAttribute('data-off')||'');
-    });
-  }
-  btns.forEach(function(b){ b.addEventListener('click',function(){ apply(b.getAttribute('data-cmp')); }); });
-  apply('on');
+  var sheet=document.getElementById('sheet');
+  var ov=document.getElementById('sheet-overlay');
+  var b1=document.getElementById('menu-ouvrir');
+  var b2=document.getElementById('sheet-fermer');
+  function open(){sheet.classList.add('open');ov.classList.add('open');sheet.setAttribute('aria-hidden','false');document.body.style.overflow='hidden'}
+  function close(){sheet.classList.remove('open');ov.classList.remove('open');sheet.setAttribute('aria-hidden','true');document.body.style.overflow=''}
+  if(b1)b1.addEventListener('click',open);
+  if(b2)b2.addEventListener('click',close);
+  if(ov)ov.addEventListener('click',close);
+  document.querySelectorAll('[data-close]').forEach(function(a){a.addEventListener('click',close)});
+  var sd=document.getElementById('sheet-demo');
+  if(sd)sd.addEventListener('click',function(){close();setTimeout(function(){ouvrirDemo()},200)});
 })();
 
-function openMenu(){var m=document.getElementById('menu'),o=document.getElementById('menuOverlay');m.classList.add('open');o.classList.add('open');m.setAttribute('aria-hidden','false');}
-function closeMenu(){var m=document.getElementById('menu'),o=document.getElementById('menuOverlay');m.classList.remove('open');o.classList.remove('open');m.setAttribute('aria-hidden','true');}
-document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeMenu();closeRdv();}});
-
-function partagerNomos(){var url='https://nomos-haccp.fr';var data={title:'Nomos HACCP',text:'Nomos — audit & hygiène alimentaire, prêt pour vos contrôles DDPP.',url:url};try{if(navigator.share){navigator.share(data).catch(function(){});return;}}catch(e){}try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(function(){alert('Lien copié : '+url);}).catch(function(){window.prompt('Copiez le lien :',url);});return;}}catch(e){}window.prompt('Copiez le lien :',url);}
-
-var _rdvSource='';
-function openRdv(src){_rdvSource=src||'';document.getElementById('rdvForm').style.display='block';document.getElementById('rdvOk').style.display='none';document.getElementById('rdvOverlay').classList.add('open');closeMenu();}
-function closeRdv(){document.getElementById('rdvOverlay').classList.remove('open');}
-
-var _deferredPrompt=null;
-window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();_deferredPrompt=e;});
-function installNomos(){
-  if(_deferredPrompt){_deferredPrompt.prompt();if(_deferredPrompt.userChoice){_deferredPrompt.userChoice.then(function(){_deferredPrompt=null;});}return;}
-  var ua=navigator.userAgent||'';
-  if(/iPhone|iPad|iPod/i.test(ua)){alert("Installer Nomos sur iPhone / iPad :\n\n1. Toucher le bouton Partager (↑) en bas de Safari.\n2. Choisir « Sur l'écran d'accueil ».\n3. Valider.");}
-  else{alert("Installer Nomos sur votre PC :\n\n• Edge : menu ··· → Applications → « Installer ce site en tant qu'application ».\n• Chrome : menu ⋮ → « Installer l'application… ».");}
-}
-
-(function(){try{fetch('ver.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():null;}).then(function(t){if(t&&/\d/.test(t)){var el=document.getElementById('nomosVer');if(el)el.textContent='Version V'+t.trim();}}).catch(function(){});}catch(e){}})();
-
-function sendRdv(){
-  var _hp=document.getElementById('rdvWebsite');if(_hp&&_hp.value.trim()!==''){document.getElementById('rdvForm').style.display='none';document.getElementById('rdvOk').style.display='block';return;}
-  var nom=(document.getElementById('rdvNom').value||'').trim();
-  var email=(document.getElementById('rdvEmail').value||'').trim();
-  var tel=(document.getElementById('rdvTel').value||'').trim();
-  var cp=(document.getElementById('rdvCp').value||'').trim();
-  var msg=(document.getElementById('rdvMsg').value||'').trim();
-  if(!nom||(!tel&&!email)){alert("Merci d'indiquer au moins votre nom et un téléphone ou un email.");return;}
-  if(email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){alert("L'email saisi ne semble pas valide.");return;}
-  var btn=document.getElementById('rdvSend');btn.disabled=true;btn.textContent='Envoi…';
-  var corps='Code postal : '+(cp||'—')+(msg?('\nMessage : '+msg):'')+'\nDepuis : accueil Nomos ('+_rdvSource+')';
-  var blocInfos='📅 DÉMO/RDV  |  Nom : '+nom+'  |  Tél : '+(tel||'—')+'  |  Email : '+(email||'—')+'  |  CP : '+(cp||'—')+(msg?('  |  Message : '+msg):'');
-  function done(ok){
-    if(ok){document.getElementById('rdvForm').style.display='none';document.getElementById('rdvOk').style.display='block';}
-    else{var sujet=encodeURIComponent('Demande de démo Nomos — '+nom);var body=encodeURIComponent('Nom : '+nom+'\nEmail : '+email+'\nTéléphone : '+tel+'\n'+corps);window.location.href='mailto:lea@nomos-haccp.fr?subject='+sujet+'&body='+body;}
-    btn.disabled=false;btn.textContent='Réserver ma démo →';
+/* ---------- CHIFFRES MARQUEE ---------- */
+(function(){
+  var chiffres=[
+    {valeur:'19',label:'modules métier'},
+    {valeur:'5',label:'secteurs couverts'},
+    {valeur:'60 s',label:'pour sortir le Pack DDPP'},
+    {valeur:"10 j",label:"d'essai, sans carte"}
+  ];
+  var rail=document.getElementById('chiffres-rail');
+  var html='';
+  for(var i=0;i<4;i++){
+    html+='<dl'+(i>0?' aria-hidden="true"':'')+'>';
+    chiffres.forEach(function(c){
+      html+='<div class="item"><dt>'+c.label+'</dt><dd>'+c.valeur+'</dd></div>';
+    });
+    html+='</dl>';
   }
-  var _fini=false,_terminer=function(ok){if(_fini)return;_fini=true;done(ok);};
-  var _to=setTimeout(function(){_terminer(false);},12000);
-  var _repliEmailJS=function(){try{if(typeof emailjs==='undefined'||!emailjs.send){clearTimeout(_to);_terminer(false);return;}emailjs.send('service_84lz31w','template_ti43bkh',{to_name:'Administrateur Nomos',to_email:'lea@nomos-haccp.fr',email:'lea@nomos-haccp.fr',code:blocInfos,service:corps,business:nom,resp:nom,tel:tel,client_email:email,lien_site:location.href,date:new Date().toLocaleDateString('fr-FR')}).then(function(){clearTimeout(_to);_terminer(true);},function(err){console.warn('RDV email KO',err);clearTimeout(_to);_terminer(false);});}catch(e){clearTimeout(_to);_terminer(false);}};
-  try{
-    var NOMOS_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtpa25heHV6cG92dml2a2pxenNzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY4NjQ3OTcsImV4cCI6MjA5MjQ0MDc5N30._LY5my720EJOo-9byuA65zVbUv7PsGeXUK_R2kzkxHA';
-    fetch('https://kiknaxuzpovvivkjqzss.supabase.co/functions/v1/envoyer-email',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+NOMOS_ANON,'apikey':NOMOS_ANON},body:JSON.stringify({type:'admin',params:{etablissement:nom,responsable:nom,email_client:email,telephone:tel,formule:'Demande de démo (site)',message:'Nouvelle demande de démo depuis le site.\n\n'+corps+'\n\n'+blocInfos}})}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(j&&j.ok){clearTimeout(_to);_terminer(true);}else{_repliEmailJS();}}).catch(function(){_repliEmailJS();});
-  }catch(e){_repliEmailJS();}
+  rail.innerHTML=html;
+
+  var toggle=document.getElementById('chiffres-toggle');
+  var icone=document.getElementById('chiffres-icone');
+  var pause='<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
+  var play='<polygon points="5 3 19 12 5 21 5 3"/>';
+  var defile=true;
+  try{if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){defile=false}}catch(e){}
+  function apply(){
+    rail.style.animationPlayState=defile?'running':'paused';
+    icone.innerHTML=defile?pause:play;
+    toggle.setAttribute('aria-label',defile?'Mettre le défilement en pause':'Relancer le défilement');
+  }
+  apply();
+  toggle.addEventListener('click',function(){defile=!defile;apply()});
+})();
+
+/* ---------- AVANT / APRES ---------- */
+(function(){
+  var comparaison=[
+    {sujet:'Relevés T°', sans:'Classeur papier, oublis fréquents', avec:'Saisie 10 s, horodatée, signée'},
+    {sujet:'Traçabilité', sans:'Bons de livraison perdus', avec:'Photos + lots retrouvables'},
+    {sujet:'Pack DDPP', sans:'À reconstituer la veille', avec:'Prêt en 60 s, exportable'},
+    {sujet:'Contrôle DDPP', sans:'Nuit blanche à ressortir les preuves', avec:"On ouvre l'app, on présente"}
+  ];
+  var sw=document.getElementById('cmp-switch');
+  var list=document.getElementById('cmp-list');
+  var avec=true;
+  function icoCheck(){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'}
+  function icoX(){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'}
+  function render(){
+    sw.classList.toggle('avec',avec);
+    sw.querySelectorAll('button').forEach(function(b){
+      var actif=(b.dataset.val==='avec')===avec;
+      b.classList.toggle('active',actif);
+      b.setAttribute('aria-pressed',actif?'true':'false');
+    });
+    var html='';
+    comparaison.forEach(function(l){
+      html+='<li class="cmp-item">'+
+        '<span class="cmp-icon">'+(avec?icoCheck():icoX())+'</span>'+
+        '<div style="min-width:0">'+
+          '<p class="cmp-sujet">'+l.sujet+'</p>'+
+          '<p class="cmp-txt" key="'+(avec?'1':'0')+'">'+(avec?l.avec:l.sans)+'</p>'+
+        '</div>'+
+      '</li>';
+    });
+    list.innerHTML=html;
+  }
+  sw.querySelectorAll('button').forEach(function(b){
+    b.addEventListener('click',function(){avec=b.dataset.val==='avec';render()});
+  });
+  render();
+})();
+
+/* ---------- DEMO DIALOG ---------- */
+function ouvrirDemo(){
+  var ov=document.getElementById('demo-overlay');
+  ov.classList.add('open');
+  document.body.style.overflow='hidden';
+  setTimeout(function(){var n=document.getElementById('d-nom');if(n)n.focus()},200);
 }
+function fermerDemo(){
+  document.getElementById('demo-overlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+(function(){
+  var ouv=document.getElementById('ouvrir-demo');
+  var ouv2=document.getElementById('ouvrir-demo-footer');
+  var fer=document.getElementById('demo-fermer');
+  var ov=document.getElementById('demo-overlay');
+  if(ouv)ouv.addEventListener('click',ouvrirDemo);
+  if(ouv2)ouv2.addEventListener('click',ouvrirDemo);
+  if(fer)fer.addEventListener('click',fermerDemo);
+  if(ov)ov.addEventListener('click',function(e){if(e.target===ov)fermerDemo()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')fermerDemo()});
+
+  var form=document.getElementById('demo-form');
+  if(!form)return;
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    var btn=document.getElementById('demo-submit');
+    var txt=document.getElementById('demo-submit-txt');
+    var err=document.getElementById('demo-err');
+    err.style.display='none';err.textContent='';
+    var data={
+      nom:form.nom.value.trim(),
+      email:form.email.value.trim(),
+      telephone:form.telephone.value.trim(),
+      codePostal:form['codePostal'].value.trim(),
+      message:form.message.value.trim(),
+      website:form.website.value
+    };
+    if(data.website){return}
+    if(!data.nom||!data.email||!data.telephone){
+      err.textContent='Nom, email et téléphone sont requis.';err.style.display='block';return;
+    }
+    btn.disabled=true;txt.textContent='Envoi en cours…';
+    try{
+      emailjs.send('default_service','template_demo',{
+        type:'demo',
+        nom:data.nom,email:data.email,telephone:data.telephone,
+        codePostal:data.codePostal,message:data.message,
+        date:new Date().toLocaleString('fr-FR')
+      }).then(function(){
+        document.getElementById('demo-contenu').innerHTML=
+          '<div class="form-ok">'+
+          '<span class="form-ok-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>'+
+          "<h3>C'est noté, merci.</h3>"+
+          "<p class=\"overlay-desc\">On vous recontacte très vite pour convenir d'un créneau.</p>"+
+          '<button type="button" class="btn btn-default" onclick="fermerDemo()" style="margin-top:.5rem">Fermer</button>'+
+          '</div>';
+      },function(){
+        btn.disabled=false;txt.textContent='Réserver ma démo';
+        err.textContent="Envoi impossible pour le moment. Réessayez dans quelques instants.";err.style.display='block';
+      });
+    }catch(exc){
+      btn.disabled=false;txt.textContent='Réserver ma démo';
+      err.textContent="Service indisponible. Écrivez-nous à lea@nomos-haccp.fr.";err.style.display='block';
+    }
+  });
+})();
+
+/* ============================================================
+   PLATEFORME DEMO INTERACTIVE
+   ============================================================ */
+(function(){
+  var SCORE_INIT=79;
+  var POINTS=[
+    {id:'sonde', titre:'Étalonner la sonde de température', theme:'Chaîne du froid', gain:7},
+    {id:'affichage', titre:'Afficher le plan de nettoyage en cuisine', theme:'Nettoyage', gain:6},
+    {id:'formation', titre:'Mettre à jour les attestations de formation', theme:'Personnel', gain:8}
+  ];
+  var INIT={
+    enceintes:[
+      {id:'chambre',nom:'Chambre froide',type:'positif',valeur:2.5,valide:true},
+      {id:'vitrine',nom:'Vitrine réfrigérée',type:'positif',valeur:5.5,valide:false},
+      {id:'congelateur',nom:'Congélateur',type:'negatif',valeur:-19.5,valide:false},
+      {id:'cellule',nom:'Cellule de refroidissement',type:'positif',valeur:3,valide:false}
+    ],
+    receptions:[
+      {id:'cremerie',fournisseur:'Crèmerie Vidal',produit:'Crème et beurre',type:'positif',temperature:3.5,lot:'L-2611-A',statut:'acceptee'},
+      {id:'volaille',fournisseur:'Volailles du Gers',produit:'Filets de poulet',type:'positif',temperature:6.5,lot:'L-2611-B',statut:'attente'},
+      {id:'surgeles',fournisseur:'Givre & Co',produit:'Légumes surgelés',type:'negatif',temperature:-20,lot:'L-2611-C',statut:'attente'}
+    ],
+    taches:[
+      {id:'plans',zone:'Cuisine',tache:'Plans de travail',fait:true},
+      {id:'sols',zone:'Cuisine',tache:'Sols et siphons',fait:true},
+      {id:'friteuse',zone:'Cuisson',tache:'Friteuse et hotte',fait:false},
+      {id:'froid',zone:'Stockage',tache:'Poignées de chambre froide',fait:false},
+      {id:'plonge',zone:'Plonge',tache:'Bacs et égouttoirs',fait:false}
+    ],
+    corriges:[]
+  };
+  var MODULES=[
+    {id:'jour',label:"Aujourd'hui",ico:'dash',groupe:'Nomos Traça'},
+    {id:'temperatures',label:'Températures',ico:'thermo'},
+    {id:'receptions',label:'Réceptions',ico:'truck'},
+    {id:'nettoyage',label:'Nettoyage',ico:'spray'},
+    {id:'pack',label:'Pack DDPP',ico:'file'},
+    {id:'audit',label:'Mon score',ico:'clip',groupe:'Nomos Audit'}
+  ];
+  var ENTETES={
+    jour:{t:"Votre journée en un coup d'œil",s:"Ce qui est fait, ce qui reste, les écarts à traiter."},
+    temperatures:{t:'Relevés de température',s:'Ramenez la vitrine sous +4 °C, puis validez.'},
+    receptions:{t:'Réception des livraisons',s:'Contrôlez, puis acceptez ou refusez le lot.'},
+    nettoyage:{t:'Plan de nettoyage',s:'Cochez chaque tâche au fil du service.'},
+    pack:{t:'Pack DDPP',s:'Toutes vos preuves dans un seul document.'},
+    audit:{t:"Votre score d'hygiène",s:'Corrigez un point, votre score remonte.'}
+  };
+
+  /* Icônes SVG inline (Lucide-like) */
+  var ICO={
+    dash:'<rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/>',
+    thermo:'<path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/>',
+    truck:'<path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>',
+    spray:'<path d="M3 3h18"/><path d="M7 3v18"/><path d="M12 3v2"/><path d="M12 9v2"/><path d="M12 15v2"/><path d="M16 15h6v6h-6z"/>',
+    file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/>',
+    clip:'<rect x="8" y="3" width="8" height="4" rx="1"/><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><path d="m9 14 2 2 4-4"/>',
+    arrow:'<line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>',
+    check:'<polyline points="20 6 9 17 4 12"/>',
+    x:'<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+    plus:'<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+    minus:'<line x1="5" y1="12" x2="19" y2="12"/>',
+    reset:'<path d="M3 12a9 9 0 1 0 9-9"/><polyline points="3 3 3 9 9 9"/>',
+    loader:'<path d="M12 2v4"/><path d="M12 18v4"/><path d="m4.93 4.93 2.83 2.83"/><path d="m16.24 16.24 2.83 2.83"/><path d="M2 12h4"/><path d="M18 12h4"/><path d="m4.93 19.07 2.83-2.83"/><path d="m16.24 7.76 2.83-2.83"/>'
+  };
+  function svg(name, cls){
+    return '<svg class="'+(cls||'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+ICO[name]+'</svg>';
+  }
+
+  /* Règles */
+  function tConforme(type,v){return type==='negatif'?v<=-18:(v>=0&&v<=4)}
+  function fmtT(v){var s=v>0?'+':'';return s+v.toFixed(1).replace('.',',')+' °C'}
+  function avancement(e){
+    var releves=e.enceintes.filter(function(x){return x.valide}).length;
+    var receptions=e.receptions.filter(function(x){return x.statut!=='attente'}).length;
+    var taches=e.taches.filter(function(x){return x.fait}).length;
+    var faits=releves+receptions+taches;
+    var total=e.enceintes.length+e.receptions.length+e.taches.length;
+    return {releves:releves,receptions:receptions,taches:taches,faits:faits,total:total,pourcentage:total===0?0:Math.round(faits/total*100)};
+  }
+  function ecarts(e){
+    var r=e.enceintes.filter(function(x){return !tConforme(x.type,x.valeur)}).length;
+    var l=e.receptions.filter(function(x){return x.statut!=='refusee' && !tConforme(x.type,x.temperature)}).length;
+    return r+l;
+  }
+  function scoreAudit(cor){
+    var g=POINTS.filter(function(p){return cor.indexOf(p.id)>-1}).reduce(function(s,p){return s+p.gain},0);
+    return Math.min(100,SCORE_INIT+g);
+  }
+
+  /* État */
+  var etat=JSON.parse(JSON.stringify(INIT));
+  var ecran='jour';
+  var pack=0;
+  var generation=false;
+  var info="Touchez un module pour commencer.";
+  var packTimer=null;
+
+  var root=document.getElementById('plateforme-demo');
+
+  function pastille(ok,txt){return '<span class="pastille '+(ok?'ok':'ko')+'">'+txt+'</span>'}
+  function coche(fait){return '<span class="coche '+(fait?'ok':'ko')+'">'+(fait?svg('check'):'')+'</span>'}
+  function barre(pct){return '<div class="barre"><span style="width:'+Math.max(0,Math.min(100,pct))+'%"></span></div>'}
+  function anneau(pct,taille,inner){
+    return '<div class="anneau '+taille+'" style="--v:'+pct+'%"><div class="anneau-core">'+inner+'</div></div>';
+  }
+  function jauge(type,val){
+    var min=type==='negatif'?-26:-2;
+    var max=type==='negatif'?-12:8;
+    var debut=type==='negatif'?-26:0;
+    var fin=type==='negatif'?-18:4;
+    var etendue=max-min;
+    var pos=Math.min(97,Math.max(3,((val-min)/etendue)*100));
+    var zoneL=((debut-min)/etendue)*100;
+    var zoneW=((fin-debut)/etendue)*100;
+    var ok=tConforme(type,val);
+    return '<div class="jauge" aria-hidden="true">'+
+      '<div class="jauge-zone" style="left:'+zoneL+'%;width:'+zoneW+'%"></div>'+
+      '<div class="jauge-point '+(ok?'ok':'ko')+'" style="left:'+pos+'%"></div>'+
+    '</div>';
+  }
+
+  function render(){
+    var suivi=avancement(etat);
+    var ec=ecarts(etat);
+    var score=scoreAudit(etat.corriges);
+    var entete=ENTETES[ecran];
+
+    // NAV
+    var menuHtml='';
+    MODULES.forEach(function(m){
+      if(m.groupe){
+        menuHtml+='<p class="plateforme-group'+(m.groupe==='Nomos Traça'?' first':'')+'">'+m.groupe+'</p>';
+      }
+      menuHtml+='<button type="button" class="module-btn'+(ecran===m.id?' active':'')+'" data-mod="'+m.id+'" aria-label="'+m.label+'"'+(ecran===m.id?' aria-current="page"':'')+'>'+svg(m.ico)+m.label+'</button>';
+    });
+    menuHtml+='<div class="plateforme-suivi">'+
+      anneau(suivi.pourcentage,'petit','<span>'+suivi.pourcentage+'</span>')+
+      '<div class="plateforme-suivi-txt"><p>Journée en cours</p><p>'+suivi.faits+' contrôles sur '+suivi.total+'</p></div>'+
+    '</div>';
+
+    // ECRAN
+    var body='';
+    if(ecran==='jour'){
+      body='<div style="display:grid;gap:.5rem" class="g-jour">'+
+        '<div class="ligne" style="display:flex;align-items:center;gap:1rem" id="bl-anneau">'+
+          anneau(suivi.pourcentage,'grand','<span>'+suivi.pourcentage+'%</span><span>de la journée</span>')+
+          '<div style="display:flex;flex-direction:column;gap:.375rem">'+
+            '<p style="font-family:var(--font-mono);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums">'+suivi.faits+'/'+suivi.total+' contrôles</p>'+
+            pastille(ec===0, ec===0?'Aucun écart':(ec+' écart'+(ec>1?'s':'')+' à traiter'))+
+          '</div>'+
+        '</div>'+
+        '<div style="display:flex;flex-direction:column;gap:.5rem">'+
+          [
+            {id:'temperatures',label:'Relevés de température',f:suivi.releves,t:etat.enceintes.length},
+            {id:'receptions',label:'Livraisons contrôlées',f:suivi.receptions,t:etat.receptions.length},
+            {id:'nettoyage',label:'Tâches de nettoyage',f:suivi.taches,t:etat.taches.length}
+          ].map(function(m){
+            return '<button type="button" class="ligne cliquable" data-go="'+m.id+'" style="display:flex;flex-direction:column;gap:.625rem">'+
+              '<span style="display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:.75rem">'+
+                coche(m.f===m.t)+
+                '<span style="font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+m.label+'</span>'+
+                '<span style="font-family:var(--font-mono);font-size:12.5px;color:var(--subtle);font-variant-numeric:tabular-nums">'+m.f+'/'+m.t+'</span>'+
+                svg('arrow','arrow-small')+
+              '</span>'+
+            '</button>';
+          }).join('')+
+          '<button type="button" data-go="pack" style="display:flex;align-items:center;justify-content:space-between;border-radius:1rem;background:var(--grad-ink);padding:.75rem 1rem;color:var(--ink-foreground);font-size:14px;font-weight:500;transition:transform .2s" onmouseover="this.style.transform=\'translateY(-2px)\'" onmouseout="this.style.transform=\'none\'">'+
+            '<span style="display:flex;align-items:center;gap:.625rem">'+
+              '<svg style="color:var(--gold)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16">'+ICO.file+'</svg>'+
+              'Préparer le Pack DDPP'+
+            '</span>'+
+            svg('arrow')+
+          '</button>'+
+        '</div>'+
+      '</div>';
+    }
+    else if(ecran==='temperatures'){
+      body='<ul style="display:grid;gap:.5rem;list-style:none">'+etat.enceintes.map(function(e){
+        var ok=tConforme(e.type,e.valeur);
+        return '<li class="ligne" style="display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:.5rem">'+
+          '<div style="min-width:0">'+
+            '<p style="font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+e.nom+'</p>'+
+            '<span style="display:block;margin-top:.25rem">'+pastille(ok, ok?'Conforme':'Hors seuil')+'</span>'+
+          '</div>'+
+          '<div class="stepper">'+
+            '<button type="button" class="pas" data-temp="'+e.id+'" data-d="-0.5" aria-label="Baisser : '+e.nom+'">'+svg('minus','', '')+'</button>'+
+            '<span class="stepper-val">'+fmtT(e.valeur)+'</span>'+
+            '<button type="button" class="pas" data-temp="'+e.id+'" data-d="0.5" aria-label="Monter : '+e.nom+'">'+svg('plus','')+'</button>'+
+          '</div>'+
+          '<button type="button" class="btn '+(e.valide?'btn-outline':'btn-default')+' sm" '+(e.valide?'disabled':'')+' data-valider="'+e.id+'" aria-label="Valider : '+e.nom+'" style="width:2.25rem;padding:0;min-width:2.25rem">'+svg('check')+'</button>'+
+        '</li>';
+      }).join('')+'</ul>';
+    }
+    else if(ecran==='receptions'){
+      body='<ul style="display:flex;flex-direction:column;gap:.375rem;list-style:none">'+etat.receptions.map(function(r){
+        var ok=tConforme(r.type,r.temperature);
+        var actions;
+        if(r.statut==='attente'){
+          actions='<span style="display:flex;width:100%;gap:.375rem;margin-top:.5rem">'+
+            '<button type="button" class="btn btn-outline sm" data-rec="'+r.id+'" data-s="refusee" style="flex:1" aria-label="Refuser : '+r.produit+'">'+svg('x')+' Refuser</button>'+
+            '<button type="button" class="btn btn-default sm" data-rec="'+r.id+'" data-s="acceptee" style="flex:1" aria-label="Accepter : '+r.produit+'">'+svg('check')+' Accepter</button>'+
+          '</span>';
+        }else{
+          actions='<span style="display:flex;height:2rem;align-items:center;font-size:12.5px;font-weight:500;color:var(--muted-foreground);margin-top:.5rem">'+(r.statut==='acceptee'?'Lot accepté':'Lot refusé')+'</span>';
+        }
+        return '<li class="ligne" style="display:flex;flex-direction:column;gap:.375rem">'+
+          '<div style="display:flex;min-width:0;align-items:center;gap:.5rem">'+
+            '<div style="min-width:0;flex:1">'+
+              '<p style="font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+r.produit+'</p>'+
+              '<p style="margin-top:.125rem;font-size:12px;color:var(--subtle);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+r.fournisseur+' · Lot '+r.lot+'</p>'+
+            '</div>'+
+            '<span style="display:flex;flex-shrink:0;align-items:center;gap:.5rem">'+
+              '<span style="font-family:var(--font-mono);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums">'+fmtT(r.temperature)+'</span>'+
+              pastille(ok, ok?'Conforme':'Hors seuil')+
+            '</span>'+
+          '</div>'+
+          actions+
+        '</li>';
+      }).join('')+'</ul>';
+    }
+    else if(ecran==='nettoyage'){
+      body='<div style="display:flex;flex-direction:column;gap:.5rem">'+
+        '<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.75rem;margin-bottom:.25rem">'+
+          barre((avancement(etat).taches/etat.taches.length)*100)+
+          '<span style="font-family:var(--font-mono);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums">'+avancement(etat).taches+'/'+etat.taches.length+'</span>'+
+        '</div>'+
+        etat.taches.map(function(t){
+          return '<button type="button" class="ligne cliquable" data-tache="'+t.id+'" aria-pressed="'+t.fait+'" style="display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.75rem">'+
+            coche(t.fait)+
+            '<span style="font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'+(t.fait?';color:var(--subtle);text-decoration:line-through':'')+'">'+t.tache+'</span>'+
+            '<span style="border-radius:9999px;background:var(--secondary);color:var(--muted-foreground);padding:.125rem .5rem;font-size:11px">'+t.zone+'</span>'+
+          '</button>';
+        }).join('')+
+      '</div>';
+    }
+    else if(ecran==='pack'){
+      var s=avancement(etat);
+      body='<div style="display:grid;gap:.75rem">'+
+        '<ul style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;list-style:none">'+
+          [
+            'Relevés ('+s.releves+'/'+etat.enceintes.length+')',
+            'Livraisons ('+s.receptions+'/'+etat.receptions.length+')',
+            'Nettoyage ('+s.taches+'/'+etat.taches.length+')',
+            'Actions correctives'
+          ].map(function(p){
+            return '<li class="ligne" style="display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.75rem">'+coche(true)+'<span style="font-size:12.5px;font-weight:500">'+p+'</span></li>';
+          }).join('')+
+        '</ul>'+
+        '<div style="display:flex;flex-direction:column;border-radius:1rem;background:var(--grad-ink);padding:1rem;color:var(--ink-foreground)">'+
+          '<p style="font-family:var(--font-mono);font-size:10.5px;font-weight:500;letter-spacing:.12em;color:var(--gold);text-transform:uppercase">'+(pack>=100?'Pack prêt':(generation?'Génération en cours':'Prêt en 60 secondes'))+'</p>'+
+          '<p style="margin-top:.5rem;font-size:16px;line-height:1.3;font-weight:600;letter-spacing:-.01em" aria-live="polite">'+(pack>=100?'Pack DDPP du jour · 14 pages, prêt à présenter.':'Réunissez toutes vos preuves en un seul PDF.')+'</p>'+
+          '<div style="margin-top:auto;padding-top:1rem">'+
+            '<div style="height:.375rem;overflow:hidden;border-radius:9999px;background:oklch(1 0 0 / 15%)"><div style="height:100%;border-radius:9999px;background:var(--gold);width:'+pack+'%;transition:width .3s ease-out"></div></div>'+
+            '<div style="margin-top:.75rem">'+
+              (pack>=100
+                ? '<a href="haccp.html" class="btn btn-brand">Obtenir le mien '+svg('arrow')+'</a>'
+                : '<button type="button" class="btn btn-brand" id="gen-pack" '+(generation?'disabled':'')+'>'+(generation?'<span class="spin" style="display:inline-flex">'+svg('loader')+'</span>':svg('file'))+' Générer le Pack DDPP</button>'
+              )+
+            '</div>'+
+          '</div>'+
+        '</div>'+
+      '</div>';
+    }
+    else if(ecran==='audit'){
+      body='<div style="display:grid;gap:.5rem">'+
+        '<div class="ligne" style="display:flex;align-items:center;gap:1rem">'+
+          anneau(score,'grand','<span class="score">'+score+'</span><span>sur 100</span>')+
+          '<div style="display:flex;flex-direction:column;align-items:flex-start;gap:.375rem">'+
+            '<p style="font-size:12.5px;font-weight:500">Score sur 100</p>'+
+            pastille(score>=90, score>=90?'Prêt pour le contrôle':'À consolider')+
+          '</div>'+
+        '</div>'+
+        '<div style="display:flex;flex-direction:column;gap:.5rem">'+
+        POINTS.map(function(p){
+          var corrige=etat.corriges.indexOf(p.id)>-1;
+          return '<button type="button" class="ligne cliquable" data-pt="'+p.id+'" aria-pressed="'+corrige+'" style="display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.75rem">'+
+            coche(corrige)+
+            '<span style="min-width:0"><span style="display:block;font-size:13px;line-height:1.3;font-weight:500">'+p.titre+'</span></span>'+
+            pastille(corrige,'+'+p.gain+' pts')+
+          '</button>';
+        }).join('')+
+        '</div>'+
+      '</div>';
+    }
+
+    root.innerHTML=
+      '<div class="plateforme-head">'+
+        '<div class="plateforme-id">'+
+          '<span class="plateforme-pills"><span></span><span></span><span></span></span>'+
+          '<span class="brand-mark" style="width:1.5rem;height:1.5rem;font-size:11px">N</span>'+
+          '<p class="plateforme-title">Nomos <span class="light">· Bistrot des Halles</span></p>'+
+        '</div>'+
+        '<div class="plateforme-actions">'+
+          '<span class="badge-demo">Démonstration</span>'+
+          '<button type="button" class="pas" id="demo-reset" aria-label="Réinitialiser la démonstration">'+svg('reset')+'</button>'+
+        '</div>'+
+      '</div>'+
+      '<div class="plateforme-body">'+
+        '<nav class="plateforme-nav" aria-label="Modules de la plateforme" id="plateforme-nav">'+menuHtml+'</nav>'+
+        '<div class="plateforme-ecran">'+
+          '<div class="ecran-head"><h3>'+entete.t+'</h3><p>'+entete.s+'</p></div>'+
+          '<div class="ecran-body" key="'+ecran+'">'+body+'</div>'+
+          '<p class="ecran-info" role="status" key="'+info+'"><span class="check">'+svg('check')+'</span><span>'+info+'</span></p>'+
+        '</div>'+
+      '</div>';
+
+    bindEvents();
+    centerActiveModule();
+  }
+
+  function centerActiveModule(){
+    var nav=document.getElementById('plateforme-nav');
+    if(!nav)return;
+    var act=nav.querySelector('[aria-current="page"]');
+    if(!act)return;
+    try{nav.scrollTo({left:act.offsetLeft-(nav.clientWidth-act.offsetWidth)/2, behavior:'smooth'})}catch(e){nav.scrollLeft=act.offsetLeft-(nav.clientWidth-act.offsetWidth)/2}
+  }
+
+  function bindEvents(){
+    root.querySelectorAll('[data-mod]').forEach(function(b){
+      b.addEventListener('click',function(){ecran=b.dataset.mod;render()});
+    });
+    root.querySelectorAll('[data-go]').forEach(function(b){
+      b.addEventListener('click',function(){ecran=b.dataset.go;render()});
+    });
+    var rst=document.getElementById('demo-reset');
+    if(rst)rst.addEventListener('click',function(){
+      etat=JSON.parse(JSON.stringify(INIT));pack=0;generation=false;if(packTimer){clearInterval(packTimer);packTimer=null}
+      ecran='jour';info="Démonstration remise à zéro.";render();
+    });
+    root.querySelectorAll('[data-temp]').forEach(function(b){
+      b.addEventListener('click',function(){
+        var id=b.dataset.temp, d=parseFloat(b.dataset.d);
+        etat.enceintes=etat.enceintes.map(function(x){return x.id===id?Object.assign({},x,{valeur:x.valeur+d,valide:false}):x});
+        render();
+      });
+    });
+    root.querySelectorAll('[data-valider]').forEach(function(b){
+      b.addEventListener('click',function(){
+        var id=b.dataset.valider;
+        var cible;
+        etat.enceintes=etat.enceintes.map(function(x){if(x.id===id){cible=x;return Object.assign({},x,{valide:true})}return x});
+        if(cible)info='Relevé enregistré : '+cible.nom+', '+fmtT(cible.valeur)+'.';
+        render();
+      });
+    });
+    root.querySelectorAll('[data-rec]').forEach(function(b){
+      b.addEventListener('click',function(){
+        var id=b.dataset.rec, s=b.dataset.s;
+        var r;
+        etat.receptions=etat.receptions.map(function(x){if(x.id===id){r=x;return Object.assign({},x,{statut:s})}return x});
+        if(r)info='Lot '+r.lot+' '+(s==='acceptee'?'accepté':'refusé')+' : '+r.produit+'.';
+        render();
+      });
+    });
+    root.querySelectorAll('[data-tache]').forEach(function(b){
+      b.addEventListener('click',function(){
+        var id=b.dataset.tache;
+        var t;
+        etat.taches=etat.taches.map(function(x){if(x.id===id){t=x;return Object.assign({},x,{fait:!x.fait})}return x});
+        if(t)info=t.fait?'Tâche rouverte : '+t.tache+'.':'Tâche signée : '+t.tache+'.';
+        render();
+      });
+    });
+    root.querySelectorAll('[data-pt]').forEach(function(b){
+      b.addEventListener('click',function(){
+        var id=b.dataset.pt;
+        var p=POINTS.find(function(x){return x.id===id});
+        var corrige=etat.corriges.indexOf(id)>-1;
+        etat.corriges=corrige?etat.corriges.filter(function(x){return x!==id}):etat.corriges.concat([id]);
+        info=corrige?'Point rouvert : '+p.titre+'.':'Point corrigé : +'+p.gain+' points.';
+        render();
+      });
+    });
+    var g=document.getElementById('gen-pack');
+    if(g)g.addEventListener('click',function(){
+      if(generation)return;generation=true;render();
+      packTimer=setInterval(function(){
+        pack=Math.min(100,pack+20);
+        if(pack>=100){generation=false;clearInterval(packTimer);packTimer=null}
+        render();
+      },320);
+    });
+  }
+
+  render();
+})();
+
+/* ---------- SCROLL HEADER ---------- */
+(function(){
+  var h=document.querySelector('.site-header');
+  if(!h)return;
+  function s(){
+    if(window.scrollY>8)h.classList.add('scrolled');else h.classList.remove('scrolled');
+  }
+  s();window.addEventListener('scroll',s,{passive:true});
+})();
 </script>
-<script src="motion.js" defer></script>
+
 </body>
 </html>
