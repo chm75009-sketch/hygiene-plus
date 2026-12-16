@@ -20,7 +20,7 @@ try {
   if ('caches' in window) {
     caches.keys().then(function(keys){
       keys.forEach(function(k){
-        if (/^haccp-pro-v(\d+)$/.test(k) && k !== 'haccp-pro-v714') {
+        if (/^haccp-pro-v(\d+)$/.test(k) && k !== 'haccp-pro-v715') {
           try { caches.delete(k); } catch(_){}
         }
       });
@@ -556,9 +556,9 @@ svg{display:inline-block;vertical-align:middle;flex-shrink:0}
       </div>
       <div class="produits-grid">
 
-        <a href="haccp.html" class="carte">
+        <a href="haccp.html?essai=1" class="carte">
           <div class="carte-head">
-            <img src="img/logo-traca.png?v=714" alt="" loading="lazy">
+            <img src="img/logo-traca.png?v=715" alt="" loading="lazy">
             <h3>Nomos Traça</h3>
             <span class="tag">10 j · sans CB</span>
           </div>
@@ -578,7 +578,7 @@ svg{display:inline-block;vertical-align:middle;flex-shrink:0}
 
         <a href="audit/index.html" class="carte">
           <div class="carte-head">
-            <img src="img/logo-audit.png?v=714" alt="" loading="lazy">
+            <img src="img/logo-audit.png?v=715" alt="" loading="lazy">
             <h3>Nomos Audit</h3>
             <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
           </div>
@@ -724,7 +724,7 @@ svg{display:inline-block;vertical-align:middle;flex-shrink:0}
     </div>
     <div class="footer-col">
       <p class="titre">Produits</p>
-      <a href="haccp.html">Nomos Traça</a>
+      <a href="haccp.html?essai=1">Nomos Traça</a>
       <a href="audit/index.html">Nomos Audit</a>
       <a href="tarifs.html">Tarifs</a>
     </div>
@@ -768,7 +768,7 @@ svg{display:inline-block;vertical-align:middle;flex-shrink:0}
   </div>
   <div class="sheet-section">
     <p class="titre">Produits</p>
-    <a href="haccp.html" class="sheet-link">Nomos Traça</a>
+    <a href="haccp.html?essai=1" class="sheet-link">Nomos Traça</a>
     <a href="audit/index.html" class="sheet-link">Nomos Audit</a>
     <a href="tarifs.html" class="sheet-link">Tarifs</a>
   </div>
@@ -1238,7 +1238,7 @@ function fermerDemo(){
             '<div style="height:.375rem;overflow:hidden;border-radius:9999px;background:oklch(1 0 0 / 15%)"><div style="height:100%;border-radius:9999px;background:var(--gold);width:'+pack+'%;transition:width .3s ease-out"></div></div>'+
             '<div style="margin-top:.75rem">'+
               (pack>=100
-                ? '<a href="haccp.html" class="btn btn-brand">Obtenir le mien '+svg('arrow')+'</a>'
+                ? '<a href="haccp.html?essai=1" class="btn btn-brand">Obtenir le mien '+svg('arrow')+'</a>'
                 : '<button type="button" class="btn btn-brand" id="gen-pack" '+(generation?'disabled':'')+'>'+(generation?'<span class="spin" style="display:inline-flex">'+svg('loader')+'</span>':svg('file'))+' Générer le Pack DDPP</button>'
               )+
             '</div>'+

@@ -2,7 +2,7 @@
 // SW-7 — Jeton de version unique côté application. DOIT correspondre au nom de
 // cache du Service Worker (sw.js : 'haccp-pro-vXX'). Centralisé ici pour éviter
 // des numéros de version désynchronisés affichés dans l'app.
-var APP_BUILD = 'v714';
+var APP_BUILD = 'v715';
 try { if (window.history && 'scrollRestoration' in window.history) window.history.scrollRestoration = 'manual'; } catch(e){}
 // MISE À JOUR FIABLE & UNIVERSELLE — on lit la version RÉELLEMENT déployée (ver.txt,
 // sans cache) et on compare à la version qui tourne. Si l'appareil est sur un vieux
@@ -4264,11 +4264,17 @@ document.getElementById('heroDate').textContent = ds.charAt(0).toUpperCase()+ds.
   try { if (typeof _pinUiRefresh === 'function') _pinUiRefresh(); } catch(e){} // PIN vocal : afficher/masquer selon l'appareil
   try { _installerFiletSignaturePhotos(); } catch(e){} // SEC-3 — filet de re-signature des photos
   // ── DEEP-LINKS ACCUEIL : ?connexion=1 ou ?essai=1 sautent la page-presentation ──
-  //    L'accueil (nouveau design Lovable) ouvre directement l'écran utile.
+  //    Le flag html.dl-login posé dans haccp.html <head> masque déjà
+  //    #page-presentation avant parsing CSS. initApp affiche page-login puis
+  //    retire le flag pour libérer la navigation suivante.
   try {
     var _qsDl = (window.location.search || '');
+    var _finDl = function(){
+      try { document.documentElement.classList.remove('dl-login'); } catch(e){}
+    };
     if (/[?&]connexion=1(&|$)/.test(_qsDl)) {
       showPage('page-login');
+      _finDl();
       setTimeout(function(){
         try {
           var ce = document.getElementById('login_code');
@@ -4283,6 +4289,7 @@ document.getElementById('heroDate').textContent = ds.charAt(0).toUpperCase()+ds.
     }
     if (/[?&]essai=1(&|$)/.test(_qsDl)) {
       showPage('page-login');
+      _finDl();
       setTimeout(function(){ try { if (typeof activerEssaiUniversel === 'function') activerEssaiUniversel(); } catch(e){} }, 300);
       return;
     }
@@ -28728,27 +28735,10 @@ try{(function(){
 })();}catch(e){}
 
 
-// ── Deep-link « essai » : accueil.html → haccp.html?essai=1 ouvre directement la fiche
-//    d'essai gratuit (code DÉCOUVERTE). Le client vient de la page d'accueil (2 apps),
-//    tape « Activer », et arrive ici avec le formulaire déjà ouvert. Additif — ne touche
-//    à rien d'autre.
-try {
-  if (/[?&]essai=1(&|$)/.test(location.search)) {
-    var _openEssai = function(){ try { if (typeof activerEssaiUniversel === 'function') activerEssaiUniversel(); } catch(e){} };
-    if (document.readyState === 'complete') { setTimeout(_openEssai, 700); }
-    else { window.addEventListener('load', function(){ setTimeout(_openEssai, 700); }); }
-  }
-} catch(e){}
-
-// ── Deep-link « connexion » : accueil.html → haccp.html?connexion=1 saute la présentation
-//    et ouvre directement l'écran de login (page-login). Additif, ne touche à rien d'autre.
-try {
-  if (/[?&]connexion=1(&|$)/.test(location.search)) {
-    var _openLogin = function(){ try { if (typeof showPage === 'function') showPage('page-login'); } catch(e){} };
-    if (document.readyState === 'complete') { setTimeout(_openLogin, 400); }
-    else { window.addEventListener('load', function(){ setTimeout(_openLogin, 400); }); }
-  }
-} catch(e){}
+// Deep-links ?connexion=1 et ?essai=1 : détectés directement en haut d'initApp
+// (bloc « DEEP-LINKS ACCUEIL »). Les anciens handlers globaux qui tournaient
+// 400-700 ms après le load créaient un flash de la page-presentation et ont
+// été supprimés.
 
 // ══════════════════════════════════════════════════════════════════
 // RECHERCHE « JE VEUX… » (voix ou texte) — accueil guidé + tableau de bord

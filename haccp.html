@@ -2,6 +2,18 @@
 <html lang="fr">
 <head>
 <script>/* 3.1 anti-clickjacking */if(self!==top){try{top.location=self.location;}catch(e){document.documentElement.style.display='none';}}</script>
+<script>
+/* Deep-link accueil : haccp.html?connexion=1 ou ?essai=1 arrivent avec un
+   flag posé sur <html> AVANT tout parsing CSS. Évite le flash de la vieille
+   page-presentation pendant que script.js (defer, 1,8 Mo) se charge. */
+if (/[?&](connexion|essai)=1(&|$)/.test(location.search)) {
+  document.documentElement.classList.add('dl-login');
+}
+</script>
+<style>
+html.dl-login #page-presentation{display:none !important}
+html.dl-login #page-login{display:block !important}
+</style>
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://kiknaxuzpovvivkjqzss.supabase.co wss://kiknaxuzpovvivkjqzss.supabase.co https://zdwdeavcwivvdtrjqwme.supabase.co wss://zdwdeavcwivvdtrjqwme.supabase.co https://api.ubibot.com https://api.emailjs.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com; worker-src 'self' blob:; frame-src 'self' blob: data:; object-src 'none'; base-uri 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -192,13 +204,13 @@ html, body { max-width: 100%; overflow-x: hidden; }
      emailjs + dexie passés en defer pour ne plus bloquer le rendu initial de la page. -->
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js" defer onerror="console.warn('CDN non chargé: emailjs')"></script>
 <script src="https://cdn.jsdelivr.net/npm/dexie@3.2.7/dist/dexie.min.js" defer onerror="console.warn('CDN non chargé: dexie')"></script>
-    <link rel="stylesheet" href="style.css?v=714">
-    <script src="pms_secteurs.js?v=714" defer></script>
-    <script src="nomos-access.js?v=714" defer></script>
-    <script src="script.js?v=714" defer></script>
-<script src="patch_photo_bl.js?v=714" defer></script>
-<script src="pms_generateur.js?v=714" defer></script>
-<script src="dossier_admin.js?v=714" defer></script>
+    <link rel="stylesheet" href="style.css?v=715">
+    <script src="pms_secteurs.js?v=715" defer></script>
+    <script src="nomos-access.js?v=715" defer></script>
+    <script src="script.js?v=715" defer></script>
+<script src="patch_photo_bl.js?v=715" defer></script>
+<script src="pms_generateur.js?v=715" defer></script>
+<script src="dossier_admin.js?v=715" defer></script>
 </head>
 <body>
 <!-- Bandeau « COPIE DE TRAVAIL » : affiché uniquement hors du site officiel nomos-haccp.fr.
