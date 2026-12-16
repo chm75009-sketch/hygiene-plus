@@ -4170,6 +4170,12 @@ window._apLoadClientAudits = function(manual){
         if (diag) diag.textContent = 'Aucun audit publié pour code=' + (code||'∅') + ' / etab=' + (etab||'∅') + '. Vérifier côté admin.';
         return;
       }
+      // Cache des audits (rapport_html inclus) pour éviter un second fetch
+      // SELECT direct bloqué par le RLS lors du clic sur une carte.
+      try {
+        window._apAuditsCache = {};
+        for (var k=0; k<rows.length; k++){ if (rows[k] && rows[k].id != null) window._apAuditsCache[String(rows[k].id)] = rows[k]; }
+      } catch(eCache) {}
       wait.style.display = 'none'; list.style.display = 'flex';
       var head = '<div class="cl-r-head"><div class="cl-r-head-eye">Vos audits publiés</div>'
         + '<div class="cl-r-head-sub">' + rows.length + ' audit' + (rows.length>1?'s':'') + ' disponible' + (rows.length>1?'s':'') + '</div></div>';
@@ -4206,19 +4212,46 @@ window._apLoadClientAudits = function(manual){
     });
 };
 window._apOpenResult = function(id){
-  // Charge le rapport_html de l'audit et l'affiche dans la modale ovRpt existante
-  if (typeof SUPABASE_URL === 'undefined' || typeof sbHeaders !== 'function') return;
-  var q = SUPABASE_URL + '/rest/v1/audits?select=rapport_html&id=eq.' + encodeURIComponent(id);
-  fetch(q, { headers: sbHeaders() })
-    .then(function(r){ return r.ok ? r.json() : []; })
-    .then(function(rows){
-      var html = rows && rows[0] && rows[0].rapport_html;
-      if (!html) { if (typeof toast==='function') toast("Rapport indisponible.", 'err'); return; }
-      var body = document.getElementById('rptBody');
-      if (body) body.innerHTML = html;
-      var ov = document.getElementById('ovRpt');
-      if (ov) ov.classList.add('open');
-    });
+  // On NE refait PAS un SELECT direct sur `audits` (bloqué par RLS pour anon).
+  // La RPC client_list_published_audits a déjà renvoyé rapport_html complet :
+  // on le relit depuis le cache rempli par _apLoadClientAudits.
+  function _showHtml(html){
+    if (!html) { if (typeof toast==='function') toast("Rapport indisponible.", 'err'); return; }
+    // Nettoie le marqueur de publication <!--PUB--> si présent.
+    try { html = String(html).replace(/^\s*<!--PUB-->\s*/, ''); } catch(e) {}
+    var body = document.getElementById('rptBody');
+    if (body) body.innerHTML = html;
+    var ov = document.getElementById('ovRpt');
+    if (ov) ov.classList.add('open');
+  }
+  try {
+    var cached = window._apAuditsCache && window._apAuditsCache[String(id)];
+    if (cached && cached.rapport_html) { _showHtml(cached.rapport_html); return; }
+  } catch(eC) {}
+  // Fallback : recharger la liste (ce qui remplit le cache), puis réafficher.
+  if (typeof window._apLoadClientAudits === 'function') {
+    var _p = fetch(SUPABASE_URL + '/rest/v1/rpc/client_list_published_audits', {
+      method:'POST',
+      headers: Object.assign({}, sbHeaders(), { 'Cache-Control':'no-cache' }),
+      body: JSON.stringify((function(){
+        var sess = (typeof getSession === 'function') ? getSession() : null;
+        var code = sess && sess.code;
+        var etab = (sess && sess.info && sess.info.etab) || (sess && sess.client) || '';
+        return { p_client_code: code || '', p_etab: etab || '' };
+      })())
+    }).then(function(r){ return r.ok ? r.json() : []; })
+      .then(function(rows){
+        try {
+          window._apAuditsCache = window._apAuditsCache || {};
+          for (var k=0; k<rows.length; k++){ if (rows[k] && rows[k].id != null) window._apAuditsCache[String(rows[k].id)] = rows[k]; }
+        } catch(e){}
+        var c = window._apAuditsCache && window._apAuditsCache[String(id)];
+        _showHtml(c && c.rapport_html);
+      })
+      .catch(function(){ if (typeof toast==='function') toast("Rapport indisponible.", 'err'); });
+    return;
+  }
+  if (typeof toast==='function') toast("Rapport indisponible.", 'err');
 };
 
 /* Côté client — rendu de la carte "Fiche établissement" (lecture seule,
