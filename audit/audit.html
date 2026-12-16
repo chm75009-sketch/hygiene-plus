@@ -6282,7 +6282,27 @@ function deleteDemande_remote(id) {
 
 // ── CODES (Supabase) ──
 function getCodes() {
-  try { return JSON.parse(localStorage.getItem(CODES_KEY) || '[]'); } catch(e){ return []; }
+  var list = [];
+  try { list = JSON.parse(localStorage.getItem(CODES_KEY) || '[]'); } catch(e){ list = []; }
+  // Code démo local « RTH75 » — aligné sur le code Traça (CODES_LOCAUX dans
+  // script.js) pour permettre de tester les deux apps avec le même identifiant.
+  // Type 'full' (Audit + Documents). Jamais poussé en base Supabase.
+  var hasDemo = false;
+  for (var i=0;i<list.length;i++){ if (list[i] && list[i].code === 'RTH75') { hasDemo = true; break; } }
+  if (!hasDemo) {
+    list.push({
+      code: 'RTH75',
+      client: 'RESTAURANT TEST',
+      info: { etab: 'RESTAURANT TEST', adresse: '', secteur: 'resto' },
+      type: 'full',
+      serviceType: '',
+      docsUnlocked: true,
+      exp: null,
+      used: false,
+      created: Date.now()
+    });
+  }
+  return list;
 }
 function saveCodes(c) {
   localStorage.setItem(CODES_KEY, JSON.stringify(c));
