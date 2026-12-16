@@ -2,7 +2,7 @@
 // SW-7 — Jeton de version unique côté application. DOIT correspondre au nom de
 // cache du Service Worker (sw.js : 'haccp-pro-vXX'). Centralisé ici pour éviter
 // des numéros de version désynchronisés affichés dans l'app.
-var APP_BUILD = 'v708';
+var APP_BUILD = 'v709';
 try { if (window.history && 'scrollRestoration' in window.history) window.history.scrollRestoration = 'manual'; } catch(e){}
 // MISE À JOUR FIABLE & UNIVERSELLE — on lit la version RÉELLEMENT déployée (ver.txt,
 // sans cache) et on compare à la version qui tourne. Si l'appareil est sur un vieux
@@ -4263,6 +4263,50 @@ document.getElementById('heroDate').textContent = ds.charAt(0).toUpperCase()+ds.
   try { _trace('initApp — session=' + (!!sessionRead()) + ' marker=' + lsGet('haccp_deconnecte') + ' trialPwd=' + (!!lsGet('haccp_trial_pwd'))); } catch(e){}
   try { if (typeof _pinUiRefresh === 'function') _pinUiRefresh(); } catch(e){} // PIN vocal : afficher/masquer selon l'appareil
   try { _installerFiletSignaturePhotos(); } catch(e){} // SEC-3 — filet de re-signature des photos
+  // ── BYPASS SSO PORTAIL ─────────────────────────────────────────────
+  // Si on vient du portail commun Nomos (?from=portail) ET qu'une session
+  // valide + un établissement sont déjà en mémoire, on saute toute la
+  // logique de login/présentation et on va DIRECTEMENT à l'app.
+  try {
+    var _qsPort = (window.location.search || '');
+    if (_qsPort.indexOf('from=portail') !== -1) {
+      var _sstr = sessionRead();
+      var _eidP = lsGet('haccp_etab_id');
+      var _estrP = lsGet('haccp_etab');
+      if (_sstr && _eidP && _estrP && lsGet('haccp_deconnecte') !== '1') {
+        try {
+          ETAB = JSON.parse(_estrP);
+          ETAB_ID = _eidP;
+          SECTEUR_ACTIF = (ETAB && ETAB.secteur) || lsGet('haccp_secteur_actif_' + _eidP) || 'resto';
+          CLIENT_MODE = (lsGet('haccp_client_mode') === '1');
+          if (lsGet('haccp_multi_secteur') === '1' || String(_eidP).indexOf('local-') === 0) CLIENT_MODE = false;
+          SB_READY = true;
+          if (typeof MODE_LOCAL !== 'undefined' && String(_eidP).indexOf('local-') === 0) MODE_LOCAL = true;
+          // Depuis le portail : on va DIRECT au dashboard (page-home),
+          // sans repasser par la page-guide (choix mode guidé/expert).
+          try { lsSet('haccp_mode', 'expert'); } catch(eMode) {}
+          showPage('page-home');
+          setTimeout(function(){
+            try {
+              SECTEUR_ACTIF = (ETAB && ETAB.secteur) || lsGet('haccp_secteur_actif_' + _eidP) || 'resto';
+              INGREDIENTS_DB = (SECTEUR_ACTIF === 'bp') ? INGREDIENTS_BP : INGREDIENTS_RESTO;
+              var _heroP = document.getElementById('heroEtab'); if (_heroP) _heroP.textContent = (ETAB && ETAB.nom) || '';
+              if (typeof updateTopbarEtab === 'function') updateTopbarEtab();
+              if (typeof renderMods === 'function') renderMods('quotidien');
+              if (typeof pullEquipeCloud === 'function') pullEquipeCloud();
+              if (typeof pullEncCfgCloud === 'function') pullEncCfgCloud();
+            } catch(e){}
+          }, 250);
+          try { _trace('initApp -> BYPASS SSO portail OK'); } catch(e){}
+          return;
+        } catch(eRest) { try { _trace('initApp -> BYPASS SSO portail ERR: ' + eRest); } catch(e){} }
+      } else {
+        // Session portail présente mais pas d'établissement local : on bascule
+        // sur la page de login avec le code pré-rempli pour éviter la boucle.
+        try { _trace('initApp -> from=portail sans ETAB local'); } catch(e){}
+      }
+    }
+  } catch(eQS) {}
   // Reprise de la session ADMIN : si l'admin était connecté, on revient DIRECTEMENT dans
   // son tableau de bord (fini la page d'accueil + re-scroll + re-saisie du mot de passe).
   try {
