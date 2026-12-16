@@ -35,7 +35,7 @@ document.addEventListener('DOMContentLoaded',function(){document.body.appendChil
 <main class="doc">
   <span class="doc-sub">Informations légales</span>
   <h1>Contrat de sous-traitance des données à caractère personnel</h1>
-  <p class="lede">Accord de sous-traitance conclu conformément à l'<strong>article 28 du RGPD</strong> (Règlement UE 2016/679). Il fait partie intégrante des Conditions Générales de Vente/d'Utilisation des applications <strong>Nomos Traça et Nomos Audit</strong> et s'applique dès la souscription au service. Dernière mise à jour : 19/09/2026.</p>
+  <p class="lede">Accord de sous-traitance conclu conformément à l'<strong>article 28 du RGPD</strong> (Règlement UE 2016/679). Il fait partie intégrante des Conditions Générales de Vente/d'Utilisation des applications <strong>Nomos Traça et Nomos Audit</strong> et s'applique dès la souscription au service. Dernière mise à jour : 10/12/2026.</p>
 
   <nav class="nav-legal" aria-label="Documents légaux">
     <a href="mentions.html">Mentions légales</a>
@@ -51,18 +51,20 @@ document.addEventListener('DOMContentLoaded',function(){document.body.appendChil
     <tr><th>Responsable de traitement</th><td>Le <strong>Client</strong> (l'établissement / l'exploitant abonné au service), qui détermine les finalités et moyens du traitement des données de ses salariés et de son activité.</td></tr>
     <tr><th>Sous-traitant</th><td><strong>RTH NETGOCE</strong> — SARL, 49 rue de Douai, 75009 Paris — lea@nomos-haccp.fr — qui traite les données <strong>pour le compte</strong> du Client, dans le cadre du service Nomos.</td></tr>
   </table>
-  <p>En saisissant dans l'application des données personnelles concernant ses salariés (noms, fonctions, signatures) et son activité, le Client agit en <strong>responsable de traitement</strong> et RTH NETGOCE en <strong>sous-traitant</strong> au sens de l'article 4 du RGPD.</p>
+  <p>En saisissant dans l'application des données personnelles concernant ses salariés (noms, fonctions, signatures et, s'il utilise le module <strong>Dossier administratif</strong>, le dossier de son personnel) et son activité, le Client agit en <strong>responsable de traitement</strong> et RTH NETGOCE en <strong>sous-traitant</strong> au sens de l'article 4 du RGPD.</p>
 
   <h2>2. Objet, durée, nature et finalité</h2>
   <table class="doc-table">
-    <tr><th>Objet</th><td>Hébergement, conservation et mise à disposition des relevés d'autocontrôle HACCP et de leurs preuves (Pack DDPP), pour le compte du Client.</td></tr>
+    <tr><th>Objet</th><td>Hébergement, conservation et mise à disposition des relevés d'autocontrôle HACCP et de leurs preuves (Pack DDPP), et, en option, du <strong>dossier administratif</strong> de l'établissement (dossier du personnel, documents obligatoires), pour le compte du Client.</td></tr>
     <tr><th>Nature des opérations</th><td>Collecte, enregistrement, organisation, conservation, consultation, édition (PDF), et suppression des données.</td></tr>
-    <tr><th>Finalité</th><td>Fournir au Client l'outil d'aide à la traçabilité sanitaire et à l'autocontrôle, et lui permettre d'éditer ses preuves réglementaires.</td></tr>
+    <tr><th>Finalité</th><td>Fournir au Client l'outil d'aide à la traçabilité sanitaire et à l'autocontrôle, lui permettre d'éditer ses preuves réglementaires et, en option, de tenir le dossier administratif de son personnel (obligations d'employeur).</td></tr>
     <tr><th>Durée</th><td>Durée de l'abonnement du Client au service.</td></tr>
-    <tr><th>Catégories de personnes</th><td>Salariés et membres d'équipe du Client habilités à réaliser/signer les contrôles.</td></tr>
+    <tr><th>Catégories de personnes</th><td>Salariés et membres d'équipe du Client habilités à réaliser/signer les contrôles ; salariés et anciens salariés dont le Client tient le dossier du personnel (module Dossier administratif) ; personnes habilitées à ouvrir ce dossier.</td></tr>
     <tr><th>Catégories de données</th><td>Noms et fonctions de l'équipe, nom du signataire, signature manuscrite numérisée, relevés (températures, non-conformités, actions correctives), photos de traçabilité (bons de livraison, étiquettes, nuisibles…).</td></tr>
-  </table>
-  <p>Aucune donnée sensible au sens de l'article 9 du RGPD n'est requise par le service. Le Client s'engage à ne pas saisir de telles données.</p>
+      <tr><th>Dossier administratif (module optionnel)</th><td>Identité, coordonnées, date et lieu de naissance, nationalité, numéro de sécurité sociale, titre de séjour (type, numéro, échéance), contrat de travail, poste, horaires et jours de repos, copies des pièces justificatives, relevés d'heures mensuels signés, absences, procédures disciplinaires et preuves de remise des courriers, et journal des accès et des modifications (auteur, date, adresse IP, type d'appareil).</td></tr>
+    </table>
+    <p>Aucune donnée sensible au sens de l'article 9 du RGPD n'est requise par le service. Le Client s'engage à ne pas saisir de telles données ; en particulier, il ne dépose pas de document médical détaillé (seule l'attestation de suivi ou l'avis d'aptitude de la médecine du travail est attendue).</p>
+    <p>Le <strong>numéro de sécurité sociale</strong> n'est traité que pour les finalités autorisées à l'employeur (gestion du personnel, paie et déclarations sociales) et n'est accessible qu'aux personnes habilitées à ouvrir le dossier administratif.</p>
 
   <h2>3. Obligations de RTH NETGOCE (sous-traitant)</h2>
   <p>Conformément à l'article 28.3 du RGPD, RTH NETGOCE s'engage à :</p>
@@ -96,8 +98,12 @@ document.addEventListener('DOMContentLoaded',function(){document.body.appendChil
     <li>mots de passe <strong>hachés</strong> (bcrypt), secrets d'administration en <strong>coffre-fort</strong> (Vault) ;</li>
     <li>limitation des tentatives de connexion (anti-force-brute) ;</li>
     <li>accès restreint aux seules personnes habilitées ;</li>
-    <li>hébergement des données dans l'<strong>Union européenne</strong> (Supabase / AWS Irlande) ;</li>
-    <li>purge automatique des photos au terme de la durée de conservation.</li>
+      <li>hébergement des données dans l'<strong>Union européenne</strong> (Supabase / AWS Irlande) ;</li>
+      <li>dossier administratif protégé par un <strong>code d'accès et un code PIN à 6 chiffres</strong>, jamais conservé sur l'appareil ; possibilité de <strong>codes nominatifs</strong> par personne habilitée ;</li>
+      <li><strong>journal des accès et des modifications</strong> (auteur, date, adresse IP, type d'appareil, codes erronés), consultable par le seul dirigeant ;</li>
+      <li>liens envoyés aux salariés (fiche à compléter, relevé d'heures) <strong>personnels, à usage unique et limités dans le temps</strong> (7 à 10 jours) ;</li>
+      <li>copies locales de certains documents sur l'appareil pour la consultation hors-ligne : elles ne sont jamais effacées en masse et passent par une <strong>corbeille de 30 jours</strong> ;</li>
+<li>purge automatique des photos au terme de la durée de conservation.</li>
   </ul>
 
   <h2>6. Sort des données en fin de prestation</h2>
@@ -106,7 +112,10 @@ document.addEventListener('DOMContentLoaded',function(){document.body.appendChil
 
   <h2>7. Responsabilités du Client (responsable de traitement)</h2>
   <ul>
-    <li>informer ses salariés du traitement de leurs données via le service ;</li>
+      <li>informer ses salariés du traitement de leurs données via le service, y compris l'existence du journal des accès ;</li>
+      <li>définir et appliquer les <strong>durées de conservation</strong> du dossier du personnel (repères : registre unique du personnel et documents du contrat, 5 ans après le départ ; copie du titre de séjour, pendant toute la durée de l'emploi ; décomptes d'heures, 1 an au minimum ; une sanction de plus de 3 ans ne peut plus être invoquée) ;</li>
+      <li>protéger les appareils utilisés par un <strong>code de verrouillage</strong>, garder confidentiels les codes d'accès et PIN, et les changer en cas de doute ;</li>
+      <li>tenir son propre registre des traitements pour la gestion de son personnel ;</li>
     <li>ne saisir que des données pertinentes et licites ;</li>
     <li>exporter et conserver ses preuves réglementaires (§6) ;</li>
     <li>répondre aux demandes d'exercice de droits de ses salariés (RTH NETGOCE l'assiste).</li>

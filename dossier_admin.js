@@ -20,6 +20,8 @@
         ['Salariés', 'Une fiche par salarié : identité, contrat, horaires, salaire, période d\'essai', 'salaries'],
         ['Relevés d\'heures mensuels', 'Avant chaque paie : heures, heures sup., absences, repas, signature (à imprimer)', 'releves'],
         ['Embauche', 'Contrats, avenants, déclarations d\'embauche, pièces d\'identité, titres de séjour'],
+        ['Contrats en attente de signature', 'Contrats et avenants remis, pas encore signés'],
+        ['Contrats signés', 'Contrats et avenants signés par les deux parties'],
         ['Paie', 'Bulletins de salaire'],
         ['Santé et formation', 'Visites médicales, formations hygiène'],
         ['Procédures', 'Rappel à l\'ordre, mise en garde, avertissement, blâme, mise à pied, licenciement', 'procs'],
@@ -27,6 +29,7 @@
       ] },
     { id: 'associes', ico: '🏛️', titre: 'Dossier des associés', sous: 'Statuts, assemblées, dirigeants',
       rub: [
+        ['Associés', 'Une fiche par associé : actions, pourcentage, pièces', 'listeassoc'],
         ['Statuts', 'Version en vigueur et anciennes versions'],
         ['Procès-verbaux d\'assemblée', 'Décisions des associés'],
         ['Président', 'Nomination, démission'],
@@ -39,6 +42,7 @@
     { id: 'declarations', ico: '📋', titre: 'Déclarations et obligations', sous: 'DDPP, URSSAF, assurances, contrats',
       rub: [
         ['Déclaration d\'activité (DDPP)', 'Récépissé Cerfa 13984'],
+        ['Contrôles d\'hygiène (DDPP)', 'Rapports d\'inspection, mises en demeure, réponses et preuves'],
         ['Plan de maîtrise sanitaire (PMS)', ''],
         ['Convention collective HCR', 'À tenir à la disposition des salariés'],
         ['URSSAF', 'Immatriculation, attestations de vigilance'],
@@ -119,6 +123,15 @@
       '#daOverlay{position:fixed;inset:0;z-index:99990;background:#f4f5fb;overflow-y:auto;-webkit-overflow-scrolling:touch;font-family:Outfit,Inter,system-ui,sans-serif;color:#1b1a33}'
       + '#daOverlay .da-wrap{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 90px;display:flex;flex-direction:column;gap:12px}'
       + '#daOverlay .da-top{display:flex;align-items:center;gap:10px}'
+      + '#daOverlay .da-clignote{animation:daClig 1.1s ease-in-out infinite}@keyframes daClig{0%,100%{opacity:1}50%{opacity:.25}}'
+      + '@media (prefers-reduced-motion:reduce){#daOverlay .da-clignote{animation:none}}'
+      + '#daOverlay .da-rech{display:flex;flex-direction:column;gap:8px}'
+      + '#daOverlay .da-rech-l{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid #c7d2fe;border-radius:14px;padding:6px 6px 6px 12px}'
+      + '#daOverlay .da-rech-l input{flex:1;min-width:0;border:none;outline:none;font:inherit;font-size:16px;background:transparent;color:#1b1a33;padding:6px 0}'
+      + '#daOverlay .da-mic{flex:none;width:42px;height:42px;border:none;border-radius:12px;background:linear-gradient(135deg,#4338ca,#6366f1);color:#fff;font-size:19px;cursor:pointer}'
+      + '#daOverlay .da-mic.on{background:linear-gradient(135deg,#dc2626,#ef4444)}'
+      + '#daOverlay .da-rech-res{display:flex;flex-direction:column;gap:8px}'
+      + '#daOverlay .da-rech-res:empty{display:none}'
       + '#daOverlay .da-btn{border:1px solid #d9dbe8;background:#fff;color:#1b1a33;border-radius:999px;padding:8px 14px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit}'
       + '#daOverlay .da-main{border:none;background:#1e3a5f;color:#fff;border-radius:12px;padding:13px;font-weight:800;font-size:15px;cursor:pointer;font-family:inherit;width:100%}'
       + '#daOverlay .da-head{background:linear-gradient(135deg,#0f172a,#1e3a5f);color:#fff;border-radius:18px;padding:16px;display:flex;gap:12px;align-items:center}'
@@ -148,7 +161,9 @@
     document.head.appendChild(s);
   }
 
+  var vueN = 0; // chaque écran ouvert incrémente ce compteur : un chargement arrivé en retard ne s'affiche plus
   function overlay() {
+    vueN++;
     var o = document.getElementById('daOverlay');
     if (!o) {
       o = document.createElement('div');
@@ -160,23 +175,214 @@
     return o;
   }
   function fermer() { var o = document.getElementById('daOverlay'); if (o) o.remove(); }
-  function verrouiller() { deverrouilleJusqua = 0; pinSession = ''; quiSession = ''; cacheSalaries = null; fermer(); }
+  function verrouiller() { ecranCourant = ''; deverrouilleJusqua = 0; pinSession = ''; quiSession = ''; cacheSalaries = null; fermer(); }
   function entete(retour) {
     return '<div class="da-top">'
       + (retour ? '<button class="da-btn" type="button" data-da="' + retour + '">← Retour</button>' : '<button class="da-btn" type="button" data-da="fermer">← Accueil</button>')
       + '<button class="da-btn" type="button" data-da="verrou" style="margin-left:auto">🔒 Verrouiller</button></div>'
-      + '<div class="da-head"><span style="font-size:28px">🗂️</span><span><b>Dossier administratif</b><small>' + (quiSession ? 'Ouvert par : ' + esc(quiSession) : 'Réservé au Président') + ' · se verrouille après 5 minutes</small></span></div>';
+      + '<div class="da-head"><span style="font-size:28px">🗂️</span><span><b>Dossier administratif</b><small>' + (quiSession ? 'Ouvert par : ' + esc(quiSession) : 'Réservé au Président') + ' · se verrouille après 5 minutes</small></span></div>'
+      + '<div class="da-rech"><div class="da-rech-l"><span aria-hidden="true">🔎</span><input id="daRechQ" type="search" autocomplete="off" enterkeyhint="search" placeholder="Rechercher : salarié, contrat, document…" aria-label="Rechercher dans le dossier">'
+      + '<button type="button" class="da-mic" id="daRechMic" aria-label="Dicter la recherche">🎤</button></div><div id="daRechRes" class="da-rech-res" aria-live="polite"></div></div>';
+  }
+  // ── Associés : une fiche par associé (actions, %), reliée à la fiche salarié s'il l'est aussi ──
+  var cacheAssocies = null;
+  function chargerAssocies() {
+    return rpc('da_associes_liste', { p_code: codeCompte(), p_pin: pinSession }).then(function (r) {
+      if (!r || r.ok !== true) throw r || {};
+      cacheAssocies = r.associes || []; return cacheAssocies;
+    });
+  }
+  function nomAssocie(a) { return ((a.prenom || '') + ' ' + (a.nom || '')).trim() || 'Associé'; }
+  function vueAssocies() {
+    if (!encoreOuvert()) return;
+    ecranCourant = 'listeassoc';
+    var o = overlay();
+    o.innerHTML = '<div class="da-wrap">' + entete('associes') + '<p class="da-note">Chargement…</p></div>'; brancher(o);
+    var t = vueN;
+    Promise.all([chargerSalariesSiBesoin(), chargerAssocies()]).then(function () {
+      if (t !== vueN) return;
+      var act = cacheAssocies.filter(function (a) { return a.statut !== 'ancien'; }), anc = cacheAssocies.filter(function (a) { return a.statut === 'ancien'; });
+      var total = act.reduce(function (t, a) { return t + (+a.actions || 0); }, 0);
+      var h = '<div class="da-wrap">' + entete('associes')
+        + '<div class="da-item" style="cursor:default"><span class="i">👥</span><span><b>Associés</b><small>' + act.length + ' associé' + (act.length > 1 ? 's' : '') + ' · ' + total + ' actions au total</small></span></div>'
+        + '<button class="da-main" type="button" data-da="assoc:">＋ Ajouter un associé</button>';
+      if (act.length) {
+        h += '<div class="da-form" style="gap:6px"><b>Répartition du capital</b>' + act.map(function (a) {
+          var pc = total ? Math.round(1000 * (+a.actions || 0) / total) / 10 : 0;
+          return '<button class="da-item" type="button" data-da="assoc:' + esc(a.id) + '"><span class="i">' + (a.salarie_id ? '👤' : '🏛️') + '</span><span><b>' + esc(nomAssocie(a)) + '</b><small>'
+            + (+a.actions || 0) + ' actions · ' + String(pc).replace('.', ',') + ' %' + (a.salarie_id ? ' · aussi salarié' : '') + '</small>'
+            + '<span style="display:block;height:6px;background:#e5e7f0;border-radius:9px;margin-top:6px;overflow:hidden"><span style="display:block;height:100%;width:' + pc + '%;background:#4338ca"></span></span></span><span class="ch">›</span></button>';
+        }).join('') + '</div>';
+      } else h += '<p class="da-note">Aucun associé enregistré pour l\'instant.</p>';
+      if (anc.length) h += '<details class="da-form"><summary style="cursor:pointer;font-weight:800">Anciens associés · ' + anc.length + '</summary>' + anc.map(function (a) { return '<button class="da-item" type="button" data-da="assoc:' + esc(a.id) + '"><span><b>' + esc(nomAssocie(a)) + '</b><small>Sorti le ' + esc(dateFr(a.date_sortie) || '?') + '</small></span><span class="ch">›</span></button>'; }).join('') + '</details>';
+      o.innerHTML = h + '</div>'; brancher(o); o.scrollTop = 0;
+    }, function (r) {
+      o.innerHTML = '<div class="da-wrap">' + entete('associes') + '<p class="da-err">' + esc(r && r.code === 'PGRST202' ? 'Fonction pas encore activée dans la base.' : (r && r.raison ? messageRefus(r) : 'Pas de connexion internet.')) + '</p></div>'; brancher(o);
+    });
+  }
+  var CHAMPS_ASSOC = [
+    ['statut', 'Statut', 'select', [['actuel', 'Associé actuel'], ['ancien', 'Ancien associé']]],
+    ['prenom', 'Prénom', 'text'], ['nom', 'Nom', 'text'],
+    ['naissance_date', 'Date de naissance', 'date'], ['naissance_lieu', 'Lieu de naissance', 'text'], ['nationalite', 'Nationalité', 'text'],
+    ['adresse', 'Adresse', 'text'], ['telephone', 'Téléphone', 'tel'], ['email', 'E-mail', 'email'],
+    ['actions', 'Nombre d\'actions', 'number'], ['date_entree', 'Date d\'entrée au capital', 'date'], ['origine', 'Origine des actions (fondateur, cession du…, augmentation de capital…)', 'text'],
+    ['date_sortie', 'Date de sortie', 'date'], ['notes', 'Notes', 'textarea']
+  ];
+  function vueAssocie(id) {
+    if (!encoreOuvert()) return;
+    ecranCourant = 'assoc:' + (id || '');
+    var o = overlay();
+    o.innerHTML = '<div class="da-wrap">' + entete('listeassoc') + '<p class="da-note">Chargement…</p></div>'; brancher(o);
+    var t = vueN;
+    Promise.all([chargerSalariesSiBesoin(), cacheAssocies ? cacheAssocies : chargerAssocies(), chargerDocs().catch(function () { return []; })]).then(function () {
+      if (t !== vueN) return;
+      var a = id ? (cacheAssocies.filter(function (x) { return x.id === id; })[0] || {}) : { statut: 'actuel' };
+      var total = cacheAssocies.filter(function (x) { return x.statut !== 'ancien'; }).reduce(function (t, x) { return t + (+x.actions || 0); }, 0);
+      var h = '<div class="da-wrap">' + entete('listeassoc') + '<form class="da-form" id="daAssoc"><b style="font-size:17px">' + (id ? esc(nomAssocie(a)) : 'Nouvel associé') + '</b>';
+      if (id && a.statut !== 'ancien') h += '<div style="border:2px solid #c7d2fe;background:#f5f7ff;border-radius:12px;padding:10px;font-size:14px"><b>' + (+a.actions || 0) + ' actions</b> · ' + (total ? String(Math.round(1000 * (+a.actions || 0) / total) / 10).replace('.', ',') : '0') + ' % du capital</div>';
+      if (a.salarie_id) h += '<button class="da-btn" type="button" data-da="fiche:' + esc(a.salarie_id) + '" style="border-color:#16a34a;color:#15803d">👤 Aussi salarié : ouvrir sa fiche salarié</button>';
+      if (id && a.statut !== 'ancien' && !a.salarie_id) h += '<button class="da-btn" type="button" data-da="formasso:' + esc(id) + '" style="border-color:#7c3aed;color:#6d28d9">📚 Envoyer les consignes d\'hygiène et de sécurité (à lire et valider)</button><div id="daFormBox"></div><div id="daFormEtat"></div>';
+      CHAMPS_ASSOC.forEach(function (c) {
+        var v = a[c[0]] == null ? '' : String(a[c[0]]), lab = '<label for="dac_' + c[0] + '">' + esc(c[1]);
+        if (c[2] === 'select') h += lab + '<select id="dac_' + c[0] + '">' + c[3].map(function (op) { return '<option value="' + op[0] + '"' + (op[0] === (v || 'actuel') ? ' selected' : '') + '>' + esc(op[1]) + '</option>'; }).join('') + '</select></label>';
+        else if (c[2] === 'textarea') h += lab + '<textarea id="dac_' + c[0] + '" rows="3">' + esc(v) + '</textarea></label>';
+        else h += lab + '<input id="dac_' + c[0] + '" type="' + c[2] + '"' + (c[2] === 'number' ? ' min="0" step="1" inputmode="numeric"' : '') + ' value="' + esc(c[2] === 'date' ? v.slice(0, 10) : v) + '"></label>';
+      });
+      h += '<label for="dac_salarie_id">Est aussi salarié de la société<select id="dac_salarie_id"><option value="">— Non —</option>'
+        + (cacheSalaries || []).map(function (s) { return '<option value="' + esc(s.id) + '"' + (s.id === a.salarie_id ? ' selected' : '') + '>' + esc(((s.prenom || '') + ' ' + (s.nom || '')).trim()) + '</option>'; }).join('') + '</select></label>'
+        + '<p class="da-err" id="dacMsg"></p><button class="da-main" type="submit">💾 Enregistrer</button></form>';
+      if (id) {
+        var mots = sansAccent(nomAssocie(a)).split(' ').filter(function (w) { return w.length > 2; });
+        var docs = (cacheDocs || []).filter(function (d) { return d.pole === 'associes' && !d.archive && mots.length && mots.every(function (w) { return sansAccent(d.titre + ' ' + (d.nom_fichier || '')).indexOf(w) > -1; }); });
+        h += '<div class="da-form" style="gap:6px"><b>Documents de cet associé</b>' + (docs.length ? docs.map(ligneDoc).join('') : '<p class="da-note" style="margin:0">Aucun document à son nom.</p>')
+          + '<button class="da-btn" type="button" id="dacDoc">＋ Ajouter un document (pièce d\'identité, cession…)</button></div>'
+          + '<button class="da-btn" type="button" id="dacSuppr" style="color:#b91c1c">🗑️ Supprimer cet associé</button>';
+      }
+      o.innerHTML = h + '</div>'; brancher(o); o.scrollTop = 0;
+      if (id && a.statut !== 'ancien' && !a.salarie_id) chargerFormations().then(function (F) {
+        var box = o.querySelector('#daFormEtat'); if (t !== vueN || !box) return;
+        var v = modulesValidesAssocie(F, id), n = MODULES_FORM.filter(function (m) { return v[m[0]]; }).length;
+        box.innerHTML = '<p class="da-note" style="margin:0;color:' + (n === MODULES_FORM.length ? '#15803d' : '#6d28d9') + '"><b>📚 Consignes validées : ' + n + ' / ' + MODULES_FORM.length + '</b></p>';
+      }).catch(function () {});
+      o.querySelector('#daAssoc').addEventListener('submit', function (e) {
+        e.preventDefault(); if (!encoreOuvert()) return;
+        var d = { id: id || null, salarie_id: o.querySelector('#dac_salarie_id').value || null }, msg = o.querySelector('#dacMsg');
+        CHAMPS_ASSOC.forEach(function (c) { var el = o.querySelector('#dac_' + c[0]); var v = el ? el.value.trim() : ''; d[c[0]] = v === '' ? null : v; });
+        if (!d.nom && !d.prenom) { msg.textContent = 'Indiquez au moins le nom ou le prénom.'; return; }
+        msg.style.color = '#5b5e78'; msg.textContent = 'Enregistrement…';
+        rpc('da_associe_enregistrer', { p_code: codeCompte(), p_pin: pinSession, p_a: d }).then(function (r) {
+          if (!r || r.ok !== true) { msg.style.color = '#b91c1c'; msg.textContent = r && r.raison === 'actions_invalides' ? 'Nombre d\'actions invalide.' : messageRefus(r); return; }
+          cacheAssocies = null; vueAssocies();
+        }, function () { msg.style.color = '#b91c1c'; msg.textContent = 'Pas de connexion internet : rien n\'a été enregistré.'; });
+      });
+      var bd = o.querySelector('#dacDoc');
+      if (bd) bd.addEventListener('click', function () {
+        vueAjoutDoc('associes', rubIndex('associes', 'Pouvoirs et pièces d\'identité des dirigeants'), null, null, 'assoc:' + id);
+        setTimeout(function () { var t = document.querySelector('#daf_titre'); if (t && !t.value) t.value = ' — ' + nomAssocie(a); }, 400);
+      });
+      var bs = o.querySelector('#dacSuppr');
+      if (bs) bs.addEventListener('click', function () {
+        if (!confirm('Supprimer la fiche de ' + nomAssocie(a) + ' ? Ses documents restent dans le dossier. Pour un associé qui a cédé ses actions, préférez « Ancien associé ».')) return;
+        rpc('da_associe_supprimer', { p_code: codeCompte(), p_pin: pinSession, p_id: id }).then(function (r) { if (!r || r.ok !== true) { alert(messageRefus(r)); return; } cacheAssocies = null; vueAssocies(); });
+      });
+    }, function () { o.innerHTML = '<div class="da-wrap">' + entete('listeassoc') + '<p class="da-err">Associés indisponibles.</p></div>'; brancher(o); });
+  }
+  // ── Recherche (texte et voix) : les résultats s'affichent dès les premières lettres ──
+  var MOTS_VIDES = ['de', 'du', 'des', 'la', 'le', 'les', 'l', 'd', 'un', 'une', 'pour', 'a', 'au', 'aux', 'et', 'en', 'sur', 'son', 'sa', 'ses', 'mon', 'ma', 'mes'];
+  function indexRecherche() {
+    var L = [];
+    var vus = {};
+    var ajout = function (ico, label, sous, action, mots, rang) { if (vus[action]) return; vus[action] = 1; L.push({ ico: ico, label: label, sous: sous || '', action: action, lab: sansAccent(label), cle: sansAccent(label + ' ' + (sous || '') + ' ' + (mots || '')), rang: rang }); };
+    ajout('🗄️', 'Coffre-fort', 'Documents reçus et manquants', 'coffre', 'documents', 0);
+    ajout('📥', 'Importer des documents', 'Plusieurs fichiers d\'un coup', 'import', 'ajouter telecharger', 0);
+    ajout('🕒', 'Relevés d\'heures du mois', 'Avant la paie', 'releves', 'heures paie', 0);
+    ajout('📒', 'Registre unique du personnel', '', 'registre', 'entrees sorties', 0);
+    ajout('➕', 'Ajouter un salarié', 'Nouvelle fiche', 'nouveau', 'nouveau embauche creer', 0);
+    ajout('⚖️', 'Nouvelle procédure', 'Rappel à l\'ordre, avertissement, blâme, mise à pied, licenciement, absences', 'procnew', 'sanction mise en garde absence absent', 0);
+    ajout('📌', 'Affichages obligatoires', '16 affiches à imprimer', 'affichages', 'affiche', 0);
+    if (!quiSession || /^Président/.test(quiSession)) ajout('🕵️', 'Historique des modifications', 'Qui a fait quoi, quand', 'journal', 'journal ip', 0);
+    POLES.forEach(function (p) {
+      ajout(p.ico, p.titre, p.sous, p.id, '', 0);
+      p.rub.forEach(function (r, i) {
+        var act = r[2] || ((p.id !== 'echeances' && r[0] !== 'Procédures') ? 'doc:' + p.id + ':' + i : '');
+        if (act) ajout('📁', r[0], p.titre, act, r[1], 0);
+      });
+    });
+    (cacheSalaries || []).forEach(function (s) { var n = ((s.prenom || '') + ' ' + (s.nom || '')).trim(); ajout('👤', n || 'Salarié', [s.poste, s.statut === 'ancien' ? 'ancien salarié' : ''].filter(Boolean).join(' · '), 'fiche:' + s.id, (s.nationalite || '') + ' salarie fiche', 1); });
+    (cacheAssocies || []).forEach(function (a) { ajout('🏛️', nomAssocie(a), (+a.actions || 0) + ' actions' + (a.statut === 'ancien' ? ' · ancien associé' : ''), 'assoc:' + a.id, 'associe actionnaire', 1); });
+    (cacheProcs || []).forEach(function (p) { var t = TYPES_PROC[p.type] || { titre: p.type }; ajout('⚖️', t.titre + ' — ' + (nomSalarie(p.salarie_id) || '?'), p.date_lettre ? dateFr(p.date_lettre) : '', 'procvoir:' + p.id, 'procedure', 2); });
+    (cacheDocs || []).forEach(function (d) { if (d.archive) return; ajout('📄', d.titre || d.nom_fichier || 'Document', [catBase(d.categorie) + (avantSign(d) ? ' (non signé)' : ''), d.salarie_id ? nomSalarie(d.salarie_id) : ''].filter(Boolean).join(' · '), 'voir:' + d.id, (d.nom_fichier || '') + (avantSign(d) ? ' non signe attente signature' : ' signe'), 3); });
+    return L;
+  }
+  function chercher(q, L) {
+    var t = sansAccent(q).trim().split(' ').filter(function (w) { return w && MOTS_VIDES.indexOf(w) < 0; });
+    if (!t.length) return [];
+    return L.map(function (e) {
+      var lab = e.lab.split(' '), mots = e.cle.split(' '), sc = 0;
+      for (var k = 0; k < t.length; k++) {
+        var tk = t[k], debut = function (w) { return w.indexOf(tk) === 0; };
+        if (lab.some(debut)) sc += 3; else if (mots.some(debut)) sc += 1; else if (tk.length >= 3 && e.cle.indexOf(tk) > -1) sc += 0.5; else return null;
+      }
+      return { e: e, sc: sc - e.rang * 0.2 };
+    }).filter(Boolean).sort(function (a, b) { return b.sc - a.sc; }).slice(0, 12).map(function (x) { return x.e; });
+  }
+  function brancherRecherche(o) {
+    var q = o.querySelector('#daRechQ'), res = o.querySelector('#daRechRes'), mic = o.querySelector('#daRechMic');
+    if (!q || !res) return;
+    var L = null, charge = null;
+    function charger() {
+      if (charge) return charge;
+      charge = Promise.all([
+        Promise.resolve(chargerSalariesSiBesoin()).catch(function () {}),
+        Promise.resolve(chargerDocs()).catch(function () {}),
+        cacheProcs ? null : rpc('da_procedures_liste', { p_code: codeCompte(), p_pin: pinSession }).then(function (r) { if (r && r.ok) cacheProcs = r.procedures || []; }, function () {}),
+        cacheAssocies ? null : Promise.resolve(chargerAssocies()).catch(function () {})
+      ]).then(function () { L = indexRecherche(); });
+      return charge;
+    }
+    function afficher() {
+      if (!encoreOuvert()) return;
+      var v = q.value;
+      if (!v.trim()) { res.innerHTML = ''; return; }
+      if (!L) { res.innerHTML = '<p class="da-note" style="margin:0">Recherche…</p>'; charger().then(afficher); return; }
+      var R = chercher(v, L);
+      res.innerHTML = R.length ? R.map(function (e) { return '<button class="da-item" type="button" data-da="' + esc(e.action) + '"><span class="i">' + e.ico + '</span><span><b>' + esc(e.label) + '</b>' + (e.sous ? '<small>' + esc(e.sous) + '</small>' : '') + '</span><span class="ch">›</span></button>'; }).join('')
+        : '<p class="da-note" style="margin:0">Aucun résultat pour « ' + esc(v) + ' ».</p>';
+      brancher(res);
+    }
+    q.addEventListener('focus', function () { charger(); });
+    q.addEventListener('input', afficher);
+    q.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); var b1 = res.querySelector('[data-da]'); if (b1) b1.click(); } });
+    // Micro : dictée en français dans Safari (iPhone) et Chrome ; ailleurs, le micro du clavier
+    var iosAutre = /(CriOS|FxiOS|EdgiOS|OPiOS|GSA)\//.test(navigator.userAgent || '');
+    var SR = iosAutre ? null : (window.SpeechRecognition || window.webkitSpeechRecognition), rec = null, minuterie = null;
+    function clavier(m) { try { q.focus(); } catch (e) {} res.innerHTML = '<p class="da-note" style="margin:0">' + esc(m) + '</p>'; }
+    function fin() { mic.textContent = '🎤'; mic.classList.remove('on'); if (minuterie) clearTimeout(minuterie); minuterie = null; rec = null; }
+    if (mic) mic.addEventListener('click', function () {
+      if (rec) { try { rec.stop(); } catch (e) {} return; }
+      if (!SR) return clavier(iosAutre ? 'Sur iPhone, seul Safari sait dicter ici : touchez le micro 🎤 du clavier.' : 'Touchez le micro 🎤 du clavier pour dicter.');
+      try { rec = new SR(); } catch (e) { rec = null; return clavier('Touchez le micro 🎤 du clavier pour dicter.'); }
+      rec.lang = 'fr-FR'; rec.interimResults = true; rec.maxAlternatives = 1;
+      rec.onstart = function () { mic.textContent = '⏹'; mic.classList.add('on'); res.innerHTML = '<p class="da-note" style="margin:0">Je vous écoute… parlez maintenant.</p>'; charger(); minuterie = setTimeout(function () { try { if (rec) rec.stop(); } catch (e) {} }, 10000); };
+      rec.onresult = function (e) { var t = ''; for (var k = 0; k < e.results.length; k++) t += e.results[k][0].transcript; q.value = t; afficher(); };
+      rec.onerror = function (ev) { var c = ev && ev.error; fin(); if (c === 'not-allowed' || c === 'service-not-allowed') clavier('Le micro n\'est pas autorisé : autorisez-le, ou touchez le micro 🎤 du clavier.'); else if (c === 'no-speech') clavier('Je n\'ai rien entendu. Réessayez.'); else if (c !== 'aborted') clavier('Touchez le micro 🎤 du clavier pour dicter.'); };
+      rec.onend = function () { fin(); };
+      try { rec.start(); actif(); } catch (e) { fin(); clavier('Touchez le micro 🎤 du clavier pour dicter.'); }
+    });
   }
   function brancher(o) {
     o.querySelectorAll('[data-da]').forEach(function (b) {
       b.addEventListener('click', function () { allerA(b.getAttribute('data-da'), b); });
     });
+    var rq = o.querySelector && o.querySelector('#daRechQ');
+    if (rq && !rq.getAttribute('data-ok')) { rq.setAttribute('data-ok', '1'); brancherRecherche(o); }
   }
   function allerA(a, b) {
+        if (/^(fiche:|doc:|coffre$|assoc:|listeassoc$|salaries$|procvoir:|procs$|registre$|releves$|menu$|personnel$|associes$|declarations$|echeances$|formations$)/.test(a)) ecranCourant = a;
         if (a === 'fermer') fermer();
         else if (a === 'coffre') vueCoffre();
         else if (a === 'import') vueImport();
-        else if (a.indexOf('ajoutsal:') === 0) { var q3 = a.split(':'); var t = TYPES_PERSO[+q3[2]]; vueAjoutDoc('personnel', rubIndex('personnel', t[1]), q3[1], t[0], q3[3] === 'c' ? 'coffre' : 'fiche:' + q3[1]); }
+        else if (a.indexOf('ajoutsal:') === 0) { var q3 = a.split(':'); var t = TYPES_PERSO[+q3[2]]; vueAjoutDoc('personnel', rubIndex('personnel', t[1]), q3[1], t[0], q3[3] === 'c' ? 'coffre' : 'fiche:' + q3[1], q3[4] === 'signe'); }
         else if (a.indexOf('ajoutsoc:') === 0) { var q4 = a.split(':'); vueAjoutDoc(q4[1], +q4[2], null, null, 'coffre'); }
         else if (a === 'verrou') verrouiller();
         else if (a === 'menu') vueMenu();
@@ -186,12 +392,15 @@
         else if (a.indexOf('doc:') === 0) { var q = a.split(':'); vueDocs(q[1], +q[2]); }
         else if (a.indexOf('voir:') === 0) voirDocument(a.slice(5));
         else if (a.indexOf('suppr:') === 0) supprimerDocument(a.slice(6), b);
-        else if (a.indexOf('ajout:') === 0) { var q2 = a.split(':'); vueAjoutDoc(q2[1], +q2[2]); }
+        else if (a.indexOf('ajout:') === 0) { var q2 = a.split(':'); vueAjoutDoc(q2[1], +q2[2], null, null, null, q2[3] === 'signe'); }
         else if (a === 'echeances') vueEcheances();
         else if (a === 'procs') vueProcs();
         else if (a === 'registre') vueRegistre();
         else if (a === 'affichages') vueAffichages();
         else if (a.indexOf('lien:') === 0) lienFiche(a.slice(5) || null, b);
+        else if (a.indexOf('form:') === 0) lienFormation(a.slice(5) || null, b);
+        else if (a.indexOf('formasso:') === 0) lienFormation(null, b, a.slice(9));
+        else if (a === 'formations') vueFormations();
         else if (a === 'releves') vueReleves();
         else if (a === 'journal') vueJournal();
         else if (a.indexOf('relweb:') === 0) lienReleve(a.slice(7), b);
@@ -207,6 +416,8 @@
         else if (a.indexOf('salarch:') === 0) archiverSalarie(a.slice(8));
         else if (a.indexOf('salsuppr:') === 0) supprimerSalarie(a.slice(9), b);
         else if (a === 'procnew') vueProcNouvelle();
+        else if (a === 'listeassoc') vueAssocies();
+        else if (a.indexOf('assoc:') === 0) vueAssocie(a.slice(6) || null);
         else if (a.indexOf('procvoir:') === 0) vueProcVoir(a.slice(9));
         else if (a.indexOf('procsuppr:') === 0) supprimerProc(a.slice(10), b);
         else vuePole(a);
@@ -219,18 +430,28 @@
 
   function vueMenu() {
     if (!encoreOuvert()) return;
+    ecranCourant = 'menu';
     var o = overlay();
-    var h = '<div class="da-wrap">' + entete(null)
+    var h = '<div class="da-wrap">' + entete(null) + '<div id="daMenuAlertes"></div>'
       + '<button class="da-item" type="button" data-da="coffre" style="border-color:#93c5fd"><span class="i">🗄️</span><span><b>Coffre-fort</b><small>Documents reçus et manquants : société et chaque salarié</small></span><span class="ch">›</span></button>'
       + '<button class="da-item" type="button" data-da="import" style="border-color:#93c5fd"><span class="i">📥</span><span><b>Importer des documents</b><small>Plusieurs fichiers d\'un coup : contrats, DPAE, titres de séjour, statuts…</small></span><span class="ch">›</span></button>'
       + '<button class="da-item" type="button" data-da="releves" style="border-color:#93c5fd"><span class="i">🕒</span><span><b>Relevés d\'heures du mois</b><small>Avant la paie : à imprimer et faire signer</small></span><span class="ch">›</span></button>'
-      + '<button class="da-item" type="button" data-da="registre" style="border-color:#93c5fd"><span class="i">📒</span><span><b>Registre unique du personnel</b><small>Tous les salariés, entrées et sorties · imprimer, exporter</small></span><span class="ch">›</span></button>';
+      + '<button class="da-item" type="button" data-da="registre" style="border-color:#93c5fd"><span class="i">📒</span><span><b>Registre unique du personnel</b><small>Tous les salariés, entrées et sorties · imprimer, exporter</small></span><span class="ch">›</span></button>'
+      + '<button class="da-item" type="button" data-da="formations" style="border-color:#c4b5fd"><span class="i">📚</span><span><b>Formations et consignes</b><small>Hygiène et sécurité : liens à envoyer, qui a validé quoi, envois à vérifier</small></span><span class="ch">›</span></button>';
     if (!quiSession || /^Président/.test(quiSession)) h += '<button class="da-item" type="button" data-da="journal"><span class="i">🕵️</span><span><b>Historique des modifications</b><small>Qui a fait quoi, quand, adresse IP et appareil · réservé au Président</small></span><span class="ch">›</span></button>';
     POLES.forEach(function (p) {
       h += '<button class="da-item" type="button" data-da="' + p.id + '"><span class="i">' + p.ico + '</span><span><b>' + esc(p.titre) + '</b><small>' + esc(p.sous) + '</small></span><span class="ch">›</span></button>';
     });
     h += '</div>';
     o.innerHTML = h; brancher(o); o.scrollTop = 0;
+    var t = vueN;
+    Promise.all([chargerSalariesSiBesoin(), chargerDocs().catch(function () { return []; })]).then(function () {
+      if (t !== vueN) return;
+      var L = echeancesSalaries(cacheSalaries, cacheDocs), box = o.querySelector('#daMenuAlertes'); if (!box || !L.length) return;
+      var r = L.filter(function (x) { return x.rouge; }).length;
+      box.innerHTML = '<button class="da-item" type="button" data-da="registre" style="border:2px solid ' + (r ? '#dc2626;background:#fef2f2' : '#f59e0b;background:#fff8eb') + '"><span class="i' + (r ? ' da-clignote' : '') + '">' + (r ? '🔴' : '🟠') + '</span><span><b style="color:' + (r ? '#b91c1c' : '#b45309') + '">' + L.length + ' échéance' + (L.length > 1 ? 's' : '') + ' à surveiller</b><small>' + esc(L.slice(0, 3).map(function (x) { return x.nom + ' : ' + x.quoi.replace(/ \(estimée.*\)/, '').split(' : ')[0] + ' ' + quandEcheance(x.j); }).join(' · ')) + '</small></span><span class="ch">›</span></button>';
+      brancher(box);
+    }).catch(function () {});
   }
   function vuePole(id) {
     if (!encoreOuvert()) return;
@@ -258,7 +479,10 @@
         var L = docs.filter(function (d) { return !d.archive && docDansRubrique(d, id, titre); });
         var oblig = OBLIG_SOC.some(function (x) { return x[0] === id && x[1] === titre; });
         total += L.length;
-        if (L.length) {
+        if (L.length && L.every(avantSign)) {
+          sp.textContent = '⏳ À signer' + (L.length > 1 ? ' (' + L.length + ')' : ''); sp.style.background = '#eef2ff'; sp.style.color = '#3730a3';
+          if (L.length === 1 && titre !== RUB_ATT) row.setAttribute('data-da', 'voirrub:' + id + ':' + i + ':' + L[0].id);
+        } else if (L.length) {
           sp.textContent = '✓ Voir' + (L.length > 1 ? ' (' + L.length + ')' : ''); sp.style.background = '#e8f6ed'; sp.style.color = '#15803d';
           if (L.length === 1) row.setAttribute('data-da', 'voirrub:' + id + ':' + i + ':' + L[0].id);
         } else {
@@ -297,6 +521,7 @@
   }
   function vueSalaries() {
     if (!encoreOuvert()) return;
+    ecranCourant = 'salaries';
     var o = overlay();
     o.innerHTML = '<div class="da-wrap">' + entete('personnel') + '<p class="da-note">Chargement…</p></div>';
     brancher(o);
@@ -317,6 +542,7 @@
   }
   function vueFiche(id) {
     if (!encoreOuvert()) return;
+    ecranCourant = 'fiche:' + (id || '');
     docCourant = null;
     var s = id ? ((cacheSalaries || []).filter(function (x) { return x.id === id; })[0] || {}) : { statut: 'actif' };
     var o = overlay();
@@ -327,7 +553,9 @@
       ? '<div style="border:2px solid #f59e0b;background:#fff7e6;border-radius:12px;padding:10px;font-size:13.5px"><b style="color:#b45309">⚠ ' + manq.length + ' information' + (manq.length > 1 ? 's' : '') + ' obligatoire' + (manq.length > 1 ? 's' : '') + ' à compléter :</b><br>'
         + manq.map(function (k) { return '<button type="button" class="da-btn" data-aller="' + k + '" style="margin:4px 4px 0 0;color:#b45309">' + esc(libelleChamp(k)) + '</button>'; }).join('') + '</div>'
       : (id ? '<div style="border:2px solid #86efac;background:#ecfdf3;border-radius:12px;padding:10px;font-size:13.5px;color:#15803d"><b>✓ Fiche complète</b></div>' : '');
+    if (id) h += '<div id="daFicheAssoc"></div>';
     if (id) h += '<button class="da-btn" type="button" data-da="lien:' + esc(id) + '" style="border-color:#16a34a;color:#15803d">🔗 Copier le lien : le salarié remplit lui-même sa fiche</button><div id="daLienBox"></div>';
+    if (id && s.statut !== 'ancien') h += '<button class="da-btn" type="button" data-da="form:' + esc(id) + '" style="border-color:#7c3aed;color:#6d28d9">📚 Envoyer les consignes d\'hygiène et de sécurité (à lire et valider)</button><div id="daFormBox"></div><div id="daFormEtat"></div>';
     h += '<p class="da-note" style="margin:0"><b style="color:#dc2626">*</b> obligatoire (registre du personnel, déclaration d\'embauche, paie)</p>';
     CHAMPS.forEach(function (c) {
       var v = s[c[0]];
@@ -371,6 +599,11 @@
       }).join('') : '<p class="da-note">Aucune procédure.</p>') + '<button class="da-btn" type="button" data-da="procnew">＋ Nouvelle procédure</button>';
       brancher(box);
     }, function () { var box = o.querySelector('#daFicheProcs'); if (box) box.innerHTML = '<p class="da-err">Pas de connexion internet.</p>'; });
+    if (id) Promise.resolve(cacheAssocies || chargerAssocies()).then(function () {
+      var box = o.querySelector('#daFicheAssoc'), a = (cacheAssocies || []).filter(function (x) { return x.salarie_id === id && x.statut !== 'ancien'; })[0]; if (!box || !a) return;
+      box.innerHTML = '<button class="da-btn" type="button" data-da="assoc:' + esc(a.id) + '" style="border-color:#4338ca;color:#3730a3;width:100%">🏛️ Aussi associé : ' + (+a.actions || 0) + ' actions · ouvrir sa fiche d\'associé</button>'; brancher(box);
+    }).catch(function () {});
+    if (id && s.statut !== 'ancien') etatFormationFiche(o, id);
     if (id) chargerDocs().then(function () {
       var box = o.querySelector('#daFicheCoffre'); if (!box) return;
       box.innerHTML = blocCoffreSalarie(s, '') ; brancher(box);
@@ -396,6 +629,8 @@
 
   // ── Documents du coffre-fort (fichiers gardés dans la base, lus avec le code) ──
   var cacheDocs = null, docCourant = null;
+  // Dernier écran de navigation : un document ouvert ou modifié y ramène avec « Retour » (fiche du salarié, rubrique, coffre…)
+  var ecranCourant = '';
   function rubrique(pole, i) { var p = POLES.filter(function (x) { return x.id === pole; })[0]; return p ? p.rub[i] : null; }
   function nomSalarie(id) { var s = (cacheSalaries || []).filter(function (x) { return x.id === id; })[0]; return s ? ((s.prenom || '') + ' ' + (s.nom || '')).trim() : ''; }
   function chargerSalariesSiBesoin() {
@@ -405,6 +640,7 @@
   function taille(n) { n = +n || 0; return n > 1048576 ? (n / 1048576).toFixed(1) + ' Mo' : Math.max(1, Math.round(n / 1024)) + ' Ko'; }
   function vueDocs(pole, i) {
     if (!encoreOuvert()) return;
+    ecranCourant = 'doc:' + pole + ':' + i;
     var r = rubrique(pole, i); if (!r) return vueMenu();
     docCourant = { pole: pole, i: i };
     var o = overlay();
@@ -424,6 +660,7 @@
         h += '<div class="da-rub"><span><b>' + esc(d.titre || d.nom_fichier || 'Document') + '</b><small>'
           + esc([sal, d.date_doc ? dateFr(d.date_doc) : '', taille(d.taille)].filter(Boolean).join(' · ')) + '</small></span>'
           + '<span style="display:flex;gap:6px"><button class="da-btn" type="button" data-da="voir:' + esc(d.id) + '">Voir</button>'
+          + (enAttenteSign(d, cacheDocs) ? '<button class="da-btn" type="button" data-da="' + lienVersionSignee(d, '') + '" style="color:#15803d">✍️ Version signée</button>' : '')
           + '<button class="da-btn" type="button" data-da="docmod:' + esc(d.id) + '" aria-label="Modifier">✏️</button>'
           + '<button class="da-btn" type="button" data-da="docarch:' + esc(d.id) + '" aria-label="' + (d.archive ? 'Désarchiver' : 'Archiver') + '">' + (d.archive ? '📤' : '📦') + '</button>'
           + '<button class="da-btn" type="button" data-da="suppr:' + esc(d.id) + '" aria-label="Supprimer">🗑️</button></span></div>';
@@ -433,6 +670,24 @@
     }, function () { o.innerHTML = '<div class="da-wrap">' + entete(pole) + '<p class="da-err">Pas de connexion internet.</p></div>'; brancher(o); });
   }
   // Photo réduite (1600 px, JPEG) pour ne pas alourdir la base ; PDF envoyé tel quel.
+  // ── Tout document est rangé en PDF : une photo devient une page A4 en PDF (Word reste en Word) ──
+  var JSPDF_URL = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+  function chargerJsPdf() {
+    if (window.jspdf && window.jspdf.jsPDF) return Promise.resolve();
+    return new Promise(function (ok, ko) {
+      var sc = document.createElement('script'); sc.src = JSPDF_URL; sc.async = true;
+      sc.onload = function () { if (window.jspdf && window.jspdf.jsPDF) ok(); else ko(new Error('jspdf')); };
+      sc.onerror = function () { ko(new Error('jspdf')); }; document.head.appendChild(sc);
+    });
+  }
+  function imageVersPdf(b64jpeg, w, h) {
+    return chargerJsPdf().then(function () {
+      var pay = w > h, doc = new window.jspdf.jsPDF({ orientation: pay ? 'landscape' : 'portrait', unit: 'mm', format: 'a4' });
+      var pw = pay ? 297 : 210, ph = pay ? 210 : 297, m = 10, k = Math.min((pw - 2 * m) / w, (ph - 2 * m) / h), iw = w * k, ih = h * k;
+      doc.addImage('data:image/jpeg;base64,' + b64jpeg, 'JPEG', (pw - iw) / 2, m, iw, ih);
+      return String(doc.output('datauristring')).split(',')[1];
+    });
+  }
   function lireFichier(f) {
     return new Promise(function (ok, ko) {
       var rd = new FileReader();
@@ -444,8 +699,9 @@
             var max = 1600, w = img.width, h = img.height, k = Math.min(1, max / Math.max(w, h));
             var c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
             c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-            var url = c.toDataURL('image/jpeg', 0.82);
-            ok({ type: 'image/jpeg', b64: url.split(',')[1], nom: f.name.replace(/\.[^.]+$/, '') + '.jpg' });
+            var url = c.toDataURL('image/jpeg', 0.82), base = f.name.replace(/\.[^.]+$/, '');
+            imageVersPdf(url.split(',')[1], c.width, c.height).then(function (pdf) { ok({ type: 'application/pdf', b64: pdf, nom: base + '.pdf' }); },
+              function () { ok({ type: 'image/jpeg', b64: url.split(',')[1], nom: base + '.jpg' }); }); // hors ligne : la photo est gardée telle quelle
           };
           img.onerror = function () { ko(new Error('image')); };
           img.src = rd.result;
@@ -457,7 +713,7 @@
     });
   }
   // pole/i = rubrique d'origine ; salId/typeDefaut = pré-remplissage (depuis la fiche ou le coffre-fort)
-  function vueAjoutDoc(pole, i, salId, typeDefaut, retour) {
+  function vueAjoutDoc(pole, i, salId, typeDefaut, retour, signe) {
     if (!encoreOuvert()) return;
     var r = rubrique(pole, i); if (!r) return vueMenu();
     var o = overlay();
@@ -465,35 +721,50 @@
     chargerSalariesSiBesoin().then(function (sal) {
       var optSal = '<option value="">— Aucun (document de la société) —</option>' + sal.map(function (s) { return '<option value="' + esc(s.id) + '"' + (s.id === salId ? ' selected' : '') + '>' + esc(((s.prenom || '') + ' ' + (s.nom || '')).trim()) + (s.statut === 'ancien' ? ' (ancien)' : '') + '</option>'; }).join('');
       var types = pole === 'personnel' ? TYPES_PERSO.filter(function (t) { return t[1] === r[0]; }).map(function (t) { return t[0]; }) : [];
+      if (pole === 'personnel' && (r[0] === RUB_ATT || r[0] === RUB_SIG)) types = CONTRATS.slice();
       if (pole === 'personnel' && !types.length) types = TYPES_PERSO.map(function (t) { return t[0]; });
+      // Document à signer : on choisit au dépôt « non signé » ou « signé » (rien n'est coché d'avance)
+      var typeSel = typeDefaut || types[0] || r[0], aSigner = function (t) { return A_SIGNER.indexOf(t) > -1 || r[0] === RUB_ATT || r[0] === RUB_SIG; };
+      var labRadio = 'style="flex-direction:row;align-items:center;gap:8px;font-weight:600"', inRadio = 'style="width:20px;height:20px;flex:none"';
       var optType = types.map(function (t) { return '<option' + (t === typeDefaut ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('');
       o.innerHTML = '<div class="da-wrap">' + entete(retour) + '<form class="da-form" id="daDoc">'
-        + '<b style="font-size:17px">Ajouter : ' + esc(typeDefaut || r[0]) + '</b>'
+        + '<b style="font-size:17px">' + (signe ? '✍️ Version signée : ' : 'Ajouter : ') + esc(typeDefaut || r[0]) + '</b>'
         + '<label for="daf_fichier">Fichier (photo, PDF ou Word)<input id="daf_fichier" type="file" accept="image/*,application/pdf,.doc,.docx" required></label>'
         + (pole === 'personnel' ? '<label for="daf_type">Type de document<select id="daf_type">' + optType + '</select></label>' : '')
-        + '<label for="daf_titre">Titre<input id="daf_titre" placeholder="Ex. : Contrat CDI signé"></label>'
+        + '<div id="dafSign" style="display:' + (aSigner(typeSel) ? 'flex' : 'none') + ';flex-direction:column;gap:6px;border:1.5px solid #c7d2fe;background:#f5f7ff;border-radius:12px;padding:10px 12px"><b>Ce document est :</b>'
+        + '<label ' + labRadio + '><input type="radio" name="daf_sig" value="non" ' + inRadio + '> ⏳ Non signé (en attente de signature)</label>'
+        + '<label ' + labRadio + '><input type="radio" name="daf_sig" value="oui" ' + inRadio + (signe ? ' checked' : '') + '> ✅ Signé</label></div>'
+        + '<label for="daf_titre">Titre<input id="daf_titre" placeholder="' + (signe ? 'Ex. : Contrat CDI signé' : 'Ex. : Contrat CDI') + '"></label>'
         + (pole === 'personnel' ? '<label for="daf_sal">Salarié concerné<select id="daf_sal">' + optSal + '</select></label>' : '')
         + '<label for="daf_date">Date du document<input id="daf_date" type="date"></label>'
+        + '<label for="daf_fin">Date d\'expiration (passeport, titre de séjour, visite médicale…) — facultatif<input id="daf_fin" type="date"></label>'
         + '<p class="da-err" id="dafMsg"></p><button class="da-main" type="submit">💾 Enregistrer le document</button></form></div>';
       brancher(o); o.scrollTop = 0;
+      var tyS = o.querySelector('#daf_type'), boxS = o.querySelector('#dafSign');
+      if (tyS && boxS) tyS.addEventListener('change', function () { boxS.style.display = aSigner(tyS.value) ? 'flex' : 'none'; });
       o.querySelector('#daDoc').addEventListener('submit', function (e) {
         e.preventDefault();
         if (!encoreOuvert()) return;
         var f = o.querySelector('#daf_fichier').files[0], msg = o.querySelector('#dafMsg');
         if (!f) { msg.textContent = 'Choisissez un fichier.'; return; }
+        var boxV = o.querySelector('#dafSign'), choixS = o.querySelector('input[name="daf_sig"]:checked');
+        var aChoisir = boxV && boxV.style.display !== 'none';
+        if (aChoisir && !choixS) { msg.style.color = '#b91c1c'; msg.textContent = 'Indiquez si le document est signé ou non signé.'; boxV.scrollIntoView({ block: 'center' }); return; }
         msg.style.color = '#5b5e78'; msg.textContent = 'Préparation du fichier…';
         lireFichier(f).then(function (x) {
           if (x.b64.length > 9000000) { msg.style.color = '#b91c1c'; msg.textContent = 'Fichier trop gros (6 Mo maximum).'; return; }
           msg.textContent = 'Envoi… 0 %';
           var sel = o.querySelector('#daf_sal'), ty = o.querySelector('#daf_type');
           return rpcAvecProgression('da_document_ajouter', { p_code: codeCompte(), p_pin: pinSession, p_d: {
-            pole: pole, categorie: ty ? ty.value : r[0], titre: o.querySelector('#daf_titre').value.trim() || x.nom,
+            pole: pole, categorie: (ty ? ty.value : r[0]) + (aChoisir && choixS && choixS.value === 'non' ? AVANT_SIGN : ''), titre: o.querySelector('#daf_titre').value.trim() || x.nom,
             salarie_id: sel && sel.value ? sel.value : null, date_doc: o.querySelector('#daf_date').value || null,
             nom_fichier: x.nom, type_mime: x.type, taille: Math.round(x.b64.length * 0.75), contenu: x.b64 } },
             function (pc) { msg.textContent = pc < 100 ? 'Envoi… ' + pc + ' %' : 'Enregistrement dans le coffre-fort…'; }).then(function (res) {
             if (!res || res.ok !== true) { msg.style.color = '#b91c1c'; msg.textContent = res && res.raison === 'fichier_trop_gros' ? 'Fichier trop gros (6 Mo maximum).' : messageRefus(res); return; }
             cacheDocs = null;
-            allerA(retour); synchroApp();
+            var fin = o.querySelector('#daf_fin') && o.querySelector('#daf_fin').value;
+            var suite = function () { allerA(retour); synchroApp(); };
+            if (fin && res.id) rpc('da_document_echeance_definir', { p_code: codeCompte(), p_pin: pinSession, p_id: res.id, p_date: fin }).then(suite, suite); else suite();
           });
         }).catch(function () { msg.style.color = '#b91c1c'; msg.textContent = 'Envoi impossible. Vérifiez la connexion internet.'; });
       });
@@ -506,12 +777,31 @@
       var bin = atob(r.contenu), arr = new Uint8Array(bin.length);
       for (var k = 0; k < bin.length; k++) arr[k] = bin.charCodeAt(k);
       var url = URL.createObjectURL(new Blob([arr], { type: r.type_mime || 'application/octet-stream' }));
-      var o = overlay(), retour = docCourant ? 'doc:' + docCourant.pole + ':' + docCourant.i : 'coffre';
-      var vue = /^image\//.test(r.type_mime) ? '<img src="' + url + '" alt="' + esc(r.nom_fichier) + '" style="width:100%;border-radius:12px;background:#fff">'
+      var o = overlay(), retour = ecranCourant || (docCourant ? 'doc:' + docCourant.pole + ':' + docCourant.i : 'coffre');
+      var estImg = /^image\//.test(r.type_mime || ''), estWord = /word|officedocument\.wordprocessing|msword/.test(r.type_mime || '') || /\.docx?$/i.test(r.nom_fichier || '');
+      var estPdf = /pdf/.test(r.type_mime || '') || /\.pdf$/i.test(r.nom_fichier || '');
+      var vue = estImg ? '<img src="' + url + '" alt="' + esc(r.nom_fichier) + '" style="width:100%;border-radius:12px;background:#fff">'
+        : estWord ? '<p class="da-note">Document Word : l\'aperçu n\'est pas possible ici, téléchargez-le pour l\'ouvrir.</p>'
         : '<iframe src="' + url + '" title="' + esc(r.nom_fichier) + '" style="width:100%;height:70vh;border:1px solid #e3e4ef;border-radius:12px;background:#fff"></iframe>';
-      o.innerHTML = '<div class="da-wrap">' + entete(retour) + '<b>' + esc(r.nom_fichier) + '</b>' + vue
-        + '<a class="da-main" style="text-align:center;text-decoration:none" href="' + url + '" download="' + esc(r.nom_fichier) + '" target="_blank" rel="noopener">⬇️ Télécharger / ouvrir</a></div>';
+      var bouton = estImg ? '<button class="da-main" type="button" id="daPdfImg">⬇️ Télécharger en PDF</button>'
+        : '<a class="da-main" style="text-align:center;text-decoration:none" href="' + url + '" download="' + esc(r.nom_fichier) + '" target="_blank" rel="noopener">⬇️ Télécharger' + (estWord ? ' en Word' : estPdf ? ' en PDF' : '') + '</a>';
+      o.innerHTML = '<div class="da-wrap">' + entete(retour) + '<b>' + esc(r.nom_fichier) + '</b>' + vue + bouton + '<p class="da-err" id="daPdfMsg"></p></div>';
       brancher(o); o.scrollTop = 0;
+      var bp = o.querySelector('#daPdfImg');
+      if (bp) bp.addEventListener('click', function () {
+        bp.disabled = true; bp.textContent = 'Préparation du PDF…';
+        var im = new Image();
+        im.onload = function () {
+          var c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0);
+          imageVersPdf(c.toDataURL('image/jpeg', 0.9).split(',')[1], im.width, im.height).then(function (pdf) {
+            var bb = atob(pdf), aa = new Uint8Array(bb.length); for (var j = 0; j < bb.length; j++) aa[j] = bb.charCodeAt(j);
+            var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([aa], { type: 'application/pdf' }));
+            a.download = String(r.nom_fichier || 'document').replace(/\.[^.]+$/, '') + '.pdf'; document.body.appendChild(a); a.click(); a.remove();
+            bp.disabled = false; bp.textContent = '⬇️ Télécharger en PDF';
+          }, function () { bp.disabled = false; bp.textContent = '⬇️ Télécharger en PDF'; var m = o.querySelector('#daPdfMsg'); if (m) m.textContent = 'PDF impossible sans connexion internet.'; });
+        };
+        im.src = url;
+      });
     }, function () { alert('Pas de connexion internet.'); });
   }
   // Suppression en deux touchers (le premier demande confirmation)
@@ -520,7 +810,7 @@
     if (btn.getAttribute('data-confirme') !== '1') { btn.setAttribute('data-confirme', '1'); btn.textContent = 'Confirmer ?'; btn.style.color = '#b91c1c'; return; }
     rpc('da_document_supprimer', { p_code: codeCompte(), p_pin: pinSession, p_id: id }).then(function () {
       cacheDocs = null;
-      if (docCourant) vueDocs(docCourant.pole, docCourant.i); else vueCoffre();
+      if (ecranCourant) allerA(ecranCourant); else if (docCourant) vueDocs(docCourant.pole, docCourant.i); else vueCoffre();
       synchroApp();
     });
   }
@@ -627,6 +917,141 @@
       box.querySelector('#daLienCopier').addEventListener('click', copier);
       copier();
     }, function () { if (btn) { btn.disabled = false; btn.textContent = lbl; } box.innerHTML = '<p class="da-err">Pas de connexion internet.</p>'; });
+  }
+
+  // ══ Formations et consignes : lien personnel (fiche) ou de groupe, suivi, envois à vérifier ══
+  var MODULES_FORM = [['mains', '🧼', 'Hygiène des mains et du personnel'], ['froid', '🌡️', 'Chaîne du froid et températures'], ['allergenes', '🥜', 'Les allergènes'],
+    ['nettoyage', '🧽', 'Nettoyage et désinfection'], ['tracabilite', '🏷️', 'Traçabilité et dates limites'], ['securite', '🦺', 'Sécurité au travail'], ['incendie', '🧯', 'Consignes incendie']];
+  function titreModule(id) { var m = MODULES_FORM.filter(function (x) { return x[0] === id; })[0]; return m ? m[2] : id; }
+  function chargerFormations() {
+    return rpc('da_formations_liste', { p_code: codeCompte(), p_pin: pinSession }).then(function (r) { if (!r || r.ok !== true) throw r || {}; return r.formations || []; });
+  }
+  function modulesValides(F, salId) {
+    var v = {}; F.forEach(function (f) { if (f.salarie_id === salId && (f.statut === 'rangee' || !f.statut)) v[f.module] = f.signe_le; }); return v;
+  }
+  function modulesValidesAssocie(F, aId) {
+    var v = {}; F.forEach(function (f) { if (f.associe_id === aId && f.statut === 'associe') v[f.module] = f.signe_le; }); return v;
+  }
+  function lienFormation(salId, btn, assocId) {
+    if (!encoreOuvert()) return;
+    var box = document.getElementById('daFormBox'); if (!box) return;
+    var lbl = btn ? btn.textContent : ''; if (btn) { btn.disabled = true; btn.textContent = 'Création du lien…'; }
+    var mods = MODULES_FORM.map(function (m) { return m[0]; });
+    (assocId ? rpc('da_lien_formation_associe_creer', { p_code: codeCompte(), p_pin: pinSession, p_associe_id: assocId, p_modules: mods })
+             : rpc('da_lien_formation_creer', { p_code: codeCompte(), p_pin: pinSession, p_salarie_id: salId || null, p_modules: mods })).then(function (r) {
+      if (btn) { btn.disabled = false; btn.textContent = lbl; }
+      if (!r || r.ok !== true || !r.jeton) { box.innerHTML = '<p class="da-err">' + esc(r && r.code === 'PGRST202' ? 'Fonction pas encore activée dans la base.' : messageRefus(r)) + '</p>'; return; }
+      var url = new URL('formation.html?t=' + r.jeton, location.href).href;
+      var soc = enteteSociete().nom || 'votre employeur';
+      var s = salId ? (cacheSalaries || []).filter(function (x) { return x.id === salId; })[0] : (assocId ? (cacheAssocies || []).filter(function (x) { return x.id === assocId; })[0] : null);
+      var perso = !!(salId || assocId);
+      var texte = perso
+        ? 'Bonjour' + (s && s.prenom ? ' ' + s.prenom : '') + ', voici les consignes d\'hygiène et de sécurité de ' + soc + ' à lire et à valider (7 courtes parties). Votre lien personnel, valable 15 jours : ' + url
+        : 'Bonjour, voici les consignes d\'hygiène et de sécurité de ' + soc + ' à lire et à valider (7 courtes parties). Indiquez votre prénom et votre nom au début. Lien valable 30 jours : ' + url;
+      box.innerHTML = '<div class="da-form" style="border-color:#c4b5fd;background:#f5f3ff;gap:8px"><b style="color:#6d28d9">✓ Lien prêt (valable ' + (perso ? '15' : '30') + ' jours)' + (s ? ' pour ' + esc(((s.prenom || '') + ' ' + (s.nom || '')).trim()) : ' pour tout le personnel') + '</b>'
+        + '<input readonly value="' + esc(url) + '" style="font-size:12px" aria-label="Lien de la formation">'
+        + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="da-btn" type="button" id="daFormCopier">📋 Copier le message</button>'
+        + '<a class="da-btn" style="text-align:center;text-decoration:none;background:#25d366;color:#fff;border-color:#25d366" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(texte) + '">WhatsApp</a></div>'
+        + '<span class="da-note">' + (assocId ? 'Chaque partie validée range une attestation PDF sur sa fiche d\'associé.' : salId ? 'Chaque partie validée range une attestation PDF dans le coffre-fort du salarié.' : 'Lien de groupe : si le nom saisi correspond à un seul salarié en activité, l\'attestation va dans son dossier ; sinon elle arrive dans « Reçus à vérifier ».') + ' Le lien ne permet pas de voir le dossier.</span></div>';
+      var copier = function () {
+        var fin = function () { var b = box.querySelector('#daFormCopier'); if (b) b.textContent = '✓ Copié'; };
+        try { navigator.clipboard.writeText(texte).then(fin, function () { box.querySelector('input').select(); document.execCommand('copy'); fin(); }); }
+        catch (e) { box.querySelector('input').select(); try { document.execCommand('copy'); fin(); } catch (x) {} }
+      };
+      box.querySelector('#daFormCopier').addEventListener('click', copier);
+      copier();
+    }, function () { if (btn) { btn.disabled = false; btn.textContent = lbl; } box.innerHTML = '<p class="da-err">Pas de connexion internet.</p>'; });
+  }
+  function etatFormationFiche(o, salId) {
+    var t = vueN;
+    chargerFormations().then(function (F) {
+      var box = o.querySelector('#daFormEtat'); if (t !== vueN || !box) return;
+      var v = modulesValides(F, salId), n = MODULES_FORM.filter(function (m) { return v[m[0]]; }).length, manque = MODULES_FORM.filter(function (m) { return !v[m[0]]; });
+      box.innerHTML = '<p class="da-note" style="margin:0;color:' + (n === MODULES_FORM.length ? '#15803d' : '#6d28d9') + '"><b>📚 Consignes validées : ' + n + ' / ' + MODULES_FORM.length + '</b>'
+        + (manque.length && n ? ' · reste : ' + esc(manque.map(function (m) { return m[2]; }).join(', ')) : '') + '</p>';
+    }).catch(function () {});
+  }
+  function vueFormations() {
+    if (!encoreOuvert()) return;
+    ecranCourant = 'formations';
+    var o = overlay(), t = vueN;
+    o.innerHTML = '<div class="da-wrap">' + entete('menu') + '<p class="da-note">Chargement…</p></div>'; brancher(o);
+    Promise.all([chargerSalariesSiBesoin(), chargerFormations(), (cacheAssocies ? Promise.resolve(cacheAssocies) : chargerAssocies()).catch(function () { return []; })]).then(function (res) {
+      if (t !== vueN) return;
+      var F = res[1], actifs = (cacheSalaries || []).filter(function (s) { return s.statut !== 'ancien'; });
+      var assocs = (res[2] || []).filter(function (a) { return a.statut !== 'ancien' && !a.salarie_id; });
+      var aVerif = F.filter(function (f) { return f.statut === 'a_verifier'; }), extras = F.filter(function (f) { return f.statut === 'extra'; });
+      var nomSal = function (s) { return ((s.prenom || '') + ' ' + (s.nom || '')).trim(); };
+      var h = '<div class="da-wrap">' + entete('menu')
+        + '<div class="da-item" style="cursor:default"><span class="i">📚</span><span><b>Formations et consignes</b><small>Hygiène et sécurité : le salarié lit chaque partie et la valide ; une attestation PDF est rangée dans son dossier.</small></span></div>'
+        + '<button class="da-btn" type="button" id="daFormGrp" style="border-color:#7c3aed;color:#6d28d9">🔗 Lien de groupe (extras, stagiaires, tout le personnel)</button><div id="daFormBox"></div>';
+      if (aVerif.length) {
+        h += '<div class="da-sect" style="color:#b45309">📥 Reçus à vérifier · ' + aVerif.length + '</div><p class="da-note" style="margin:0">Nom saisi qui ne correspond à aucun salarié en activité (ou à plusieurs).</p>';
+        aVerif.forEach(function (f) {
+          h += '<div class="da-form" style="border-color:#fcd34d;background:#fffbeb;gap:6px" data-fid="' + esc(f.id) + '"><b>' + esc(f.nom_saisi || 'Nom non indiqué') + '</b><small>' + esc(f.titre || titreModule(f.module)) + ' · validé le ' + esc(new Date(f.signe_le).toLocaleDateString('fr-FR')) + '</small>'
+            + (f.document_id ? '<button class="da-btn" type="button" data-da="voir:' + esc(f.document_id) + '">📄 Voir l\'attestation</button>' : '')
+            + '<label><span>Rattacher à</span><select class="daFormSal"><option value="">— choisir la personne —</option><optgroup label="Salariés">' + actifs.map(function (s) { return '<option value="s:' + esc(s.id) + '">' + esc(nomSal(s)) + '</option>'; }).join('') + '</optgroup>'
+              + (assocs.length ? '<optgroup label="Associés">' + assocs.map(function (a) { return '<option value="a:' + esc(a.id) + '">' + esc(nomAssocie(a)) + ' (associé)</option>'; }).join('') + '</optgroup>' : '') + '</select></label>'
+            + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px"><button class="da-btn" type="button" data-tri="rattacher">✓ Rattacher</button><button class="da-btn" type="button" data-tri="extra">Extra / stagiaire</button><button class="da-btn" type="button" data-tri="refuser" style="color:#b91c1c">✕ Refuser</button></div>'
+            + '<p class="da-err" style="margin:0"></p></div>';
+        });
+      }
+      h += '<div class="da-sect">Suivi · salariés en activité</div>';
+      if (!actifs.length) h += '<p class="da-note">Aucun salarié en activité.</p>';
+      else {
+        h += '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px;background:#fff;border-radius:12px"><tr><th style="text-align:left;padding:6px">Salarié</th>'
+          + MODULES_FORM.map(function (m) { return '<th title="' + esc(m[2]) + '" style="padding:4px">' + m[1] + '</th>'; }).join('') + '<th style="padding:4px"></th></tr>';
+        actifs.forEach(function (s) {
+          var v = modulesValides(F, s.id), n = MODULES_FORM.filter(function (m) { return v[m[0]]; }).length;
+          h += '<tr style="border-top:1px solid #e3e4ef"><td style="padding:6px"><b>' + esc(nomSal(s)) + '</b><br><small style="color:' + (n === MODULES_FORM.length ? '#15803d' : (n ? '#b45309' : '#5b5e78')) + '">' + n + ' / ' + MODULES_FORM.length + '</small></td>'
+            + MODULES_FORM.map(function (m) { return '<td style="text-align:center;padding:4px" title="' + esc(m[2]) + (v[m[0]] ? ' : validé le ' + esc(new Date(v[m[0]]).toLocaleDateString('fr-FR')) : ' : pas encore validé') + '">' + (v[m[0]] ? '<b style="color:#15803d">✓</b>' : '<span style="color:#c0c2d4">·</span>') + '</td>'; }).join('')
+            + '<td style="padding:4px"><button class="da-btn" type="button" data-envoi="' + esc(s.id) + '" style="padding:6px 8px;font-size:12px">' + (n === MODULES_FORM.length ? 'Renvoyer' : 'Envoyer') + '</button></td></tr>';
+        });
+        assocs.forEach(function (a) {
+          var v = modulesValidesAssocie(F, a.id), n = MODULES_FORM.filter(function (m) { return v[m[0]]; }).length;
+          h += '<tr style="border-top:1px solid #e3e4ef;background:#f8f7ff"><td style="padding:6px"><b>' + esc(nomAssocie(a)) + '</b> <small style="color:#4338ca">associé</small><br><small style="color:' + (n === MODULES_FORM.length ? '#15803d' : (n ? '#b45309' : '#5b5e78')) + '">' + n + ' / ' + MODULES_FORM.length + '</small></td>'
+            + MODULES_FORM.map(function (m) { return '<td style="text-align:center;padding:4px" title="' + esc(m[2]) + (v[m[0]] ? ' : validé le ' + esc(new Date(v[m[0]]).toLocaleDateString('fr-FR')) : ' : pas encore validé') + '">' + (v[m[0]] ? '<b style="color:#15803d">✓</b>' : '<span style="color:#c0c2d4">·</span>') + '</td>'; }).join('')
+            + '<td style="padding:4px"><button class="da-btn" type="button" data-envoiasso="' + esc(a.id) + '" style="padding:6px 8px;font-size:12px">' + (n === MODULES_FORM.length ? 'Renvoyer' : 'Envoyer') + '</button></td></tr>';
+        });
+        h += '</table></div>' + (assocs.length ? '<p class="da-note" style="margin:0">Associé : « Envoyer » crée son lien personnel ; ses attestations vont sur sa fiche d\'associé.</p>' : '') + '<p class="da-note" style="margin:0">' + MODULES_FORM.map(function (m) { return m[1] + ' ' + esc(m[2]); }).join(' · ') + '</p>';
+      }
+      if (extras.length) {
+        h += '<div class="da-sect">Extras et stagiaires · ' + extras.length + '</div>' + extras.map(function (f) {
+          return '<button class="da-item" type="button"' + (f.document_id ? ' data-da="voir:' + esc(f.document_id) + '"' : '') + '><span class="i">🧾</span><span><b>' + esc(f.nom_saisi || 'Nom non indiqué') + '</b><small>' + esc(f.titre || titreModule(f.module)) + ' · ' + esc(new Date(f.signe_le).toLocaleDateString('fr-FR')) + '</small></span><span class="ch">›</span></button>';
+        }).join('');
+      }
+      h += '</div>';
+      o.innerHTML = h; brancher(o); o.scrollTop = 0;
+      o.querySelector('#daFormGrp').addEventListener('click', function () { lienFormation(null, this); });
+      o.querySelectorAll('[data-envoiasso]').forEach(function (b) {
+        b.addEventListener('click', function () { lienFormation(null, b, b.getAttribute('data-envoiasso')); var x = o.querySelector('#daFormBox'); if (x) x.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+      });
+      o.querySelectorAll('[data-envoi]').forEach(function (b) {
+        b.addEventListener('click', function () { lienFormation(b.getAttribute('data-envoi'), b); var x = o.querySelector('#daFormBox'); if (x) x.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+      });
+      o.querySelectorAll('[data-fid]').forEach(function (card) {
+        var err = card.querySelector('.da-err');
+        card.querySelectorAll('[data-tri]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            if (!encoreOuvert()) return;
+            var action = b.getAttribute('data-tri'), choix = card.querySelector('.daFormSal').value || '', sal = choix.indexOf('s:') === 0 ? choix.slice(2) : null, asso = choix.indexOf('a:') === 0 ? choix.slice(2) : null;
+            if (action === 'rattacher' && !sal && !asso) { err.textContent = 'Choisissez d\'abord la personne.'; return; }
+            if (action === 'refuser' && !confirm('Refuser cet envoi ? L\'attestation sera supprimée.')) return;
+            b.disabled = true; err.textContent = '';
+            var appel = (action === 'rattacher' && asso)
+              ? rpc('da_formation_associe', { p_code: codeCompte(), p_pin: pinSession, p_id: card.getAttribute('data-fid'), p_associe_id: asso })
+              : rpc('da_formation_trier', { p_code: codeCompte(), p_pin: pinSession, p_id: card.getAttribute('data-fid'), p_action: action, p_salarie_id: action === 'rattacher' ? sal : null });
+            appel.then(function (r) {
+              if (!r || r.ok !== true) { b.disabled = false; err.textContent = r && r.code === 'PGRST202' ? 'Fonction pas encore activée dans la base.' : messageRefus(r); return; }
+              cacheDocs = null; vueFormations();
+            }, function () { b.disabled = false; err.textContent = 'Pas de connexion internet.'; });
+          });
+        });
+      });
+    }, function (r) {
+      if (t !== vueN) return;
+      o.innerHTML = '<div class="da-wrap">' + entete('menu') + '<p class="da-err">' + esc(r && r.code === 'PGRST202' ? 'Fonction pas encore activée dans la base.' : 'Suivi des formations indisponible.') + '</p></div>'; brancher(o);
+    });
   }
 
   // ══ Relevé mensuel des heures (avant la paie) : imprimé ou par lien WhatsApp signé au doigt ══
@@ -887,33 +1312,37 @@
     rpc('da_document_modifier', { p_code: codeCompte(), p_pin: pinSession, p_id: id, p_d: { archive: !d.archive } }).then(function (r) {
       if (!r || r.ok !== true) { alert(messageRefus(r)); return; }
       cacheDocs = null;
-      if (docCourant) vueDocs(docCourant.pole, docCourant.i); else vueCoffre();
+      if (ecranCourant) allerA(ecranCourant); else if (docCourant) vueDocs(docCourant.pole, docCourant.i); else vueCoffre();
     });
   }
   // ── Modifier un document (titre, type, salarié, date) ──
   function vueDocModifier(id) {
     if (!encoreOuvert()) return;
-    var retour = docCourant ? 'doc:' + docCourant.pole + ':' + docCourant.i : 'coffre';
+    var retour = ecranCourant || (docCourant ? 'doc:' + docCourant.pole + ':' + docCourant.i : 'coffre');
     chargerDocs().then(function (docs) {
       var d = docs.filter(function (x) { return x.id === id; })[0]; if (!d) return allerA(retour);
       return chargerSalariesSiBesoin().then(function (sal) {
-        var o = overlay(), cats = toutesCategories(), val = d.pole + '|' + d.categorie;
+        var o = overlay(), cats = toutesCategories(), val = d.pole + '|' + catBase(d.categorie);
         var optSal = '<option value="">— Société (aucun salarié) —</option>' + sal.map(function (s) { return '<option value="' + esc(s.id) + '"' + (s.id === d.salarie_id ? ' selected' : '') + '>' + esc(((s.prenom || '') + ' ' + (s.nom || '')).trim()) + '</option>'; }).join('');
         o.innerHTML = '<div class="da-wrap">' + entete(retour) + '<form class="da-form" id="dadm"><b style="font-size:17px">Modifier le document</b>'
           + '<label for="dadm_t">Titre<input id="dadm_t" value="' + esc(d.titre || '') + '"></label>'
           + '<label for="dadm_c">Type<select id="dadm_c">' + cats.map(function (c) { var v = c[0] + '|' + c[1]; return '<option value="' + esc(v) + '"' + (v === val ? ' selected' : '') + '>' + esc(c[2]) + '</option>'; }).join('') + '</select></label>'
+          + '<label for="dadm_av" style="flex-direction:row;align-items:center;gap:8px"><input id="dadm_av" type="checkbox"' + (avantSign(d) ? ' checked' : '') + ' style="width:20px;height:20px;flex:none"> ⏳ Non signé (en attente de signature)</label>'
           + '<label for="dadm_s">Salarié<select id="dadm_s">' + optSal + '</select></label>'
           + '<label for="dadm_d">Date du document<input id="dadm_d" type="date" value="' + esc(d.date_doc ? String(d.date_doc).slice(0, 10) : '') + '"></label>'
+          + '<label for="dadm_fin">Date d\'expiration (passeport, titre de séjour, visite médicale…)<input id="dadm_fin" type="date" value="' + esc(d.date_fin ? String(d.date_fin).slice(0, 10) : '') + '"></label>'
           + '<p class="da-err" id="dadmMsg"></p><button class="da-main" type="submit">💾 Enregistrer</button></form></div>';
         brancher(o); o.scrollTop = 0;
         o.querySelector('#dadm').addEventListener('submit', function (e) {
           e.preventDefault(); if (!encoreOuvert()) return;
           var cv = o.querySelector('#dadm_c').value.split('|'), sv = o.querySelector('#dadm_s').value;
           rpc('da_document_modifier', { p_code: codeCompte(), p_pin: pinSession, p_id: id, p_d: {
-            titre: o.querySelector('#dadm_t').value.trim(), pole: cv[0], categorie: cv[1], salarie_id: cv[0] === 'personnel' && sv ? sv : null,
+            titre: o.querySelector('#dadm_t').value.trim(), pole: cv[0], categorie: cv[1] + (o.querySelector('#dadm_av').checked ? AVANT_SIGN : ''), salarie_id: cv[0] === 'personnel' && sv ? sv : null,
             date_doc: o.querySelector('#dadm_d').value || null } }).then(function (r) {
             if (!r || r.ok !== true) { o.querySelector('#dadmMsg').textContent = messageRefus(r); return; }
-            cacheDocs = null; allerA(retour);
+            var fin = o.querySelector('#dadm_fin').value || null, avant = d.date_fin ? String(d.date_fin).slice(0, 10) : null;
+            var suite = function () { cacheDocs = null; allerA(retour); };
+            if (fin !== avant) rpc('da_document_echeance_definir', { p_code: codeCompte(), p_pin: pinSession, p_id: id, p_date: fin }).then(suite, suite); else suite();
           });
         });
       });
@@ -924,9 +1353,27 @@
   var TYPES_PERSO = [
     ['Contrat de travail', 'Embauche'], ['Avenant', 'Embauche'], ['Déclaration d\'embauche (DPAE)', 'Embauche'],
     ['Pièce d\'identité', 'Embauche'], ['Titre de séjour', 'Embauche'], ['Autorisation de travail', 'Embauche'],
-    ['Carte Vitale', 'Embauche'], ['Bulletin de paie', 'Paie'], ['Visite médicale', 'Santé et formation'],
+    ['Carte Vitale', 'Embauche'], ['Certificat de scolarité', 'Embauche'], ['Déclaration à la préfecture (étudiant étranger)', 'Embauche'], ['Bulletin de paie', 'Paie'], ['Visite médicale', 'Santé et formation'],
     ['Formation hygiène', 'Santé et formation'], ['Registre du personnel', 'Registre unique du personnel'], ['Autre document', 'Embauche']
   ];
+  // ── Signature : un document peut être rangé « avant signature », puis « après signature » ──
+  // La version avant signature porte la catégorie « <type> — avant signature » ; elle reste conservée (historique).
+  var AVANT_SIGN = ' — avant signature';
+  var A_SIGNER = ['Contrat de travail', 'Avenant', 'Bail commercial', 'Contrats nuisibles et biodéchets', 'Statuts'];
+  function catBase(c) { c = String(c || ''); return c.slice(-AVANT_SIGN.length) === AVANT_SIGN ? c.slice(0, -AVANT_SIGN.length) : c; }
+  function avantSign(d) { return !!d && String(d.categorie || '') !== catBase(d.categorie); }
+  // En attente tant qu'aucune version signée du même type (même salarié) n'a été rangée après elle
+  var RUB_ATT = 'Contrats en attente de signature', RUB_SIG = 'Contrats signés', CONTRATS = ['Contrat de travail', 'Avenant'];
+  function enAttenteSign(d, docs) {
+    if (!avantSign(d) || d.archive) return false;
+    var b = catBase(d.categorie), t0 = new Date(d.created_at || 0).getTime();
+    return !(docs || []).some(function (x) { return x.id !== d.id && !x.archive && !avantSign(x) && x.pole === d.pole && x.categorie === b && (x.salarie_id || null) === (d.salarie_id || null) && new Date(x.created_at || 0).getTime() >= t0; });
+  }
+  function lienVersionSignee(d, suffixe) {
+    var b = catBase(d.categorie);
+    if (d.pole === 'personnel' && d.salarie_id) return 'ajoutsal:' + d.salarie_id + ':' + typeIndex(b) + ':' + (suffixe || '') + ':signe';
+    return 'ajout:' + d.pole + ':' + rubIndex(d.pole, b) + ':signe';
+  }
   // Documents attendus pour chaque salarié (« Pièce d'identité » OU « Titre de séjour » suffit)
   var OBLIG_PERSO = [['Contrat de travail'], ['Déclaration d\'embauche (DPAE)'], ['Pièce d\'identité', 'Titre de séjour'], ['Bulletin de paie'], ['Visite médicale'], ['Formation hygiène']];
   // Documents attendus pour la société : [pôle, rubrique]
@@ -937,28 +1384,44 @@
   function rubIndex(pole, titre) { var p = POLES.filter(function (x) { return x.id === pole; })[0]; if (!p) return 0; for (var k = 0; k < p.rub.length; k++) if (p.rub[k][0] === titre) return k; return 0; }
   function docDansRubrique(d, pole, titre) {
     if (d.pole !== pole) return false;
-    if (d.categorie === titre) return true;
-    return pole === 'personnel' && TYPES_PERSO.some(function (t) { return t[0] === d.categorie && t[1] === titre; });
+    var c = catBase(d.categorie);
+    if (pole === 'personnel' && titre === RUB_ATT) return CONTRATS.indexOf(c) > -1 && enAttenteSign(d, cacheDocs);
+    if (pole === 'personnel' && titre === RUB_SIG) return !avantSign(d) && CONTRATS.indexOf(d.categorie) > -1;
+    if (c === titre) return true;
+    return pole === 'personnel' && TYPES_PERSO.some(function (t) { return t[0] === c && t[1] === titre; });
   }
   function chargerDocs() {
     if (cacheDocs) return Promise.resolve(cacheDocs);
     return rpc('da_documents_liste', { p_code: codeCompte(), p_pin: pinSession }).then(function (r) {
       if (!r || r.ok !== true) throw new Error(messageRefus(r));
-      cacheDocs = r.documents || []; return cacheDocs;
+      var docs = r.documents || [];
+      return rpc('da_documents_echeances_liste', { p_code: codeCompte(), p_pin: pinSession }).then(function (e) {
+        var m = {}; ((e && e.ok && e.echeances) || []).forEach(function (x) { m[x.document_id] = x.date_fin; });
+        docs.forEach(function (d) { d.date_fin = m[d.id] || null; });
+        cacheDocs = docs; return cacheDocs;
+      }, function () { cacheDocs = docs; return cacheDocs; });
     });
   }
   function ligneDoc(d) {
-    return '<div class="da-rub"><span><b>' + esc(d.titre || d.nom_fichier || 'Document') + '</b><small>' + esc([d.categorie, d.date_doc ? dateFr(d.date_doc) : '', taille(d.taille)].filter(Boolean).join(' · ')) + '</small></span>'
+    var etq = avantSign(d) ? ' <span style="background:#eef2ff;color:#3730a3;border-radius:6px;padding:1px 6px;font-size:11px;white-space:nowrap">⏳ Avant signature</span>'
+      : A_SIGNER.indexOf(d.categorie) > -1 ? ' <span style="background:#e8f6ed;color:#15803d;border-radius:6px;padding:1px 6px;font-size:11px;white-space:nowrap">✅ Après signature</span>' : '';
+    if (d.date_fin) { var jf = Math.round((new Date(String(d.date_fin).slice(0, 10) + 'T00:00:00') - new Date(new Date().toDateString())) / 86400000);
+      etq += ' <span class="' + (jf <= 30 ? 'da-clignote' : '') + '" style="background:' + (jf <= 30 ? '#dc2626;color:#fff' : (jf <= 60 ? '#fff4e5;color:#b45309' : '#f1f2f6;color:#5b5e78')) + ';border-radius:6px;padding:1px 6px;font-size:11px;white-space:nowrap">' + (jf < 0 ? 'Expiré le ' : 'Expire le ') + esc(dateFr(d.date_fin)) + '</span>'; }
+    return '<div class="da-rub"><span><b>' + esc(d.titre || d.nom_fichier || 'Document') + '</b>' + etq + '<small>' + esc([catBase(d.categorie), d.date_doc ? dateFr(d.date_doc) : '', taille(d.taille)].filter(Boolean).join(' · ')) + '</small></span>'
       + '<span style="display:flex;gap:6px"><button class="da-btn" type="button" data-da="voir:' + esc(d.id) + '">Voir</button><button class="da-btn" type="button" data-da="docmod:' + esc(d.id) + '" aria-label="Modifier">✏️</button><button class="da-btn" type="button" data-da="docarch:' + esc(d.id) + '" aria-label="' + (d.archive ? 'Désarchiver' : 'Archiver') + '">' + (d.archive ? '📤' : '📦') + '</button><button class="da-btn" type="button" data-da="suppr:' + esc(d.id) + '" aria-label="Supprimer">🗑️</button></span></div>';
   }
   // Coffre-fort d'un salarié : documents attendus ✓/✗ + documents rangés. suffixe 'c' = retour au coffre-fort
   function blocCoffreSalarie(s, suffixe) {
     var docs = (cacheDocs || []).filter(function (d) { return d.salarie_id === s.id && !d.archive; });
     var h = '<div class="da-form" style="gap:6px">';
-    OBLIG_PERSO.forEach(function (types) {
+    // Étudiant (titre de séjour « étudiant ») : le certificat de scolarité de l'année est attendu
+    var oblig = OBLIG_PERSO.concat(/tudiant/i.test(s.titre_travail_type || '') ? [['Certificat de scolarité'], ['Déclaration à la préfecture (étudiant étranger)']] : []);
+    oblig.forEach(function (types) {
       var ok = docs.some(function (d) { return types.indexOf(d.categorie) > -1; });
+      var att = docs.filter(function (d) { return types.indexOf(catBase(d.categorie)) > -1 && enAttenteSign(d, docs); })[0];
       h += '<div class="da-rub" style="border:none;padding:6px 2px;border-bottom:1px solid #eef0f6;border-radius:0"><span>' + esc(types.join(' ou ')) + '</span>'
-        + (ok ? '<span class="da-go" style="background:#e8f6ed;color:#15803d">✓ reçu</span>'
+        + (att ? '<button class="da-btn" type="button" data-da="' + lienVersionSignee(att, suffixe) + '" style="color:#3730a3">⏳ À signer · déposer la version signée</button>'
+           : ok ? '<span class="da-go" style="background:#e8f6ed;color:#15803d">✓ reçu</span>'
               : '<button class="da-btn" type="button" data-da="ajoutsal:' + esc(s.id) + ':' + typeIndex(types[0]) + (suffixe ? ':' + suffixe : '') + '" style="color:#b45309">＋ Ajouter</button>') + '</div>';
     });
     h += '</div>';
@@ -976,6 +1439,7 @@
   }
   function vueCoffre() {
     if (!encoreOuvert()) return;
+    ecranCourant = 'coffre';
     docCourant = null;
     var o = overlay();
     o.innerHTML = '<div class="da-wrap">' + entete('menu') + '<p class="da-note">Chargement…</p></div>'; brancher(o);
@@ -984,10 +1448,14 @@
       return rpc('da_procedures_liste', { p_code: codeCompte(), p_pin: pinSession }).then(function (r) { if (r && r.ok) cacheProcs = r.procedures || []; }, function () {});
     }).then(function () {
       var enCoursP = (cacheProcs || []).filter(function (p) { return p.statut !== 'archivee' && !procFinie(p); });
+      var attSign = (cacheDocs || []).filter(function (d) { return enAttenteSign(d, cacheDocs); });
       var h = '<div class="da-wrap">' + entete('menu')
         + '<div class="da-item" style="cursor:default"><span class="i">🗄️</span><span><b>Coffre-fort</b><small>✓ reçu · ＋ à ajouter</small></span></div>'
         + (enCoursP.length ? '<details class="da-form" style="border-color:#fcd9a8;background:#fffaf2"><summary style="cursor:pointer;font-weight:800;color:#b45309">⏳ Procédures en cours · ' + enCoursP.length + '</summary>'
           + enCoursP.map(function (p) { var t = TYPES_PROC[p.type] || { titre: p.type }; return '<button class="da-item" type="button" data-da="procvoir:' + esc(p.id) + '"><span><b>' + esc(t.titre) + ' — ' + esc(nomSalarie(p.salarie_id) || '?') + '</b>' + badgeSuivi(p) + '</span><span class="ch">›</span></button>'; }).join('') + '</details>' : '')
+        + (attSign.length ? '<details class="da-form" open style="border-color:#c7d2fe;background:#f5f7ff"><summary style="cursor:pointer;font-weight:800;color:#3730a3">✍️ En attente de signature · ' + attSign.length + '</summary>'
+          + attSign.map(function (d) { return '<div class="da-rub"><span><b>' + esc(d.titre || d.nom_fichier || 'Document') + '</b><small>' + esc([catBase(d.categorie), d.salarie_id ? nomSalarie(d.salarie_id) : 'Société'].filter(Boolean).join(' · ')) + '</small></span>'
+            + '<span style="display:flex;gap:6px;flex-wrap:wrap"><button class="da-btn" type="button" data-da="voir:' + esc(d.id) + '">Voir</button><button class="da-btn" type="button" data-da="' + lienVersionSignee(d, 'c') + '" style="color:#15803d">✍️ Déposer la version signée</button></span></div>'; }).join('') + '</details>' : '')
         + '<button class="da-main" type="button" data-da="import">📥 Importer plusieurs documents</button>'
         + '<p class="da-note">Un document n\'est enregistré qu\'une fois : ajouté ici, dans son pôle ou dans la fiche du salarié, il apparaît partout. Déclaration d\'activité, PMS, contrats nuisibles/biodéchets, formations et visites médicales sont aussi copiés dans le module Documents de l\'app (Pack DDPP), et inversement.</p>';
       // Société : TOUTES les rubriques des pôles Associés et Déclarations (les mêmes documents que dans ces pôles)
@@ -995,7 +1463,7 @@
         var pole = POLES.filter(function (x) { return x.id === pp[0]; })[0];
         h += '<details class="da-form" open><summary style="cursor:pointer;font-weight:800">' + pp[1] + '</summary>';
         pole.rub.forEach(function (r, i) {
-          var n = (cacheDocs || []).filter(function (d) { return d.pole === pp[0] && d.categorie === r[0] && !d.archive; }).length;
+          var n = (cacheDocs || []).filter(function (d) { return d.pole === pp[0] && catBase(d.categorie) === r[0] && !d.archive; }).length;
           var oblig = OBLIG_SOC.some(function (x) { return x[0] === pp[0] && x[1] === r[0]; });
           h += '<div class="da-rub" style="border:none;padding:6px 2px;border-bottom:1px solid #eef0f6;border-radius:0"><span>' + esc(r[0]) + (oblig ? ' <small style="display:inline;color:#b45309">· obligatoire</small>' : '') + '</span>'
             + (n ? '<button class="da-btn" type="button" data-da="doc:' + pp[0] + ':' + i + '" style="color:#15803d">✓ ' + n + ' document' + (n > 1 ? 's' : '') + '</button>'
@@ -1033,12 +1501,14 @@
   function devinerType(nomFichier) {
     var n = ' ' + sansAccent(nomFichier) + ' ';
     var R = [
+      [/declaration (nominative|prealable d.emploi)|prefecture/, 'personnel', 'Déclaration à la préfecture (étudiant étranger)'],
       [/ (dpae|due) |declaration prealable|embauche/, 'personnel', 'Déclaration d\'embauche (DPAE)'],
       [/avenant/, 'personnel', 'Avenant'],
       [/contrat (cdi|cdd|de travail)|contratcdi|contratcdd| cdi | cdd /, 'personnel', 'Contrat de travail'],
       [/sejour|resident/, 'personnel', 'Titre de séjour'],
       [/autorisation de travail|autorisation travail/, 'personnel', 'Autorisation de travail'],
       [/vitale/, 'personnel', 'Carte Vitale'],
+      [/scolarite|certificat d.inscription/, 'personnel', 'Certificat de scolarité'],
       [/ cni |identite|passeport/, 'personnel', 'Pièce d\'identité'],
       [/bulletin|fiche de paye|fiche de paie| paie /, 'personnel', 'Bulletin de paie'],
       [/visite medicale|medecine du travail|aptitude/, 'personnel', 'Visite médicale'],
@@ -1517,6 +1987,7 @@
   var cacheProcs = null;
   function vueProcs() {
     if (!encoreOuvert()) return;
+    ecranCourant = 'procs';
     var o = overlay();
     o.innerHTML = '<div class="da-wrap">' + entete('personnel') + '<p class="da-note">Chargement…</p></div>'; brancher(o);
     chargerSalariesSiBesoin().then(function () { return rpc('da_procedures_liste', { p_code: codeCompte(), p_pin: pinSession }); }).then(function (r) {
@@ -1539,6 +2010,7 @@
   }
   function vueProcVoir(id) {
     if (!encoreOuvert()) return;
+    ecranCourant = 'procvoir:' + id;
     var p = (cacheProcs || []).filter(function (x) { return x.id === id; })[0]; if (!p) return vueProcs();
     var t = TYPES_PROC[p.type] || { titre: p.type };
     var html = (p.donnees && p.donnees.html) || '';
@@ -1875,7 +2347,7 @@
     });
   }
   var LIB_MANQUE = { nom: 'nom', prenom: 'prénom', nationalite: 'nationalité', naissance_date: 'date de naissance', sexe: 'sexe', poste: 'emploi', qualification: 'qualification', date_embauche: 'date d\'entrée', contrat: 'type de contrat', titre: 'titre de séjour (type et n°)', date_sortie: 'date de sortie' };
-  function tableRegistre(L, pourImpression) {
+  function tableRegistre(L, pourImpression, alerte) {
     var td = pourImpression ? 'border:1px solid #999;padding:4px 6px;vertical-align:top' : 'border-bottom:1px solid #e3e4ef;padding:6px;vertical-align:top';
     var th = pourImpression ? 'border:1px solid #999;padding:4px 6px;background:#eee;text-align:left' : 'padding:6px;background:#eef0ff;text-align:left;position:sticky;top:0';
     var h = '<table style="border-collapse:collapse;font-size:' + (pourImpression ? '10px' : '12px') + ';min-width:900px;width:100%"><thead><tr>'
@@ -1884,7 +2356,7 @@
     L.forEach(function (l) {
       var s = l.s, v = function (x) { return x ? esc(x) : (pourImpression ? '' : '<span style="color:#b45309">à compléter</span>'); };
       var aut = l.aut === true ? (s.titre_travail_type || s.titre_travail_num ? esc([s.titre_travail_type, s.titre_travail_num].filter(Boolean).join(' n° ')) : v('')) : (l.aut === false ? 'Non requis' : v(''));
-      h += '<tr><td style="' + td + '">' + l.n + '</td><td style="' + td + '"><b>' + esc(String(s.nom || '').toUpperCase()) + '</b> ' + esc(s.prenom || '') + '</td>'
+      h += '<tr><td style="' + td + '">' + l.n + '</td><td style="' + td + '">' + (!pourImpression && alerte && alerte[s.id] ? '<span class="da-clignote" title="Échéance proche">🔴</span> ' : '') + '<b>' + esc(String(s.nom || '').toUpperCase()) + '</b> ' + esc(s.prenom || '') + '</td>'
         + '<td style="' + td + '">' + v(s.nationalite) + '</td><td style="' + td + '">' + v(dateFr(s.naissance_date)) + '</td><td style="' + td + '">' + v(s.sexe) + '</td>'
         + '<td style="' + td + '">' + v(s.poste) + '</td><td style="' + td + '">' + v(s.qualification) + '</td><td style="' + td + '">' + v(dateFr(s.date_embauche)) + '</td>'
         + '<td style="' + td + '">' + (s.date_sortie ? esc(dateFr(s.date_sortie)) : (s.statut === 'ancien' ? v('') : '')) + '</td>'
@@ -1892,12 +2364,54 @@
     });
     return h + '</tbody></table>';
   }
+  // ── Échéances à surveiller : titres de séjour, fins de période d'essai, documents avec une date de fin ──
+  // Rouge clignotant : expiré ou dans 30 jours au plus · orange : dans 31 à 60 jours
+  function isoJour(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function finEssai(s) {
+    if (s.essai_fin) return { date: String(s.essai_fin).slice(0, 10), estimee: false };
+    if (!s.date_embauche) return null;
+    var d = new Date(String(s.date_embauche).slice(0, 10) + 'T00:00:00'); d.setMonth(d.getMonth() + 1); d.setDate(d.getDate() - 1);
+    return { date: isoJour(d), estimee: true };
+  }
+  function echeancesSalaries(sal, docs) {
+    var auj = new Date(), L = []; auj.setHours(0, 0, 0, 0);
+    var actifs = (sal || []).filter(function (s) { return s.statut !== 'ancien'; });
+    var ajoute = function (s, quoi, date, avenir) {
+      var j = Math.round((new Date(String(date).slice(0, 10) + 'T00:00:00') - auj) / 86400000);
+      if (avenir && j < 0) return;
+      if (j > 60) return;
+      L.push({ sid: s.id, nom: ((s.prenom || '') + ' ' + (s.nom || '')).trim(), quoi: quoi, date: String(date).slice(0, 10), j: j, rouge: j <= 30 });
+    };
+    actifs.forEach(function (s) {
+      if (s.titre_sejour_fin) ajoute(s, 'Titre de séjour', s.titre_sejour_fin);
+      var e = finEssai(s); if (e) ajoute(s, e.estimee ? 'Fin de période d\'essai (estimée : 1 mois)' : 'Fin de période d\'essai', e.date, true);
+    });
+    (docs || []).forEach(function (d) {
+      if (d.archive || !d.date_fin || !d.salarie_id) return;
+      var s = actifs.filter(function (x) { return x.id === d.salarie_id; })[0];
+      if (s && L.some(function (x) { return x.sid === s.id && x.date === String(d.date_fin).slice(0, 10); })) return;
+      if (s) ajoute(s, catBase(d.categorie) + ' : ' + (d.titre || ''), d.date_fin);
+    });
+    return L.sort(function (a, b) { return a.j - b.j; });
+  }
+  function quandEcheance(j) { return j < 0 ? 'expiré depuis ' + (-j) + ' j' : (j === 0 ? 'aujourd\'hui' : 'dans ' + j + ' j'); }
+  function blocAlertes(L) {
+    if (!L.length) return '';
+    var r = L.filter(function (x) { return x.rouge; }).length;
+    return '<div class="da-form" style="border:2px solid ' + (r ? '#dc2626;background:#fef2f2' : '#f59e0b;background:#fff8eb') + ';gap:6px">'
+      + '<b class="' + (r ? 'da-clignote' : '') + '" style="color:' + (r ? '#b91c1c' : '#b45309') + ';font-size:16px">' + (r ? '🔴 ' : '🟠 ') + L.length + ' échéance' + (L.length > 1 ? 's' : '') + ' à surveiller</b>'
+      + L.map(function (x) {
+          return '<button type="button" class="da-rub" data-da="fiche:' + esc(x.sid) + '" style="text-align:left;border-color:' + (x.rouge ? '#fca5a5' : '#fcd9a8') + '"><span><b>' + esc(x.nom) + '</b><small>' + esc(x.quoi) + ' · ' + esc(dateFr(x.date)) + '</small></span>'
+            + '<span class="da-go' + (x.rouge ? ' da-clignote' : '') + '" style="background:' + (x.rouge ? '#dc2626;color:#fff' : '#fff4e5;color:#b45309') + '">' + esc(quandEcheance(x.j)) + '</span></button>';
+        }).join('') + '</div>';
+  }
   function vueRegistre() {
     if (!encoreOuvert()) return;
     var o = overlay();
     o.innerHTML = '<div class="da-wrap">' + entete('personnel') + '<p class="da-note">Chargement…</p></div>'; brancher(o);
     cacheSalaries = null;
-    chargerSalariesSiBesoin().then(function (sal) {
+    Promise.all([chargerSalariesSiBesoin(), chargerDocs().catch(function () { return []; })]).then(function (res) {
+      var sal = res[0];
       var L = lignesRegistre(sal), incomplets = L.filter(function (l) { return l.manque.length; });
       var soc = enteteSociete();
       var h = '<div class="da-wrap" style="max-width:1100px">' + entete('personnel')
@@ -1907,12 +2421,15 @@
         + '<span>• Mentions obligatoires : nom, prénoms, nationalité, date de naissance, sexe, emploi, qualification, dates d\'entrée et de sortie, type de contrat (CDD, temps partiel…), et pour un salarié étranger hors UE le type et le numéro de son titre de séjour (articles D1221-23 à D1221-25).</span>'
         + '<span>• Inscription dans l\'ordre des embauches, sans rien effacer. Conservation <b>5 ans après le départ</b> du salarié (article R1221-26).</span>'
         + '<span>• À présenter à l\'inspection du travail sur demande.</span></div>';
+      var alertes = echeancesSalaries(sal, cacheDocs), rougeSal = {};
+      alertes.forEach(function (x) { if (x.rouge) rougeSal[x.sid] = 1; });
+      h += blocAlertes(alertes);
       if (incomplets.length) {
         h += '<div class="da-form" style="border-color:#f59e0b;background:#fff8eb;font-size:13px;gap:4px"><b style="color:#b45309">⚠ ' + incomplets.length + ' ligne' + (incomplets.length > 1 ? 's' : '') + ' incomplète' + (incomplets.length > 1 ? 's' : '') + '</b>'
           + incomplets.map(function (l) { return '<button type="button" class="da-btn" data-da="fiche:' + esc(l.s.id) + '" style="text-align:left">' + esc(((l.s.prenom || '') + ' ' + (l.s.nom || '')).trim()) + ' : ' + esc(l.manque.map(function (k) { return LIB_MANQUE[k]; }).join(', ')) + ' ›</button>'; }).join('')
           + '<span class="da-note">Les anciens salariés partis depuis moins de 5 ans doivent aussi y figurer : ajoutez-les dans Salariés avec le statut « Ancien salarié » et leur date de sortie.</span></div>';
       }
-      h += '<div style="overflow-x:auto;background:#fff;border:1px solid #e3e4ef;border-radius:12px">' + tableRegistre(L, false) + '</div>'
+      h += '<div style="overflow-x:auto;background:#fff;border:1px solid #e3e4ef;border-radius:12px">' + tableRegistre(L, false, rougeSal) + '</div>'
         + '<button class="da-main" type="button" id="daRegPrint">🖨️ Imprimer le registre</button>'
         + '<button class="da-btn" type="button" id="daRegCsv">⬇️ Télécharger (tableur)</button></div>';
       o.innerHTML = h; brancher(o); o.scrollTop = 0;
