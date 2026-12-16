@@ -2,7 +2,7 @@
 // SW-7 — Jeton de version unique côté application. DOIT correspondre au nom de
 // cache du Service Worker (sw.js : 'haccp-pro-vXX'). Centralisé ici pour éviter
 // des numéros de version désynchronisés affichés dans l'app.
-var APP_BUILD = 'v704';
+var APP_BUILD = 'v705';
 try { if (window.history && 'scrollRestoration' in window.history) window.history.scrollRestoration = 'manual'; } catch(e){}
 // MISE À JOUR FIABLE & UNIVERSELLE — on lit la version RÉELLEMENT déployée (ver.txt,
 // sans cache) et on compare à la version qui tourne. Si l'appareil est sur un vieux
@@ -2485,7 +2485,10 @@ async function connexion() {
     lsSet('haccp_etab_id', ETAB_ID);
     lsRemove('haccp_deconnecte'); // connexion réussie → on lève le marqueur de déconnexion
     try { _trace('connexion OK etab=' + ETAB_ID); } catch(e){}
-    // Session 24h
+    // Session 24h — on embarque `codeType` pour que le portail unifié
+    // (nomos-access.js → getCodeAccess) sache quels services sont actifs.
+    // Valeurs reconnues : 'traca','traca-decouverte','audit','docs','full','complet'.
+    // Absent sur un compte Traça historique (dont BLU BLU) → comportement inchangé.
     sessionWrite(JSON.stringify({
       etabId: ETAB_ID,
       etabNom: d.nom,
@@ -2494,6 +2497,8 @@ async function connexion() {
       adresse: d.adresse || '',
       loginAt: Date.now(),
       pwdOk: true,
+      codeType: (d && d.code_type) ? d.code_type : 'traca',
+      code: code,
     }));
   } catch(e) {}
   SB_READY = true;
