@@ -35,35 +35,28 @@ html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{font-family:'Geist',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--fg);line-height:1.55;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 
-/* ── NAV ── */
-.nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.78);backdrop-filter:saturate(180%) blur(14px);border-bottom:1px solid var(--line)}
-.nav-row{max-width:1100px;margin:0 auto;padding:14px clamp(16px,3vw,28px);display:flex;align-items:center;gap:12px}
-.brand{display:inline-flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.02em;color:var(--fg)}
-.brand-mark{width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,var(--brand) 0%,var(--brand-2) 100%);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;box-shadow:0 4px 12px var(--ring)}
-.brand-name{font-size:16px}
-.nav-cta{margin-left:auto;display:flex;gap:8px}
-
-/* ── BTN ── */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 20px;border-radius:999px;font-family:inherit;font-weight:600;font-size:14px;cursor:pointer;border:1px solid transparent;transition:transform .12s,box-shadow .18s,background .18s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 22px;border-radius:999px;font-family:inherit;font-weight:600;font-size:14px;cursor:pointer;border:1px solid transparent;transition:transform .12s,box-shadow .18s,background .18s}
 .btn:active{transform:scale(.98)}
 .btn-primary{background:linear-gradient(135deg,var(--brand) 0%,var(--brand-2) 100%);color:#fff;box-shadow:0 6px 18px var(--ring)}
 .btn-primary:hover{box-shadow:0 10px 26px var(--ring)}
 .btn-outline{background:#fff;color:var(--fg);border-color:var(--line)}
 .btn-outline:hover{border-color:var(--brand)}
-.btn-lg{height:52px;padding:0 28px;font-size:15px}
+.btn-lg{height:54px;padding:0 30px;font-size:15px}
 
 /* ── HERO ── */
-.hero{max-width:1100px;margin:0 auto;padding:clamp(48px,8vw,96px) clamp(16px,3vw,28px) clamp(32px,5vw,64px);text-align:center}
+.hero{max-width:900px;margin:0 auto;padding:clamp(56px,10vw,120px) clamp(16px,3vw,28px) clamp(32px,5vw,56px);text-align:center}
+.brand-top{display:inline-flex;align-items:center;gap:10px;margin-bottom:36px;font-weight:700;letter-spacing:-.02em}
+.brand-mark{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--brand) 0%,var(--brand-2) 100%);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;box-shadow:0 4px 12px var(--ring)}
+.brand-top span:last-child{font-size:15px}
 .eyebrow{display:inline-block;font-family:'Geist Mono',monospace;font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--brand-2);padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--brand-soft);margin-bottom:22px}
 h1{font-size:clamp(2rem,5vw,3.25rem);line-height:1.08;letter-spacing:-.03em;font-weight:700;margin-bottom:18px}
 h1 em{font-style:normal;color:var(--brand)}
-.lede{font-size:clamp(1rem,1.6vw,1.15rem);color:var(--fg-2);max-width:620px;margin:0 auto 32px}
+.lede{font-size:clamp(1rem,1.6vw,1.15rem);color:var(--fg-2);max-width:580px;margin:0 auto 32px}
 .hero-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 
-/* ── SECTIONS ── */
-section{max-width:1100px;margin:0 auto;padding:clamp(40px,6vw,72px) clamp(16px,3vw,28px)}
+section{max-width:1000px;margin:0 auto;padding:clamp(40px,6vw,72px) clamp(16px,3vw,28px)}
 .sec-title{font-size:clamp(1.6rem,3vw,2.25rem);letter-spacing:-.025em;font-weight:700;text-align:center;margin-bottom:12px}
-.sec-sub{text-align:center;color:var(--fg-2);max-width:580px;margin:0 auto 44px}
+.sec-sub{text-align:center;color:var(--fg-2);max-width:560px;margin:0 auto 44px}
 
 /* ── AVANTAGES ── */
 .util{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
@@ -76,7 +69,7 @@ section{max-width:1100px;margin:0 auto;padding:clamp(40px,6vw,72px) clamp(16px,3
 .util p{color:var(--fg-2);font-size:.95rem}
 
 /* ── FORMULES ── */
-.pricing{background:var(--cream);border-radius:calc(var(--r) * 1.4);padding:clamp(28px,4vw,48px) clamp(20px,3vw,32px);margin-top:12px}
+.pricing{background:var(--cream);border-radius:calc(var(--r) * 1.4);padding:clamp(28px,4vw,48px) clamp(20px,3vw,32px)}
 .formules{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 @media(max-width:920px){.formules{grid-template-columns:1fr}}
 .card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:28px 24px;display:flex;flex-direction:column;gap:14px;position:relative;transition:transform .18s,box-shadow .22s,border-color .18s}
@@ -90,48 +83,42 @@ section{max-width:1100px;margin:0 auto;padding:clamp(40px,6vw,72px) clamp(16px,3
 .card ul{list-style:none;display:flex;flex-direction:column;gap:7px;margin:6px 0 2px}
 .card li{font-size:.9rem;color:var(--fg);display:flex;gap:10px;align-items:flex-start}
 .card li::before{content:"";width:16px;height:16px;flex-shrink:0;margin-top:3px;background:var(--brand);mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='currentColor' d='M7.5 13.6 4.1 10.2l-1.4 1.4 4.8 4.8L17.3 6.6l-1.4-1.4z'/%3E%3C/svg%3E") no-repeat center/contain;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='currentColor' d='M7.5 13.6 4.1 10.2l-1.4 1.4 4.8 4.8L17.3 6.6l-1.4-1.4z'/%3E%3C/svg%3E") no-repeat center/contain}
-.card .btn{margin-top:6px}
 
-/* ── CTA FINAL ── */
-.final{text-align:center;padding:clamp(40px,6vw,72px) clamp(16px,3vw,28px)}
-.final .btn{margin-top:14px}
+/* ── CONTACT ── */
+.contact-wrap{max-width:720px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:calc(var(--r) * 1.4);padding:clamp(32px,5vw,56px) clamp(20px,4vw,48px);text-align:center}
+.contact-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px}
+@media(max-width:620px){.contact-row{grid-template-columns:1fr}}
+.contact-card{background:var(--cream);border-radius:var(--r);padding:22px 20px;display:flex;flex-direction:column;align-items:center;gap:8px;transition:transform .18s,box-shadow .22s}
+.contact-card:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(15,118,110,.09)}
+.contact-icon{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--brand) 0%,var(--brand-2) 100%);color:#fff;display:inline-flex;align-items:center;justify-content:center;margin-bottom:4px}
+.contact-icon svg{width:20px;height:20px}
+.contact-label{font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-2)}
+.contact-val{font-size:1.05rem;font-weight:600;color:var(--fg);letter-spacing:-.01em}
+.contact-note{font-size:.88rem;color:var(--fg-2);margin-top:20px}
 
-/* ── FOOTER ── */
-footer{border-top:1px solid var(--line);padding:28px 0;background:var(--cream)}
-.foot-row{max-width:1100px;margin:0 auto;padding:0 clamp(16px,3vw,28px);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--fg-2)}
-.foot-row a{color:var(--fg-2)}
+footer{border-top:1px solid var(--line);padding:28px 0;background:var(--cream);margin-top:60px}
+.foot-row{max-width:1000px;margin:0 auto;padding:0 clamp(16px,3vw,28px);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--fg-2)}
 .foot-row a:hover{color:var(--fg)}
 
 @media(max-width:600px){
-  .nav-cta .btn-outline{display:none}
-  .hero{padding-top:36px;padding-bottom:20px}
+  .hero{padding-top:48px}
   h1{font-size:2rem}
-  .brand-name{font-size:14px}
 }
 </style>
 </head>
 <body>
 
-<header class="nav">
-  <div class="nav-row">
-    <a href="../accueil.html" class="brand">
-      <span class="brand-mark">N</span>
-      <span class="brand-name">Nomos <em style="font-style:normal;color:var(--brand)">Audit</em></span>
-    </a>
-    <nav class="nav-cta">
-      <a href="../accueil.html" class="btn btn-outline">Accueil</a>
-      <a href="audit.html" class="btn btn-primary">Démarrer</a>
-    </nav>
-  </div>
-</header>
-
 <main class="hero">
+  <div class="brand-top">
+    <span class="brand-mark">N</span>
+    <span>Nomos <em style="font-style:normal;color:var(--brand)">Audit</em></span>
+  </div>
   <span class="eyebrow">Audit HACCP sur site</span>
   <h1>Un audit <em>hygiène</em> réalisé par un expert, chez vous.</h1>
   <p class="lede">Un passage dans votre cuisine, un rapport clair, les affiches et documents réglementaires. Trois formules, un prix fixe, aucun abonnement.</p>
   <div class="hero-cta">
-    <a href="audit.html" class="btn btn-primary btn-lg">Choisir ma formule</a>
-    <a href="#formules" class="btn btn-outline btn-lg">Voir les prix</a>
+    <a href="#formules" class="btn btn-primary btn-lg">Voir les formules</a>
+    <a href="#contact" class="btn btn-outline btn-lg">Nous contacter</a>
   </div>
 </main>
 
@@ -172,7 +159,6 @@ footer{border-top:1px solid var(--line);padding:28px 0;background:var(--cream)}
           <li>Rapport écrit</li>
           <li>Plan d'action</li>
         </ul>
-        <a href="audit.html" class="btn btn-outline">Choisir</a>
       </article>
 
       <article class="card featured">
@@ -185,7 +171,6 @@ footer{border-top:1px solid var(--line);padding:28px 0;background:var(--cream)}
           <li>Affiches HACCP</li>
           <li>Support 30 jours</li>
         </ul>
-        <a href="audit.html" class="btn btn-primary">Choisir</a>
       </article>
 
       <article class="card">
@@ -197,17 +182,30 @@ footer{border-top:1px solid var(--line);padding:28px 0;background:var(--cream)}
           <li>Plan de maîtrise sanitaire</li>
           <li>Documents personnalisés</li>
         </ul>
-        <a href="audit.html" class="btn btn-outline">Choisir</a>
       </article>
 
     </div>
   </div>
 </section>
 
-<section class="final">
-  <h2 class="sec-title">Prêt à être en règle ?</h2>
-  <p class="sec-sub">On intervient en moyenne sous 10 jours ouvrés.</p>
-  <a href="audit.html" class="btn btn-primary btn-lg">Démarrer mon audit</a>
+<section id="contact">
+  <div class="contact-wrap">
+    <h2 class="sec-title">Nous contacter</h2>
+    <p class="sec-sub">Devis gratuit sous 24 h. Intervention en moyenne sous 10 jours ouvrés.</p>
+    <div class="contact-row">
+      <a class="contact-card" href="tel:+33661476165">
+        <div class="contact-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
+        <span class="contact-label">Téléphone</span>
+        <span class="contact-val">06 61 47 61 65</span>
+      </a>
+      <a class="contact-card" href="mailto:lea@nomos-haccp.fr?subject=Demande%20d'audit%20HACCP">
+        <div class="contact-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+        <span class="contact-label">Email</span>
+        <span class="contact-val">lea@nomos-haccp.fr</span>
+      </a>
+    </div>
+    <p class="contact-note">Du lundi au vendredi, 9 h – 18 h.</p>
+  </div>
 </section>
 
 <footer>
