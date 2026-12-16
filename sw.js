@@ -60,7 +60,7 @@ const CORE = [
 // (sinon, au premier lancement hors-ligne avant que le cache soit « chaud », un
 // script externe manquant pouvait laisser une page noire). Stratégie : cache
 // d'abord, revalidation en arrière-plan. Versions figées côté index.html (SW-2).
-const CDN_HOSTS = ['cdn.jsdelivr.net', 'unpkg.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
+const CDN_HOSTS = ['cdn.jsdelivr.net', 'cdnjs.cloudflare.com', 'unpkg.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
