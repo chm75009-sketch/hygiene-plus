@@ -459,17 +459,20 @@ footer{border-top:1px solid var(--line);padding:26px 0;background:var(--cream);m
 
   function sendEmail(data){
     var serviceLabel=LABELS[data.service]||data.service;
+    var detail=serviceLabel+'\nClient : '+data.resp+' - '+data.tel+(data.ville?'\nVille : '+data.ville:'')+(data.message?'\nMessage : '+data.message:'');
     return emailjs.send('service_84lz31w','template_ti43bkh',{
       to_name:'Administrateur Nomos',
       to_email:'lea@nomos-haccp.fr',
       email:'lea@nomos-haccp.fr',
       code:'NOUVELLE DEMANDE AUDIT',
-      service:serviceLabel+'\nClient : '+data.resp+' — '+data.tel+'\n'+(data.ville?'Ville : '+data.ville:'')+(data.message?'\nMessage : '+data.message:''),
+      service:detail,
       business:data.etab,
       lien_site:window.location.origin+'/audit/',
-      resp:data.resp,tel:data.tel,client_email:data.email,
+      resp:data.resp,
+      tel:data.tel,
+      client_email:data.email,
       date:new Date().toLocaleDateString('fr-FR')
-    });
+    },{publicKey:'EpsrNibYc0mrPUXnR'});
   }
 
   form.addEventListener('submit',function(e){
@@ -502,9 +505,12 @@ footer{border-top:1px solid var(--line);padding:26px 0;background:var(--cream);m
           '<button type="button" class="btn btn-outline" id="okClose">Fermer</button>'+
         '</div>';
       document.getElementById('okClose').addEventListener('click',closeModal);
-    }).catch(function(){
+    }).catch(function(err){
       btn.disabled=false;btnTxt.textContent='Envoyer ma demande';
-      showError('Envoi impossible pour le moment. Appelez-nous au 06 61 47 61 65 ou écrivez à lea@nomos-haccp.fr.');
+      var raison='';
+      try{ raison=(err&&(err.text||err.message))?' ('+(err.text||err.message)+')':''; }catch(e){}
+      console.error('EmailJS error:',err);
+      showError('Envoi impossible pour le moment'+raison+'. Appelez-nous au 06 61 47 61 65 ou écrivez à lea@nomos-haccp.fr.');
     });
   });
 
