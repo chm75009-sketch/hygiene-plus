@@ -958,13 +958,24 @@ function fermerDemo(){
       err.textContent='Nom, email et téléphone sont requis.';err.style.display='block';return;
     }
     btn.disabled=true;txt.textContent='Envoi en cours…';
+    var detail='DEMO · 10 min'
+      +'\nContact : '+data.nom+' - '+data.telephone
+      +(data.codePostal?'\nCode postal : '+data.codePostal:'')
+      +(data.message?'\nMessage : '+data.message:'');
     try{
-      emailjs.send('default_service','template_demo',{
-        type:'demo',
-        nom:data.nom,email:data.email,telephone:data.telephone,
-        codePostal:data.codePostal,message:data.message,
-        date:new Date().toLocaleString('fr-FR')
-      }).then(function(){
+      emailjs.send('service_84lz31w','template_ti43bkh',{
+        to_name:'Administrateur Nomos',
+        to_email:'lea@nomos-haccp.fr',
+        email:'lea@nomos-haccp.fr',
+        code:'NOUVELLE DEMANDE DEMO',
+        service:detail,
+        business:data.nom,
+        lien_site:window.location.origin+'/accueil.html',
+        resp:data.nom,
+        tel:data.telephone,
+        client_email:data.email,
+        date:new Date().toLocaleDateString('fr-FR')
+      },{publicKey:'EpsrNibYc0mrPUXnR'}).then(function(){
         document.getElementById('demo-contenu').innerHTML=
           '<div class="form-ok">'+
           '<span class="form-ok-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>'+
@@ -972,9 +983,12 @@ function fermerDemo(){
           "<p class=\"overlay-desc\">On vous recontacte très vite pour convenir d'un créneau.</p>"+
           '<button type="button" class="btn btn-default" onclick="fermerDemo()" style="margin-top:.5rem">Fermer</button>'+
           '</div>';
-      },function(){
+      },function(errObj){
+        console.error('EmailJS demo error:',errObj);
         btn.disabled=false;txt.textContent='Réserver ma démo';
-        err.textContent="Envoi impossible pour le moment. Réessayez dans quelques instants.";err.style.display='block';
+        var raison='';
+        try{ raison=(errObj&&(errObj.text||errObj.message))?' ('+(errObj.text||errObj.message)+')':''; }catch(e){}
+        err.textContent='Envoi impossible pour le moment'+raison+'. Appelez-nous au 06 61 47 61 65 ou écrivez à lea@nomos-haccp.fr.';err.style.display='block';
       });
     }catch(exc){
       btn.disabled=false;txt.textContent='Réserver ma démo';
