@@ -464,6 +464,11 @@ body{font-family:'Inter',system-ui,sans-serif;background-color:#f5f2ea !importan
 #ovRpt .rpt-panel{width:100% !important;max-width:100% !important;max-height:100vh !important;max-height:100dvh !important;border-radius:0 !important;animation:none !important;display:flex !important;flex-direction:column !important;margin:0 !important}
 #ovRpt .rpt-topbar{flex-shrink:0 !important;border-radius:0 !important}
 #ovRpt .rpt-body{flex:1 !important;overflow-y:auto !important}
+/* Quand le rapport est ouvert, on cache la topbar Nomos et la bnav
+   pour que la topbar du rapport (Imprimer/PDF + Retour) occupe seule
+   le haut du cadre, sans doublon visuel. */
+body:has(#ovRpt.open) #appMain > .topbar,
+body:has(#ovRpt.open) #appMain .ap-bnav{display:none !important}
 
 /* ── HISTORY ── */
 .hist-panel{background:var(--card);border-radius:16px 16px 0 0;width:100%;max-width:960px;max-height:70vh;overflow-y:auto;padding:24px;animation:sUp .3s ease}
