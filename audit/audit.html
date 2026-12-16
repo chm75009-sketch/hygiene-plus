@@ -7146,7 +7146,28 @@ function showLoginScreen(defaultTab) {
   document.getElementById('authScreen').style.display = 'flex';
   document.getElementById('loginScreen').style.display = 'block';
   if (defaultTab === 'client') switchAuthTab('client');
+  if (defaultTab === 'admin') { try { switchAuthTab('admin'); } catch(e){} }
 }
+// Deep-link URL : ?auth=admin ouvre directement l'onglet administrateur
+(function(){
+  try {
+    var qs = window.location.search || '';
+    if (/[?&]auth=admin(&|$)/.test(qs)) {
+      var tryOpen = function(){
+        try {
+          showLoginScreen('admin');
+          var pwd = document.getElementById('adminPwd');
+          if (pwd) pwd.focus();
+        } catch(e){}
+      };
+      if (document.readyState === 'complete' || document.readyState === 'interactive') {
+        setTimeout(tryOpen, 300);
+      } else {
+        window.addEventListener('DOMContentLoaded', function(){ setTimeout(tryOpen, 300); });
+      }
+    }
+  } catch(e){}
+})();
 
 function showLoginScreenClient() {
   showLoginScreen('client');
