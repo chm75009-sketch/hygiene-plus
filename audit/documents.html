@@ -19,7 +19,7 @@ window.addEventListener('load', function() {
   }
 });
 </script>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800;900&family=Geist+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
   --pr-bg:#faf8f3;--pr-cream:#f5f2ea;--pr-line:#e7e3d9;--pr-line-soft:#efece4;
@@ -110,6 +110,431 @@ html,body{background:var(--pr-bg);font-family:'Inter',system-ui,sans-serif;color
   h1 { font-size: clamp(20px, 6vw, 28px) !important; }
   h2 { font-size: clamp(18px, 5vw, 24px) !important; }
 }
+</style>
+<style id="lovable-override">
+:root{
+  --lv-bg:oklch(0.993 0.002 170);
+  --lv-fg:oklch(0.19 0.016 175);
+  --lv-card:oklch(1 0 0);
+  --lv-muted:oklch(0.47 0.016 175);
+  --lv-subtle:oklch(0.6 0.012 175);
+  --lv-border:oklch(0.2 0.02 175 / 9%);
+  --lv-input:oklch(0.2 0.02 175 / 16%);
+  --lv-primary:oklch(0.21 0.02 175);
+  --lv-pfg:oklch(1 0 0);
+  --lv-sec:oklch(0.963 0.006 170);
+  --lv-brand:oklch(0.5 0.1 170);
+  --lv-brand-deep:oklch(0.38 0.08 172);
+  --lv-brand-soft:oklch(0.5 0.1 170 / 9%);
+  --lv-brand-fg:oklch(1 0 0);
+  --lv-cream:oklch(0.975 0.005 170);
+  --lv-gold:oklch(0.78 0.13 85);
+  --lv-gold-deep:oklch(0.5 0.1 80);
+  --lv-gold-soft:oklch(0.78 0.13 85 / 18%);
+  --lv-ink:oklch(0.25 0.035 172);
+  --lv-ink-deep:oklch(0.17 0.02 175);
+  --lv-grad-brand:linear-gradient(135deg, oklch(0.6 0.13 162), var(--lv-brand-deep));
+  --lv-grad-ink:linear-gradient(160deg, var(--lv-ink), var(--lv-ink-deep));
+  --lv-shadow-soft:0 1px 2px oklch(0.2 0.03 175 / 5%), 0 14px 34px -18px oklch(0.2 0.03 175 / 16%);
+  --lv-shadow-lift:0 0 0 1px oklch(0.2 0.02 175 / 5%), 0 44px 90px -36px oklch(0.2 0.03 175 / 32%), 0 24px 60px -30px oklch(0.5 0.1 170 / 30%);
+  --lv-shadow-glow:0 1px 0 oklch(1 0 0 / 25%) inset, 0 10px 26px -10px oklch(0.5 0.1 170 / 65%);
+  --lv-font:"Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --lv-mono:"Geist Mono", ui-monospace, "SF Mono", monospace;
+}
+
+html, body{background:var(--lv-bg) !important; color:var(--lv-fg) !important; font-family:var(--lv-font) !important; font-feature-settings:"ss01","cv11";}
+
+#landingPage, #landingPage>div[id="landingPage"]{
+  background:var(--lv-bg) !important;
+  font-family:var(--lv-font) !important;
+  color:var(--lv-fg) !important;
+  /* override les variables pr-* pour toutes les règles existantes */
+  --pr-bg:var(--lv-bg);
+  --pr-cream:var(--lv-cream);
+  --pr-line:var(--lv-border);
+  --pr-line-soft:var(--lv-border);
+  --pr-ink:var(--lv-fg);
+  --pr-ink-2:var(--lv-muted);
+  --pr-ink-3:var(--lv-subtle);
+  --pr-ink-4:var(--lv-subtle);
+  --pr-accent:var(--lv-brand);
+  --pr-accent-2:var(--lv-brand-deep);
+  --pr-accent-soft:var(--lv-brand-soft);
+  --pr-gold:var(--lv-gold);
+  --pr-gold-dk:var(--lv-gold-deep);
+  --pr-danger:oklch(0.577 0.215 27.3);
+}
+
+/* ── Serif → italique Geist (pas de vrai serif, on garde Instrument pour nuance) ── */
+#landingPage .pr-serif{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400}
+
+/* ── HEADER glass bar façon accueil ── */
+#landingPage .pr-nav{
+  position:sticky; top:0; z-index:50;
+  background:transparent !important;
+  backdrop-filter:none !important;
+  -webkit-backdrop-filter:none !important;
+  border-bottom:0 !important;
+  padding:.75rem .75rem 0 !important;
+}
+#landingPage .pr-nav-row{
+  max-width:64rem !important; height:3.5rem; margin:0 auto !important;
+  padding-left:1rem !important; padding-right:.5rem !important;
+  display:flex; align-items:center; gap:1rem;
+  border:1px solid var(--lv-border);
+  background:color-mix(in oklab, var(--lv-card) 72%, transparent);
+  backdrop-filter:blur(18px) saturate(160%);
+  -webkit-backdrop-filter:blur(18px) saturate(160%);
+  box-shadow:0 1px 2px oklch(0.2 0.03 175 / 5%), 0 14px 36px -20px oklch(0.2 0.03 175 / 22%);
+  border-radius:9999px;
+}
+#landingPage .pr-brand{
+  display:inline-flex; align-items:center; gap:.625rem;
+  font-size:15px; font-weight:600; letter-spacing:-.01em;
+  color:var(--lv-fg) !important; text-decoration:none;
+}
+#landingPage .pr-brand em{font-style:normal; color:var(--lv-fg); font-weight:600}
+#landingPage .pr-brand-mark{
+  width:1.75rem !important; height:1.75rem !important;
+  border-radius:.5rem !important;
+  background:var(--lv-grad-brand) !important;
+  color:var(--lv-brand-fg) !important;
+  display:inline-flex !important; align-items:center !important; justify-content:center !important;
+  box-shadow:none !important;
+  font-size:13px; font-weight:700;
+}
+#landingPage .pr-brand-mark svg{width:14px; height:14px}
+#landingPage .pr-nav-links{display:none}
+@media(min-width:1024px){#landingPage .pr-nav-links{display:flex; flex:1; justify-content:center; gap:.25rem}}
+#landingPage .pr-nav-links a{
+  padding:.5rem .75rem !important; border-radius:9999px !important;
+  font-size:13.5px !important; font-weight:500 !important;
+  color:var(--lv-muted) !important; text-decoration:none;
+  transition:color .2s, background-color .2s;
+}
+#landingPage .pr-nav-links a:hover{background:oklch(0.19 0.016 175 / 10%) !important; color:var(--lv-fg) !important}
+#landingPage .pr-nav-links a.on{color:var(--lv-fg) !important; background:transparent !important}
+#landingPage .pr-nav-cta{margin-left:auto; display:flex; align-items:center; gap:.5rem}
+#landingPage .pr-nav-burger{
+  display:none !important;
+  width:2.5rem; height:2.5rem;
+  border:0; background:transparent;
+  color:var(--lv-muted);
+  border-radius:9999px;
+}
+@media(max-width:1023px){#landingPage .pr-nav-burger{display:inline-flex !important; align-items:center; justify-content:center}}
+#landingPage .pr-nav-burger span{background:currentColor}
+#landingPage #cfMobileNav{
+  background:var(--lv-card) !important;
+  border-top:1px solid var(--lv-border) !important;
+  border-radius:0 0 1.25rem 1.25rem;
+  margin:0 .75rem;
+  padding:.5rem 1rem 1rem !important;
+  box-shadow:var(--lv-shadow-soft);
+}
+#landingPage #cfMobileNav a{
+  color:var(--lv-fg) !important; font-size:15px !important; font-weight:500 !important;
+  padding:.75rem !important; border-radius:.75rem !important;
+}
+#landingPage #cfMobileNav a:hover,#landingPage #cfMobileNav a:active{background:var(--lv-sec) !important}
+
+/* ── BOUTONS pr-* façon Lovable (pilule, brand gradient, ombre glow) ── */
+#landingPage .pr-btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:.5rem;
+  white-space:nowrap; border-radius:9999px !important;
+  font-family:var(--lv-font) !important; font-size:14px; font-weight:500;
+  cursor:pointer; transition:background-color .2s, border-color .2s, color .2s, transform .2s, filter .2s;
+  height:2.5rem; padding:0 1.25rem !important; border:0 !important; text-decoration:none;
+}
+#landingPage .pr-btn:active{transform:scale(.98)}
+#landingPage .pr-btn-sm{height:2.25rem !important; padding:0 1rem !important; font-size:13px !important}
+#landingPage .pr-btn-lg{height:3rem !important; padding:0 1.5rem !important; font-size:15px !important}
+#landingPage .pr-btn-primary{background:var(--lv-grad-brand) !important; color:var(--lv-brand-fg) !important; font-weight:600 !important; box-shadow:var(--lv-shadow-glow) !important}
+#landingPage .pr-btn-primary:hover{filter:brightness(1.1); background:var(--lv-grad-brand) !important}
+#landingPage .pr-btn-outline{background:oklch(0.19 0.016 175 / 3%) !important; color:var(--lv-fg) !important; border:1px solid var(--lv-input) !important}
+#landingPage .pr-btn-outline:hover{background:oklch(0.19 0.016 175 / 10%) !important}
+#landingPage .pr-btn-ghost{background:transparent !important; color:var(--lv-muted) !important}
+#landingPage .pr-btn-ghost:hover{background:var(--lv-sec) !important; color:var(--lv-fg) !important}
+#landingPage .pr-btn-gold{background:var(--lv-gold) !important; color:var(--lv-ink-deep) !important}
+#landingPage .pr-btn-arrow i{display:inline-block; transition:transform .2s; font-style:normal}
+#landingPage .pr-btn-arrow:hover i{transform:translateX(.25rem)}
+
+/* ── HERO : grille + aurora, suppression du mock 3D ── */
+#landingPage .pr-hero{
+  position:relative; isolation:isolate; overflow:hidden;
+  padding:clamp(3rem,6vw,5rem) 0 clamp(2rem,4vw,3.5rem) !important;
+  background:var(--lv-bg) !important;
+}
+#landingPage .pr-hero::before{
+  background-image:linear-gradient(to right, oklch(0.2 0.02 175 / 5%) 1px, transparent 1px),linear-gradient(to bottom, oklch(0.2 0.02 175 / 5%) 1px, transparent 1px) !important;
+  background-size:3.5rem 3.5rem !important;
+  -webkit-mask:radial-gradient(ellipse 70% 60% at 50% 0%, black 30%, transparent 75%) !important;
+  mask:radial-gradient(ellipse 70% 60% at 50% 0%, black 30%, transparent 75%) !important;
+}
+#landingPage .pr-hero::after{
+  background:
+    radial-gradient(46rem 46rem at 50% -8rem, oklch(0.5 0.1 170 / 18%), transparent 60%),
+    radial-gradient(26rem 26rem at 90% 10%, oklch(0.78 0.13 85 / 15%), transparent 60%) !important;
+}
+#landingPage .pr-badge{
+  background:oklch(0.19 0.016 175 / 3%) !important;
+  border:1px solid var(--lv-border) !important;
+  color:var(--lv-muted) !important;
+  font-family:var(--lv-mono) !important;
+  font-size:11px !important; letter-spacing:.12em; text-transform:uppercase;
+  padding:.25rem .75rem .25rem .5rem !important;
+  box-shadow:none !important;
+}
+#landingPage .pr-b-dot{background:transparent !important}
+#landingPage .pr-b-dot::after{background:var(--lv-brand) !important}
+#landingPage .pr-h1{
+  font-size:clamp(28px, 5.5vw, 56px) !important;
+  line-height:1.04 !important;
+  letter-spacing:-.04em !important;
+  font-weight:600 !important;
+  color:var(--lv-fg) !important;
+}
+#landingPage .pr-h1 em{color:var(--lv-brand) !important}
+#landingPage .pr-hero-sub{color:var(--lv-muted) !important; font-size:17px !important; line-height:1.65 !important}
+#landingPage .pr-hero-pills{margin-top:1rem !important}
+#landingPage .pr-hero-pill{
+  background:oklch(0.19 0.016 175 / 3%) !important;
+  border:1px solid var(--lv-border) !important;
+  color:var(--lv-muted) !important;
+  font-size:12.5px !important;
+}
+
+/* ── MOCK dashboard : désincliner + style Lovable ── */
+#landingPage .pr-mock{
+  background:var(--lv-card) !important;
+  border:1px solid var(--lv-border) !important;
+  border-radius:1.5rem !important;
+  box-shadow:var(--lv-shadow-lift) !important;
+  transform:none !important;
+}
+#landingPage .pr-mock-head small{color:var(--lv-subtle)}
+#landingPage .pr-mock-head b{color:var(--lv-fg)}
+#landingPage .pr-mock-sec{color:var(--lv-subtle) !important; font-family:var(--lv-mono)}
+#landingPage .pr-mock-kpi{background:var(--lv-cream) !important}
+#landingPage .pr-mock-kpi .n{color:var(--lv-fg) !important}
+#landingPage .pr-mock-kpi.ok .n{color:var(--lv-brand) !important}
+#landingPage .pr-mock-kpi.bad .n{color:oklch(0.55 0.2 27) !important}
+#landingPage .pr-mock-row{background:var(--lv-cream) !important; border-radius:.75rem !important}
+#landingPage .pr-mock-row-i.ok{background:var(--lv-brand) !important}
+#landingPage .pr-mock-row-i.warn{background:var(--lv-gold) !important}
+#landingPage .pr-mock-cta{background:var(--lv-grad-ink) !important; color:oklch(1 0 0) !important; border-radius:.75rem !important}
+#landingPage .pr-mock-cta .dot{background:var(--lv-gold) !important}
+#landingPage .pr-sticker{
+  background:var(--lv-card) !important; border:1px solid var(--lv-border) !important;
+  border-radius:9999px !important; box-shadow:var(--lv-shadow-soft) !important;
+  font-family:var(--lv-mono); font-size:11px; letter-spacing:.06em; text-transform:uppercase;
+  padding:.5rem .875rem !important;
+}
+#landingPage .pr-sticker svg{color:var(--lv-brand) !important}
+#landingPage .pr-sticker-1{background:var(--lv-grad-brand) !important; color:var(--lv-brand-fg) !important; border-color:transparent !important}
+#landingPage .pr-sticker-1 svg{color:var(--lv-brand-fg) !important}
+
+/* ── SECTIONS ── */
+#landingPage .pr-sec{padding:clamp(3rem,5vw,5rem) 0 !important}
+#landingPage .pr-sec.pr-alt{background:var(--lv-cream) !important; border-top:1px solid var(--lv-border); border-bottom:1px solid var(--lv-border)}
+#landingPage .pr-sec-head{max-width:40rem !important; margin:0 auto 2.5rem !important}
+#landingPage .pr-sec-eyebrow{
+  background:oklch(0.19 0.016 175 / 3%) !important;
+  color:var(--lv-muted) !important;
+  border:1px solid var(--lv-border);
+  border-radius:9999px;
+  padding:.25rem .75rem .25rem .625rem !important;
+  font-family:var(--lv-mono) !important;
+  font-size:11px !important;
+  letter-spacing:.12em !important;
+  display:inline-flex; align-items:center; gap:.5rem;
+}
+#landingPage .pr-sec-eyebrow::before{content:""; width:.375rem; height:.375rem; border-radius:9999px; background:var(--lv-brand)}
+#landingPage .pr-sec-title{
+  font-size:clamp(1.75rem,3.6vw,2.75rem) !important;
+  line-height:1.08 !important; letter-spacing:-.035em !important;
+  font-weight:600 !important; color:var(--lv-fg) !important;
+  text-wrap:balance;
+}
+#landingPage .pr-sec-title em{color:var(--lv-brand) !important; font-style:normal}
+#landingPage .pr-sec-sub{color:var(--lv-muted) !important; font-size:15.5px !important; line-height:1.7 !important; margin-top:.75rem !important}
+
+/* ── FEATURE CARDS (4 pôles) ── */
+#landingPage .pr-features{gap:1rem !important}
+#landingPage .pr-feat{
+  background:var(--lv-card) !important;
+  border:1px solid var(--lv-border) !important;
+  border-radius:1.75rem !important;
+  padding:1.75rem !important;
+  box-shadow:0 1px 2px oklch(0.2 0.03 175 / 4%) !important;
+  transition:transform .3s, box-shadow .3s, border-color .3s !important;
+}
+#landingPage .pr-feat:hover{transform:translateY(-.25rem) !important; box-shadow:var(--lv-shadow-lift) !important; border-color:color-mix(in oklab, var(--lv-brand) 30%, transparent) !important}
+#landingPage .pr-feat.pr-feat-gold{background:var(--lv-card) !important; border-color:var(--lv-border) !important}
+#landingPage .pr-feat.pr-feat-gold .pr-feat-tag{color:var(--lv-gold-deep) !important; background:var(--lv-gold-soft) !important}
+#landingPage .pr-feat-tag{
+  font-family:var(--lv-mono) !important;
+  color:var(--lv-brand) !important; background:var(--lv-brand-soft) !important;
+  font-size:10.5px !important; letter-spacing:.12em !important;
+}
+#landingPage .pr-feat-h{color:var(--lv-fg) !important; font-size:17px !important; font-weight:600 !important; letter-spacing:-.015em !important; line-height:1.3 !important}
+#landingPage .pr-feat-p{color:var(--lv-muted) !important; font-size:14px !important; line-height:1.6 !important}
+#landingPage .pr-feat-cta{color:var(--lv-brand) !important; font-size:14px !important; font-weight:600 !important}
+
+/* ── RISQUE FINANCIER, MÉTHODE : cartes blanches ── */
+#landingPage #risque-financier > div > div > div,
+#landingPage #methode > div > div > div{
+  background:var(--lv-card) !important;
+  border:1px solid var(--lv-border) !important;
+  border-radius:1.5rem !important;
+  box-shadow:0 1px 2px oklch(0.2 0.03 175 / 4%);
+}
+
+/* ── À PROPOS ── */
+#landingPage #apropos{background:var(--lv-cream) !important}
+#landingPage #apropos h2{color:var(--lv-fg) !important}
+
+/* ── LOGICIEL : mock + guide ── */
+#landingPage #logiciel{background:var(--lv-cream) !important}
+
+/* ── GUIDE HACCP timeline ── */
+#landingPage #guide-haccp{background:var(--lv-card) !important}
+#landingPage #haccp-timeline .haccp-step>div:first-child{
+  background:var(--lv-grad-brand) !important;
+  color:var(--lv-brand-fg) !important;
+  border-radius:1rem !important;
+  font-weight:600 !important; font-size:14px !important;
+  width:3rem !important; height:3rem !important;
+  box-shadow:var(--lv-shadow-glow) !important;
+}
+#landingPage #haccp-timeline .haccp-step:last-of-type>div:first-child{background:linear-gradient(135deg, var(--lv-gold), var(--lv-gold-deep)) !important; color:var(--lv-ink-deep) !important}
+#landingPage #haccp-timeline .haccp-step>div:last-child{
+  background:var(--lv-card) !important;
+  border:1px solid var(--lv-border) !important;
+  border-radius:1.5rem !important;
+  box-shadow:var(--lv-shadow-soft) !important;
+  padding:1.25rem 1.5rem !important;
+}
+
+/* ── FORMULAIRES : champs, boutons ── */
+#landingPage input, #landingPage select, #landingPage textarea{
+  border:1px solid var(--lv-input) !important;
+  border-radius:.75rem !important;
+  background:var(--lv-card) !important;
+  font-family:var(--lv-font) !important;
+  font-size:14px !important;
+  color:var(--lv-fg) !important;
+}
+#landingPage input:focus, #landingPage select:focus, #landingPage textarea:focus{
+  outline:none !important;
+  border-color:var(--lv-brand) !important;
+  box-shadow:0 0 0 3px oklch(0.5 0.1 170 / 20%) !important;
+}
+#landingPage label{color:var(--lv-fg) !important; font-size:13px !important; font-weight:500 !important}
+#landingPage #guide-form label{color:var(--lv-muted) !important}
+
+/* ── CTA & BOUTONS d'action à l'intérieur de la page ── */
+#landingPage button[onclick*="soumettreInscription"],
+#landingPage button[onclick*="submitSignup"],
+#landingPage button[onclick*="validateEmail"],
+#landingPage button[onclick*="debloquerGuide"]{
+  background:var(--lv-grad-brand) !important;
+  color:var(--lv-brand-fg) !important;
+  border-radius:9999px !important;
+  font-family:var(--lv-font) !important;
+  box-shadow:var(--lv-shadow-glow) !important;
+  font-weight:600 !important;
+  padding:.875rem 1.5rem !important;
+}
+#landingPage #serviceChoixGrid>div{
+  border:1px solid var(--lv-border) !important;
+  border-radius:1rem !important;
+  background:var(--lv-card) !important;
+  padding:1rem 1.25rem !important;
+}
+#landingPage #serviceChoixGrid>div:hover{border-color:var(--lv-brand) !important; background:var(--lv-brand-soft) !important}
+#landingPage #serviceChoixGrid>div.sel,#landingPage #serviceChoixGrid>div[data-selected="1"]{border-color:var(--lv-brand) !important; background:var(--lv-brand-soft) !important}
+
+/* ── Textes forts dans intro, boutons liens ── */
+#landingPage #audit-interactif h3, #landingPage #guide-haccp h3{color:var(--lv-fg) !important}
+
+/* ── FOOTER remplacé plus bas ── */
+
+/* ── MODALS ── */
+#landingPage #modalConditions > div,
+#modalRGPD > div, #modalMentions > div, #modalConfidentialite > div{
+  border-radius:1.25rem !important;
+  font-family:var(--lv-font) !important;
+}
+#landingPage #modalConditions h3{font-family:var(--lv-font) !important; color:var(--lv-fg) !important}
+
+/* ── Scroll anchor spacing ── */
+#landingPage #trois-poles, #landingPage #audit-interactif, #landingPage #risque-financier,
+#landingPage #apropos, #landingPage #methode, #landingPage #logiciel, #landingPage #guide-haccp,
+#landingPage #contact{scroll-margin-top:6rem}
+
+/* ── Container largeur Lovable ── */
+#landingPage .pr-container{max-width:72rem !important}
+
+/* ── FOOTER refonte Lovable ── */
+#landingPage footer{
+  background:var(--lv-cream) !important;
+  border-top:1px solid var(--lv-border) !important;
+  padding:3rem 0 !important;
+  font-family:var(--lv-font) !important;
+}
+#landingPage footer > div{max-width:72rem !important; padding:0 1.5rem !important}
+#landingPage footer h4{
+  color:var(--lv-subtle) !important;
+  font-family:var(--lv-mono) !important;
+  font-size:11px !important;
+  letter-spacing:.08em !important;
+  text-transform:uppercase !important;
+  font-weight:600 !important;
+  margin-bottom:.75rem !important;
+}
+#landingPage footer p, #landingPage footer span, #landingPage footer a, #landingPage footer button{
+  color:var(--lv-muted) !important;
+  font-size:14px !important;
+  line-height:1.8 !important;
+  text-decoration:none !important;
+  font-family:var(--lv-font) !important;
+}
+#landingPage footer a:hover, #landingPage footer button:hover{color:var(--lv-fg) !important}
+#landingPage footer div[style*="width:40px;height:40px"]{
+  background:var(--lv-grad-brand) !important;
+  border-radius:.5rem !important;
+  width:1.75rem !important; height:1.75rem !important;
+  font-size:13px !important; font-weight:700 !important;
+  color:var(--lv-brand-fg) !important;
+}
+#landingPage footer div[style*="font-weight:900"][style*="NOMOS"],
+#landingPage footer > div > div:first-child > div > div{color:var(--lv-fg) !important; font-weight:600 !important; letter-spacing:-.01em !important}
+
+/* Typo Instrument Serif résiduelle → Geist */
+#landingPage [style*="font-family:'Instrument Serif'"],
+#landingPage [style*='font-family:"Instrument Serif"']{
+  font-family:var(--lv-font) !important;
+  font-weight:600 !important;
+  letter-spacing:-.02em !important;
+}
+
+/* QUIZ : rendre les boutons de réponse cohérents */
+#landingPage #quiz-container button[data-index]{
+  border:1px solid var(--lv-border) !important;
+  background:var(--lv-card) !important;
+  color:var(--lv-fg) !important;
+  border-radius:1rem !important;
+  padding:.875rem 1.25rem !important;
+  font-family:var(--lv-font) !important;
+  font-weight:500 !important;
+  transition:border-color .2s, background-color .2s, transform .15s !important;
+}
+#landingPage #quiz-container button[data-index]:hover{
+  border-color:var(--lv-brand) !important;
+  background:var(--lv-brand-soft) !important;
+}
+#landingPage #quiz-container button[data-index]:active{transform:scale(.98)}
 </style>
 </head>
 <body>
@@ -291,7 +716,7 @@ html,body{background:var(--pr-bg);font-family:'Inter',system-ui,sans-serif;color
 <div class="toasts" id="toasts"></div>
 
 
-<script src="shared.js?v=710"></script>
+<script src="shared.js?v=717"></script>
 <script>
 // ════════════════════════════════════════════════════
 // SYSTÈME D'AUTORISATION DOCUMENTS

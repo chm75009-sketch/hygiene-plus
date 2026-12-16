@@ -5,29 +5,29 @@
    version partagée pour éviter la duplication.
    ────────────────────────────────────────────────────────────── */
 :root{
-  /* Fonds */
-  --bg:#ffffff;
-  --bg-alt:#f7f6f3;       /* beige papier Nomos, très subtil */
-  --bg-dark:#11352f;       /* vert sapin très foncé Nomos */
+  /* Fonds — refonte Lovable (oklch) */
+  --bg:oklch(0.99 0.005 180);
+  --bg-alt:oklch(0.96 0.015 172);
+  --bg-dark:oklch(0.25 0.035 172);
 
   /* Texte */
-  --ink:#0b0f1a;
-  --ink-2:#40516b;
-  --ink-3:#52617a;
-  --ink-4:#8a93a3;
+  --ink:oklch(0.22 0.03 172);
+  --ink-2:oklch(0.38 0.025 172);
+  --ink-3:oklch(0.5 0.02 172);
+  --ink-4:oklch(0.62 0.015 172);
 
   /* Lignes */
-  --line:#e7e9ef;
-  --line-soft:#eef1ee;
+  --line:oklch(0.9 0.012 172);
+  --line-soft:oklch(0.94 0.01 172);
 
-  /* Accents Nomos */
-  --accent:#0f766e;        /* vert teal Nomos (marque) */
-  --accent-2:#0d4a43;       /* vert teal foncé pour hover/CTA sombre */
-  --accent-3:#11352f;       /* vert sapin foncé pour fond sombre */
-  --accent-soft:#ecfdf5;    /* vert très clair pour badge/eyebrow */
-  --accent-ring:rgba(15,118,110,.18);
-  --gold:#d2ad46;           /* or Nomos (highlight, ribbon) */
-  --gold-dk:#8a6f22;
+  /* Accents Lovable (marque teal + or) */
+  --accent:oklch(0.5 0.1 170);
+  --accent-2:oklch(0.42 0.095 172);
+  --accent-3:oklch(0.25 0.035 172);
+  --accent-soft:oklch(0.95 0.035 172);
+  --accent-ring:oklch(0.5 0.1 170 / 0.22);
+  --gold:oklch(0.78 0.13 85);
+  --gold-dk:oklch(0.52 0.12 85);
 
   /* Alertes */
   --alert:#c2410c;
@@ -44,7 +44,7 @@
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{
-  font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  font-family:'Geist','Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
   background:var(--bg);color:var(--ink);font-size:16px;line-height:1.6;
   -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden;
 }
@@ -64,9 +64,10 @@ body{
 }
 .brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:700;letter-spacing:-.02em}
 .brand-mark{
-  width:28px;height:28px;border-radius:8px;background:var(--accent);color:#fff;
+  width:30px;height:30px;border-radius:10px;
+  background:linear-gradient(135deg,var(--accent) 0%,var(--accent-2) 100%);color:#fff;
   display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;
-  box-shadow:0 2px 6px rgba(15,118,110,.25);
+  box-shadow:0 4px 12px var(--accent-ring);
 }
 .brand-name{font-size:16px}
 .back{
@@ -88,8 +89,8 @@ body{
   white-space:nowrap;
 }
 .btn:active{transform:scale(.98)}
-.btn-primary{background:var(--accent);color:#fff}
-.btn-primary:hover{background:var(--accent-2)}
+.btn-primary{background:linear-gradient(135deg,var(--accent) 0%,var(--accent-2) 100%);color:#fff;box-shadow:0 6px 18px var(--accent-ring)}
+.btn-primary:hover{background:linear-gradient(135deg,var(--accent-2) 0%,var(--accent) 100%);box-shadow:0 10px 24px var(--accent-ring)}
 .btn-outline{background:var(--bg);color:var(--accent-2);border-color:var(--line)}
 .btn-outline:hover{background:var(--bg-alt);border-color:var(--accent)}
 .btn-sm{height:34px;padding:0 14px;font-size:13px}
