@@ -438,8 +438,11 @@ footer.site{background:var(--bg);border-top:1px solid var(--line);padding:28px 0
 <script>
 (function(){try{var h=location.hostname;if(h==='nomos-haccp.fr'||h==='www.nomos-haccp.fr')return;
 var b=document.createElement('div');b.textContent='HYGIÈNE+ — COPIE DE TRAVAIL (site de test, pas le site client)';
-b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#dc2626;color:#fff;text-align:center;font:600 11px/1 Inter,system-ui,sans-serif;padding:4px 6px;padding-top:calc(4px + env(safe-area-inset-top,0px));letter-spacing:.3px;pointer-events:none';
-document.addEventListener('DOMContentLoaded',function(){document.body.appendChild(b);try{var hpx=Math.ceil(b.getBoundingClientRect().height);document.body.style.paddingTop=hpx+'px';}catch(ePad){}});}catch(e){}})();
+// v710 — en position:sticky, le bandeau prend sa place dans le flow et pousse
+// naturellement la nav sticky en dessous. Pas de calcul JS, pas de régression
+// sur les pages à body scrollable (accueil, pages légales, blog).
+b.style.cssText='position:sticky;top:0;z-index:2147483647;background:#dc2626;color:#fff;text-align:center;font:600 11px/1 Inter,system-ui,sans-serif;padding:4px 6px;padding-top:calc(4px + env(safe-area-inset-top,0px));letter-spacing:.3px;pointer-events:none';
+document.addEventListener('DOMContentLoaded',function(){document.body.insertBefore(b,document.body.firstChild);});}catch(e){}})();
 </script>
 
 <header class="nav">

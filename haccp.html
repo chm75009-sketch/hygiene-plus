@@ -202,7 +202,10 @@ html, body { max-width: 100%; overflow-x: hidden; }
 </head>
 <body>
 <!-- Bandeau « COPIE DE TRAVAIL » : affiché uniquement hors du site officiel nomos-haccp.fr.
-     v710 — compense sa hauteur sur <body> (padding-top) pour ne plus masquer la topbar. -->
+     v710 — ici (haccp.html) le body est en overflow:hidden + height:100%, donc on
+     ne peut pas ajouter de padding sur <body> sans tronquer la bnav. On laisse le
+     bandeau en overlay fixé au-dessus de la safe-area, AU-DESSUS de la topbar :
+     il mord quelques pixels hauts mais ne casse pas le layout. -->
 <script>
 (function(){
   try {
@@ -211,13 +214,7 @@ html, body { max-width: 100%; overflow-x: hidden; }
     var b = document.createElement('div');
     b.textContent = 'HYGIÈNE+ — COPIE DE TRAVAIL (site de test, pas le site client)';
     b.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#dc2626;color:#fff;text-align:center;font:800 11px/1 Inter,system-ui,sans-serif;padding:4px 6px;padding-top:calc(4px + env(safe-area-inset-top,0px));letter-spacing:.3px;pointer-events:none';
-    document.addEventListener('DOMContentLoaded', function(){
-      document.body.appendChild(b);
-      try {
-        var hpx = Math.ceil(b.getBoundingClientRect().height);
-        document.body.style.paddingTop = hpx + 'px';
-      } catch(ePad){}
-    });
+    document.addEventListener('DOMContentLoaded', function(){ document.body.appendChild(b); });
   } catch(e) {}
 })();
 </script>
