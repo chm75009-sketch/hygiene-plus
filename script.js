@@ -2,7 +2,7 @@
 // SW-7 — Jeton de version unique côté application. DOIT correspondre au nom de
 // cache du Service Worker (sw.js : 'haccp-pro-vXX'). Centralisé ici pour éviter
 // des numéros de version désynchronisés affichés dans l'app.
-var APP_BUILD = 'v680';
+var APP_BUILD = 'v681';
 try { if (window.history && 'scrollRestoration' in window.history) window.history.scrollRestoration = 'manual'; } catch(e){}
 // MISE À JOUR FIABLE & UNIVERSELLE — on lit la version RÉELLEMENT déployée (ver.txt,
 // sans cache) et on compare à la version qui tourne. Si l'appareil est sur un vieux
@@ -690,7 +690,7 @@ function sbLoginLocal(code, pwd) {
   // Les comptes LOCAUX (CODES_LOCAUX, ex. RTH75) sont des comptes de test/démo :
   // ils restent MULTI-SECTEUR (multi_secteur:true) pour pouvoir tester tous les
   // secteurs — sinon la règle de verrouillage par défaut les enfermerait.
-  return { ok: true, data: { id: 'local-' + code, nom: etab.nom, secteur: etab.secteur, actif: true, multi_secteur: true, formule: etab.formule || 'complet' }, local: true };
+  return { ok: true, data: { id: 'local-' + code, nom: etab.nom, secteur: etab.secteur, actif: true, multi_secteur: true, formule: etab.formule || 'complet', code_type: 'complet' }, local: true };
 }
 
 // ── DATA-5 — CONNEXION HORS-LIGNE (jusqu'à 30 jours) ──
