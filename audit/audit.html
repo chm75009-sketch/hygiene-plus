@@ -12570,6 +12570,24 @@ function onAuditClientChange(sel) {
 }
 
 window.addEventListener('DOMContentLoaded', function() {
+  // SSO Nomos : si une session Nomos Traça existe avec accès Audit
+  // (code_type='complet' ou 'full'), on crée une session Audit synthétique
+  // → aucun login à redemander. Utilisé pour le passage Portail → Audit.
+  try {
+    var _tsRaw = sessionStorage.getItem('haccp_session_v10') || localStorage.getItem('haccp_session_v10');
+    var _ts = _tsRaw ? JSON.parse(_tsRaw) : null;
+    if (_ts && (_ts.codeType === 'complet' || _ts.codeType === 'full') && !getSession()) {
+      setSession({
+        role: 'client',
+        code: _ts.code || 'NOMOS-SSO',
+        client: _ts.etabNom || 'Client Nomos',
+        info: { etab: _ts.etabNom || '', adresse: _ts.adresse || '', secteur: _ts.secteur || '' },
+        docsUnlocked: true,
+        docsOnly: false,
+        codeType: _ts.codeType
+      });
+    }
+  } catch(eSSO) { console.warn('[SSO] skip:', eSSO); }
   // Vérifier session au chargement
   var sess = getSession();
   if (!sess) {

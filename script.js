@@ -2,7 +2,7 @@
 // SW-7 — Jeton de version unique côté application. DOIT correspondre au nom de
 // cache du Service Worker (sw.js : 'haccp-pro-vXX'). Centralisé ici pour éviter
 // des numéros de version désynchronisés affichés dans l'app.
-var APP_BUILD = 'v707';
+var APP_BUILD = 'v708';
 try { if (window.history && 'scrollRestoration' in window.history) window.history.scrollRestoration = 'manual'; } catch(e){}
 // MISE À JOUR FIABLE & UNIVERSELLE — on lit la version RÉELLEMENT déployée (ver.txt,
 // sans cache) et on compare à la version qui tourne. Si l'appareil est sur un vieux
@@ -2520,8 +2520,12 @@ async function connexion() {
   // codes Traça historiques (dont BLU BLU) n'ont pas ce marqueur → ils
   // gardent exactement l'ancien comportement. NomosAccess doit être chargé
   // (hygiene-plus uniquement, pas l'original nomos-clean).
+  // IMPORTANT : si on vient DU portail (?from=portail), on ne re-redirige
+  // JAMAIS vers le portail → sinon boucle infinie portail → login → portail.
   try {
-    if (window.NomosAccess && typeof window.NomosAccess.getCodeAccess === 'function') {
+    var _fromPortail = false;
+    try { _fromPortail = (window.location.search || '').indexOf('from=portail') !== -1; } catch(eF){}
+    if (!_fromPortail && window.NomosAccess && typeof window.NomosAccess.getCodeAccess === 'function') {
       var _ct = (d && d.code_type) ? String(d.code_type) : '';
       if (_ct === 'complet' || _ct === 'full') {
         window.location.href = 'portail.html';
