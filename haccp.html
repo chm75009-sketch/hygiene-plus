@@ -192,12 +192,12 @@ html, body { max-width: 100%; overflow-x: hidden; }
      emailjs + dexie passés en defer pour ne plus bloquer le rendu initial de la page. -->
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js" defer onerror="console.warn('CDN non chargé: emailjs')"></script>
 <script src="https://cdn.jsdelivr.net/npm/dexie@3.2.7/dist/dexie.min.js" defer onerror="console.warn('CDN non chargé: dexie')"></script>
-    <link rel="stylesheet" href="style.css?v=706">
-    <script src="pms_secteurs.js?v=706" defer></script>
-    <script src="nomos-access.js?v=706" defer></script>
-    <script src="script.js?v=706" defer></script>
-<script src="patch_photo_bl.js?v=706" defer></script>
-<script src="pms_generateur.js?v=706" defer></script>
+    <link rel="stylesheet" href="style.css?v=707">
+    <script src="pms_secteurs.js?v=707" defer></script>
+    <script src="nomos-access.js?v=707" defer></script>
+    <script src="script.js?v=707" defer></script>
+<script src="patch_photo_bl.js?v=707" defer></script>
+<script src="pms_generateur.js?v=707" defer></script>
 <script src="dossier_admin.js?v=41" defer></script>
 </head>
 <body>
@@ -976,11 +976,18 @@ html, body { max-width: 100%; overflow-x: hidden; }
     <div class="page" id="page-login" style="min-height:100vh;background:radial-gradient(900px 500px at 50% 0%,rgba(15,118,110,.14),transparent 55%),radial-gradient(700px 400px at 50% 100%,rgba(210,173,70,.1),transparent 55%),#faf8f3;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 20px;position:relative;font-family:Inter,system-ui,sans-serif">
       <!-- Bouton retour vers la présentation -->
       <button onclick="showPage('page-presentation')" aria-label="Retour à la page de présentation" style="position:absolute;top:calc(16px + env(safe-area-inset-top,0px));left:16px;background:#fff;border:1px solid #e7e3d9;color:#0a0a0a;padding:8px 14px;border-radius:999px;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px">← Retour à la présentation</button>
-      <div style="width:100%;max-width:420px;position:relative;z-index:1">
-        <div style="text-align:center;margin-bottom:24px">
-          <div style="width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#0f766e,#0d4a43);color:#fff;display:inline-flex;align-items:center;justify-content:center;margin-bottom:14px;box-shadow:0 6px 18px rgba(15,118,110,.25)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
-          <div style="font-size:24px;font-weight:600;letter-spacing:-.025em;color:#0a0a0a;margin-bottom:4px">Nomos Traça</div>
-          <div style="font-size:13.5px;color:#8a8a8a">Se connecter avec votre code d'accès</div>
+      <div style="width:100%;max-width:440px;position:relative;z-index:1">
+        <div style="text-align:center;margin-bottom:28px">
+          <div style="width:68px;height:68px;border-radius:50%;background:#edf5f3;color:#083a36;display:inline-flex;align-items:center;justify-content:center;margin-bottom:18px;border:1px solid rgba(8,58,54,.08)">
+            <span style="font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-style:italic;font-size:2.3rem;line-height:1;letter-spacing:-.02em">N</span>
+          </div>
+          <div style="font-family:'Instrument Serif',Georgia,serif;font-size:2.2rem;line-height:1;color:#0a0a0a;margin-bottom:10px;letter-spacing:-.02em">
+            Bienvenue<span style="color:#0f766e">,</span>
+          </div>
+          <div style="font-weight:700;font-size:1.05rem;letter-spacing:.14em;color:#083a36;margin-bottom:6px">NOMOS</div>
+          <div style="font-size:13.5px;color:#4a4a4a;max-width:340px;margin:0 auto;line-height:1.5">
+            Un seul accès pour <b style="color:#0a0a0a;font-weight:600">Nomos Audit</b> et <b style="color:#0a0a0a;font-weight:600">Nomos Traça</b>.
+          </div>
         </div>
         <div style="background:#fff;border:1px solid #e7e3d9;border-radius:20px;padding:28px;box-shadow:0 30px 60px -20px rgba(10,10,10,.08)">
           <div style="font-size:11px;font-weight:600;color:#8a8a8a;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Code d'accès établissement</div>
@@ -1036,7 +1043,7 @@ html, body { max-width: 100%; overflow-x: hidden; }
           </div>
         </div>
         <div style="text-align:center;margin-top:18px;font-size:12px;color:#8a8a8a">
-          Vous n'avez pas encore de code ? Contactez votre administrateur Nomos Traça.
+          Vous n'avez pas encore de code ? Contactez votre administrateur Nomos.
         </div>
         <div style="text-align:center;margin-top:20px">
           <span onclick="showPage('page-admin')" style="font-size:11px;color:#b4b4b4;cursor:pointer;font-weight:500;letter-spacing:.03em">Administration</span>
