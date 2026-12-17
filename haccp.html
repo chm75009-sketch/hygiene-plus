@@ -250,8 +250,10 @@ html, body { max-width: 100%; overflow-x: hidden; }
   </div>
 </div>
 <div class="app">
-  <!-- Sidebar desktop — visible uniquement >=980px, remplace la bnav sur grand écran -->
-  <aside class="app-side" id="appSide" aria-label="Navigation principale">
+  <!-- Sidebar desktop — visible uniquement >=980px ET connecté. Cachée par
+       défaut via style inline : le JS la révèle seulement quand il faut.
+       Évite tout clignotement ou affichage parasite si le CSS mettait du temps. -->
+  <aside class="app-side" id="appSide" aria-label="Navigation principale" style="display:none">
     <div class="app-side-brand">
       <span class="app-side-mark"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2L4 6V12C4 16.9 7.8 21.5 12 22C16.2 21.5 20 16.9 20 12V6L12 2Z" fill="white" fill-opacity=".9"/><path d="M8.5 12L11 14.5L15.5 9.5" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       <span class="app-side-name">Nomos<span>Traça</span></span>
@@ -5599,10 +5601,12 @@ window.ouvrirDevisCapteurs=ouvrirDevisCapteurs;window.fermerDevisCapteurs=fermer
   function sync(){
     try {
       var app = document.querySelector('.app');
-      if (app) {
-        var desk = (window.innerWidth >= 980) && !document.querySelector(PRE_LOGIN);
-        app.classList.toggle('desk-nav', desk);
-      }
+      var side = document.getElementById('appSide');
+      var desk = (window.innerWidth >= 980) && !document.querySelector(PRE_LOGIN);
+      if (app) app.classList.toggle('desk-nav', desk);
+      // Pilotage explicite de l'affichage pour contourner tout cache CSS :
+      // tant que `desk` est faux, la sidebar reste strictement invisible.
+      if (side) side.style.display = desk ? 'flex' : 'none';
       MAP.forEach(function(k){
         var b = document.getElementById('nav-'+k);
         var s = document.getElementById('side-'+k);
