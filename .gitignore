@@ -1,6 +1,4 @@
 node_modules/
-package.json
-package-lock.json
 test/
 
 # Maquettes / rapports de travail (ne pas publier sur le site)
