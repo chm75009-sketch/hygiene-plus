@@ -5589,12 +5589,20 @@ window.ouvrirDevisCapteurs=ouvrirDevisCapteurs;window.fermerDevisCapteurs=fermer
   <button class="nitem" id="nav-settings" onclick="navTo('settings')"><div class="nico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div><div>Réglages</div><div class="ndot"></div></button>
 </div>
 <script>
-/* v734 — Synchronise la sidebar desktop avec l'état actif de la bnav mobile.
-   navTo() met à jour .nitem.active ; on reflète ça sur .app-side-item.active. */
+/* v734 — Layout desktop : sidebar gauche active uniquement en >=980px ET en
+   dehors des pages pré-login (présentation, login, onboarding, admin...).
+   Toggle une classe .desk-nav sur .app ; le CSS fait le reste. Reflète aussi
+   .nitem.active (bnav mobile) sur .app-side-item.active. */
 (function(){
   var MAP = ['home','history','reports','settings'];
+  var PRE_LOGIN = '#page-presentation.active, #page-login.active, #page-onboarding.active, #page-inscription.active, #page-admin.active, #page-inspecteur.active';
   function sync(){
     try {
+      var app = document.querySelector('.app');
+      if (app) {
+        var desk = (window.innerWidth >= 980) && !document.querySelector(PRE_LOGIN);
+        app.classList.toggle('desk-nav', desk);
+      }
       MAP.forEach(function(k){
         var b = document.getElementById('nav-'+k);
         var s = document.getElementById('side-'+k);
@@ -5602,15 +5610,18 @@ window.ouvrirDevisCapteurs=ouvrirDevisCapteurs;window.fermerDevisCapteurs=fermer
       });
     } catch(e){}
   }
-  document.addEventListener('DOMContentLoaded', function(){
+  function start(){
     sync();
-    var bnav = document.getElementById('appBnav');
-    if (bnav && window.MutationObserver) {
-      new MutationObserver(sync).observe(bnav, {attributes:true,subtree:true,attributeFilter:['class']});
+    window.addEventListener('resize', sync);
+    var scroll = document.getElementById('scrollArea');
+    if (scroll && window.MutationObserver) {
+      new MutationObserver(sync).observe(scroll, {attributes:true,subtree:true,attributeFilter:['class']});
     } else {
-      setInterval(sync, 600);
+      setInterval(sync, 500);
     }
-  });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
 })();
 </script>
 </body>
