@@ -204,13 +204,13 @@ html, body { max-width: 100%; overflow-x: hidden; }
      emailjs + dexie passés en defer pour ne plus bloquer le rendu initial de la page. -->
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js" defer onerror="console.warn('CDN non chargé: emailjs')"></script>
 <script src="https://cdn.jsdelivr.net/npm/dexie@3.2.7/dist/dexie.min.js" defer onerror="console.warn('CDN non chargé: dexie')"></script>
-    <link rel="stylesheet" href="style.css?v=730">
-    <script src="pms_secteurs.js?v=730" defer></script>
-    <script src="nomos-access.js?v=730" defer></script>
-    <script src="script.js?v=730" defer></script>
-<script src="patch_photo_bl.js?v=730" defer></script>
-<script src="pms_generateur.js?v=730" defer></script>
-<script src="dossier_admin.js?v=730" defer></script>
+    <link rel="stylesheet" href="style.css?v=731">
+    <script src="pms_secteurs.js?v=731" defer></script>
+    <script src="nomos-access.js?v=731" defer></script>
+    <script src="script.js?v=731" defer></script>
+<script src="patch_photo_bl.js?v=731" defer></script>
+<script src="pms_generateur.js?v=731" defer></script>
+<script src="dossier_admin.js?v=731" defer></script>
 </head>
 <body>
 <!-- Bandeau « COPIE DE TRAVAIL » : affiché uniquement hors du site officiel nomos-haccp.fr.
@@ -1066,11 +1066,21 @@ html, body { max-width: 100%; overflow-x: hidden; }
       #page-login .lv-admin-row{text-align:center;margin-top:20px;display:flex;justify-content:center;gap:18px;flex-wrap:wrap}
       #page-login .lv-admin-link{font-size:11px;color:var(--lv-fg-3);font-weight:500;letter-spacing:.03em;cursor:pointer;text-decoration:none;transition:color .15s}
       #page-login .lv-admin-link:hover{color:var(--lv-brand)}
+      #page-login .lv-tabs{display:flex;gap:4px;background:var(--lv-cream);border:1px solid var(--lv-line);border-radius:999px;padding:4px;margin-bottom:22px}
+      #page-login .lv-tab{flex:1;padding:9px 14px;background:transparent;border:none;border-radius:999px;font-family:inherit;font-size:13px;font-weight:500;color:var(--lv-fg-2);cursor:pointer;transition:background .18s,color .18s,box-shadow .18s}
+      #page-login .lv-tab:hover{color:var(--lv-fg)}
+      #page-login .lv-tab.on{background:#fff;color:var(--lv-brand-2);box-shadow:0 2px 6px rgba(15,118,110,.08);font-weight:600}
+      #page-login .lv-footer{position:relative;z-index:1;margin-top:40px;padding-top:22px;border-top:1px solid var(--lv-line);width:100%;max-width:440px;text-align:center;font-size:13px;color:var(--lv-fg-2);line-height:1.5}
+      #page-login .lv-footer .lv-foot-title{font-family:'Geist Mono',monospace;font-size:10.5px;font-weight:500;color:var(--lv-fg-3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+      #page-login .lv-footer a{color:var(--lv-fg);text-decoration:none;font-weight:500;transition:color .15s}
+      #page-login .lv-footer a:hover{color:var(--lv-brand)}
+      #page-login .lv-foot-row{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;align-items:center}
+      #page-login .lv-foot-sep{color:var(--lv-line)}
+      #page-login .lv-foot-hours{font-size:12px;color:var(--lv-fg-3);margin-top:6px}
     </style>
     <div class="page" id="page-login">
       <!-- FX fond -->
       <div class="lv-fx" aria-hidden="true">
-        <div class="lv-grid"></div>
         <div class="lv-aurora lv-a1"></div>
         <div class="lv-aurora lv-a2"></div>
         <div class="lv-aurora lv-a3"></div>
@@ -1084,19 +1094,19 @@ html, body { max-width: 100%; overflow-x: hidden; }
 
       <div class="lv-inner">
         <div class="lv-top">
-          <div class="lv-mark lv-rise" style="--d:0ms">N</div>
-          <div class="lv-eyebrow lv-rise" style="--d:80ms">
-            <span class="lv-dot"></span> Espace établissement
-          </div>
-          <h1 class="lv-title lv-rise" style="--d:160ms">
-            Bon retour sur <em>Nomos</em>.
+          <h1 class="lv-title lv-rise" style="--d:0ms">
+            Connexion à votre <em>espace</em>
           </h1>
-          <p class="lv-sub lv-rise" style="--d:220ms">
+          <p class="lv-sub lv-rise" style="--d:80ms">
             Un seul accès pour <b>Nomos Audit</b> et <b>Nomos Traça</b>.
           </p>
         </div>
 
-        <div class="lv-card lv-rise" style="--d:300ms">
+        <div class="lv-card lv-rise" style="--d:160ms">
+          <div class="lv-tabs" role="tablist" aria-label="Choisir connexion ou inscription">
+            <button type="button" class="lv-tab on" onclick="switchLoginTab(this,'connexion')" role="tab" aria-selected="true">Connexion</button>
+            <button type="button" class="lv-tab" onclick="switchLoginTab(this,'inscription')" role="tab" aria-selected="false">Inscription</button>
+          </div>
           <label class="lv-label" for="login_code">Code d'accès établissement</label>
           <input id="login_code" type="text" maxlength="20" placeholder="HACCP-XXXXX-2026"
             aria-label="Code d'accès de votre établissement"
@@ -1149,15 +1159,36 @@ html, body { max-width: 100%; overflow-x: hidden; }
           </div>
         </div>
 
-        <div class="lv-hint lv-rise" style="--d:400ms">
-          Vous n'avez pas encore de code ? Contactez votre administrateur Nomos.
-        </div>
-        <div class="lv-admin-row lv-rise" style="--d:460ms">
+        <div class="lv-admin-row lv-rise" style="--d:240ms">
           <span onclick="showPage('page-admin')" class="lv-admin-link" style="cursor:pointer">Administration Traça</span>
           <a href="audit/audit.html?auth=admin" class="lv-admin-link">Administration Audit</a>
         </div>
       </div>
+
+      <footer class="lv-footer lv-rise" style="--d:320ms">
+        <div class="lv-foot-title">Besoin d'aide ?</div>
+        <div class="lv-foot-row">
+          <a href="tel:+33661476165">06 61 47 61 65</a>
+          <span class="lv-foot-sep">·</span>
+          <a href="mailto:mounir@nomos-haccp.fr">mounir@nomos-haccp.fr</a>
+        </div>
+        <div class="lv-foot-hours">Du lundi au vendredi, 9h à 22h.</div>
+      </footer>
     </div>
+    <script>
+      // Onglets Connexion / Inscription sur #page-login (inscription pas encore activée).
+      window.switchLoginTab = function(btn, which){
+        try {
+          document.querySelectorAll('#page-login .lv-tab').forEach(function(b){
+            b.classList.toggle('on', b===btn);
+            b.setAttribute('aria-selected', b===btn ? 'true' : 'false');
+          });
+          if (which === 'inscription' && typeof activerEssaiUniversel === 'function') {
+            activerEssaiUniversel();
+          }
+        } catch(e){}
+      };
+    </script>
     <!-- PAGE ONBOARDING -->
     <div class="page" id="page-onboarding" style="min-height:100vh;background:radial-gradient(900px 500px at 50% 0%,rgba(15,118,110,.14),transparent 55%),radial-gradient(700px 400px at 50% 100%,rgba(210,173,70,.1),transparent 55%),#faf8f3;font-family:Inter,system-ui,sans-serif">
       <style>
