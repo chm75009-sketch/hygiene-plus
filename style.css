@@ -926,3 +926,65 @@ select option,select optgroup{color:var(--ink);background-color:#fff}
 .app:has(#page-choix.active) .pr-chatbot-fab,
 .app:has(#page-admin.active) .pr-chatbot-fab,
 .app:has(#page-inspecteur.active) .pr-chatbot-fab{display:none!important}
+
+/* ═══════════════════════════════════════════════════════════════
+   v734 — LAYOUT DESKTOP : sidebar gauche + contenu centré à droite.
+   Au-dessus de 980px, l'app ne se limite plus à 480px centrés :
+   elle occupe toute la largeur avec une barre latérale fixe et un
+   contenu principal centré. La bnav mobile se masque, remplacée
+   par .app-side. Les pages de pré-login gardent le format mobile.
+   ═══════════════════════════════════════════════════════════════ */
+.app-side{display:none}
+@media (min-width:980px){
+  .app{
+    max-width:none !important;width:100% !important;
+    display:grid !important;grid-template-columns:260px 1fr !important;
+    grid-template-rows:auto 1fr !important;box-shadow:none !important;
+  }
+  .app-side{
+    display:flex;flex-direction:column;background:#fff;
+    border-right:1px solid var(--line-soft);
+    grid-row:1 / -1;grid-column:1;
+    overflow-y:auto;padding:16px 14px;gap:2px;z-index:200;
+  }
+  .app-side-brand{display:flex;align-items:center;gap:10px;padding:6px 10px 16px;border-bottom:1px solid var(--line-soft);margin-bottom:12px}
+  .app-side-mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 4px 10px rgba(15,118,110,.22)}
+  .app-side-mark svg{width:18px;height:18px}
+  .app-side-name{font-weight:600;font-size:15px;letter-spacing:-.01em;color:var(--ink)}
+  .app-side-name span{color:var(--gold-dk);font-weight:600;font-style:italic;font-family:'Instrument Serif',Georgia,serif;margin-left:2px}
+  .app-side-sect{font-size:10px;font-weight:700;color:var(--ink-4);letter-spacing:.14em;text-transform:uppercase;padding:14px 12px 6px}
+  .app-side-item{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;cursor:pointer;background:none;border:1px solid transparent;font-family:inherit;font-size:13px;font-weight:600;color:var(--ink-2);text-align:left;width:100%;transition:all .14s;line-height:1.1}
+  .app-side-item:hover{background:var(--cream);color:var(--ink)}
+  .app-side-item.active{background:var(--accent-soft);color:var(--accent);border-color:#c5e5db}
+  .app-side-item svg{width:17px;height:17px;stroke-width:1.9;flex-shrink:0;color:currentColor}
+  .app-side-foot{margin-top:auto;padding:14px 12px 4px;border-top:1px solid var(--line-soft);font-size:11.5px;color:var(--ink-3);line-height:1.5}
+  .app-side-foot .lbl{font-size:10px;font-weight:700;color:var(--ink-4);letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px}
+  .app-side-foot a{color:var(--ink-2);text-decoration:none;font-weight:600;display:block;margin-bottom:2px}
+  .app-side-foot a:hover{color:var(--accent)}
+  .app-side-foot .hours{color:var(--ink-4);font-size:11px;margin-top:4px}
+
+  .topbar{grid-column:2;grid-row:1;padding-left:24px !important;padding-right:24px !important}
+  .scroll{grid-column:2;grid-row:2;padding-bottom:28px !important}
+
+  .bnav{display:none !important}
+
+  /* Pages pré-login : garder format mobile centré */
+  .app:has(#page-presentation.active),
+  .app:has(#page-login.active),
+  .app:has(#page-onboarding.active),
+  .app:has(#page-inscription.active),
+  .app:has(#page-admin.active),
+  .app:has(#page-inspecteur.active){
+    display:flex !important;flex-direction:column !important;
+    max-width:480px !important;box-shadow:0 0 0 1px var(--line-soft),var(--shadow-lg) !important;
+  }
+  .app:has(#page-presentation.active) .app-side,
+  .app:has(#page-login.active) .app-side,
+  .app:has(#page-onboarding.active) .app-side,
+  .app:has(#page-inscription.active) .app-side,
+  .app:has(#page-admin.active) .app-side,
+  .app:has(#page-inspecteur.active) .app-side{display:none !important}
+
+  /* Contenu centré au milieu de la zone droite */
+  .scroll > .page{max-width:900px;margin:0 auto;width:100%}
+}

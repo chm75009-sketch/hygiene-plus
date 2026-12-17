@@ -250,6 +250,36 @@ html, body { max-width: 100%; overflow-x: hidden; }
   </div>
 </div>
 <div class="app">
+  <!-- Sidebar desktop — visible uniquement >=980px, remplace la bnav sur grand écran -->
+  <aside class="app-side" id="appSide" aria-label="Navigation principale">
+    <div class="app-side-brand">
+      <span class="app-side-mark"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2L4 6V12C4 16.9 7.8 21.5 12 22C16.2 21.5 20 16.9 20 12V6L12 2Z" fill="white" fill-opacity=".9"/><path d="M8.5 12L11 14.5L15.5 9.5" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="app-side-name">Nomos<span>Traça</span></span>
+    </div>
+    <div class="app-side-sect">Navigation</div>
+    <button class="app-side-item active" id="side-home" type="button" onclick="navTo('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      Modules
+    </button>
+    <button class="app-side-item" id="side-history" type="button" onclick="navTo('history')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
+      Historique
+    </button>
+    <button class="app-side-item" id="side-reports" type="button" onclick="navTo('reports')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="20" x2="6" y2="14"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="18" y1="20" x2="18" y2="10"/></svg>
+      Rapports
+    </button>
+    <button class="app-side-item" id="side-settings" type="button" onclick="navTo('settings')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Réglages
+    </button>
+    <div class="app-side-foot">
+      <div class="lbl">Besoin d'aide ?</div>
+      <a href="tel:+33661476165">06 61 47 61 65</a>
+      <a href="mailto:mounir@nomos-haccp.fr">mounir@nomos-haccp.fr</a>
+      <div class="hours">Du lundi au vendredi, 9h à 22h.</div>
+    </div>
+  </aside>
   <div class="topbar" id="appTopbar">
     <div class="logo" id="logoBrand" onclick="modeTestClick()" style="cursor:pointer">
       <div class="logo-shield">
@@ -5558,5 +5588,30 @@ window.ouvrirDevisCapteurs=ouvrirDevisCapteurs;window.fermerDevisCapteurs=fermer
   <button class="nitem" id="nav-reports" onclick="navTo('reports')"><div class="nico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="20" x2="6" y2="14"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="18" y1="20" x2="18" y2="10"/></svg></div><div>Rapports</div><div class="ndot"></div></button>
   <button class="nitem" id="nav-settings" onclick="navTo('settings')"><div class="nico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div><div>Réglages</div><div class="ndot"></div></button>
 </div>
+<script>
+/* v734 — Synchronise la sidebar desktop avec l'état actif de la bnav mobile.
+   navTo() met à jour .nitem.active ; on reflète ça sur .app-side-item.active. */
+(function(){
+  var MAP = ['home','history','reports','settings'];
+  function sync(){
+    try {
+      MAP.forEach(function(k){
+        var b = document.getElementById('nav-'+k);
+        var s = document.getElementById('side-'+k);
+        if (b && s) s.classList.toggle('active', b.classList.contains('active'));
+      });
+    } catch(e){}
+  }
+  document.addEventListener('DOMContentLoaded', function(){
+    sync();
+    var bnav = document.getElementById('appBnav');
+    if (bnav && window.MutationObserver) {
+      new MutationObserver(sync).observe(bnav, {attributes:true,subtree:true,attributeFilter:['class']});
+    } else {
+      setInterval(sync, 600);
+    }
+  });
+})();
+</script>
 </body>
 </html>
