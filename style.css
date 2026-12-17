@@ -981,6 +981,16 @@ select option,select optgroup{color:var(--ink);background-color:#fff}
   }
   .app.desk-nav #btnScrollTop{
     right:calc(28px + env(safe-area-inset-right,0px)) !important;
-    bottom:calc(96px + env(safe-area-inset-bottom,0px)) !important;
+    bottom:calc(164px + env(safe-area-inset-bottom,0px)) !important;
+  }
+}
+/* v739 — Bouton "Mes rapports" (injecte en JS, body enfant) : en bas a droite sur desktop,
+   empile au-dessus du chatbot. Selecteur base sur body:has(.app.desk-nav) car le FAB est
+   un enfant direct de <body>, pas de .app. */
+@media (min-width:980px){
+  body:has(.app.desk-nav) #btnMesRapports{
+    right:28px !important;
+    left:auto !important;
+    bottom:96px !important;
   }
 }
