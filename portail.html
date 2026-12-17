@@ -3,339 +3,232 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#faf6ea">
+<meta name="theme-color" content="#f7f5ee">
 <title>Nomos — Bienvenue</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://kiknaxuzpovvivkjqzss.supabase.co wss://kiknaxuzpovvivkjqzss.supabase.co https://zdwdeavcwivvdtrjqwme.supabase.co wss://zdwdeavcwivvdtrjqwme.supabase.co; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <link rel="icon" href="favicon.ico" sizes="any">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <style>
+  /* Portail Nomos — identité Lovable (Geist + oklch), logos officiels, signature de marque */
   :root{
-    /* Charte Nomos officielle, reprise de audit.html et haccp.html */
-    --n-bg:#faf8f3;--n-paper:#fdfbf6;--n-line:#e9e4d6;--n-cream:#f5f2ea;
-    --n-ink:#0b0e0d;--n-ink-2:#4a4e4c;--n-ink-3:#8a8e8c;
-    --n-teal:#0f766e;--n-teal-dk:#0b4e49;--n-teal-ink:#083a36;--n-teal-soft:#edf5f3;
-    --n-gold:#c89b2b;--n-gold-dk:#8b6f1d;--n-gold-soft:#faf0d4;
-    /* Variantes visuelles pour différencier les 2 cartes sans sortir de la palette */
-    --n-audit:#083a36;--n-audit-dk:#051f1c;--n-audit-soft:#dfece9;   /* teal profond, ton "bilan" */
-    --n-traca:#0f766e;--n-traca-dk:#0b4e49;--n-traca-soft:#edf5f3;   /* teal signature */
-    --n-ease:cubic-bezier(.22,.6,.36,1);
+    --lv-bg:oklch(0.985 0.006 175);
+    --lv-surface:#fff;
+    --lv-cream:oklch(0.97 0.012 175);
+    --lv-fg:oklch(0.22 0.03 172);
+    --lv-fg-2:oklch(0.5 0.02 172);
+    --lv-fg-3:oklch(0.62 0.015 172);
+    --lv-line:oklch(0.92 0.01 172);
+    --lv-line-strong:oklch(0.86 0.014 172);
+    --lv-brand:oklch(0.5 0.1 170);
+    --lv-brand-2:oklch(0.42 0.095 172);
+    --lv-sage:oklch(0.62 0.14 158);
+    --lv-gold:oklch(0.78 0.13 85);
+    --lv-ink:oklch(0.26 0.065 220);
+    --lv-ring:oklch(0.5 0.1 170 / 0.22);
+    --lv-ring-audit:oklch(0.26 0.065 220 / 0.26);
+    --lv-grad-text:linear-gradient(110deg,var(--lv-sage),var(--lv-brand) 55%,var(--lv-ink));
   }
   *,*::before,*::after{box-sizing:border-box}
-  /* overflow-y:auto en secours : si le hero + 2 cartes + footer dépassent la
-     hauteur utile (iPhone SE barre URL visible), on peut scroller au lieu de
-     tronquer le CTA Audit comme c'était le cas en v708/709. */
-  html,body{margin:0;padding:0;min-height:100vh;min-height:100dvh;overflow-x:hidden;overflow-y:auto;background:var(--n-bg);color:var(--n-ink);font-family:'Inter',system-ui,-apple-system,Segoe UI,sans-serif;-webkit-font-smoothing:antialiased}
+  html,body{margin:0;padding:0;min-height:100vh;min-height:100dvh;overflow-x:hidden;overflow-y:auto;background:var(--lv-bg);color:var(--lv-fg);font-family:'Geist',system-ui,-apple-system,Segoe UI,sans-serif;-webkit-font-smoothing:antialiased}
 
-  /* Feuilles décoratives (fixe, discrètes) */
-  .leaf{position:fixed;pointer-events:none;z-index:0}
-  .leaf svg{display:block;width:100%;height:100%}
-  .leaf-tr{top:-60px;right:-80px;width:280px;height:280px;opacity:.55}
-  .leaf-br{bottom:-80px;right:-60px;width:220px;height:220px;opacity:.45}
-  .leaf-bl{bottom:-100px;left:-100px;width:300px;height:300px;opacity:.5}
+  /* Aurora */
+  .lv-page-fx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+  .lv-aurora{position:absolute;border-radius:9999px;filter:blur(140px);animation:lv-aurora 22s ease-in-out infinite}
+  .lv-a1{top:-18rem;left:50%;transform:translateX(-50%);width:46rem;height:46rem;background:oklch(0.5 0.1 170 / 12%)}
+  .lv-a2{bottom:-14rem;right:-10rem;width:28rem;height:28rem;background:oklch(0.78 0.13 85 / 10%);animation-delay:-10s}
+  .lv-a3{bottom:-8rem;left:-10rem;width:26rem;height:26rem;background:oklch(0.62 0.14 158 / 9%);animation-delay:-5s}
+  @keyframes lv-aurora{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(1.2rem,.8rem,0) scale(1.05)}}
+
+  /* Feuilles signature discrètes en décor */
+  .lv-leaf{position:fixed;z-index:0;opacity:.07;color:var(--lv-sage);pointer-events:none}
+  .lv-leaf.l1{bottom:-20px;right:-30px;width:180px;height:180px;transform:rotate(-20deg)}
+  .lv-leaf.l2{top:40%;left:-40px;width:120px;height:120px;transform:rotate(160deg);opacity:.05}
+
+  @keyframes lv-rise{from{opacity:0;transform:translateY(12px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+  .lv-rise{animation:lv-rise 680ms cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,0ms)}
+  @keyframes lv-pulse{0%{box-shadow:0 0 0 0 oklch(0.62 0.14 158 / 55%)}100%{box-shadow:0 0 0 .5rem oklch(0.62 0.14 158 / 0%)}}
+  @media(prefers-reduced-motion:reduce){.lv-aurora,.lv-rise{animation:none !important}}
 
   /* Container */
   .n-wrap{
     position:relative;z-index:1;
     min-height:100vh;min-height:100dvh;
-    max-width:560px;margin:0 auto;
-    padding:calc(14px + env(safe-area-inset-top,0px)) 18px calc(12px + env(safe-area-inset-bottom,0px));
-    display:flex;flex-direction:column;
+    max-width:460px;margin:0 auto;
+    padding:calc(24px + env(safe-area-inset-top,0px)) max(20px, env(safe-area-inset-left,0px)) calc(32px + env(safe-area-inset-bottom,0px)) max(20px, env(safe-area-inset-right,0px));
+    display:flex;flex-direction:column;gap:16px;
   }
 
-  /* === TOPBAR === */
-  .n-top{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
-  .n-brand{display:flex;align-items:center;gap:12px}
-  .n-brand-ico{
-    width:46px;height:46px;flex-shrink:0;border-radius:50%;
-    background:var(--n-teal-soft);color:var(--n-teal-ink);
-    display:flex;align-items:center;justify-content:center;
-  }
-  .n-brand-ico svg{width:26px;height:26px}
-  .n-brand-letter{
-    font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-style:italic;
-    font-size:1.65rem;line-height:1;color:var(--n-teal-ink);letter-spacing:-.02em;
-  }
-  .n-brand-name{
-    font-weight:900;font-size:1.7rem;letter-spacing:.06em;
-    color:var(--n-teal-ink);
-  }
-  .n-avatar{
-    width:46px;height:46px;flex-shrink:0;border:none;cursor:pointer;
-    background:var(--n-teal-soft);border-radius:50%;color:var(--n-teal-ink);
-    display:flex;align-items:center;justify-content:center;
-    transition:all .2s;
-  }
-  .n-avatar:hover{background:var(--n-teal);color:#fff}
-  .n-avatar svg{width:20px;height:20px}
+  /* Topbar — wordmark Nomos + bouton Déconnexion */
+  .n-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .n-brand{display:inline-flex;align-items:center;gap:9px}
+  .n-brand-name{font-family:'Geist',sans-serif;font-weight:700;font-size:16px;letter-spacing:-.025em;color:var(--lv-fg)}
+  .n-brand-name sup{font-family:'Geist Mono',monospace;font-size:8.5px;font-weight:500;color:var(--lv-sage);letter-spacing:.14em;text-transform:uppercase;margin-left:3px;vertical-align:super}
+  .n-avatar{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.78);backdrop-filter:blur(12px);border:1px solid var(--lv-line);color:var(--lv-fg-2);padding:8px 13px 8px 12px;border-radius:999px;font-family:inherit;font-size:12.5px;font-weight:500;cursor:pointer;transition:color .15s,background .15s,transform .15s,border-color .15s;-webkit-tap-highlight-color:transparent;height:auto;width:auto;line-height:1}
+  .n-avatar:hover{color:var(--lv-brand);background:#fff;transform:translateY(-1px);border-color:var(--lv-line-strong)}
+  .n-avatar svg{width:13px;height:13px;stroke-width:2}
+  .n-avatar-label{font-family:inherit}
 
-  /* === HERO === */
-  .n-hero{flex-shrink:0;margin-bottom:6px;animation:nFadeIn .5s var(--n-ease) .1s both}
-  .n-hero-greet{
-    font-family:'Instrument Serif',Georgia,serif;font-weight:400;
-    font-size:clamp(1.7rem,6.8vw,2.3rem);line-height:1;letter-spacing:-.02em;
-    color:var(--n-ink);margin:0;
-  }
-  .n-hero-greet em{font-style:italic;color:var(--n-teal)}
-  .n-hero-sub{
-    font-weight:500;font-size:clamp(.95rem,3.8vw,1.1rem);line-height:1.2;
-    color:var(--n-ink-2);margin:4px 0 0;
-  }
-  .n-hero-sub strong{font-weight:800;color:var(--n-teal-ink);letter-spacing:.04em}
-  .n-hero-rule{display:block;width:60px;height:2px;margin:6px 0 4px;background:linear-gradient(90deg,var(--n-teal),transparent);border-radius:2px;transform-origin:left;animation:ruleGrow 1s var(--n-ease) .4s both}
-  @keyframes ruleGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-  .n-hero-p{font-weight:500;font-size:clamp(.78rem,3.3vw,.9rem);line-height:1.4;color:var(--n-ink-2);margin:0;max-width:42ch}
+  /* Hero */
+  .n-hero{text-align:center;margin:14px 0 2px;animation:lv-rise 680ms cubic-bezier(.2,.7,.2,1) 80ms both}
+  .n-overline{font-family:'Geist Mono',monospace;font-size:10px;font-weight:500;color:var(--lv-brand-2);letter-spacing:.2em;text-transform:uppercase;margin-bottom:14px;display:inline-flex;align-items:center;gap:10px}
+  .n-overline::before,.n-overline::after{content:"";width:18px;height:1px;background:var(--lv-brand);opacity:.55}
+  .n-hero-greet{font-family:'Geist',sans-serif;font-size:clamp(1.7rem,5.3vw,2.05rem);line-height:1.1;letter-spacing:-.03em;font-weight:700;margin:0 0 10px;color:var(--lv-fg);text-wrap:balance}
+  .n-hero-greet em{font-style:normal;background-image:var(--lv-grad-text);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .n-hero-sub{font-size:14px;color:var(--lv-fg-2);line-height:1.55;max-width:340px;margin:0 auto}
+  .n-hero-sub b{color:var(--lv-fg);font-weight:600}
 
-  /* === STACK 2 CARTES === */
-  .n-stack{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0;margin:4px 0 14px}
+  /* Stack 2 cartes */
+  .n-stack{display:flex;flex-direction:column;gap:10px;margin-top:2px}
 
   .n-card{
-    position:relative;overflow:hidden;cursor:pointer;flex:1 1 0;min-height:140px;
-    border:none;border-radius:22px;padding:0;
-    display:flex;flex-direction:column;text-align:left;font-family:inherit;
-    background:var(--n-paper);
-    box-shadow:0 1px 3px rgba(11,14,13,.05),0 14px 36px -18px rgba(11,14,13,.2);
-    transition:transform .3s var(--n-ease),box-shadow .3s;
+    position:relative;overflow:hidden;cursor:pointer;
+    border:1px solid var(--lv-line);border-radius:22px;
+    background:var(--lv-surface);
+    padding:16px 16px 14px;
+    display:flex;flex-direction:column;align-items:center;text-align:center;font-family:inherit;color:var(--lv-fg);
+    box-shadow:0 1px 2px rgba(11,14,13,.03),0 14px 34px -28px rgba(11,14,13,.18);
+    transition:transform .28s cubic-bezier(.22,.6,.36,1),box-shadow .28s,border-color .28s;
     -webkit-tap-highlight-color:transparent;
-    animation:cardSlide .5s var(--n-ease) both;
+    gap:7px;
+    animation:lv-rise 680ms cubic-bezier(.2,.7,.2,1) both;
   }
-  @media(min-width:780px){.n-card{min-height:180px}}
-  .n-card:nth-child(1){animation-delay:.15s}
-  .n-card:nth-child(2){animation-delay:.25s}
-  @keyframes cardSlide{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
-  .n-card:active{transform:scale(.98)}
-  .n-card:hover{transform:translateY(-3px);box-shadow:0 1px 3px rgba(11,14,13,.05),0 22px 48px -18px rgba(11,14,13,.28)}
+  .n-card:nth-of-type(1){animation-delay:180ms}
+  .n-card:nth-of-type(2){animation-delay:260ms}
+  .n-card:hover{transform:translateY(-2px);box-shadow:0 1px 2px rgba(11,14,13,.03),0 22px 48px -26px rgba(11,14,13,.24);border-color:var(--lv-line-strong)}
+  .n-card:active{transform:scale(.995) translateY(-1px)}
 
-  /* Aura colorée en fond de carte (globale, non-exclusive) */
-  .n-card-visual{
-    position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit;
-  }
-  .n-card.audit .n-card-visual{
-    background:
-      radial-gradient(circle at 92% 8%,rgba(10,37,64,.18),transparent 45%),
-      radial-gradient(circle at 10% 105%,rgba(10,37,64,.1),transparent 55%);
-  }
-  .n-card.traca .n-card-visual{
-    background:
-      radial-gradient(circle at 92% 8%,rgba(15,118,110,.22),transparent 45%),
-      radial-gradient(circle at 10% 105%,rgba(15,118,110,.12),transparent 55%);
-  }
-  .n-card.locked .n-card-visual{background:radial-gradient(circle at 92% 8%,rgba(0,0,0,.08),transparent 55%)}
-  /* Shimmer qui balaie toute la carte toutes les 8s */
-  .n-card-visual::after{
-    content:"";position:absolute;inset:0;
-    background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.4) 50%,transparent 60%);
-    background-size:220% 100%;background-position:-120% 0;
-    animation:visualSweep 9s ease-in-out infinite;
-  }
-  .n-card.traca .n-card-visual::after{animation-delay:-4.5s}
-  .n-card.locked .n-card-visual::after{display:none}
-  @keyframes visualSweep{0%{background-position:-120% 0}55%{background-position:220% 0}100%{background-position:220% 0}}
+  .n-card-visual{position:absolute;inset:0;pointer-events:none;border-radius:inherit;opacity:0;transition:opacity .35s;overflow:hidden}
+  .n-card.traca .n-card-visual{background:radial-gradient(circle at 50% 18%,oklch(0.62 0.14 158 / 0.12),transparent 55%)}
+  .n-card.audit .n-card-visual{background:radial-gradient(circle at 50% 18%,oklch(0.36 0.075 215 / 0.12),transparent 55%)}
+  .n-card.locked .n-card-visual{background:radial-gradient(circle at 50% 18%,rgba(0,0,0,.05),transparent 55%)}
+  .n-card:hover .n-card-visual{opacity:1}
 
-  /* Cadrage interne : flex column, CTA toujours en bas de la carte */
-  .n-card-inner{
-    position:relative;z-index:2;height:100%;width:100%;
-    padding:11px 14px;
-    display:flex;flex-direction:column;justify-content:space-between;gap:7px;
-  }
-  @media(max-width:380px){.n-card-inner{padding:10px 12px;gap:6px}}
-  @media(min-width:780px){.n-card-inner{padding:16px 18px;gap:10px}}
-  /* Ligne 1 : logo à GAUCHE + body empilé à DROITE (brand+titre+desc) */
-  .n-card-head{display:flex;align-items:flex-start;gap:14px;min-height:0;flex:0 1 auto}
-  @media(max-width:380px){.n-card-head{gap:10px}}
-
-  /* Logo officiel — fondu dans la carte (fond transparent, pas de cadre blanc) */
-  .n-card-logo{
-    width:60px;height:60px;flex-shrink:0;
-    display:flex;align-items:center;justify-content:center;
-  }
-  .n-card-logo img{
-    width:100%;height:100%;object-fit:contain;display:block;
-    filter:drop-shadow(0 4px 10px rgba(11,14,13,.12));
-  }
-  .n-card.locked .n-card-logo img{filter:grayscale(.85) opacity(.55) drop-shadow(0 4px 10px rgba(11,14,13,.12))}
-  @media(min-width:780px){.n-card-logo{width:80px;height:80px}}
-  @media(max-width:380px){.n-card-logo{width:52px;height:52px}}
-
-  /* Corps texte à droite du logo : brand + titre + description EMPILÉS */
-  .n-card-body{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1;min-height:0}
-  .n-card-brand{
-    font-weight:700;letter-spacing:.16em;font-size:.76rem;color:var(--n-ink-3);line-height:1;
-  }
-  .n-card.audit .n-card-brand{color:var(--n-audit-dk);opacity:.7}
-  .n-card.traca .n-card-brand{color:var(--n-teal-ink);opacity:.7}
-  .n-card-t{
-    font-family:'Instrument Serif',Georgia,serif;font-weight:400;
-    font-size:clamp(1.5rem,5.2vw,1.9rem);line-height:.95;letter-spacing:-.02em;
-    margin:1px 0 3px;color:var(--n-ink);
-  }
-  .n-card.audit .n-card-t{color:var(--n-audit-dk)}
-  .n-card.traca .n-card-t{color:var(--n-teal-ink)}
-  .n-card.locked .n-card-t{color:var(--n-ink-3)}
-  /* Description : JUSTE sous le titre, dans la colonne de texte */
-  .n-card-p{
-    margin:0;
-    font-weight:500;font-size:clamp(.76rem,3vw,.86rem);color:var(--n-ink-2);line-height:1.35;
-    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
-  }
-
-  /* CTA pill pleine largeur de la zone contenu */
-  .n-card-cta{
-    flex:0 0 auto;width:100%;position:relative;z-index:3;
-    display:inline-flex;align-items:center;justify-content:center;gap:9px;
-    padding:10px 14px;border:0;border-radius:999px;cursor:pointer;
-    font-family:'Inter',sans-serif;font-weight:700;font-size:.82rem;letter-spacing:.005em;
-    color:#ffffff !important;
-    transition:transform .14s,background .22s,box-shadow .22s;
-    text-shadow:0 1px 1px rgba(0,0,0,.25);
-    margin:0;
-  }
-  .n-card.audit .n-card-cta{
-    background:#0a2540 !important;color:#fff !important;
-    box-shadow:0 6px 18px -4px rgba(10,37,64,.55),inset 0 1px 0 rgba(255,255,255,.12);
-  }
-  .n-card.traca .n-card-cta{
-    background:#0b4e49 !important;color:#fff !important;
-    box-shadow:0 6px 18px -4px rgba(11,78,73,.55),inset 0 1px 0 rgba(255,255,255,.12);
-  }
-  .n-card.locked .n-card-cta{background:#3a3730 !important;color:#fff !important;box-shadow:0 4px 12px -3px rgba(0,0,0,.25)}
-  .n-card:hover .n-card-cta{transform:translateY(-1px)}
-  .n-card.audit:hover .n-card-cta{background:#061a2c;box-shadow:0 10px 24px -4px rgba(10,37,64,.65),inset 0 1px 0 rgba(255,255,255,.12)}
-  .n-card.traca:hover .n-card-cta{background:#083a36;box-shadow:0 10px 24px -4px rgba(11,78,73,.7),inset 0 1px 0 rgba(255,255,255,.12)}
-  .n-card-cta svg{width:14px;height:14px;transition:transform .22s;color:#fff}
-  .n-card:hover .n-card-cta svg{transform:translateX(4px)}
-
-  /* Badge découverte en coin */
-  .n-card-badge{
-    position:absolute;top:12px;right:12px;z-index:3;
-    padding:3px 8px;border-radius:999px;font-weight:700;font-size:9px;letter-spacing:.1em;text-transform:uppercase;
-    background:#fff;border:1px solid var(--n-line);color:var(--n-ink-2);
-    box-shadow:0 2px 6px -2px rgba(11,14,13,.1);
-  }
-  .n-card.audit .n-card-badge{color:var(--n-audit);border-color:var(--n-audit-soft)}
-  .n-card.traca .n-card-badge{color:var(--n-teal-ink);border-color:var(--n-teal-soft)}
-  .n-badge-trial{background:#fde68a;border-color:#f59e0b;color:#92400e}
-  .n-badge-lock{background:#efebe0;color:var(--n-ink-3);display:inline-flex;align-items:center;gap:4px}
+  /* Badge Actif / Découverte / Non souscrit */
+  .n-card-badge{position:absolute;top:11px;right:11px;z-index:3;display:inline-flex;align-items:center;gap:6px;padding:3px 9px 3px 8px;border-radius:999px;font-family:'Geist Mono',monospace;font-weight:500;font-size:9px;letter-spacing:.12em;text-transform:uppercase;background:var(--lv-cream);border:1px solid var(--lv-line);color:var(--lv-brand-2)}
+  .n-card-badge::before{content:"";width:5px;height:5px;border-radius:9999px;background:var(--lv-sage);animation:lv-pulse 2s ease-out infinite}
+  .n-card.audit .n-card-badge{color:var(--lv-ink)}
+  .n-card.audit .n-card-badge::before{background:var(--lv-ink);animation:none}
+  .n-badge-trial{background:#faf0d4;border-color:#eccd6e;color:#8b6f1d !important}
+  .n-badge-trial::before{background:#c89b2b !important;animation:none !important}
+  .n-badge-lock{background:#efebe0;border-color:#d9d3bf;color:var(--lv-fg-3) !important}
+  .n-badge-lock::before{display:none}
   .n-badge-lock svg{width:9px;height:9px}
 
-  /* Ripple au tap */
-  .n-ripple{position:absolute;border-radius:50%;background:rgba(0,0,0,.08);transform:scale(0);animation:nRipple .6s var(--n-ease);pointer-events:none;z-index:4}
-  @keyframes nRipple{to{transform:scale(4);opacity:0}}
+  /* Logo officiel */
+  .n-card-logo{width:56px;height:56px;display:inline-flex;align-items:center;justify-content:center;position:relative;z-index:2;margin-top:2px}
+  .n-card-logo img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 8px 20px rgba(11,14,13,.08))}
+  .n-card.locked .n-card-logo img{filter:grayscale(.85) opacity(.55) drop-shadow(0 4px 10px rgba(11,14,13,.1))}
 
-  /* === FOOTER === */
-  .n-foot{
-    flex-shrink:0;display:flex;align-items:center;justify-content:center;gap:12px;
-    margin-top:12px;padding-top:4px;
-    animation:nFadeIn .5s var(--n-ease) .4s both;
-  }
-  .n-foot::before,.n-foot::after{content:"";flex:1;max-width:60px;height:1px;background:linear-gradient(90deg,transparent,var(--n-teal-soft),transparent)}
-  .n-foot-badge{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:.74rem;color:var(--n-ink-2);text-align:center}
-  .n-foot-shield{width:22px;height:22px;border-radius:50%;background:var(--n-teal-soft);color:var(--n-teal-ink);display:flex;align-items:center;justify-content:center;flex-shrink:0}
-  .n-foot-shield svg{width:12px;height:12px}
+  .n-card-body{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:2px;max-width:260px}
+  .n-card-t{font-family:'Geist',sans-serif;font-weight:700;font-size:1.2rem;line-height:1.1;letter-spacing:-.03em;margin:0;color:var(--lv-fg)}
+  .n-card.traca .n-card-t{background-image:var(--lv-grad-text);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .n-card.audit .n-card-t{background-image:linear-gradient(110deg,oklch(0.44 0.08 210),oklch(0.32 0.075 215) 55%,oklch(0.22 0.06 222));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .n-card.locked .n-card-t{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--lv-fg-3)}
+  .n-card-p{margin:0;font-size:12.5px;color:var(--lv-fg-2);line-height:1.4}
+
+  /* CTA pill, flotte au centre */
+  .n-card-cta{position:relative;z-index:2;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 17px;border:none;border-radius:999px;color:#fff;font-family:inherit;font-weight:600;font-size:12.5px;cursor:pointer;transition:transform .14s,box-shadow .22s;overflow:hidden;isolation:isolate;letter-spacing:-.005em;margin-top:4px;text-shadow:0 1px 1px rgba(0,0,0,.15)}
+  .n-card.traca .n-card-cta{background:linear-gradient(135deg,oklch(0.5 0.1 170) 0%,oklch(0.42 0.095 172) 100%);box-shadow:0 8px 22px var(--lv-ring)}
+  .n-card.audit .n-card-cta{background:linear-gradient(135deg,oklch(0.36 0.075 215) 0%,oklch(0.22 0.06 220) 100%);box-shadow:0 8px 22px var(--lv-ring-audit)}
+  .n-card.locked .n-card-cta{background:linear-gradient(135deg,#55514a 0%,#3a3730 100%);box-shadow:0 6px 16px -4px rgba(0,0,0,.25)}
+  .n-card-cta::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(120deg,transparent 20%,rgba(255,255,255,.26) 50%,transparent 80%);transform:translateX(-120%);transition:transform .7s ease}
+  .n-card:hover .n-card-cta::before{transform:translateX(120%)}
+  .n-card:hover .n-card-cta{transform:translateY(-1px)}
+  .n-card-cta svg{width:12px;height:12px;transition:transform .22s;color:#fff}
+  .n-card:hover .n-card-cta svg{transform:translateX(3px)}
+
+  .n-ripple{position:absolute;border-radius:50%;background:rgba(15,118,110,.14);transform:scale(0);animation:nRipple .65s cubic-bezier(.22,.6,.36,1);pointer-events:none;z-index:3}
+  @keyframes nRipple{to{transform:scale(4);opacity:0}}
 
   /* Note découverte */
   .n-note{
-    flex-shrink:0;margin:0 0 8px;padding:9px 13px;background:var(--n-paper);
-    border:1px solid var(--n-line);border-radius:10px;
+    margin:4px 0 0;padding:10px 14px;background:rgba(255,255,255,.75);backdrop-filter:blur(10px);
+    border:1px solid var(--lv-line);border-radius:14px;
     display:flex;align-items:flex-start;gap:9px;
-    font-weight:500;font-size:.72rem;color:var(--n-ink-2);line-height:1.4;
+    font-weight:500;font-size:12.5px;color:var(--lv-fg-2);line-height:1.4;
   }
-  .n-note svg{width:13px;height:13px;flex-shrink:0;margin-top:1px;color:var(--n-teal)}
-  .n-note b{color:var(--n-ink);font-weight:700}
+  .n-note svg{width:14px;height:14px;flex-shrink:0;margin-top:1px;color:var(--lv-gold)}
+  .n-note b{color:var(--lv-fg);font-weight:700}
+
+  /* Signature de marque */
+  .n-signature{text-align:center;margin:2px 0 0;padding:10px 0 6px;animation:lv-rise 680ms cubic-bezier(.2,.7,.2,1) 340ms both}
+  .n-signature-line{font-family:'Instrument Serif',serif;font-style:italic;font-size:15px;line-height:1.3;color:var(--lv-brand-2);letter-spacing:.005em;margin:0}
+  .n-signature-line .accent{color:var(--lv-sage)}
+  .n-signature-mark{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-family:'Geist Mono',monospace;font-size:9.5px;font-weight:500;color:var(--lv-fg-3);letter-spacing:.18em;text-transform:uppercase}
+  .n-signature-mark::before,.n-signature-mark::after{content:"";width:16px;height:1px;background:var(--lv-line-strong)}
+
+  /* Footer contact */
+  .n-foot{padding:18px 0 0;border-top:1px solid var(--lv-line);text-align:center;font-size:13px;color:var(--lv-fg-2);line-height:1.5;animation:lv-rise 680ms cubic-bezier(.2,.7,.2,1) 400ms both}
+  .n-foot-title{font-family:'Geist Mono',monospace;font-size:10px;font-weight:500;color:var(--lv-fg-3);text-transform:uppercase;letter-spacing:.16em;margin-bottom:10px}
+  .n-foot a{color:var(--lv-fg);text-decoration:none;font-weight:500;transition:color .15s}
+  .n-foot a:hover{color:var(--lv-brand)}
+  .n-foot-row{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;align-items:center}
+  .n-foot-sep{color:var(--lv-line-strong)}
+  .n-foot-hours{font-size:12px;color:var(--lv-fg-3);margin-top:6px}
 
   /* No-auth */
   .n-noauth{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;padding:30px;text-align:center}
-  .n-noauth svg{width:48px;height:48px;color:var(--n-ink-3);opacity:.6;margin-bottom:12px}
-  .n-noauth h2{font-weight:800;font-size:1.4rem;margin:0 0 6px;letter-spacing:-.02em}
-  .n-noauth p{font-size:.85rem;color:var(--n-ink-3);margin:0 0 20px}
-  .n-noauth a{display:inline-block;padding:12px 24px;background:var(--n-teal);color:#fff;text-decoration:none;border-radius:999px;font-weight:700;font-size:.88rem}
-
-  @keyframes nFadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-
-  @media(min-width:780px){
-    .n-wrap{max-width:720px}
-    .n-card-inner{padding:22px 26px}
-  }
+  .n-noauth svg{width:48px;height:48px;color:var(--lv-fg-3);opacity:.6;margin-bottom:12px}
+  .n-noauth h2{font-weight:700;font-size:1.4rem;margin:0 0 6px;letter-spacing:-.02em;color:var(--lv-fg)}
+  .n-noauth p{font-size:.9rem;color:var(--lv-fg-3);margin:0 0 20px}
+  .n-noauth a{display:inline-block;padding:12px 24px;background:linear-gradient(135deg,oklch(0.5 0.1 170) 0%,oklch(0.42 0.095 172) 100%);color:#fff;text-decoration:none;border-radius:999px;font-weight:600;font-size:.88rem;box-shadow:0 8px 22px var(--lv-ring)}
 </style>
 </head>
 <body>
 
-<div class="leaf leaf-tr" aria-hidden="true">
-  <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M100 20 Q180 50 170 140 Q130 180 60 170 Q20 130 40 60 Q70 30 100 20 Z" fill="url(#lg1)"/>
-    <path d="M100 20 Q110 90 170 140" stroke="#0f766e" stroke-width="1" stroke-opacity=".3"/>
-    <defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f766e" stop-opacity=".25"/><stop offset="1" stop-color="#0f766e" stop-opacity=".12"/></linearGradient></defs>
-  </svg>
+<div class="lv-page-fx" aria-hidden="true">
+  <div class="lv-aurora lv-a1"></div>
+  <div class="lv-aurora lv-a2"></div>
+  <div class="lv-aurora lv-a3"></div>
 </div>
-<div class="leaf leaf-br" aria-hidden="true">
-  <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M100 20 Q180 50 170 140 Q130 180 60 170 Q20 130 40 60 Q70 30 100 20 Z" fill="url(#lg2)" transform="rotate(120 100 100)"/>
-    <defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f766e" stop-opacity=".2"/><stop offset="1" stop-color="#0f766e" stop-opacity=".1"/></linearGradient></defs>
-  </svg>
-</div>
-<div class="leaf leaf-bl" aria-hidden="true">
-  <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M100 20 Q180 50 170 140 Q130 180 60 170 Q20 130 40 60 Q70 30 100 20 Z" fill="url(#lg3)" transform="rotate(200 100 100)"/>
-    <defs><linearGradient id="lg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f766e" stop-opacity=".2"/><stop offset="1" stop-color="#083a36" stop-opacity=".08"/></linearGradient></defs>
-  </svg>
-</div>
+
+<svg class="lv-leaf l1" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M10 90c0-40 30-72 80-80-10 42-30 68-60 76-8 2-14-2-16-4-3-3-4-8-4-12z"/><path d="M14 88c20-18 42-34 68-40" stroke="currentColor" stroke-width="1.5" fill="none" opacity=".4"/></svg>
+<svg class="lv-leaf l2" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M10 90c0-40 30-72 80-80-10 42-30 68-60 76-8 2-14-2-16-4-3-3-4-8-4-12z"/></svg>
 
 <main class="n-wrap">
 
-  <header class="n-top">
+  <header class="n-top lv-rise" style="--d:0ms">
     <div class="n-brand">
-      <div class="n-brand-ico" aria-label="Nomos">
-        <span class="n-brand-letter">N</span>
-      </div>
-      <div class="n-brand-name">NOMOS</div>
+      <span class="n-brand-name">Nomos<sup>HACCP</sup></span>
     </div>
     <button class="n-avatar" type="button" onclick="pLogout()" aria-label="Se déconnecter" title="Se déconnecter">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      <span class="n-avatar-label">Déconnexion</span>
     </button>
   </header>
 
-  <div id="authedView" style="display:none;flex:1;flex-direction:column;min-height:0">
+  <div id="authedView" style="display:none;flex:1;flex-direction:column;min-height:0;gap:16px">
 
     <section class="n-hero">
-      <h1 class="n-hero-greet">Bonjour<em>,</em></h1>
-      <p class="n-hero-sub">Bienvenue sur <strong>NOMOS</strong></p>
-      <span class="n-hero-rule"></span>
-      <p class="n-hero-p">Deux solutions complémentaires pour une sécurité alimentaire maîtrisée.</p>
+      <div class="n-overline">Votre espace</div>
+      <h1 class="n-hero-greet">Bienvenue sur <em>Nomos</em></h1>
+      <p class="n-hero-sub">Deux solutions pour piloter votre <b>sécurité alimentaire</b> au quotidien.</p>
     </section>
 
     <div class="n-stack">
 
-      <!-- TRAÇA (en haut) -->
       <button class="n-card traca" id="cardTraca" type="button" onclick="pTap(event,'traca')">
         <span class="n-card-visual"></span>
         <span class="n-card-badge" id="badgeTraca">Actif</span>
-        <div class="n-card-inner">
-          <div class="n-card-head">
-            <div class="n-card-logo"><img src="img/logo-traca.png?v=717" alt="Logo Nomos Traça"></div>
-            <div class="n-card-body">
-              <div class="n-card-brand">NOMOS</div>
-              <h2 class="n-card-t">Traça</h2>
-              <p class="n-card-p">Assurez la traçabilité de vos produits.</p>
-            </div>
-          </div>
-          <span class="n-card-cta" id="ctaTraca">Accéder à Nomos Traça <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+        <div class="n-card-logo"><img src="img/logo-traca.png?v=733" alt="Logo Nomos Traça"></div>
+        <div class="n-card-body">
+          <h2 class="n-card-t">Traça</h2>
+          <p class="n-card-p">Suivez vos lots, températures et nettoyages.</p>
         </div>
+        <span class="n-card-cta" id="ctaTraca">Ouvrir Traça <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
       </button>
 
-      <!-- AUDIT (en bas) -->
       <button class="n-card audit" id="cardAudit" type="button" onclick="pTap(event,'audit')">
         <span class="n-card-visual"></span>
         <span class="n-card-badge" id="badgeAudit">Actif</span>
-        <div class="n-card-inner">
-          <div class="n-card-head">
-            <div class="n-card-logo"><img src="img/logo-audit.png?v=717" alt="Logo Nomos Audit"></div>
-            <div class="n-card-body">
-              <div class="n-card-brand">NOMOS</div>
-              <h2 class="n-card-t">Audit</h2>
-              <p class="n-card-p">Réalisez vos audits et suivez vos plans d'actions.</p>
-            </div>
-          </div>
-          <span class="n-card-cta" id="ctaAudit">Accéder à Nomos Audit <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+        <div class="n-card-logo"><img src="img/logo-audit.png?v=733" alt="Logo Nomos Audit"></div>
+        <div class="n-card-body">
+          <h2 class="n-card-t">Audit</h2>
+          <p class="n-card-p">Préparez vos contrôles et vos plans d'actions.</p>
         </div>
+        <span class="n-card-cta" id="ctaAudit">Ouvrir Audit <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
       </button>
 
     </div>
@@ -345,13 +238,19 @@
       <span id="noteDecouverteTxt"></span>
     </div>
 
+    <div class="n-signature">
+      <p class="n-signature-line">Ensemble pour une alimentation <span class="accent">plus sûre</span>.</p>
+      <div class="n-signature-mark">La signature Nomos</div>
+    </div>
+
     <footer class="n-foot">
-      <span class="n-foot-badge">
-        <span class="n-foot-shield">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-        </span>
-        Ensemble pour une alimentation plus sûre
-      </span>
+      <div class="n-foot-title">Besoin d'aide ?</div>
+      <div class="n-foot-row">
+        <a href="tel:+33661476165">06 61 47 61 65</a>
+        <span class="n-foot-sep">·</span>
+        <a href="mailto:mounir@nomos-haccp.fr">mounir@nomos-haccp.fr</a>
+      </div>
+      <div class="n-foot-hours">Du lundi au vendredi, 9h à 22h.</div>
     </footer>
 
   </div>
@@ -365,7 +264,7 @@
 
 </main>
 
-<script src="nomos-access.js?v=717"></script>
+<script src="nomos-access.js?v=733"></script>
 <script>
 (function(){
   'use strict';
@@ -403,7 +302,7 @@
     cardTraca.classList.add('locked');
     badgeTraca.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Non souscrit';
     badgeTraca.className = 'n-card-badge n-badge-lock';
-    ctaTraca.innerHTML = 'Découvrir Nomos Traça <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
+    ctaTraca.innerHTML = 'Découvrir Traça <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
   }
 
   var cardAudit = document.getElementById('cardAudit');
@@ -417,7 +316,7 @@
     cardAudit.classList.add('locked');
     badgeAudit.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Non souscrit';
     badgeAudit.className = 'n-card-badge n-badge-lock';
-    ctaAudit.innerHTML = 'Découvrir Nomos Audit <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
+    ctaAudit.innerHTML = 'Découvrir Audit <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
   }
 
   if (access.decouverte && window.NomosAccess && window.NomosAccess.daysLeft) {
@@ -448,9 +347,6 @@
       setTimeout(function(){ span.remove(); }, 650);
     } catch(e){}
     setTimeout(function(){
-      // ?from=portail : signal pour que l'app cible ne re-redirige PAS vers
-      // le portail (sinon boucle infinie) et bypasse son propre login si
-      // une session Nomos active existe déjà.
       if (card.classList.contains('locked')) {
         window.location.href = (which === 'traca') ? 'haccp.html?from=portail' : 'audit/index.html';
       } else {
@@ -460,9 +356,6 @@
   };
   window.pLogout = function() {
     if (!confirm('Se déconnecter ?')) return;
-    // Nettoyage COMPLET : sessions, établissement local, mot de passe essai,
-    // credentials offline, état admin. Marqueur `haccp_deconnecte=1` pour que
-    // les auto-reconnexions (essai, SSO) respectent la volonté de sortir.
     var LS_KILL = [
       'haccp_etab','haccp_etab_id','haccp_last_code','haccp_trial_pwd',
       'haccp_offline_cred_v1','haccp_admin_ok','haccp_admin_k','_adm_pwd',
