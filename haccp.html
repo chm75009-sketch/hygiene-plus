@@ -183,7 +183,7 @@ html.dl-login #page-login{display:block !important}
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800;900&family=Geist+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer onerror="console.warn('CDN non chargé: https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2')"></script>
     <script src="https://cdn.jsdelivr.net/npm/html-docx-js@0.3.1/dist/html-docx.js" defer onerror="console.warn('CDN non chargé: https://cdn.jsdelivr.net/npm/html-docx-js@0.3.1/dist/html-docx.js')"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" defer onerror="console.warn('CDN non chargé: https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js')"></script>
@@ -989,81 +989,172 @@ html, body { max-width: 100%; overflow-x: hidden; }
     <!-- V92 — Bouton flottant "← Retour" — TOUJOURS visible (icône seule, compact), sauf sur la page-presentation (point d'entrée) -->
     <button id="btnAppBack" onclick="appGoBack()" aria-label="Retour à la page précédente" title="Retour" style="position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:12px;z-index:9000;background:rgba(0,0,0,0.75);backdrop-filter:blur(10px);color:#0b0f1a;border:1px solid #e7ece9;width:38px;height:38px;border-radius:50%;font-size:18px;font-weight:900;cursor:pointer;font-family:'Inter',system-ui,-apple-system,Segoe UI,sans-serif;display:none;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,0.4);padding:0;line-height:1">←</button>
     <!-- PAGE LOGIN -->
-    <div class="page" id="page-login" style="min-height:100vh;background:radial-gradient(900px 500px at 50% 0%,rgba(15,118,110,.14),transparent 55%),radial-gradient(700px 400px at 50% 100%,rgba(210,173,70,.1),transparent 55%),#faf8f3;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 20px;position:relative;font-family:Inter,system-ui,sans-serif">
+    <style id="login-lovable">
+      #page-login{
+        --lv-bg:oklch(0.99 0.005 180);
+        --lv-cream:oklch(0.96 0.015 172);
+        --lv-fg:oklch(0.22 0.03 172);
+        --lv-fg-2:oklch(0.5 0.02 172);
+        --lv-fg-3:oklch(0.62 0.015 172);
+        --lv-line:oklch(0.9 0.012 172);
+        --lv-brand:oklch(0.5 0.1 170);
+        --lv-brand-2:oklch(0.42 0.095 172);
+        --lv-brand-soft:oklch(0.95 0.035 172);
+        --lv-ring:oklch(0.5 0.1 170 / 0.22);
+        --lv-grad:linear-gradient(135deg,oklch(0.5 0.1 170) 0%,oklch(0.42 0.095 172) 100%);
+        --lv-grad-text:linear-gradient(110deg,oklch(0.62 0.14 158),oklch(0.5 0.1 170) 50%,oklch(0.42 0.09 205));
+        min-height:100vh;background:var(--lv-bg) !important;color:var(--lv-fg);
+        font-family:'Geist',system-ui,-apple-system,sans-serif !important;
+        display:flex;flex-direction:column;align-items:center;justify-content:center;
+        padding:40px 20px !important;position:relative;overflow:hidden;
+        -webkit-font-smoothing:antialiased;
+      }
+      #page-login .lv-fx{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+      #page-login .lv-grid{position:absolute;inset:0;background-image:linear-gradient(to right,oklch(0.2 0.02 175 / 5%) 1px,transparent 1px),linear-gradient(to bottom,oklch(0.2 0.02 175 / 5%) 1px,transparent 1px);background-size:3.5rem 3.5rem;mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 25%,transparent 80%);-webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 25%,transparent 80%)}
+      #page-login .lv-aurora{position:absolute;border-radius:9999px;filter:blur(120px);animation:lv-aurora 16s ease-in-out infinite}
+      #page-login .lv-a1{top:-14rem;left:50%;transform:translateX(-50%);width:42rem;height:42rem;background:oklch(0.5 0.1 170 / 18%)}
+      #page-login .lv-a2{bottom:-8rem;right:-6rem;width:24rem;height:24rem;background:oklch(0.78 0.13 85 / 14%);animation-delay:-8s}
+      #page-login .lv-a3{bottom:-6rem;left:-8rem;width:26rem;height:26rem;background:oklch(0.62 0.14 158 / 12%);animation-delay:-4s}
+      @keyframes lv-aurora{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(2rem,1.5rem,0) scale(1.12)}}
+      @keyframes lv-rise{from{opacity:0;transform:translateY(16px);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
+      #page-login .lv-rise{animation:lv-rise 650ms cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,0ms)}
+      @media(prefers-reduced-motion:reduce){#page-login .lv-aurora,#page-login .lv-rise{animation:none !important}}
+      #page-login .lv-back{position:absolute;top:calc(18px + env(safe-area-inset-top,0px));left:clamp(16px,3vw,28px);z-index:20;display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.75);backdrop-filter:blur(10px);border:1px solid var(--lv-line);color:var(--lv-fg);padding:8px 14px 8px 10px;border-radius:999px;font-size:13px;font-weight:500;text-decoration:none;font-family:inherit;transition:transform .15s,box-shadow .18s,background .18s,color .18s}
+      #page-login .lv-back:hover{transform:translateX(-2px);background:#fff;color:var(--lv-brand);box-shadow:0 6px 18px rgba(15,118,110,.08)}
+      #page-login .lv-back svg{width:14px;height:14px;stroke-width:2.4}
+      #page-login .lv-inner{width:100%;max-width:440px;position:relative;z-index:1}
+      #page-login .lv-top{text-align:center;margin-bottom:24px}
+      #page-login .lv-mark{width:46px;height:46px;border-radius:14px;background:var(--lv-grad);color:#fff;display:inline-flex;align-items:center;justify-content:center;margin-bottom:18px;font-family:'Geist',sans-serif;font-weight:800;font-size:20px;letter-spacing:-.02em;box-shadow:0 6px 20px var(--lv-ring)}
+      #page-login .lv-eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:'Geist Mono',monospace;font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--lv-brand-2);padding:5px 12px;border:1px solid var(--lv-line);border-radius:999px;background:rgba(255,255,255,.7);backdrop-filter:blur(8px);margin-bottom:16px}
+      #page-login .lv-dot{width:5px;height:5px;border-radius:9999px;background:var(--lv-brand);box-shadow:0 0 0 0 oklch(0.5 0.1 170 / 45%);animation:lv-pulse 1.8s ease-out infinite}
+      @keyframes lv-pulse{0%{box-shadow:0 0 0 0 oklch(0.5 0.1 170 / 55%)}100%{box-shadow:0 0 0 .55rem oklch(0.5 0.1 170 / 0%)}}
+      #page-login .lv-title{font-family:'Geist',sans-serif;font-size:clamp(1.75rem,4.5vw,2.25rem);line-height:1.08;letter-spacing:-.03em;font-weight:700;margin-bottom:10px;color:var(--lv-fg)}
+      #page-login .lv-title em{font-style:normal;background-image:var(--lv-grad-text);-webkit-background-clip:text;background-clip:text;color:transparent}
+      #page-login .lv-sub{font-size:14px;color:var(--lv-fg-2);line-height:1.55;max-width:340px;margin:0 auto}
+      #page-login .lv-sub b{color:var(--lv-fg);font-weight:600}
+      #page-login .lv-card{background:rgba(255,255,255,.92);backdrop-filter:blur(14px);border:1px solid var(--lv-line);border-radius:1.5rem;padding:28px;box-shadow:0 24px 60px -20px rgba(15,118,110,.12),0 2px 8px rgba(15,118,110,.04)}
+      #page-login .lv-label{font-family:'Geist Mono',monospace;font-size:10.5px;font-weight:500;color:var(--lv-fg-2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;display:block}
+      #page-login .lv-input{width:100%;padding:13px 14px;background:#fff;border:1px solid var(--lv-line);border-radius:12px;color:var(--lv-fg);font-size:14px;font-weight:500;text-align:center;text-transform:uppercase;letter-spacing:.08em;font-family:'Geist Mono',ui-monospace,monospace;box-sizing:border-box;outline:none;margin-bottom:14px;transition:border-color .15s,box-shadow .18s,background .15s}
+      #page-login .lv-input:focus{border-color:var(--lv-brand);box-shadow:0 0 0 4px var(--lv-ring)}
+      #page-login .lv-pwd-wrap{position:relative;margin-bottom:14px}
+      #page-login .lv-pwd{width:100%;padding:13px 46px 13px 14px;background:#fff;border:1px solid var(--lv-line);border-radius:12px;color:var(--lv-fg);font-size:18px;font-weight:500;text-align:center;letter-spacing:.2em;font-family:'Geist Mono',ui-monospace,monospace;box-sizing:border-box;outline:none;transition:border-color .15s,box-shadow .18s,background .15s}
+      #page-login .lv-pwd:focus{border-color:var(--lv-brand);box-shadow:0 0 0 4px var(--lv-ring)}
+      #page-login .lv-pwd-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:transparent;border:none;color:var(--lv-fg-3);cursor:pointer;padding:8px;line-height:0;display:inline-flex;align-items:center;justify-content:center;transition:color .15s}
+      #page-login .lv-pwd-toggle:hover{color:var(--lv-brand)}
+      #page-login .lv-error{display:none;background:oklch(0.95 0.03 25);border:1px solid oklch(0.85 0.08 25);border-radius:12px;padding:10px 14px;font-size:12.5px;color:oklch(0.42 0.14 25);font-weight:500;margin-bottom:14px;text-align:center}
+      #page-login .lv-btn{width:100%;padding:14px;background:var(--lv-grad);border:none;border-radius:999px;color:#fff;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;transition:transform .12s,box-shadow .2s;display:inline-flex;align-items:center;justify-content:center;gap:7px;box-shadow:0 8px 22px var(--lv-ring);position:relative;overflow:hidden;isolation:isolate}
+      #page-login .lv-btn::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(120deg,transparent 20%,rgba(255,255,255,.22) 50%,transparent 80%);transform:translateX(-120%);transition:transform .7s ease}
+      #page-login .lv-btn:hover::before{transform:translateX(120%)}
+      #page-login .lv-btn:hover{box-shadow:0 12px 30px var(--lv-ring)}
+      #page-login .lv-btn:active{transform:scale(.98)}
+      #page-login .lv-btn span.arrow{transition:transform .25s}
+      #page-login .lv-btn:hover span.arrow{transform:translateX(3px)}
+      #page-login .lv-links{text-align:center;margin-top:14px}
+      #page-login .lv-link{display:inline-block;font-size:13px;color:var(--lv-brand);font-weight:500;cursor:pointer;text-decoration:none;padding:6px 4px;border-bottom:1px solid transparent;transition:border-color .18s}
+      #page-login .lv-link:hover{border-bottom-color:var(--lv-brand)}
+      #page-login .lv-sep{color:var(--lv-line);margin:0 8px}
+      #page-login .lv-sub-link{font-size:12px;color:var(--lv-fg-3);cursor:pointer;text-decoration:none;transition:color .15s}
+      #page-login .lv-sub-link:hover{color:var(--lv-fg)}
+      #page-login .lv-pin{margin-top:18px;border-top:1px solid var(--lv-line);padding-top:16px}
+      #page-login .lv-pin-input{flex:1;padding:12px;background:#fff;border:1px solid var(--lv-line);border-radius:12px;color:var(--lv-fg);font-size:22px;font-weight:600;text-align:center;letter-spacing:.5em;font-family:'Geist Mono',ui-monospace,monospace;box-sizing:border-box;outline:none;transition:border-color .15s,box-shadow .18s}
+      #page-login .lv-pin-input:focus{border-color:var(--lv-brand);box-shadow:0 0 0 4px var(--lv-ring)}
+      #page-login .lv-pin-mic{background:var(--lv-cream);border:1px solid var(--lv-line);border-radius:12px;width:50px;height:50px;cursor:pointer;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;color:var(--lv-fg);transition:background .15s,border-color .15s}
+      #page-login .lv-pin-mic:hover{background:var(--lv-brand-soft);border-color:var(--lv-brand);color:var(--lv-brand)}
+      #page-login .lv-pin-btn{width:100%;margin-top:10px;padding:12px;background:var(--lv-fg);border:none;border-radius:999px;color:#fff;font-size:13.5px;font-weight:500;cursor:pointer;font-family:inherit;transition:background .18s}
+      #page-login .lv-pin-btn:hover{background:var(--lv-brand)}
+      #page-login .lv-hint{text-align:center;margin-top:18px;font-size:12px;color:var(--lv-fg-3)}
+      #page-login .lv-admin-row{text-align:center;margin-top:20px;display:flex;justify-content:center;gap:18px;flex-wrap:wrap}
+      #page-login .lv-admin-link{font-size:11px;color:var(--lv-fg-3);font-weight:500;letter-spacing:.03em;cursor:pointer;text-decoration:none;transition:color .15s}
+      #page-login .lv-admin-link:hover{color:var(--lv-brand)}
+    </style>
+    <div class="page" id="page-login">
+      <!-- FX fond -->
+      <div class="lv-fx" aria-hidden="true">
+        <div class="lv-grid"></div>
+        <div class="lv-aurora lv-a1"></div>
+        <div class="lv-aurora lv-a2"></div>
+        <div class="lv-aurora lv-a3"></div>
+      </div>
+
       <!-- Bouton retour vers la présentation -->
-      <a href="accueil.html" aria-label="Retour à l'accueil" style="position:absolute;top:calc(16px + env(safe-area-inset-top,0px));left:16px;background:#fff;border:1px solid #e7e3d9;color:#0a0a0a;padding:8px 14px;border-radius:999px;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px;text-decoration:none">← Retour à l'accueil</a>
-      <div style="width:100%;max-width:440px;position:relative;z-index:1">
-        <div style="text-align:center;margin-bottom:28px">
-          <div style="width:68px;height:68px;border-radius:50%;background:#edf5f3;color:#083a36;display:inline-flex;align-items:center;justify-content:center;margin-bottom:18px;border:1px solid rgba(8,58,54,.08)">
-            <span style="font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-style:italic;font-size:2.3rem;line-height:1;letter-spacing:-.02em">N</span>
+      <a href="accueil.html" class="lv-back" aria-label="Retour à l'accueil">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+        <span>Retour à l'accueil</span>
+      </a>
+
+      <div class="lv-inner">
+        <div class="lv-top">
+          <div class="lv-mark lv-rise" style="--d:0ms">N</div>
+          <div class="lv-eyebrow lv-rise" style="--d:80ms">
+            <span class="lv-dot"></span> Espace établissement
           </div>
-          <div style="font-family:'Instrument Serif',Georgia,serif;font-size:2.2rem;line-height:1;color:#0a0a0a;margin-bottom:10px;letter-spacing:-.02em">
-            Bienvenue<span style="color:#0f766e">,</span>
-          </div>
-          <div style="font-weight:700;font-size:1.05rem;letter-spacing:.14em;color:#083a36;margin-bottom:6px">NOMOS</div>
-          <div style="font-size:13.5px;color:#4a4a4a;max-width:340px;margin:0 auto;line-height:1.5">
-            Un seul accès pour <b style="color:#0a0a0a;font-weight:600">Nomos Audit</b> et <b style="color:#0a0a0a;font-weight:600">Nomos Traça</b>.
-          </div>
+          <h1 class="lv-title lv-rise" style="--d:160ms">
+            Bon retour sur <em>Nomos</em>.
+          </h1>
+          <p class="lv-sub lv-rise" style="--d:220ms">
+            Un seul accès pour <b>Nomos Audit</b> et <b>Nomos Traça</b>.
+          </p>
         </div>
-        <div style="background:#fff;border:1px solid #e7e3d9;border-radius:20px;padding:28px;box-shadow:0 30px 60px -20px rgba(10,10,10,.08)">
-          <div style="font-size:11px;font-weight:600;color:#8a8a8a;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Code d'accès établissement</div>
+
+        <div class="lv-card lv-rise" style="--d:300ms">
+          <label class="lv-label" for="login_code">Code d'accès établissement</label>
           <input id="login_code" type="text" maxlength="20" placeholder="HACCP-XXXXX-2026"
             aria-label="Code d'accès de votre établissement"
-            style="width:100%;padding:13px 14px;background:#faf8f3;border:1px solid #e7e3d9;border-radius:10px;color:#0a0a0a;font-size:14px;font-weight:500;text-align:center;text-transform:uppercase;letter-spacing:.08em;font-family:'JetBrains Mono',ui-monospace,monospace;box-sizing:border-box;outline:none;margin-bottom:14px;transition:border-color .15s,background .15s"
-            onfocus="this.style.borderColor='#0f766e';this.style.background='#fff'"
-            onblur="this.style.borderColor='#e7e3d9';this.style.background='#faf8f3'"
+            class="lv-input"
             oninput="this.value=this.value.toUpperCase()"
             onkeydown="if(event.key==='Enter')document.getElementById('login_pwd').focus()"/>
-          <div style="font-size:11px;font-weight:600;color:#8a8a8a;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Mot de passe</div>
-          <div style="position:relative;margin-bottom:14px">
+
+          <label class="lv-label" for="login_pwd">Mot de passe</label>
+          <div class="lv-pwd-wrap">
             <input id="login_pwd" type="password" maxlength="20" placeholder="••••••"
               aria-label="Mot de passe de votre établissement"
-              style="width:100%;padding:13px 46px 13px 14px;background:#faf8f3;border:1px solid #e7e3d9;border-radius:10px;color:#0a0a0a;font-size:18px;font-weight:500;text-align:center;letter-spacing:.2em;font-family:'JetBrains Mono',ui-monospace,monospace;box-sizing:border-box;outline:none;transition:border-color .15s,background .15s"
-              onfocus="this.style.borderColor='#0f766e';this.style.background='#fff'"
-              onblur="this.style.borderColor='#e7e3d9';this.style.background='#faf8f3'"
+              class="lv-pwd"
               onkeydown="if(event.key==='Enter')connexion()"/>
             <button type="button" id="login_pwd_toggle" onclick="togglePwdVisibility()"
               aria-label="Afficher ou masquer le mot de passe"
-              style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:transparent;border:none;color:#8a8a8a;cursor:pointer;padding:8px;line-height:0;display:inline-flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+              class="lv-pwd-toggle"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
           </div>
-          <div id="login_error" role="alert" aria-live="assertive" style="display:none;background:rgba(216,79,67,.08);border:1px solid rgba(216,79,67,.22);border-radius:10px;padding:10px 14px;font-size:12.5px;color:#d84f43;font-weight:500;margin-bottom:14px;text-align:center"></div>
+
+          <div id="login_error" role="alert" aria-live="assertive" class="lv-error"></div>
+
           <button onclick="connexion()" id="login_btn"
             aria-label="Se connecter à votre établissement"
-            style="width:100%;padding:13px;background:#0a0a0a;border:none;border-radius:999px;color:#fff;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit;transition:background .18s;display:inline-flex;align-items:center;justify-content:center;gap:7px">
-            Se connecter <span style="font-style:normal;transition:transform .2s">→</span>
+            class="lv-btn">
+            Se connecter <span class="arrow" style="font-style:normal">→</span>
           </button>
-          <div style="text-align:center;margin-top:14px">
-            <span onclick="motDePasseOublie()" style="display:inline-block;font-size:13px;color:#0f766e;font-weight:500;cursor:pointer;text-decoration:underline;padding:6px 4px">Mot de passe oublié ?</span>
-            <span id="login_changer_compte_sep" style="display:none;color:#b4b4b4;margin:0 8px">·</span>
-            <span id="login_changer_compte" onclick="changerDeCompte()" style="display:none;font-size:12px;color:#8a8a8a;cursor:pointer;text-decoration:underline">Changer de compte</span>
+
+          <div class="lv-links">
+            <span onclick="motDePasseOublie()" class="lv-link">Mot de passe oublié ?</span>
+            <span id="login_changer_compte_sep" class="lv-sep" style="display:none">·</span>
+            <span id="login_changer_compte" onclick="changerDeCompte()" class="lv-sub-link" style="display:none">Changer de compte</span>
           </div>
-          <!-- PIN VOCAL (optionnel — n'apparaît que si activé sur l'appareil) -->
-          <div id="pinLoginWrap" style="display:none;margin-top:18px;border-top:1px solid #efece4;padding-top:16px">
-            <div style="font-size:11px;font-weight:600;color:#8a8a8a;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;text-align:center">Connexion rapide par PIN</div>
+
+          <!-- PIN VOCAL -->
+          <div id="pinLoginWrap" class="lv-pin" style="display:none">
+            <div class="lv-label" style="text-align:center;margin-bottom:10px">Connexion rapide par PIN</div>
             <div style="display:flex;gap:8px;align-items:center">
               <input id="pinv_input" type="tel" inputmode="numeric" maxlength="4" placeholder="••••"
                 aria-label="Code PIN à 4 chiffres"
-                style="flex:1;padding:12px;background:#faf8f3;border:1px solid #e7e3d9;border-radius:10px;color:#0a0a0a;font-size:22px;font-weight:600;text-align:center;letter-spacing:.5em;font-family:'JetBrains Mono',ui-monospace,monospace;box-sizing:border-box;outline:none"
-                onfocus="this.style.borderColor='#0f766e';this.style.background='#fff'"
-                onblur="this.style.borderColor='#e7e3d9';this.style.background='#faf8f3'"/>
+                class="lv-pin-input"/>
               <button type="button" id="pinv_mic" aria-label="Dicter le PIN"
                 onclick="var i=document.getElementById('pinv_input');if(typeof hvStartVoice==='function'){hvStartVoice(i,this)}else{i.focus()}"
-                style="background:#f5f2ea;border:1px solid #e7e3d9;border-radius:10px;width:50px;height:50px;cursor:pointer;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;color:#0a0a0a"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button>
+                class="lv-pin-mic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button>
             </div>
             <button type="button" onclick="connexionParPin(document.getElementById('pinv_input').value)"
-              style="width:100%;margin-top:10px;padding:12px;background:#0a0a0a;border:none;border-radius:999px;color:#fff;font-size:13.5px;font-weight:500;cursor:pointer;font-family:inherit">Se connecter par PIN</button>
-            <div style="text-align:center;margin-top:8px"><span onclick="desactiverPinVocal()" style="font-size:11px;color:#8a8a8a;cursor:pointer;text-decoration:underline">Supprimer le PIN de cet appareil</span></div>
+              class="lv-pin-btn">Se connecter par PIN</button>
+            <div style="text-align:center;margin-top:8px"><span onclick="desactiverPinVocal()" class="lv-sub-link">Supprimer le PIN de cet appareil</span></div>
           </div>
           <div id="pinActiverWrap" style="display:none;text-align:center;margin-top:14px">
-            <span onclick="activerPinVocal()" style="font-size:12px;color:#0f766e;cursor:pointer;text-decoration:underline">Activer un PIN vocal sur cet appareil</span>
+            <span onclick="activerPinVocal()" class="lv-link" style="font-size:12px">Activer un PIN vocal sur cet appareil</span>
           </div>
         </div>
-        <div style="text-align:center;margin-top:18px;font-size:12px;color:#8a8a8a">
+
+        <div class="lv-hint lv-rise" style="--d:400ms">
           Vous n'avez pas encore de code ? Contactez votre administrateur Nomos.
         </div>
-        <div style="text-align:center;margin-top:20px;display:flex;justify-content:center;gap:18px;flex-wrap:wrap">
-          <span onclick="showPage('page-admin')" style="font-size:11px;color:#b4b4b4;cursor:pointer;font-weight:500;letter-spacing:.03em">Administration Traça</span>
-          <a href="audit/audit.html?auth=admin" style="font-size:11px;color:#b4b4b4;font-weight:500;letter-spacing:.03em;text-decoration:none">Administration Audit</a>
+        <div class="lv-admin-row lv-rise" style="--d:460ms">
+          <span onclick="showPage('page-admin')" class="lv-admin-link" style="cursor:pointer">Administration Traça</span>
+          <a href="audit/audit.html?auth=admin" class="lv-admin-link">Administration Audit</a>
         </div>
       </div>
     </div>
