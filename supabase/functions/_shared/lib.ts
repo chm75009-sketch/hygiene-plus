@@ -18,8 +18,9 @@ export const supabase: SupabaseClient = createClient(SUPABASE_URL, SERVICE_KEY, 
   db: { schema: 'hygiene_billing' },
 })
 
-// Client "auth-only" pour valider un JWT utilisateur (schéma public auth.users).
-const supabaseAuth: SupabaseClient = createClient(SUPABASE_URL, SERVICE_KEY, {
+// Client "auth-only" pour valider un JWT utilisateur et pour les opérations
+// d'administration (invitations, création d'user).
+export const supabaseAuth: SupabaseClient = createClient(SUPABASE_URL, SERVICE_KEY, {
   auth: { persistSession: false, autoRefreshToken: false },
 })
 

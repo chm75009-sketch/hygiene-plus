@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://kiknaxuzpovvivkjqzss.supabase.co wss://kiknaxuzpovvivkjqzss.supabase.co; object-src 'none'; base-uri 'self'">
+<title>Nomos HACCP — Bienvenue</title>
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>
+  body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: #f7f8fa; color: #111827; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .box { background: #fff; border-radius: 16px; padding: 48px 32px; max-width: 460px; width: 100%; box-sizing: border-box; box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
+  h1 { font-size: 1.6rem; margin: 0 0 8px; }
+  p.sub { color: #4b5563; margin: 0 0 24px; line-height: 1.5; }
+  label { display: block; font-weight: 600; margin: 16px 0 6px; font-size: 0.95rem; }
+  input { width: 100%; padding: 12px 14px; border: 1px solid #e5e7eb; border-radius: 10px; font-size: 1rem; box-sizing: border-box; }
+  button { width: 100%; background: #0a7b63; color: #fff; border: 0; padding: 14px; border-radius: 10px; font-weight: 600; font-size: 1rem; margin-top: 20px; cursor: pointer; }
+  button:hover { background: #075a48; }
+  button:disabled { opacity: 0.6; cursor: not-allowed; }
+  .msg { padding: 12px; border-radius: 10px; margin-top: 16px; font-size: 0.9rem; display: none; }
+  .msg.err { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+  .msg.ok { background: #f0fdf4; color: #065f46; border: 1px solid #bbf7d0; }
+  .hint { font-size: 0.85rem; color: #6b7280; margin-top: 8px; }
+  .loader { text-align: center; color: #6b7280; }
+</style>
+</head>
+<body>
+<div class="box" id="box">
+  <div class="loader" id="loading">Chargement...</div>
+  <div id="form" style="display: none;">
+    <h1>Bienvenue sur Nomos</h1>
+    <p class="sub">Dernière étape : choisissez un mot de passe pour sécuriser votre espace.</p>
+    <label for="pwd">Mot de passe</label>
+    <input type="password" id="pwd" minlength="8" autocomplete="new-password" required>
+    <p class="hint">Au moins 8 caractères.</p>
+    <label for="pwd2">Confirmer</label>
+    <input type="password" id="pwd2" minlength="8" autocomplete="new-password" required>
+    <div class="msg err" id="err"></div>
+    <div class="msg ok" id="ok"></div>
+    <button type="button" id="submit">Activer mon compte</button>
+  </div>
+  <div id="expired" style="display: none; text-align: center;">
+    <h1>Lien expiré</h1>
+    <p class="sub">Ce lien d'activation n'est plus valide. Demandez-en un nouveau.</p>
+    <a href="accueil.html" style="color: #0a7b63;">Retour à l'accueil</a>
+  </div>
+</div>
+
+<script type="module">
+  import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+  const SUPABASE_URL = 'https://kiknaxuzpovvivkjqzss.supabase.co';
+  const SUPABASE_ANON = 'sb_publishable_hH7xvXyplV50Ob28-T1qBw_4jivVaN9';
+  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON);
+
+  const loading = document.getElementById('loading');
+  const form = document.getElementById('form');
+  const expired = document.getElementById('expired');
+  const err = document.getElementById('err');
+  const ok = document.getElementById('ok');
+  const btn = document.getElementById('submit');
+
+  // Au retour du magic link, Supabase pose les tokens dans le fragment (#access_token=...)
+  // qui est automatiquement capturé par detectSessionInUrl.
+  (async () => {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) {
+      loading.style.display = 'none';
+      expired.style.display = 'block';
+      return;
+    }
+    loading.style.display = 'none';
+    form.style.display = 'block';
+  })();
+
+  btn.addEventListener('click', async () => {
+    const p1 = document.getElementById('pwd').value;
+    const p2 = document.getElementById('pwd2').value;
+    err.style.display = 'none'; ok.style.display = 'none';
+
+    if (p1.length < 8) { err.textContent = 'Mot de passe trop court (8 caractères minimum).'; err.style.display = 'block'; return; }
+    if (p1 !== p2) { err.textContent = 'Les deux mots de passe ne correspondent pas.'; err.style.display = 'block'; return; }
+
+    btn.disabled = true; btn.textContent = 'Activation...';
+    const { error } = await supabase.auth.updateUser({ password: p1 });
+    if (error) {
+      btn.disabled = false; btn.textContent = 'Activer mon compte';
+      err.textContent = 'Erreur : ' + error.message; err.style.display = 'block';
+      return;
+    }
+    ok.textContent = 'Compte activé. Redirection...'; ok.style.display = 'block';
+    setTimeout(() => { window.location.href = 'portail.html'; }, 1200);
+  });
+</script>
+</body>
+</html>
