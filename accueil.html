@@ -373,6 +373,57 @@ svg{display:inline-block;vertical-align:middle;flex-shrink:0}
 .cmp-sujet{font-family:var(--font-mono);font-size:10.5px;font-weight:500;letter-spacing:.12em;color:var(--subtle);text-transform:uppercase}
 .cmp-txt{margin-top:.125rem;font-size:15px;font-weight:500;animation:fade-in 300ms ease-out both}
 
+/* ====== TARIFS ====== */
+.tarifs-nav{display:flex;justify-content:center;gap:.5rem;margin:0 auto 1.75rem;background:var(--card);border:1px solid var(--border);padding:.25rem;border-radius:9999px;width:fit-content}
+.tarifs-nav button{padding:.5rem 1.125rem;border-radius:9999px;font-family:inherit;font-size:13px;font-weight:600;color:var(--muted-foreground);border:none;background:transparent;cursor:pointer;transition:color .18s,background .18s}
+.tarifs-nav button.on{background:var(--grad-brand);color:#fff;box-shadow:var(--shadow-glow)}
+.tarifs-pane{display:none}
+.tarifs-pane.on{display:block;animation:reveal-up 500ms cubic-bezier(.2,.7,.2,1) both}
+.tarifs-head{text-align:center;max-width:40rem;margin:0 auto 1.5rem}
+.tarifs-head h3{font-size:clamp(1.25rem,2.4vw,1.6rem);font-weight:600;letter-spacing:-.025em;margin-bottom:.4rem}
+.tarifs-head p{font-size:14.5px;color:var(--muted-foreground);line-height:1.6}
+.formules{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+@media(max-width:860px){.formules{grid-template-columns:1fr}}
+.formule{position:relative;background:var(--card);border:1px solid var(--border);border-radius:1.25rem;padding:1.5rem 1.4rem;display:flex;flex-direction:column;gap:.75rem;transition:transform .2s,box-shadow .22s,border-color .18s}
+.formule:hover{transform:translateY(-3px);box-shadow:0 18px 44px oklch(0.5 0.1 170 / 10%)}
+.formule.pop{border-color:var(--brand);background:linear-gradient(180deg,var(--card) 0%,oklch(0.98 0.012 172) 100%);box-shadow:0 12px 36px oklch(0.5 0.1 170 / 18%)}
+.formule-badge{position:absolute;top:-10px;left:1.4rem;background:var(--gold,oklch(0.78 0.13 85));color:#3b2c05;font-size:11px;font-weight:700;padding:.25rem .625rem;border-radius:9999px;letter-spacing:.03em}
+.formule h4{font-size:1rem;font-weight:600;letter-spacing:-.015em;margin:0}
+.formule-prix{font-size:1.7rem;font-weight:800;letter-spacing:-.03em;color:var(--brand);line-height:1;margin:.2rem 0}
+.formule-prix small{font-size:.8rem;font-weight:500;color:var(--muted-foreground);margin-left:.25rem}
+.formule-prix2{display:flex;flex-direction:column;gap:2px;line-height:1.1}
+.formule-prix2 .p1{font-size:1.7rem;font-weight:800;letter-spacing:-.03em;color:var(--brand)}
+.formule-prix2 .p1 small{font-size:.78rem;font-weight:500;color:var(--muted-foreground);margin-left:.25rem}
+.formule-prix2 .p2{font-size:12px;color:var(--muted-foreground)}
+.formule-pour{font-size:12.5px;color:var(--muted-foreground);font-style:italic}
+.formule-desc{font-size:13.5px;color:var(--foreground,oklch(0.22 0.03 172));line-height:1.55}
+.formule-desc strong{color:var(--brand)}
+.formule-liste{list-style:none;display:flex;flex-direction:column;gap:5px;margin:.25rem 0;padding:0}
+.formule-liste li{font-size:12.8px;color:var(--muted-foreground);display:flex;gap:.5rem;align-items:flex-start;line-height:1.45}
+.formule-liste li::before{content:"";width:14px;height:14px;flex-shrink:0;margin-top:3px;background:var(--brand);mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='currentColor' d='M7.5 13.6 4.1 10.2l-1.4 1.4 4.8 4.8L17.3 6.6l-1.4-1.4z'/%3E%3C/svg%3E") no-repeat center/contain;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='currentColor' d='M7.5 13.6 4.1 10.2l-1.4 1.4 4.8 4.8L17.3 6.6l-1.4-1.4z'/%3E%3C/svg%3E") no-repeat center/contain}
+.formule .btn{margin-top:auto;width:100%}
+.tarifs-complement{max-width:60rem;margin:2rem auto 0}
+.tarifs-complement h4{font-size:1rem;font-weight:600;letter-spacing:-.015em;margin:0 0 .5rem;color:var(--foreground,oklch(0.22 0.03 172))}
+.multisite-wrap{background:var(--card);border:1px solid var(--border);border-radius:1.25rem;padding:1.5rem;margin-top:1rem;overflow-x:auto}
+.multisite{width:100%;border-collapse:collapse;font-size:13px;min-width:540px}
+.multisite th,.multisite td{padding:.6rem .5rem;text-align:center;border-bottom:1px solid var(--border)}
+.multisite th{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-foreground);font-weight:600}
+.multisite th:first-child,.multisite td:first-child{text-align:left;font-weight:600;color:var(--foreground,oklch(0.22 0.03 172))}
+.multisite tbody tr:last-child td{border-bottom:0}
+.multisite .reco{color:var(--brand)}
+.multisite-note{font-size:12.5px;color:var(--muted-foreground);font-style:italic;margin-top:.75rem}
+.essai-bloc{background:linear-gradient(135deg,oklch(0.95 0.035 172) 0%,oklch(0.96 0.015 172) 100%);border:1px solid oklch(0.9 0.012 172);border-radius:1.25rem;padding:1.25rem 1.5rem;margin-top:1rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+.essai-bloc strong{color:var(--brand);font-weight:700}
+.synthese{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.5rem}
+@media(max-width:720px){.synthese{grid-template-columns:1fr}}
+.synthese-card{background:var(--card);border:1px solid var(--border);border-radius:1.25rem;padding:1.25rem 1.4rem}
+.synthese-card h5{font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-foreground);font-weight:600;margin-bottom:.75rem}
+.synthese-card table{width:100%;border-collapse:collapse;font-size:13px}
+.synthese-card td{padding:.45rem .25rem;border-bottom:1px solid var(--border)}
+.synthese-card tr:last-child td{border-bottom:0}
+.synthese-card td:first-child{color:var(--muted-foreground)}
+.synthese-card td:not(:first-child){text-align:right;font-weight:700;color:var(--brand);letter-spacing:-.015em}
+
 /* ====== QUESTIONS ====== */
 .questions-list{max-width:36rem;margin:0 auto;display:flex;flex-direction:column;gap:.5rem}
 .question{border:1px solid var(--border);background:var(--card);box-shadow:0 1px 2px oklch(0.2 0.03 175 / 4%);border-radius:1rem;transition:box-shadow .3s}
@@ -479,7 +530,7 @@ svg{display:inline-block;vertical-align:middle;flex-shrink:0}
       <a href="#produits" class="nav-link">Produits</a>
       <a href="#avant-apres" class="nav-link">Avant / Après</a>
       <a href="#questions" class="nav-link">Questions</a>
-      <a href="tarifs.html" class="nav-link">Tarifs</a>
+      <a href="#tarifs" class="nav-link">Tarifs</a>
     </nav>
     <div class="header-actions">
       <a href="haccp.html?connexion=1" class="btn btn-ghost sm hide-sm">Se connecter</a>
@@ -667,6 +718,195 @@ svg{display:inline-block;vertical-align:middle;flex-shrink:0}
     </div>
   </section>
 
+  <!-- ====== TARIFS ====== -->
+  <section class="section" id="tarifs">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Tarifs</span>
+        <h2>Nos prix, sans surprise.</h2>
+        <p>Deux produits, un prix fixe. Pas d'engagement caché, pas de vente additionnelle.</p>
+      </div>
+
+      <div class="tarifs-nav" role="tablist">
+        <button type="button" class="on" data-tab="traca" role="tab">Nomos Traça</button>
+        <button type="button" data-tab="audit" role="tab">Nomos Audit</button>
+      </div>
+
+      <!-- TRAÇA -->
+      <div class="tarifs-pane on" id="pane-traca" role="tabpanel">
+        <div class="tarifs-head">
+          <h3>Nomos Traça — application HACCP</h3>
+          <p>Abonnement mensuel, codes partagés toute l'équipe, Pack DDPP illimité.</p>
+        </div>
+        <div class="formules">
+
+          <article class="formule">
+            <h4>Essentiel</h4>
+            <div class="formule-prix2">
+              <span class="p1">9,90 €<small>HT/mois · 12 mois</small></span>
+              <span class="p2">ou 14,90 € HT/mois sans engagement</span>
+            </div>
+            <p class="formule-pour">Petits établissements, food trucks, snacks.</p>
+            <ul class="formule-liste">
+              <li>3 modules : Températures, Réceptions, Huiles de friture</li>
+              <li>Pack DDPP illimité sur ces 3 modules</li>
+              <li>Codes partagés, accès mobile + web</li>
+              <li>Autres modules verrouillés (évolutif Pro)</li>
+            </ul>
+            <a href="haccp.html?essai=1" class="btn btn-default">Démarrer l'essai</a>
+          </article>
+
+          <article class="formule pop">
+            <span class="formule-badge">Recommandée</span>
+            <h4>Pro</h4>
+            <div class="formule-prix2">
+              <span class="p1">44 €<small>HT/mois · 12 mois</small></span>
+              <span class="p2">ou 54 € HT/mois sans engagement</span>
+            </div>
+            <p class="formule-pour">Restaurants, boulangers, bouchers, traiteurs qui veulent tout couvrir.</p>
+            <ul class="formule-liste">
+              <li>Tous les modules : Nettoyage, Cuisson, Refroidissement, Remise en T°, DLC, Pertes, Déchets, Nuisibles, Allergènes INCO, Check-lists…</li>
+              <li>Pack DDPP illimité tous modules</li>
+              <li>Tableau de bord + suivi non-conformités</li>
+              <li>Export mensuel automatique par mail</li>
+            </ul>
+            <a href="haccp.html?essai=1" class="btn btn-brand">Démarrer l'essai</a>
+          </article>
+
+          <article class="formule">
+            <h4>Business</h4>
+            <div class="formule-prix2">
+              <span class="p1">79 €<small>HT/mois · 12 mois</small></span>
+              <span class="p2">ou 99 € HT/mois sans engagement</span>
+            </div>
+            <p class="formule-pour">Restaurateurs exigeants qui veulent un support prioritaire.</p>
+            <ul class="formule-liste">
+              <li>Tout le Pro</li>
+              <li>Réponse support sous 24 h ouvrées garanties</li>
+              <li>Adresse premium@nomos-haccp.fr dédiée</li>
+              <li>Priorité sur les nouvelles fonctions en bêta</li>
+            </ul>
+            <a href="haccp.html?essai=1" class="btn btn-default">Démarrer l'essai</a>
+          </article>
+
+        </div>
+
+        <div class="essai-bloc">
+          <div>
+            <strong>Essai gratuit 10 jours.</strong>
+            Toutes les fonctions de la formule Pro, sans carte bancaire.
+          </div>
+          <a href="haccp.html?essai=1" class="btn btn-brand">Commencer l'essai</a>
+        </div>
+
+        <div class="tarifs-complement">
+          <h4>Multi-sites</h4>
+          <div class="multisite-wrap">
+            <table class="multisite">
+              <thead>
+                <tr>
+                  <th>Formule</th>
+                  <th>1 site</th>
+                  <th>+1 site</th>
+                  <th>+1 site</th>
+                  <th>+1 site</th>
+                  <th>5 sites et +</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Essentiel</td><td>9,90 €</td><td>+8,90 €</td><td>+7,90 €</td><td>+6,90 €</td><td>−30 % / site</td></tr>
+                <tr><td class="reco">Pro</td><td class="reco">44 €</td><td class="reco">+37 €</td><td class="reco">+33 €</td><td class="reco">+29 €</td><td class="reco">−30 % / site</td></tr>
+                <tr><td>Business</td><td>79 €</td><td>+67 €</td><td>+60 €</td><td>+54 €</td><td>−30 % / site</td></tr>
+              </tbody>
+            </table>
+            <p class="multisite-note">Prix HT par mois, engagement 12 mois. Chaque site dispose aujourd'hui de son propre accès. Une console multi-sites unifiée est prévue dans une prochaine mise à jour.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- AUDIT -->
+      <div class="tarifs-pane" id="pane-audit" role="tabpanel">
+        <div class="tarifs-head">
+          <h3>Nomos Audit — prestations ponctuelles sur site</h3>
+          <p>Un audit par un expert, chez vous, prix fixe. Déplacement inclus dans un rayon de 50 km autour de Paris.</p>
+        </div>
+        <div class="formules">
+
+          <article class="formule">
+            <h4>Diagnostic</h4>
+            <div class="formule-prix">390 €<small>HT</small></div>
+            <p class="formule-pour">Les établissements qui veulent savoir où ils en sont.</p>
+            <ul class="formule-liste">
+              <li>Audit sur site 2 à 3 h</li>
+              <li>Rapport écrit priorisé sous 7 jours (conformes, à améliorer, critiques)</li>
+              <li>Préconisations priorisées</li>
+              <li>Affiches obligatoires au format PDF</li>
+            </ul>
+            <a href="audit/index.html?service=audit_diagnostic" class="btn btn-default">Choisir</a>
+          </article>
+
+          <article class="formule pop">
+            <span class="formule-badge">Recommandée</span>
+            <h4>Essentiel documenté</h4>
+            <div class="formule-prix">690 €<small>HT</small></div>
+            <p class="formule-pour">Ouverture, changement d'activité, constitution du dossier réglementaire.</p>
+            <ul class="formule-liste">
+              <li>Tout le Diagnostic</li>
+              <li>PMS adapté à votre secteur (resto, rapide, boulangerie, boucherie)</li>
+              <li>Plan de nettoyage adapté à la cuisine</li>
+              <li>Registres numériques (températures, réception, nettoyage, traçabilité, plat témoin)</li>
+              <li>Échange mail de validation · livraison sous 15 j ouvrés</li>
+            </ul>
+            <a href="audit/index.html?service=audit_essentiel" class="btn btn-brand">Choisir</a>
+          </article>
+
+          <article class="formule">
+            <h4>Sérénité 12 mois</h4>
+            <div class="formule-prix">1 490 €<small>HT</small></div>
+            <p class="formule-pour">Établissements qui veulent être accompagnés dans la durée.</p>
+            <ul class="formule-liste">
+              <li>Tout l'Essentiel documenté</li>
+              <li>Affichages obligatoires imprimés et livrés (A4 laminé)</li>
+              <li>Hotline mail (5 questions / 6 mois, réponse 48 h ouvrées)</li>
+              <li>2 mises à jour documentaires sur 12 mois</li>
+              <li>Rappel renouvellement 1 mois avant échéance</li>
+            </ul>
+            <a href="audit/index.html?service=audit_complet" class="btn btn-default">Choisir</a>
+          </article>
+
+        </div>
+        <p class="multisite-note" style="text-align:center;margin-top:1rem">Option contre-visite sur site à 3 ou 6 mois : <strong>290 € HT</strong>.</p>
+      </div>
+
+      <!-- SYNTHÈSE -->
+      <div class="synthese">
+        <div class="synthese-card">
+          <h5>Audit · ponctuel</h5>
+          <table>
+            <tbody>
+              <tr><td>Diagnostic</td><td>390 €</td></tr>
+              <tr><td>Essentiel documenté</td><td>690 €</td></tr>
+              <tr><td>Sérénité 12 mois</td><td>1 490 €</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="synthese-card">
+          <h5>Traça · mensuel HT</h5>
+          <table>
+            <thead>
+              <tr><td></td><td>12 mois</td><td>Libre</td></tr>
+            </thead>
+            <tbody>
+              <tr><td>Essentiel</td><td>9,90 €</td><td>14,90 €</td></tr>
+              <tr><td>Pro</td><td>44 €</td><td>54 €</td></tr>
+              <tr><td>Business</td><td>79 €</td><td>99 €</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ====== QUESTIONS ====== -->
   <section class="section section-cream" id="questions">
     <div class="container">
@@ -726,7 +966,7 @@ svg{display:inline-block;vertical-align:middle;flex-shrink:0}
       <p class="titre">Produits</p>
       <a href="haccp.html?essai=1">Nomos Traça</a>
       <a href="audit/index.html">Nomos Audit</a>
-      <a href="tarifs.html">Tarifs</a>
+      <a href="#tarifs">Tarifs</a>
     </div>
     <div class="footer-col">
       <p class="titre">Ressources</p>
@@ -770,7 +1010,7 @@ svg{display:inline-block;vertical-align:middle;flex-shrink:0}
     <p class="titre">Produits</p>
     <a href="haccp.html?essai=1" class="sheet-link">Nomos Traça</a>
     <a href="audit/index.html" class="sheet-link">Nomos Audit</a>
-    <a href="tarifs.html" class="sheet-link">Tarifs</a>
+    <a href="#tarifs" class="sheet-link">Tarifs</a>
   </div>
   <div class="sheet-actions">
     <a href="haccp.html?connexion=1" class="btn btn-outline lg">Se connecter</a>
@@ -1400,6 +1640,21 @@ function fermerDemo(){
     if(window.scrollY>8)h.classList.add('scrolled');else h.classList.remove('scrolled');
   }
   s();window.addEventListener('scroll',s,{passive:true});
+})();
+
+/* ====== TARIFS — toggle Traça / Audit ====== */
+(function(){
+  var nav=document.querySelectorAll('.tarifs-nav button[data-tab]');
+  if(!nav.length)return;
+  nav.forEach(function(b){
+    b.addEventListener('click',function(){
+      var cible=b.getAttribute('data-tab');
+      nav.forEach(function(x){x.classList.toggle('on',x===b);});
+      document.querySelectorAll('.tarifs-pane').forEach(function(p){
+        p.classList.toggle('on',p.id==='pane-'+cible);
+      });
+    });
+  });
 })();
 </script>
 
