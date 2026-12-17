@@ -2,7 +2,7 @@
 // SW-7 — Jeton de version unique côté application. DOIT correspondre au nom de
 // cache du Service Worker (sw.js : 'haccp-pro-vXX'). Centralisé ici pour éviter
 // des numéros de version désynchronisés affichés dans l'app.
-var APP_BUILD = 'v729';
+var APP_BUILD = 'v730';
 try { if (window.history && 'scrollRestoration' in window.history) window.history.scrollRestoration = 'manual'; } catch(e){}
 // MISE À JOUR FIABLE & UNIVERSELLE — on lit la version RÉELLEMENT déployée (ver.txt,
 // sans cache) et on compare à la version qui tourne. Si l'appareil est sur un vieux
@@ -2119,39 +2119,185 @@ async function setEssaiConfig(active, max) {
 }
 
 // Ouvre un formulaire de contact (tous champs obligatoires) puis crée l'essai.
+// Refonte Lovable : cadeau animé + confettis + timer 30 min + carte en verre.
 function activerEssaiUniversel() {
   if (document.getElementById('essaiUnivModal')) {
-    document.getElementById('essaiUnivModal').classList.add('visible'); return;
+    document.getElementById('essaiUnivModal').classList.add('visible');
+    try { _euReplayAnim(); } catch(e){}
+    return;
   }
-  var inp = 'width:100%;padding:11px 13px;border:1px solid #d1d5db;border-radius:9px;font-size:14px;box-sizing:border-box;margin-bottom:9px;font-family:inherit';
+  if (!document.getElementById('eu-lovable-css')) {
+    var s = document.createElement('style');
+    s.id = 'eu-lovable-css';
+    s.textContent = [
+      "@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap');",
+      "#essaiUnivModal{display:none;position:fixed;inset:0;z-index:1000000;align-items:center;justify-content:center;padding:20px 16px;box-sizing:border-box;background:rgba(246,243,236,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);animation:eu-fade .24s ease-out;font-family:'Geist',system-ui,-apple-system,sans-serif}",
+      "#essaiUnivModal.visible{display:flex}",
+      "@keyframes eu-fade{from{opacity:0}to{opacity:1}}",
+      "@keyframes eu-pop{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}",
+      "#essaiUnivModal .eu-m{--lv-bg:oklch(0.99 0.005 180);--lv-fg:oklch(0.22 0.03 172);--lv-fg-2:oklch(0.5 0.02 172);--lv-fg-3:oklch(0.62 0.015 172);--lv-line:oklch(0.9 0.012 172);--lv-brand:oklch(0.5 0.1 170);--lv-brand-2:oklch(0.42 0.095 172);--lv-ring:oklch(0.5 0.1 170 / 0.22);--lv-grad:linear-gradient(135deg,oklch(0.5 0.1 170) 0%,oklch(0.42 0.095 172) 100%);--lv-grad-text:linear-gradient(110deg,oklch(0.62 0.14 158),oklch(0.5 0.1 170) 50%,oklch(0.42 0.09 205));--lv-gold:oklch(0.78 0.13 85);position:relative;width:100%;max-width:440px;background:var(--lv-bg);border:1px solid var(--lv-line);border-radius:1.5rem;overflow:hidden;box-shadow:0 30px 70px -20px rgba(5,10,20,.45),0 10px 30px -10px rgba(5,10,20,.25);animation:eu-pop .36s cubic-bezier(.2,.7,.2,1) both;color:var(--lv-fg)}",
+      "#essaiUnivModal .eu-fx{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}",
+      "#essaiUnivModal .eu-aur{position:absolute;border-radius:9999px;filter:blur(90px);animation:eu-aur 14s ease-in-out infinite}",
+      "#essaiUnivModal .eu-a1{top:-10rem;left:50%;transform:translateX(-50%);width:26rem;height:26rem;background:oklch(0.5 0.1 170 / 22%)}",
+      "#essaiUnivModal .eu-a2{bottom:-8rem;right:-5rem;width:18rem;height:18rem;background:oklch(0.78 0.13 85 / 16%);animation-delay:-7s}",
+      "#essaiUnivModal .eu-a3{bottom:-5rem;left:-6rem;width:16rem;height:16rem;background:oklch(0.62 0.14 158 / 14%);animation-delay:-3s}",
+      "@keyframes eu-aur{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(1rem,.8rem,0) scale(1.08)}}",
+      "#essaiUnivModal .eu-close{position:absolute;top:14px;right:14px;z-index:5;width:34px;height:34px;border-radius:999px;background:rgba(255,255,255,.78);backdrop-filter:blur(8px);border:1px solid var(--lv-line);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--lv-fg-2);transition:color .15s,background .15s,transform .15s;padding:0}",
+      "#essaiUnivModal .eu-close:hover{color:var(--lv-fg);background:#fff;transform:rotate(90deg)}",
+      "#essaiUnivModal .eu-close svg{width:14px;height:14px;stroke-width:2.4}",
+      "#essaiUnivModal .eu-body{position:relative;z-index:1;padding:26px 24px 22px}",
+      "#essaiUnivModal .eu-top{text-align:center;margin-bottom:16px}",
+      "@media(max-width:480px){#essaiUnivModal .eu-body{padding:22px 18px 18px}#essaiUnivModal .eu-top{margin-bottom:12px}}",
+      "#essaiUnivModal .eu-gift{display:inline-flex;flex-direction:column;align-items:center;gap:0;margin-bottom:6px;color:var(--lv-brand);position:relative}",
+      "#essaiUnivModal .eu-gift-svg{width:58px;height:58px;filter:drop-shadow(0 4px 10px oklch(0.5 0.1 170 / 0.25));overflow:visible}",
+      "#essaiUnivModal .eu-lid{transform-origin:50% 60%;animation:eu-lid 2.6s .25s cubic-bezier(.34,1.56,.5,1) both;will-change:transform}",
+      "@keyframes eu-lid{0%{transform:translateY(0) rotate(0)}18%{transform:translateY(-11px) rotate(-22deg)}36%{transform:translateY(-9px) rotate(-18deg)}62%{transform:translateY(-9px) rotate(-18deg)}80%{transform:translateY(-11px) rotate(-22deg)}100%{transform:translateY(0) rotate(0)}}",
+      "#essaiUnivModal .eu-title{font-family:'Geist',sans-serif;font-size:clamp(1.25rem,3vw,1.55rem);line-height:1.15;letter-spacing:-.025em;font-weight:700;margin:0;color:var(--lv-fg);text-wrap:balance}",
+      "#essaiUnivModal .eu-title em{font-style:normal;background-image:var(--lv-grad-text);-webkit-background-clip:text;background-clip:text;color:transparent}",
+      "#essaiUnivModal .eu-tw{position:relative;display:flex;justify-content:center;margin-top:14px;isolation:isolate}",
+      "#essaiUnivModal .eu-cl{position:absolute;inset:0;pointer-events:none;z-index:0}",
+      "#essaiUnivModal .eu-cf{position:absolute;left:50%;top:50%;width:6px;height:6px;border-radius:1.5px;opacity:0;pointer-events:none;will-change:transform,opacity;animation:eu-cf 1.5s 1.2s cubic-bezier(.2,.7,.3,1) both;--dx:0px;--dy:-30px;--rot:220deg}",
+      "@keyframes eu-cf{0%{transform:translate(-50%,-50%) rotate(0) scale(.4);opacity:0}15%{opacity:1;transform:translate(-50%,-50%) rotate(40deg) scale(1)}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--rot)) scale(.7);opacity:0}}",
+      "#essaiUnivModal .eu-cf.c1{background:var(--lv-brand);--dx:-70px;--dy:-26px;--rot:260deg}",
+      "#essaiUnivModal .eu-cf.c2{background:var(--lv-gold);--dx:70px;--dy:-28px;--rot:-240deg;width:5px;height:5px}",
+      "#essaiUnivModal .eu-cf.c3{background:oklch(0.62 0.14 158);--dx:-14px;--dy:-38px;--rot:180deg;border-radius:50%;width:5px;height:5px}",
+      "#essaiUnivModal .eu-cf.c4{background:oklch(0.72 0.14 30);--dx:22px;--dy:-36px;--rot:-180deg;width:4px;height:8px}",
+      "#essaiUnivModal .eu-cf.c5{background:var(--lv-brand);--dx:-96px;--dy:6px;--rot:320deg;border-radius:50%;width:4px;height:4px}",
+      "#essaiUnivModal .eu-cf.c6{background:var(--lv-gold);--dx:92px;--dy:8px;--rot:-280deg;width:7px;height:3px}",
+      "#essaiUnivModal .eu-cf.c7{background:oklch(0.62 0.14 158);--dx:-56px;--dy:30px;--rot:160deg;width:5px;height:3px}",
+      "#essaiUnivModal .eu-cf.c8{background:oklch(0.72 0.14 30);--dx:54px;--dy:32px;--rot:-200deg;border-radius:50%;width:4px;height:4px}",
+      "#essaiUnivModal .eu-timer{display:inline-flex;align-items:center;gap:9px;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border:1px solid var(--lv-line);border-radius:999px;padding:7px 16px 7px 13px;font-family:'Geist',sans-serif;font-size:13px;font-weight:500;color:var(--lv-fg);position:relative;z-index:1;box-shadow:0 8px 22px -10px oklch(0.5 0.1 170 / 0.35);transform-origin:50% 50%;animation:eu-tmr 1s .9s cubic-bezier(.34,1.3,.4,1) both;will-change:transform,opacity}",
+      "#essaiUnivModal .eu-timer svg{width:14px;height:14px;flex-shrink:0;stroke-width:2.2;color:var(--lv-brand)}",
+      "#essaiUnivModal .eu-timer-text{color:var(--lv-fg-2);font-size:12.5px}",
+      "#essaiUnivModal .eu-timer-val{font-family:'Geist Mono',monospace;font-weight:700;font-size:13.5px;color:var(--lv-brand-2);font-variant-numeric:tabular-nums;letter-spacing:.02em}",
+      "@keyframes eu-tmr{0%{opacity:0;transform:translateY(16px) scale(.6)}60%{opacity:1;transform:translateY(-3px) scale(1.06)}100%{opacity:1;transform:translateY(0) scale(1)}}",
+      "#essaiUnivModal .eu-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}",
+      "#essaiUnivModal .eu-grid .full{grid-column:1 / -1}",
+      "@media(max-width:480px){#essaiUnivModal .eu-grid{gap:6px 8px}}",
+      "#essaiUnivModal .eu-field{display:flex;flex-direction:column}",
+      "#essaiUnivModal .eu-label{font-family:'Geist Mono',monospace;font-size:10px;font-weight:500;color:var(--lv-fg-2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px;display:block}",
+      "#essaiUnivModal .eu-label .req{color:var(--lv-brand);margin-left:2px}",
+      "#essaiUnivModal .eu-input,#essaiUnivModal .eu-select{width:100%;padding:10px 12px;background:#fff;border:1px solid var(--lv-line);border-radius:9px;color:var(--lv-fg);font-size:13.5px;font-weight:500;font-family:'Geist',sans-serif;box-sizing:border-box;outline:none;transition:border-color .15s,box-shadow .18s,background .15s}",
+      "#essaiUnivModal .eu-input::placeholder{color:var(--lv-fg-3);font-weight:400}",
+      "#essaiUnivModal .eu-input:focus,#essaiUnivModal .eu-select:focus{border-color:var(--lv-brand);box-shadow:0 0 0 3px var(--lv-ring)}",
+      "@media(max-width:480px){#essaiUnivModal .eu-input,#essaiUnivModal .eu-select{padding:9px 11px;font-size:13px}}",
+      "#essaiUnivModal .eu-select{appearance:none;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235a6560' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E\");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px;color:var(--lv-fg-3)}",
+      "#essaiUnivModal .eu-select.has{color:var(--lv-fg)}",
+      "#essaiUnivModal #eu_err{display:none;background:oklch(0.95 0.03 25);border:1px solid oklch(0.85 0.08 25);border-radius:10px;padding:9px 13px;font-size:12.5px;color:oklch(0.42 0.14 25);font-weight:500;margin-top:14px;text-align:center}",
+      "#essaiUnivModal .eu-btn{width:100%;padding:12px;background:var(--lv-grad);border:none;border-radius:999px;color:#fff;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;transition:transform .12s,box-shadow .2s;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 22px var(--lv-ring);position:relative;overflow:hidden;isolation:isolate;margin-top:12px}",
+      "#essaiUnivModal .eu-btn::before{content:\"\";position:absolute;inset:0;z-index:-1;background:linear-gradient(120deg,transparent 20%,rgba(255,255,255,.22) 50%,transparent 80%);transform:translateX(-120%);transition:transform .7s ease}",
+      "#essaiUnivModal .eu-btn:hover::before{transform:translateX(120%)}",
+      "#essaiUnivModal .eu-btn:hover{box-shadow:0 12px 30px var(--lv-ring)}",
+      "#essaiUnivModal .eu-btn:active{transform:scale(.98)}",
+      "#essaiUnivModal .eu-btn:focus-visible{outline:3px solid var(--lv-ring);outline-offset:3px}",
+      "#essaiUnivModal .eu-btn .arrow{transition:transform .25s;font-style:normal}",
+      "#essaiUnivModal .eu-btn:hover .arrow{transform:translateX(3px)}",
+      "#essaiUnivModal .eu-reassure{margin-top:10px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;font-size:11px;color:var(--lv-fg-2);font-weight:500}",
+      "#essaiUnivModal .eu-reassure span{display:inline-flex;align-items:center;gap:5px}",
+      "#essaiUnivModal .eu-chk{color:var(--lv-brand);flex-shrink:0}",
+      "@media(prefers-reduced-motion:reduce){#essaiUnivModal .eu-lid{animation:none !important;transform:none}#essaiUnivModal .eu-cf{animation:none !important;opacity:0}#essaiUnivModal .eu-timer{animation:none !important}#essaiUnivModal .eu-aur{animation:none !important}}"
+    ].join('\n');
+    document.head.appendChild(s);
+  }
   var m = document.createElement('div');
   m.id = 'essaiUnivModal';
-  m.className = 'modal-overlay visible';
-  m.style.zIndex = '1000000';
+  m.className = 'visible';
+  m.setAttribute('role','dialog');
   m.innerHTML =
-    '<div class="modal-box" style="max-width:380px;text-align:left">' +
-      '<div style="font-size:34px;text-align:center">🎁</div>' +
-      '<div class="modal-title" style="text-align:center">Votre essai gratuit de ' + ESSAI_UNIVERSEL_JOURS + ' jours</div>' +
-      '<div class="modal-desc" style="text-align:center;margin-bottom:14px">Renseigner vos coordonnées pour activer l\'essai.</div>' +
-      '<input id="eu_etab" placeholder="Nom de l\'établissement *" style="' + inp + '">' +
-      '<input id="eu_resp" placeholder="Nom et prénom *" style="' + inp + '">' +
-      '<input id="eu_adresse" placeholder="Adresse complète *" style="' + inp + '">' +
-      '<input id="eu_tel" placeholder="Téléphone *" style="' + inp + '">' +
-      '<input id="eu_email" type="email" placeholder="E-mail *" style="' + inp + '">' +
-      '<select id="eu_secteur" style="' + inp + ';color:#374151;background:#fff">' +
-        '<option value="">— Votre secteur d\'activité * —</option>' +
-        '<option value="resto">Restauration traditionnelle</option>' +
-        '<option value="bp">Boulangerie &amp; Pâtisserie</option>' +
-        '<option value="rapide">Restauration rapide</option>' +
-        '<option value="boucherie">Boucherie &amp; Charcuterie</option>' +
-        '<option value="collective">Restauration collective</option>' +
-      '</select>' +
-      '<div style="font-size:10.5px;color:#9ca3af;margin:-4px 0 9px;line-height:1.4">🔒 Votre essai sera configuré pour ce secteur.</div>' +
-      '<div id="eu_err" style="display:none;color:#dc2626;font-size:12px;font-weight:600;margin:2px 0 10px;text-align:center"></div>' +
-      '<button id="eu_btn" onclick="validerEssaiUniversel()" style="width:100%;background:linear-gradient(135deg,#16a34a,#4ade80);color:#0a0e1a;border:none;padding:13px;border-radius:10px;font-weight:800;font-size:15px;cursor:pointer;font-family:inherit">🚀 Activer mes ' + ESSAI_UNIVERSEL_JOURS + ' jours</button>' +
-      '<button onclick="document.getElementById(\'essaiUnivModal\').classList.remove(\'visible\')" style="width:100%;background:none;border:none;color:#6b7280;font-size:13px;font-weight:600;margin-top:8px;cursor:pointer;font-family:inherit">Annuler</button>' +
+    '<div class="eu-m">' +
+      '<div class="eu-fx" aria-hidden="true"><div class="eu-aur eu-a1"></div><div class="eu-aur eu-a2"></div><div class="eu-aur eu-a3"></div></div>' +
+      '<button type="button" class="eu-close" aria-label="Fermer" onclick="document.getElementById(\'essaiUnivModal\').classList.remove(\'visible\')">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>' +
+      '</button>' +
+      '<div class="eu-body">' +
+        '<div class="eu-top">' +
+          '<div class="eu-gift" aria-hidden="true">' +
+            '<svg class="eu-gift-svg" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
+              '<rect x="6" y="17" width="20" height="11" rx="1.5"/>' +
+              '<line x1="16" y1="17" x2="16" y2="28"/>' +
+              '<g class="eu-lid">' +
+                '<rect x="5" y="12" width="22" height="5" rx="1.3"/>' +
+                '<line x1="16" y1="12" x2="16" y2="8"/>' +
+                '<path d="M16 8c-2.4-3-7-3-7 .2 0 2.4 3 3.4 7-.2z"/>' +
+                '<path d="M16 8c2.4-3 7-3 7 .2 0 2.4-3 3.4-7-.2z"/>' +
+              '</g>' +
+            '</svg>' +
+          '</div>' +
+          '<h1 class="eu-title">Votre essai <em>gratuit</em> de ' + ESSAI_UNIVERSEL_JOURS + ' jours</h1>' +
+          '<div class="eu-tw">' +
+            '<div class="eu-cl" aria-hidden="true">' +
+              '<span class="eu-cf c1"></span><span class="eu-cf c2"></span><span class="eu-cf c3"></span><span class="eu-cf c4"></span>' +
+              '<span class="eu-cf c5"></span><span class="eu-cf c6"></span><span class="eu-cf c7"></span><span class="eu-cf c8"></span>' +
+            '</div>' +
+            '<div class="eu-timer" role="status" aria-live="polite">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7"/><path d="M12 10v4l2 1.5"/><path d="M9 3h6"/></svg>' +
+              '<span class="eu-timer-text">Offre d\'essai gratuite terminée dans</span>' +
+              '<span class="eu-timer-val" id="eu_timer_val">30:00</span>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="eu-grid">' +
+          '<div class="eu-field full"><label class="eu-label" for="eu_etab">Établissement<span class="req">*</span></label>' +
+            '<input id="eu_etab" class="eu-input" placeholder="Nom de l\'établissement" autocomplete="organization"></div>' +
+          '<div class="eu-field full"><label class="eu-label" for="eu_resp">Nom et prénom<span class="req">*</span></label>' +
+            '<input id="eu_resp" class="eu-input" placeholder="Prénom Nom" autocomplete="name"></div>' +
+          '<div class="eu-field full"><label class="eu-label" for="eu_adresse">Adresse complète<span class="req">*</span></label>' +
+            '<input id="eu_adresse" class="eu-input" placeholder="12 rue des Lilas, 75011 Paris" autocomplete="street-address"></div>' +
+          '<div class="eu-field"><label class="eu-label" for="eu_tel">Téléphone<span class="req">*</span></label>' +
+            '<input id="eu_tel" class="eu-input" type="tel" placeholder="06 00 00 00 00" autocomplete="tel"></div>' +
+          '<div class="eu-field"><label class="eu-label" for="eu_email">E-mail<span class="req">*</span></label>' +
+            '<input id="eu_email" class="eu-input" type="email" placeholder="contact@exemple.fr" autocomplete="email"></div>' +
+          '<div class="eu-field full"><label class="eu-label" for="eu_secteur">Secteur d\'activité<span class="req">*</span></label>' +
+            '<select id="eu_secteur" class="eu-select" onchange="this.classList.toggle(\'has\', !!this.value)">' +
+              '<option value="">Choisir un secteur</option>' +
+              '<option value="resto">Restauration traditionnelle</option>' +
+              '<option value="bp">Boulangerie et pâtisserie</option>' +
+              '<option value="rapide">Restauration rapide</option>' +
+              '<option value="boucherie">Boucherie et charcuterie</option>' +
+              '<option value="collective">Restauration collective</option>' +
+            '</select></div>' +
+        '</div>' +
+        '<div id="eu_err" role="alert" aria-live="assertive"></div>' +
+        '<button id="eu_btn" type="button" class="eu-btn" onclick="validerEssaiUniversel()">Activer mes ' + ESSAI_UNIVERSEL_JOURS + ' jours <span class="arrow">→</span></button>' +
+        '<div class="eu-reassure">' +
+          '<span><svg class="eu-chk" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Sans carte bancaire</span>' +
+          '<span><svg class="eu-chk" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Sans engagement</span>' +
+          '<span><svg class="eu-chk" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Accès immédiat</span>' +
+        '</div>' +
+      '</div>' +
     '</div>';
   document.body.appendChild(m);
+  _euStartTimer();
+}
+
+// Compte à rebours 30 min (par ouverture de modal). Pur visuel : n'empêche rien.
+function _euStartTimer() {
+  try { clearInterval(window._euTimerIv); } catch(e){}
+  var endAt = Date.now() + 30 * 60 * 1000;
+  var pad = function(n){ return n < 10 ? '0' + n : '' + n; };
+  var tick = function(){
+    var el = document.getElementById('eu_timer_val'); if (!el) return;
+    var left = Math.max(0, endAt - Date.now());
+    el.textContent = pad(Math.floor(left / 60000)) + ':' + pad(Math.floor(left % 60000 / 1000));
+  };
+  tick();
+  window._euTimerIv = setInterval(tick, 1000);
+}
+// Rejoue l'animation d'ouverture du cadeau + confettis quand le modal est réouvert.
+function _euReplayAnim() {
+  var m = document.getElementById('essaiUnivModal'); if (!m) return;
+  var lid = m.querySelector('.eu-lid');
+  var timer = m.querySelector('.eu-timer');
+  var confettis = m.querySelectorAll('.eu-cf');
+  [lid, timer].concat(Array.prototype.slice.call(confettis)).forEach(function(el){
+    if (!el) return;
+    var anim = el.style.animation;
+    el.style.animation = 'none';
+    // force reflow pour redémarrer l'animation
+    void el.offsetWidth;
+    el.style.animation = '';
+  });
+  _euStartTimer();
 }
 
 window.validerEssaiUniversel = async function() {
