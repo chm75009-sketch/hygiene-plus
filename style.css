@@ -972,4 +972,15 @@ select option,select optgroup{color:var(--ink);background-color:#fff}
 
   /* Contenu centré au milieu de la zone droite */
   .app.desk-nav .scroll > .page{max-width:900px;margin:0 auto;width:100%}
+
+  /* v738 — FAB chatbot + scroll-top en bas à droite de l'écran sur desktop */
+  .app.desk-nav .pr-chatbot-fab{
+    right:calc(28px + env(safe-area-inset-right,0px)) !important;
+    left:auto !important;
+    bottom:calc(28px + env(safe-area-inset-bottom,0px)) !important;
+  }
+  .app.desk-nav #btnScrollTop{
+    right:calc(28px + env(safe-area-inset-right,0px)) !important;
+    bottom:calc(96px + env(safe-area-inset-bottom,0px)) !important;
+  }
 }
