@@ -76,7 +76,7 @@ Deno.serve(async (req) => {
     integration_identifier: 'hygiene_plus_sub_whgsnklx',
     ...(stripeCustomerId
       ? { customer: stripeCustomerId }
-      : { customer_email: email, customer_creation: 'always' }),
+      : { customer_email: email }),
   }
 
   // deno-lint-ignore no-explicit-any
