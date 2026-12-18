@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://kiknaxuzpovvivkjqzss.supabase.co wss://kiknaxuzpovvivkjqzss.supabase.co; object-src 'none'; base-uri 'self'">
+<title>Nomos — Mon abonnement</title>
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>
+  body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: #f7f8fa; color: #111827; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .box { background: #fff; border-radius: 16px; padding: 40px 28px; max-width: 460px; width: 100%; box-sizing: border-box; box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
+  h1 { font-size: 1.5rem; margin: 0 0 8px; }
+  p.sub { color: #4b5563; margin: 0 0 20px; line-height: 1.5; font-size: 0.95rem; }
+  label { display: block; font-weight: 600; margin: 14px 0 6px; font-size: 0.95rem; }
+  input { width: 100%; padding: 12px 14px; border: 1px solid #e5e7eb; border-radius: 10px; font-size: 1rem; box-sizing: border-box; }
+  button { width: 100%; background: #0a7b63; color: #fff; border: 0; padding: 14px; border-radius: 10px; font-weight: 600; font-size: 1rem; margin-top: 18px; cursor: pointer; }
+  button:hover { background: #075a48; }
+  button:disabled { opacity: 0.6; cursor: not-allowed; }
+  .msg { padding: 12px; border-radius: 10px; margin-top: 14px; font-size: 0.9rem; display: none; }
+  .msg.err { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+  .msg.ok { background: #f0fdf4; color: #065f46; border: 1px solid #bbf7d0; }
+  .back { display: block; text-align: center; margin-top: 20px; font-size: 0.9rem; color: #6b7280; text-decoration: none; }
+  .loader { text-align: center; color: #6b7280; }
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="loader" id="loading">Vérification de votre session…</div>
+
+  <div id="viewEmail" style="display:none;">
+    <h1>Gérer mon abonnement</h1>
+    <p class="sub">Entrez l'adresse email de votre abonnement. Vous recevrez un lien sécurisé pour accéder à votre espace de facturation Stripe.</p>
+    <label for="email">Email</label>
+    <input type="email" id="email" autocomplete="email" required placeholder="vous@exemple.fr">
+    <div class="msg err" id="err"></div>
+    <div class="msg ok" id="ok"></div>
+    <button type="button" id="btnSend">Recevoir le lien</button>
+    <a href="portail.html" class="back">← Retour au portail</a>
+  </div>
+
+  <div id="viewRedir" style="display:none; text-align:center;">
+    <h1>Ouverture du portail…</h1>
+    <p class="sub">Redirection vers l'espace de facturation Stripe.</p>
+  </div>
+</div>
+
+<script type="module">
+  import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+  const SUPABASE_URL = 'https://kiknaxuzpovvivkjqzss.supabase.co';
+  const SUPABASE_ANON = 'sb_publishable_hH7xvXyplV50Ob28-T1qBw_4jivVaN9';
+  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON);
+
+  const loading = document.getElementById('loading');
+  const viewEmail = document.getElementById('viewEmail');
+  const viewRedir = document.getElementById('viewRedir');
+  const err = document.getElementById('err');
+  const ok = document.getElementById('ok');
+  const btn = document.getElementById('btnSend');
+
+  async function openPortal(token) {
+    const res = await fetch(SUPABASE_URL + '/functions/v1/create-portal-session', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + token,
+        'apikey': SUPABASE_ANON
+      },
+      body: JSON.stringify({ return_url: window.location.origin + '/portail.html' })
+    });
+    if (!res.ok) {
+      const t = await res.text();
+      throw new Error('portal ' + res.status + ' : ' + t);
+    }
+    const data = await res.json();
+    if (!data.url) throw new Error('url manquante');
+    window.location.href = data.url;
+  }
+
+  (async () => {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session && session.access_token) {
+      loading.style.display = 'none';
+      viewRedir.style.display = 'block';
+      try {
+        await openPortal(session.access_token);
+      } catch (e) {
+        viewRedir.style.display = 'none';
+        viewEmail.style.display = 'block';
+        err.textContent = 'Impossible d\'ouvrir le portail : ' + e.message;
+        err.style.display = 'block';
+      }
+      return;
+    }
+    loading.style.display = 'none';
+    viewEmail.style.display = 'block';
+  })();
+
+  btn.addEventListener('click', async () => {
+    const email = document.getElementById('email').value.trim();
+    err.style.display = 'none'; ok.style.display = 'none';
+    if (!email || !email.includes('@')) {
+      err.textContent = 'Email invalide.'; err.style.display = 'block'; return;
+    }
+    btn.disabled = true; btn.textContent = 'Envoi…';
+    const { error } = await supabase.auth.signInWithOtp({
+      email: email,
+      options: {
+        shouldCreateUser: false,
+        emailRedirectTo: window.location.origin + '/mon-abonnement.html'
+      }
+    });
+    if (error) {
+      btn.disabled = false; btn.textContent = 'Recevoir le lien';
+      err.textContent = 'Erreur : ' + error.message; err.style.display = 'block';
+      return;
+    }
+    ok.textContent = 'Lien envoyé. Consultez votre boîte email.'; ok.style.display = 'block';
+    btn.textContent = 'Lien envoyé';
+  });
+</script>
+</body>
+</html>

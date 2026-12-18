@@ -242,6 +242,18 @@
   .n-note svg{width:13px;height:13px;flex-shrink:0;margin-top:1px;color:var(--n-teal)}
   .n-note b{color:var(--n-ink);font-weight:700}
 
+  /* Lien abonnement (discret) */
+  .n-sub-link{
+    flex-shrink:0;display:flex;justify-content:center;gap:16px;
+    margin:10px 0 6px;font-size:.78rem;
+  }
+  .n-sub-link a{
+    color:var(--n-ink-3);text-decoration:none;display:inline-flex;align-items:center;gap:5px;
+    padding:6px 10px;border-radius:8px;transition:all .2s;
+  }
+  .n-sub-link a:hover{color:var(--n-teal);background:var(--n-teal-soft)}
+  .n-sub-link svg{width:13px;height:13px}
+
   /* No-auth */
   .n-noauth{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;padding:30px;text-align:center}
   .n-noauth svg{width:48px;height:48px;color:var(--n-ink-3);opacity:.6;margin-bottom:12px}
@@ -344,6 +356,17 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
       <span id="noteDecouverteTxt"></span>
     </div>
+
+    <nav class="n-sub-link">
+      <a href="tarifs.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 0 0-2 2c0 1.1.9 2 2 2h4v-4h-4z"/></svg>
+        Tarifs
+      </a>
+      <a href="mon-abonnement.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Mon abonnement
+      </a>
+    </nav>
 
     <footer class="n-foot">
       <span class="n-foot-badge">

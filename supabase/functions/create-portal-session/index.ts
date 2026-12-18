@@ -16,11 +16,18 @@ Deno.serve(async (req) => {
   if (selErr) return withCors(errorResponse('db_error', 500))
   if (!customer) return withCors(errorResponse('no_customer', 404))
 
+  let bodyReturnUrl: string | undefined
+  try {
+    const body = await req.json()
+    if (body && typeof body.return_url === 'string') bodyReturnUrl = body.return_url
+  } catch (_) { /* no body */ }
+
   const origin = req.headers.get('origin') ?? 'https://hygiene-plus-ojkh.netlify.app'
+  const returnUrl = bodyReturnUrl ?? `${origin}/portail.html`
 
   const session = await stripe.billingPortal.sessions.create({
     customer: customer.stripe_customer_id,
-    return_url: `${origin}/compte.html`,
+    return_url: returnUrl,
   })
 
   return withCors(json({ url: session.url }))
