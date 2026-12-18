@@ -51,7 +51,8 @@
         ['Bail commercial', ''],
         ['Licence et permis d\'exploitation', ''],
         ['Contrats nuisibles et biodéchets', ''],
-        ['Affichages obligatoires', '16 affiches prêtes à imprimer, une par fichier', 'affichages']
+        ['Affichages obligatoires', '16 affiches prêtes à imprimer, une par fichier', 'affichages'],
+        ['Expert-comptable', 'Lettre de mission, courriers, résiliation']
       ] },
     { id: 'echeances', ico: '⏰', titre: 'Échéances', sous: 'Alertes automatiques',
       rub: [
