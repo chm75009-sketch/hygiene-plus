@@ -2,7 +2,7 @@
 // SW-7 — Jeton de version unique côté application. DOIT correspondre au nom de
 // cache du Service Worker (sw.js : 'haccp-pro-vXX'). Centralisé ici pour éviter
 // des numéros de version désynchronisés affichés dans l'app.
-var APP_BUILD = 'v741';
+var APP_BUILD = 'v742';
 try { if (window.history && 'scrollRestoration' in window.history) window.history.scrollRestoration = 'manual'; } catch(e){}
 // MISE À JOUR FIABLE & UNIVERSELLE — on lit la version RÉELLEMENT déployée (ver.txt,
 // sans cache) et on compare à la version qui tourne. Si l'appareil est sur un vieux
@@ -2436,7 +2436,10 @@ window.motDePasseOublie = async function() {
     // reset_password génère un NOUVEAU mot de passe, l'enregistre (haché) et le renvoie
     // pour l'email. L'ancien cesse de fonctionner.
     var look = await window._supabase.rpc('reset_password', { p_code: code });
-    if (look.error) { alert('Erreur : ' + look.error.message); return; }
+    // SEC (19/12/2026) — la récupération automatique est fermée côté serveur : le nouveau
+    // mot de passe était renvoyé à celui qui le demandait. En attendant l'envoi par le
+    // serveur, le client est orienté vers Nomos.
+    if (look.error) { alert('Pour votre sécurité, la récupération automatique du mot de passe est momentanément désactivée.\n\nContactez Nomos HACCP (nomos-haccp.fr) : nous vous donnerons un nouveau mot de passe.'); return; }
     var info = look.data;
     if (!info || !info.found) { alert('Code d\'accès non reconnu. Vérifier votre code.'); return; }
     var etab = { nom: info.nom, code_acces: info.code_acces, mot_de_passe: info.new_password,
