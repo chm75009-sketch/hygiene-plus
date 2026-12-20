@@ -183,7 +183,12 @@
       return;
     }
     ok.textContent = 'Compte activé. Redirection…'; ok.style.display = 'block';
-    setTimeout(() => { window.location.href = 'portail.html'; }, 1200);
+    // Pour un nouveau client Hygiène+, on envoie d'abord sur la page d'onboarding
+    // pour collecter les infos établissement et poser haccp_session_v10.
+    // Si l'onboarding a déjà été fait, onboarding.html fera lui-même la bascule.
+    let dest = 'onboarding.html';
+    try { if (localStorage.getItem('hp_onboarded') === '1') dest = 'portail.html'; } catch(e){}
+    setTimeout(() => { window.location.href = dest; }, 1200);
   });
 </script>
 </body>
