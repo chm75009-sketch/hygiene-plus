@@ -386,6 +386,16 @@
     <a href="haccp.html">Retour à la connexion</a>
   </div>
 
+  <div id="newSubView" class="n-noauth" style="display:none">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+    <h2>Abonnement actif</h2>
+    <p id="newSubText">Votre formule est bien enregistrée. Dernière étape : finaliser la mise en service de votre établissement.</p>
+    <a href="mailto:lea@nomos-haccp.fr?subject=Mise%20en%20service%20Nomos">Nous contacter pour la mise en service</a>
+    <p style="font-size:.8rem;margin-top:14px;color:var(--n-ink-3)">
+      <a href="mon-abonnement.html" style="color:var(--n-teal);text-decoration:none">Gérer mon abonnement</a>
+    </p>
+  </div>
+
 </main>
 
 <script src="nomos-access.js?v=710"></script>
@@ -404,9 +414,12 @@
     return null;
   }
   var sess = getSession();
-  if (!sess || sess.role === 'admin') {
-    if (sess && sess.role === 'admin') { window.location.href = 'audit/audit.html'; return; }
-    document.getElementById('noauthView').style.display = 'flex';
+  if (sess && sess.role === 'admin') { window.location.href = 'audit/audit.html'; return; }
+
+  if (!sess) {
+    // Pas de session legacy. Tente le pont Supabase : si l'user est connecte
+    // et a un abonnement actif, on affiche la vue "nouvel abonne".
+    tryBootstrapFromSupabase();
     return;
   }
   var access = (window.NomosAccess && window.NomosAccess.getCodeAccess)
@@ -497,6 +510,47 @@
     try { localStorage.setItem('haccp_deconnecte','1'); } catch(e){}
     window.location.href = 'accueil.html';
   };
+
+  // ---- Pont Supabase : si pas de session legacy mais user connecte via
+  //      Stripe Checkout + Supabase, affiche la vue "abonnement actif". ----
+  function tryBootstrapFromSupabase() {
+    var SUPABASE_URL = 'https://kiknaxuzpovvivkjqzss.supabase.co';
+    var SUPABASE_ANON = 'sb_publishable_hH7xvXyplV50Ob28-T1qBw_4jivVaN9';
+    import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm').then(function(mod){
+      var sb = mod.createClient(SUPABASE_URL, SUPABASE_ANON);
+      sb.auth.getSession().then(function(r){
+        var session = r && r.data && r.data.session;
+        if (!session || !session.access_token) {
+          document.getElementById('noauthView').style.display = 'flex';
+          return;
+        }
+        fetch(SUPABASE_URL + '/functions/v1/my-subscription', {
+          headers: {
+            'Authorization': 'Bearer ' + session.access_token,
+            'apikey': SUPABASE_ANON
+          }
+        })
+        .then(function(res){ return res.ok ? res.json() : null; })
+        .then(function(data){
+          var sub = data && data.subscription;
+          if (sub && (sub.status === 'active' || sub.status === 'trialing')) {
+            var labels = { essentiel:'Nomos Essentiel', pro:'Nomos Pro', business:'Nomos Business' };
+            var planLabel = labels[sub.plan_key] || 'Nomos';
+            document.getElementById('newSubText').textContent =
+              'Votre formule ' + planLabel + ' est bien enregistrée. Dernière étape : finaliser la mise en service de votre établissement.';
+            document.getElementById('newSubView').style.display = 'flex';
+          } else {
+            document.getElementById('noauthView').style.display = 'flex';
+          }
+        })
+        .catch(function(){
+          document.getElementById('noauthView').style.display = 'flex';
+        });
+      });
+    }).catch(function(){
+      document.getElementById('noauthView').style.display = 'flex';
+    });
+  }
 })();
 </script>
 </body>
