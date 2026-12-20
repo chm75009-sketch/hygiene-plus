@@ -2,6 +2,7 @@
 // PATCH /functions/v1/admin-alerts?id=uuid   -> marque l'alerte comme acquittee
 // Securise par liste blanche d'emails administrateurs (env ADMIN_EMAILS).
 import { supabase, requireUser, json, errorResponse, handleCors, withCors } from '../_shared/lib.ts'
+import { sendEmail, wrapNomos } from '../_shared/mail.ts'
 
 function isAdmin(email: string): boolean {
   const list = (Deno.env.get('ADMIN_EMAILS') ?? '').toLowerCase().split(',').map(s => s.trim()).filter(Boolean)
@@ -75,6 +76,25 @@ Deno.serve(async (req) => {
           .eq('kind', 'audit_request')
           .ilike('email', email)
           .is('acknowledged_at', null)
+      }
+      // Notification client : uniquement a l'ACTIVATION (pas a la desactivation).
+      // Non bloquant : si l'envoi echoue, la bascule reste appliquee.
+      const clientEmail = cust.email ?? email
+      if (nextVal && clientEmail) {
+        const siteUrl = (Deno.env.get('SITE_URL') ?? 'https://nomos-haccp.fr').replace(/\/+$/, '')
+        const portalLink = siteUrl + '/portail.html'
+        const html = wrapNomos(
+          '<h2 style="margin:0 0 12px;font-size:18px;color:#083a36">Votre Audit HACCP est active</h2>' +
+          '<p style="margin:0 0 10px">Bonjour,</p>' +
+          '<p style="margin:0 0 10px">Nous avons bien recu votre virement. Votre acces a <strong>Nomos Audit</strong> est a present actif.</p>' +
+          '<p style="margin:14px 0"><a href="' + portalLink + '" style="display:inline-block;background:#083a36;color:#fff;text-decoration:none;padding:12px 22px;border-radius:999px;font-weight:700">Ouvrir mon espace Nomos</a></p>' +
+          '<p style="margin:14px 0 0;color:#4a4e4c">A bientot,<br>L\'equipe Nomos</p>'
+        )
+        await sendEmail({
+          to: clientEmail,
+          subject: 'Votre acces Nomos Audit est active',
+          html,
+        })
       }
       return withCors(json({ status: 'ok', audit_active: nextVal, email: cust.email ?? email }))
     }

@@ -5,6 +5,7 @@
 // voie et contacte le client. Un nouveau toggle côté admin débloquera
 // ensuite l'accès Audit (customers.audit_active = true).
 import { supabase, requireUser, json, errorResponse, handleCors, withCors } from '../_shared/lib.ts'
+import { sendEmail, wrapNomos } from '../_shared/mail.ts'
 
 Deno.serve(async (req) => {
   const cors = handleCors(req)
@@ -63,6 +64,25 @@ Deno.serve(async (req) => {
     payload: { user_id: user.id, user_message: userMessage, plan_key: planKey },
   })
   if (insErr) return withCors(errorResponse('db_error: ' + insErr.message, 500))
+
+  // Accuse reception au client. Non bloquant : si l'envoi echoue,
+  // la demande est tout de meme enregistree cote admin.
+  const clientEmail = customer.email ?? user.email
+  if (clientEmail) {
+    const html = wrapNomos(
+      '<h2 style="margin:0 0 12px;font-size:18px;color:#083a36">Demande d\'Audit bien recue</h2>' +
+      '<p style="margin:0 0 10px">Bonjour,</p>' +
+      '<p style="margin:0 0 10px">Nous avons bien enregistre votre demande d\'Audit HACCP. ' +
+      'L\'Audit est facture par virement bancaire. Nous revenons vers vous rapidement avec les details et les instructions de paiement.</p>' +
+      '<p style="margin:0 0 10px">Des reception du virement, votre acces Audit sera active automatiquement et vous recevrez un email de confirmation.</p>' +
+      '<p style="margin:14px 0 0;color:#4a4e4c">A bientot,<br>L\'equipe Nomos</p>'
+    )
+    await sendEmail({
+      to: clientEmail,
+      subject: 'Votre demande d\'Audit HACCP a bien ete recue',
+      html,
+    })
+  }
 
   return withCors(json({ status: 'request_sent' }))
 })
