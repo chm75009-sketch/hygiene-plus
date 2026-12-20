@@ -38,7 +38,7 @@ Deno.serve(async (req) => {
   if (planErr) return withCors(errorResponse('db_error', 500))
   if (!plan || !plan.active) return withCors(errorResponse('plan_not_found', 404))
 
-  const origin = req.headers.get('origin') ?? 'https://hygiene-plus-ojkh.netlify.app'
+  const origin = req.headers.get('origin') ?? Deno.env.get('SITE_URL') ?? 'https://chm75009-sketch.github.io/hygiene-plus'
   const taxRate = Deno.env.get('STRIPE_TAX_RATE_FR')
 
   // Mode authentifié : récupérer / créer le customer Stripe rattaché à cet user.

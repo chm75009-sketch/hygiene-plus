@@ -104,7 +104,7 @@ async function resolveUserIdByEmail(email: string): Promise<string | null> {
 }
 
 async function inviteUserByEmail(email: string, meta: Record<string, string | undefined>): Promise<string | null> {
-  const siteUrl = Deno.env.get('SITE_URL') ?? 'https://hygiene-plus-ojkh.netlify.app'
+  const siteUrl = Deno.env.get('SITE_URL') ?? 'https://chm75009-sketch.github.io/hygiene-plus'
   const { data, error } = await supabaseAuth.auth.admin.inviteUserByEmail(email, {
     data: { source: 'stripe_checkout', ...meta },
     redirectTo: `${siteUrl}/bienvenue.html`,

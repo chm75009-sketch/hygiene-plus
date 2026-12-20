@@ -22,7 +22,7 @@ Deno.serve(async (req) => {
     if (body && typeof body.return_url === 'string') bodyReturnUrl = body.return_url
   } catch (_) { /* no body */ }
 
-  const origin = req.headers.get('origin') ?? 'https://hygiene-plus-ojkh.netlify.app'
+  const origin = req.headers.get('origin') ?? Deno.env.get('SITE_URL') ?? 'https://chm75009-sketch.github.io/hygiene-plus'
   const returnUrl = bodyReturnUrl ?? `${origin}/portail.html`
 
   const session = await stripe.billingPortal.sessions.create({
