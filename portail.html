@@ -387,12 +387,27 @@
   </div>
 
   <div id="newSubView" class="n-noauth" style="display:none">
+    <div id="pastDueBanner" style="display:none;width:100%;max-width:420px;background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;padding:12px 14px;border-radius:12px;margin-bottom:16px;text-align:left;line-height:1.5;font-size:.9rem">
+      <strong style="display:block;margin-bottom:4px;font-size:.98rem">Paiement en retard</strong>
+      Votre dernier prélèvement a échoué. Mettez à jour votre carte, sinon votre accès sera suspendu.
+      <a href="mon-abonnement.html" style="display:inline-block;margin-top:8px;padding:8px 14px;background:#991b1b;color:#fff;border-radius:999px;text-decoration:none;font-weight:700;font-size:.82rem">Mettre à jour maintenant</a>
+    </div>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
     <h2>Abonnement actif</h2>
     <p id="newSubText">Votre formule est bien enregistrée. Dernière étape : finaliser la mise en service de votre établissement.</p>
     <a href="mailto:lea@nomos-haccp.fr?subject=Mise%20en%20service%20Nomos">Nous contacter pour la mise en service</a>
     <p style="font-size:.8rem;margin-top:14px;color:var(--n-ink-3)">
       <a href="mon-abonnement.html" style="color:var(--n-teal);text-decoration:none">Gérer mon abonnement</a>
+    </p>
+  </div>
+
+  <div id="subExpiredView" class="n-noauth" style="display:none">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    <h2>Accès suspendu</h2>
+    <p id="subExpiredText">Votre abonnement n'est plus actif. Souscrivez à nouveau pour retrouver vos outils Nomos.</p>
+    <a href="tarifs.html">Voir les formules</a>
+    <p style="font-size:.8rem;margin-top:14px;color:var(--n-ink-3)">
+      <a href="mon-abonnement.html" style="color:var(--n-teal);text-decoration:none">Détails de mon compte</a>
     </p>
   </div>
 
@@ -533,12 +548,26 @@
         .then(function(res){ return res.ok ? res.json() : null; })
         .then(function(data){
           var sub = data && data.subscription;
+          var labels = { essentiel:'Nomos Essentiel', pro:'Nomos Pro', business:'Nomos Business' };
+          var planLabel = sub ? (labels[sub.plan_key] || 'Nomos') : 'Nomos';
           if (sub && (sub.status === 'active' || sub.status === 'trialing')) {
-            var labels = { essentiel:'Nomos Essentiel', pro:'Nomos Pro', business:'Nomos Business' };
-            var planLabel = labels[sub.plan_key] || 'Nomos';
             document.getElementById('newSubText').textContent =
               'Votre formule ' + planLabel + ' est bien enregistrée. Dernière étape : finaliser la mise en service de votre établissement.';
             document.getElementById('newSubView').style.display = 'flex';
+          } else if (sub && sub.status === 'past_due') {
+            document.getElementById('pastDueBanner').style.display = 'block';
+            document.getElementById('newSubText').textContent =
+              'Votre formule ' + planLabel + ' est encore active mais un paiement a échoué. Régularisez pour ne pas être suspendue.';
+            document.getElementById('newSubView').style.display = 'flex';
+          } else if (sub && (sub.status === 'canceled' || sub.status === 'unpaid' || sub.status === 'incomplete' || sub.status === 'incomplete_expired')) {
+            var msgMap = {
+              canceled: 'Votre abonnement a été résilié. Souscrivez à nouveau pour retrouver vos outils Nomos.',
+              unpaid: 'Votre abonnement est impayé et votre accès est coupé. Réglez la facture depuis Stripe ou souscrivez à nouveau.',
+              incomplete: 'Votre paiement n\'a pas été finalisé. Reprenez la souscription pour activer votre accès.',
+              incomplete_expired: 'La session de paiement a expiré. Souscrivez à nouveau pour activer votre accès.'
+            };
+            document.getElementById('subExpiredText').textContent = msgMap[sub.status] || msgMap.canceled;
+            document.getElementById('subExpiredView').style.display = 'flex';
           } else {
             document.getElementById('noauthView').style.display = 'flex';
           }

@@ -1,5 +1,11 @@
 import { stripe, supabase, requireUser, json, errorResponse, handleCors, withCors } from '../_shared/lib.ts'
 
+// Portal Configurations Stripe (voir Dashboard > Billing > Customer portal) :
+// - FLEX    : annulation libre (at_period_end), aucun lock
+// - ENGAGED : annulation desactivee (engagement 12 mois, contact service client)
+const PORTAL_CFG_FLEX = Deno.env.get('STRIPE_PORTAL_CONFIG_FLEX') ?? 'bpc_1UooL2Le66Mq2o88HIYqRKww'
+const PORTAL_CFG_ENGAGED = Deno.env.get('STRIPE_PORTAL_CONFIG_ENGAGED') ?? 'bpc_1UooLELe66Mq2o88fmB9NJww'
+
 Deno.serve(async (req) => {
   const cors = handleCors(req)
   if (cors) return cors
@@ -23,12 +29,26 @@ Deno.serve(async (req) => {
   } catch (_) { /* no body */ }
 
   const origin = req.headers.get('origin') ?? Deno.env.get('SITE_URL') ?? 'https://chm75009-sketch.github.io/hygiene-plus'
-  const returnUrl = bodyReturnUrl ?? `${origin}/portail.html`
+  const returnUrl = bodyReturnUrl ?? `${origin}/mon-abonnement.html`
+
+  // Choix de la Portal Configuration selon l'engagement de la derniere sub active.
+  const { data: sub } = await supabase
+    .from('subscriptions')
+    .select('metadata, status')
+    .eq('stripe_customer_id', customer.stripe_customer_id)
+    .in('status', ['active', 'trialing', 'past_due'])
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle()
+
+  const commitment = sub?.metadata?.commitment ?? 'flex'
+  const configurationId = commitment === 'engaged' ? PORTAL_CFG_ENGAGED : PORTAL_CFG_FLEX
 
   const session = await stripe.billingPortal.sessions.create({
     customer: customer.stripe_customer_id,
     return_url: returnUrl,
+    configuration: configurationId,
   })
 
-  return withCors(json({ url: session.url }))
+  return withCors(json({ url: session.url, commitment }))
 })
