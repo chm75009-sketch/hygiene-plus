@@ -74,7 +74,7 @@ export function errorResponse(message: string, status = 400) {
 // CORS pour les appels depuis le front statique (Netlify).
 export const corsHeaders: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Methods': 'GET, POST, PATCH, OPTIONS',
   'Access-Control-Allow-Headers': 'authorization, content-type, x-client-info, apikey',
   'Access-Control-Max-Age': '86400',
 }
