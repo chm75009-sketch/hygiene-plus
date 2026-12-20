@@ -155,12 +155,45 @@ async function inviteUserByEmail(email: string, meta: Record<string, string | un
   })
   if (error) {
     if (`${error.message}`.toLowerCase().includes('already')) {
-      return await resolveUserIdByEmail(email)
+      // L'user existe déjà (ex : 1er paiement échoué avec compte créé par
+      // un autre flow, ancien lien d'invite expiré, retest...). On lui
+      // envoie un lien d'accès via generateLink pour qu'il puisse entrer
+      // sans être coincé.
+      const existingId = await resolveUserIdByEmail(email)
+      await sendAccessLink(email, siteUrl)
+      return existingId
     }
     console.error('[webhook] invite failed', JSON.stringify(error))
     return null
   }
   return data?.user?.id ?? null
+}
+
+async function sendAccessLink(email: string, siteUrl: string) {
+  // Essaie d'abord un magiclink (connexion sans mot de passe en un clic),
+  // puis en fallback un recovery (reset password) si le projet Supabase
+  // n'autorise pas les magic links.
+  try {
+    const { error: mlErr } = await supabaseAuth.auth.admin.generateLink({
+      type: 'magiclink',
+      email,
+      options: { redirectTo: `${siteUrl}/bienvenue.html` },
+    })
+    if (!mlErr) { console.log('[webhook] magic link envoyé à existing user', email); return }
+    console.warn('[webhook] magiclink KO, fallback recovery', mlErr.message)
+  } catch (e) {
+    console.warn('[webhook] magiclink threw', (e as Error)?.message)
+  }
+  try {
+    const { error: rErr } = await supabaseAuth.auth.admin.generateLink({
+      type: 'recovery',
+      email,
+      options: { redirectTo: `${siteUrl}/bienvenue.html` },
+    })
+    if (rErr) console.error('[webhook] recovery link KO', rErr.message)
+  } catch (e) {
+    console.error('[webhook] recovery link threw', (e as Error)?.message)
+  }
 }
 
 // deno-lint-ignore no-explicit-any
