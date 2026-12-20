@@ -21,7 +21,8 @@ Deno.serve(async (req) => {
     return withCors(json({ subscription: null }))
   }
 
-  const { data: sub } = await supabase
+  // 1) Priorité à la sub ACTIVE / TRIALING / PAST_DUE la plus récente.
+  const { data: active } = await supabase
     .from('subscriptions')
     .select('id, status, price_id, current_period_end, cancel_at_period_end, metadata')
     .eq('stripe_customer_id', customer.stripe_customer_id)
@@ -30,18 +31,42 @@ Deno.serve(async (req) => {
     .limit(1)
     .maybeSingle()
 
-  if (!sub) {
+  if (active) {
+    return withCors(json({
+      subscription: {
+        id: active.id,
+        status: active.status,
+        plan_key: active.metadata?.plan_key ?? null,
+        commitment: active.metadata?.commitment ?? null,
+        current_period_end: active.current_period_end,
+        cancel_at_period_end: active.cancel_at_period_end,
+      }
+    }))
+  }
+
+  // 2) Pas de sub active : on remonte la dernière sub TOUT statut confondu,
+  // pour que le front puisse afficher "Accès suspendu" avec la raison
+  // exacte (canceled, unpaid, incomplete...) au lieu d'un simple "no sub".
+  const { data: last } = await supabase
+    .from('subscriptions')
+    .select('id, status, price_id, current_period_end, cancel_at_period_end, metadata')
+    .eq('stripe_customer_id', customer.stripe_customer_id)
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle()
+
+  if (!last) {
     return withCors(json({ subscription: null }))
   }
 
   return withCors(json({
     subscription: {
-      id: sub.id,
-      status: sub.status,
-      plan_key: sub.metadata?.plan_key ?? null,
-      commitment: sub.metadata?.commitment ?? null,
-      current_period_end: sub.current_period_end,
-      cancel_at_period_end: sub.cancel_at_period_end,
+      id: last.id,
+      status: last.status,
+      plan_key: last.metadata?.plan_key ?? null,
+      commitment: last.metadata?.commitment ?? null,
+      current_period_end: last.current_period_end,
+      cancel_at_period_end: last.cancel_at_period_end,
     }
   }))
 })

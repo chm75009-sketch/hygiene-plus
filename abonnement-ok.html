@@ -139,8 +139,14 @@
       if (res.ok && res.data.status === 'invite_sent') {
         msgOk.textContent = 'Lien d\'activation renvoyé. Consultez votre boîte email.';
         msgOk.style.display = 'block';
+      } else if (res.data.status === 'access_link_sent') {
+        msgOk.textContent = 'Votre compte était déjà activé : nous vous avons envoyé un lien de connexion directe par email.';
+        msgOk.style.display = 'block';
+      } else if (res.data.status === 'recovery_link_sent') {
+        msgOk.textContent = 'Votre compte était déjà activé : un lien de réinitialisation de mot de passe vient d\'être envoyé.';
+        msgOk.style.display = 'block';
       } else if (res.data.status === 'already_confirmed') {
-        msgOk.textContent = 'Votre compte est déjà activé. Connectez-vous depuis l\'accueil.';
+        msgOk.innerHTML = 'Votre compte est déjà activé. <a href="connexion.html" style="color:#065f46;font-weight:700">Se connecter</a>';
         msgOk.style.display = 'block';
       } else {
         msgErr.textContent = 'Erreur : ' + (res.data.error || 'renvoi impossible');

@@ -115,13 +115,26 @@
       return;
     }
     loading.style.display = 'none';
-    viewLogin.style.display = 'block';
-    email.focus();
-    // Pre-remplit si on a memorise un email precedent (tarifs.html).
-    try {
-      const saved = localStorage.getItem('hp_last_email');
-      if (saved && !email.value) email.value = saved;
-    } catch(e){}
+
+    // Ouverture directe sur la vue "Mot de passe oublié" si l'URL le demande :
+    //   connexion.html#forgot ou connexion.html?forgot=1
+    var qs = new URLSearchParams(window.location.search);
+    var forgot = window.location.hash === '#forgot' || qs.get('forgot') === '1';
+    if (forgot) {
+      viewForgot.style.display = 'block';
+      try {
+        var saved = localStorage.getItem('hp_last_email');
+        if (saved) emailReset.value = saved;
+      } catch(e){}
+      emailReset.focus();
+    } else {
+      viewLogin.style.display = 'block';
+      email.focus();
+      try {
+        var saved2 = localStorage.getItem('hp_last_email');
+        if (saved2 && !email.value) email.value = saved2;
+      } catch(e){}
+    }
   })();
 
   document.getElementById('togglePwd').addEventListener('click', () => {

@@ -35,6 +35,17 @@ Deno.serve(async (req) => {
 
   if (error) {
     if (`${error.message}`.toLowerCase().includes('already')) {
+      // L'user existe déjà et a probablement activé son compte. Au lieu de
+      // le laisser bloqué, on lui envoie un magic link pour se connecter
+      // sans mot de passe (ou en fallback un recovery pour le reset).
+      const ml = await supabaseAuth.auth.admin.generateLink({
+        type: 'magiclink', email, options: { redirectTo: `${siteUrl}/portail.html` },
+      })
+      if (!ml.error) return withCors(json({ status: 'access_link_sent', email }))
+      const rc = await supabaseAuth.auth.admin.generateLink({
+        type: 'recovery', email, options: { redirectTo: `${siteUrl}/bienvenue.html` },
+      })
+      if (!rc.error) return withCors(json({ status: 'recovery_link_sent', email }))
       return withCors(json({ status: 'already_confirmed', email }))
     }
     return withCors(errorResponse(`invite_failed: ${error.message}`, 500))

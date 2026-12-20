@@ -114,10 +114,20 @@ async function handleCheckoutCompleted(session: any) {
 
   if (!userId && email) {
     userId = await resolveUserIdByEmail(email)
-    if (!userId) userId = await inviteUserByEmail(email, {
-      plan_key: session.metadata?.plan_key,
-      commitment: session.metadata?.commitment,
-    })
+    if (userId) {
+      // L'user existait DÉJÀ au moment du paiement (ex. 1er paiement échoué
+      // puis retenté, ancien compte test, passage par /connexion.html avant
+      // d'avoir une sub). On lui envoie un lien d'accès (magic/recovery)
+      // pour qu'il puisse entrer directement sur son espace, sans que la
+      // sub soit créée en silence.
+      const siteUrl = Deno.env.get('SITE_URL') ?? 'https://chm75009-sketch.github.io/hygiene-plus'
+      await sendAccessLink(email, siteUrl)
+    } else {
+      userId = await inviteUserByEmail(email, {
+        plan_key: session.metadata?.plan_key,
+        commitment: session.metadata?.commitment,
+      })
+    }
   }
 
   if (userId && stripeCustomerId) {
@@ -129,6 +139,15 @@ async function handleCheckoutCompleted(session: any) {
     }, { onConflict: 'stripe_customer_id' })
   } else {
     console.warn('[webhook] checkout completed without resolvable user', { email, stripeCustomerId })
+    await recordAlert({
+      kind: 'orphan_subscription',
+      severity: 'critical',
+      message: `Abonnement Stripe créé mais aucun user Supabase rattaché (invite échoué ?) pour ${email || stripeCustomerId}`,
+      stripe_customer_id: stripeCustomerId,
+      email: email || null,
+      stripe_object_id: session.id,
+      payload: { session_id: session.id, email, stripe_customer_id: stripeCustomerId },
+    })
   }
 
   if (session.mode === 'subscription' && session.subscription) {

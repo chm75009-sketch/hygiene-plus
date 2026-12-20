@@ -125,6 +125,32 @@
     ok.style.display = 'none';
   }
 
+  // Attend que la sub soit prête en DB (le webhook Stripe met 1-3s à écrire
+  // après checkout.session.completed). On ping my-subscription jusqu'à 10 fois
+  // avec 1,5s entre chaque essai, soit ~15s max. Pendant ce temps, on garde
+  // la vue "Vérification…" visible.
+  async function fetchSubWithRetry(accessToken, attempts = 10, delayMs = 1500) {
+    for (let i = 0; i < attempts; i++) {
+      try {
+        const res = await fetch(SUPABASE_URL + '/functions/v1/my-subscription', {
+          headers: { 'Authorization': 'Bearer ' + accessToken, 'apikey': SUPABASE_ANON }
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const sub = data && data.subscription;
+          if (sub && (sub.status === 'active' || sub.status === 'trialing' || sub.status === 'past_due')) {
+            return sub;
+          }
+        }
+      } catch(e){}
+      if (i < attempts - 1) {
+        loading.textContent = 'Préparation de votre espace… (' + (i + 2) + '/' + attempts + ')';
+        await new Promise(r => setTimeout(r, delayMs));
+      }
+    }
+    return null;
+  }
+
   (async () => {
     const { data: { session } } = await supabase.auth.getSession();
     if (!session || !session.access_token) {
@@ -134,23 +160,13 @@
     }
     CURRENT_USER = session.user;
 
-    try {
-      const res = await fetch(SUPABASE_URL + '/functions/v1/my-subscription', {
-        headers: { 'Authorization': 'Bearer ' + session.access_token, 'apikey': SUPABASE_ANON }
-      });
-      const data = await res.json();
-      const sub = data && data.subscription;
-      if (!sub || (sub.status !== 'active' && sub.status !== 'trialing' && sub.status !== 'past_due')) {
-        loading.style.display = 'none';
-        noAccessView.style.display = 'block';
-        return;
-      }
-      CURRENT_SUB = sub;
-    } catch(e) {
+    const sub = await fetchSubWithRetry(session.access_token);
+    if (!sub) {
       loading.style.display = 'none';
       noAccessView.style.display = 'block';
       return;
     }
+    CURRENT_SUB = sub;
 
     const planLabel = PLAN_LABELS[CURRENT_SUB.plan_key] || 'Nomos';
     userInfo.innerHTML = (CURRENT_USER.email || '') +
