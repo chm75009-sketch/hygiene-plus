@@ -221,6 +221,26 @@ async function upsertSubscription(sub: any) {
   const priceId = sub.items?.data?.[0]?.price?.id ?? null
   const { data: customer } = await supabase.from('customers').select('id').eq('stripe_customer_id', sub.customer).maybeSingle()
 
+  // Si l'utilisateur a changé de formule (upgrade/downgrade via le portail
+  // Stripe), les metadata de la sub restent celles du Checkout initial, donc
+  // le plan_key stocké ne reflète plus la formule courante. On recalcule à
+  // partir du price_id courant.
+  let planKey = sub.metadata?.plan_key ?? null
+  let commitment = sub.metadata?.commitment ?? null
+  let engagementMonths = sub.metadata?.engagement_months ?? null
+  if (priceId) {
+    const { data: planRow } = await supabase
+      .from('plans')
+      .select('plan_key, commitment, engagement_months')
+      .eq('stripe_price_id', priceId)
+      .maybeSingle()
+    if (planRow) {
+      planKey = planRow.plan_key
+      commitment = planRow.commitment
+      engagementMonths = String(planRow.engagement_months)
+    }
+  }
+
   const row = {
     id: sub.id,
     customer_id: customer?.id ?? null,
@@ -232,7 +252,13 @@ async function upsertSubscription(sub: any) {
     cancel_at_period_end: !!sub.cancel_at_period_end,
     canceled_at: sub.canceled_at ? new Date(sub.canceled_at * 1000).toISOString() : null,
     trial_end: sub.trial_end ? new Date(sub.trial_end * 1000).toISOString() : null,
-    metadata: { ...sub.metadata, supabase_user_id: supabaseUserId },
+    metadata: {
+      ...sub.metadata,
+      supabase_user_id: supabaseUserId,
+      plan_key: planKey,
+      commitment: commitment,
+      engagement_months: engagementMonths,
+    },
     updated_at: new Date().toISOString(),
   }
   const { error } = await supabase.from('subscriptions').upsert(row, { onConflict: 'id' })
