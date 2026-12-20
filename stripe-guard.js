@@ -11,10 +11,14 @@
 (function(){
   'use strict';
   var SESSION_KEYS = ['haccp_session_v10', 'haccp_session', 'nomos_sess'];
+  // On memorise aussi d'OU la session a ete lue pour ne reecrire QUE cette
+  // clef (chaque clef peut porter une structure legerement differente).
+  var _sessKey = null;
+  var _sessStore = null; // 'session' | 'local'
   function getSess(){
     for (var i=0;i<SESSION_KEYS.length;i++){
-      try { var s = sessionStorage.getItem(SESSION_KEYS[i]); if (s) { var o = JSON.parse(s); if (o) return o; } } catch(e){}
-      try { var l = localStorage.getItem(SESSION_KEYS[i]); if (l) { var o2 = JSON.parse(l); if (o2) return o2; } } catch(e){}
+      try { var s = sessionStorage.getItem(SESSION_KEYS[i]); if (s) { var o = JSON.parse(s); if (o) { _sessKey = SESSION_KEYS[i]; _sessStore = 'session'; return o; } } } catch(e){}
+      try { var l = localStorage.getItem(SESSION_KEYS[i]); if (l) { var o2 = JSON.parse(l); if (o2) { _sessKey = SESSION_KEYS[i]; _sessStore = 'local'; return o2; } } } catch(e){}
     }
     return null;
   }
@@ -46,15 +50,17 @@
   // audit_active=true  → codeType='complet' (débloque la carte Audit)
   // audit_active=false → codeType='traca'   (verrouille la carte Audit)
   // Sans effet sur les comptes BLU BLU (déjà écartés en haut).
+  // On n'ecrit QUE dans la clef/storage d'ou la session a ete lue pour
+  // ne pas ecraser une autre structure (ex: nomos_sess d'une autre app).
   function syncAuditCodeType(auditActive) {
     try {
       var wantType = auditActive ? 'complet' : 'traca';
       if (sess.codeType === wantType) return;
       sess.codeType = wantType;
-      for (var i=0;i<SESSION_KEYS.length;i++){
-        try { if (localStorage.getItem(SESSION_KEYS[i])) localStorage.setItem(SESSION_KEYS[i], JSON.stringify(sess)); } catch(e){}
-        try { if (sessionStorage.getItem(SESSION_KEYS[i])) sessionStorage.setItem(SESSION_KEYS[i], JSON.stringify(sess)); } catch(e){}
-      }
+      if (!_sessKey) return;
+      var payload = JSON.stringify(sess);
+      if (_sessStore === 'session') sessionStorage.setItem(_sessKey, payload);
+      else localStorage.setItem(_sessKey, payload);
     } catch(e){}
   }
 

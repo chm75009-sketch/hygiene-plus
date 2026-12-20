@@ -39,12 +39,16 @@ Deno.serve(async (req) => {
     const toggleEmail = url.searchParams.get('toggle_audit')
     if (toggleEmail) {
       const email = toggleEmail.trim().toLowerCase()
-      const { data: cust, error: selErr } = await supabase
+      // Recherche case-insensitive et on prend le customer le plus recent si
+      // plusieurs rangs partagent cet email (pas de contrainte UNIQUE sur email).
+      const { data: custs, error: selErr } = await supabase
         .from('customers')
-        .select('id, audit_active, email')
-        .eq('email', email)
-        .maybeSingle()
+        .select('id, audit_active, email, created_at')
+        .ilike('email', email)
+        .order('created_at', { ascending: false })
+        .limit(1)
       if (selErr) return withCors(errorResponse('db_error: ' + selErr.message, 500))
+      const cust = custs && custs[0]
       if (!cust) return withCors(errorResponse('no_customer_for_email', 404))
       const nextVal = !cust.audit_active
       const { error: updErr } = await supabase
@@ -52,15 +56,27 @@ Deno.serve(async (req) => {
         .update({ audit_active: nextVal, updated_at: new Date().toISOString() })
         .eq('id', cust.id)
       if (updErr) return withCors(errorResponse('db_error: ' + updErr.message, 500))
-      // Trace admin : on ouvre une alerte info pour que l'historique soit lisible
+      // Trace admin : alerte info AUTO-ACQUITTEE (historique, pas action a faire)
+      const nowIso = new Date().toISOString()
       await supabase.from('admin_alerts').insert({
         kind: nextVal ? 'audit_activated' : 'audit_deactivated',
         severity: 'info',
-        message: (nextVal ? 'Audit activé' : 'Audit désactivé') + ' pour ' + email + ' par ' + (user.email ?? user.id),
-        email: email,
+        message: (nextVal ? 'Audit active' : 'Audit desactive') + ' pour ' + (cust.email ?? email) + ' par ' + (user.email ?? user.id),
+        email: cust.email ?? email,
+        acknowledged_at: nowIso,
         payload: { by: user.email, customer_id: cust.id, audit_active: nextVal },
       })
-      return withCors(json({ status: 'ok', audit_active: nextVal, email }))
+      // On acquitte aussi la demande en attente (audit_request) du client
+      // si on vient d'activer son Audit, pour nettoyer la liste "A traiter".
+      if (nextVal) {
+        await supabase
+          .from('admin_alerts')
+          .update({ acknowledged_at: nowIso })
+          .eq('kind', 'audit_request')
+          .ilike('email', email)
+          .is('acknowledged_at', null)
+      }
+      return withCors(json({ status: 'ok', audit_active: nextVal, email: cust.email ?? email }))
     }
 
     const id = url.searchParams.get('id')
