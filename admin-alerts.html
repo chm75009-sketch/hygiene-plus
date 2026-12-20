@@ -39,6 +39,17 @@
   .msg-err { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; padding: 14px; border-radius: 10px; margin-bottom: 14px; }
   .back { display: inline-block; margin-top: 20px; color: #6b7280; text-decoration: none; font-size: 0.88rem; }
   .back:hover { color: #0a7b63; }
+
+  .audit-box { background: #fff; border: 1px solid #e5e7eb; border-left: 4px solid #083a36; border-radius: 12px; padding: 14px 16px; margin-bottom: 18px; }
+  .audit-h { margin: 0 0 4px; font-size: 1rem; color: #083a36; }
+  .audit-help { margin: 0 0 10px; color: #6b7280; font-size: 0.85rem; line-height: 1.4; }
+  .audit-form { display: flex; gap: 8px; flex-wrap: wrap; }
+  .audit-form input { flex: 1; min-width: 220px; padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 0.92rem; font-family: inherit; }
+  .audit-form button { background: #083a36; color: #fff; border: 0; border-radius: 8px; padding: 8px 16px; font-weight: 600; font-size: 0.9rem; cursor: pointer; font-family: inherit; }
+  .audit-form button:disabled { opacity: 0.6; cursor: not-allowed; }
+  .audit-result { margin-top: 10px; font-size: 0.88rem; min-height: 1em; }
+  .audit-result.ok { color: #065f46; }
+  .audit-result.ko { color: #991b1b; }
 </style>
 </head>
 <body>
@@ -55,6 +66,16 @@
   <div class="loader" id="loading">Chargement…</div>
 
   <div id="main" style="display:none;">
+    <section class="audit-box">
+      <h2 class="audit-h">Audit HACCP — activation manuelle</h2>
+      <p class="audit-help">Après réception du virement, bascule l'Audit pour l'email du client. Même bouton pour le désactiver.</p>
+      <form id="auditForm" class="audit-form" autocomplete="off">
+        <input type="email" id="auditEmail" placeholder="client@exemple.fr" required>
+        <button type="submit">Activer / Désactiver Audit</button>
+      </form>
+      <div id="auditResult" class="audit-result"></div>
+    </section>
+
     <div class="filters">
       <button type="button" class="active" data-filter="open">À traiter</button>
       <button type="button" data-filter="all">Toutes (100 dernières)</button>
@@ -78,7 +99,11 @@
     subscription_canceled: 'Résiliation',
     dispute_created: 'Litige Stripe',
     charge_refunded: 'Remboursement',
-    early_fraud_warning: 'Alerte fraude Radar'
+    early_fraud_warning: 'Alerte fraude Radar',
+    audit_request: 'Demande d\'audit',
+    audit_activated: 'Audit activé',
+    audit_deactivated: 'Audit désactivé',
+    orphan_subscription: 'Abonnement orphelin'
   };
 
   const loading = document.getElementById('loading');
@@ -176,6 +201,42 @@
     span.appendChild(document.createTextNode(value));
     return span;
   }
+
+  // Toggle Audit activation (Option A)
+  const auditForm = document.getElementById('auditForm');
+  const auditEmail = document.getElementById('auditEmail');
+  const auditResult = document.getElementById('auditResult');
+  auditForm.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const email = (auditEmail.value || '').trim().toLowerCase();
+    if (!email) return;
+    auditResult.className = 'audit-result';
+    auditResult.textContent = 'Envoi…';
+    const btn = auditForm.querySelector('button');
+    btn.disabled = true;
+    try {
+      const res = await fetch(SUPABASE_URL + '/functions/v1/admin-alerts?toggle_audit=' + encodeURIComponent(email), {
+        method: 'PATCH',
+        headers: { 'Authorization': 'Bearer ' + currentToken, 'apikey': SUPABASE_ANON }
+      });
+      const j = await res.json().catch(() => null);
+      if (!res.ok) {
+        auditResult.className = 'audit-result ko';
+        auditResult.textContent = 'Erreur : ' + ((j && j.error) || res.status);
+      } else {
+        auditResult.className = 'audit-result ok';
+        auditResult.textContent = j.audit_active
+          ? 'Audit ACTIVÉ pour ' + j.email
+          : 'Audit DÉSACTIVÉ pour ' + j.email;
+        load();
+      }
+    } catch (e) {
+      auditResult.className = 'audit-result ko';
+      auditResult.textContent = 'Réseau indisponible.';
+    } finally {
+      btn.disabled = false;
+    }
+  });
 
   // Filters
   document.querySelectorAll('.filters button').forEach(b => {

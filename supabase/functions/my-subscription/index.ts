@@ -13,13 +13,15 @@ Deno.serve(async (req) => {
 
   const { data: customer } = await supabase
     .from('customers')
-    .select('id, stripe_customer_id')
+    .select('id, stripe_customer_id, audit_active')
     .eq('user_id', user.id)
     .maybeSingle()
 
   if (!customer) {
-    return withCors(json({ subscription: null }))
+    return withCors(json({ subscription: null, audit_active: false }))
   }
+
+  const auditActive = !!customer.audit_active
 
   // 1) Priorité à la sub ACTIVE / TRIALING / PAST_DUE la plus récente.
   const { data: active } = await supabase
@@ -40,7 +42,8 @@ Deno.serve(async (req) => {
         commitment: active.metadata?.commitment ?? null,
         current_period_end: active.current_period_end,
         cancel_at_period_end: active.cancel_at_period_end,
-      }
+      },
+      audit_active: auditActive,
     }))
   }
 
@@ -56,7 +59,7 @@ Deno.serve(async (req) => {
     .maybeSingle()
 
   if (!last) {
-    return withCors(json({ subscription: null }))
+    return withCors(json({ subscription: null, audit_active: auditActive }))
   }
 
   return withCors(json({
@@ -67,6 +70,7 @@ Deno.serve(async (req) => {
       commitment: last.metadata?.commitment ?? null,
       current_period_end: last.current_period_end,
       cancel_at_period_end: last.cancel_at_period_end,
-    }
+    },
+    audit_active: auditActive,
   }))
 })

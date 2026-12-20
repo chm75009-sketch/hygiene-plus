@@ -35,11 +35,27 @@
       var o = JSON.parse(raw);
       if (!o || !o.at) return null;
       if (Date.now() - o.at > CACHE_TTL_MS) return null;
-      return o.status || null;
+      return { status: o.status || null, audit_active: !!o.audit_active };
     } catch(e) { return null; }
   }
-  function writeCache(status) {
-    try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ status: status, at: Date.now() })); } catch(e){}
+  function writeCache(status, auditActive) {
+    try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ status: status, audit_active: !!auditActive, at: Date.now() })); } catch(e){}
+  }
+
+  // Synchronise le codeType de la session legacy avec l'état admin de l'Audit :
+  // audit_active=true  → codeType='complet' (débloque la carte Audit)
+  // audit_active=false → codeType='traca'   (verrouille la carte Audit)
+  // Sans effet sur les comptes BLU BLU (déjà écartés en haut).
+  function syncAuditCodeType(auditActive) {
+    try {
+      var wantType = auditActive ? 'complet' : 'traca';
+      if (sess.codeType === wantType) return;
+      sess.codeType = wantType;
+      for (var i=0;i<SESSION_KEYS.length;i++){
+        try { if (localStorage.getItem(SESSION_KEYS[i])) localStorage.setItem(SESSION_KEYS[i], JSON.stringify(sess)); } catch(e){}
+        try { if (sessionStorage.getItem(SESSION_KEYS[i])) sessionStorage.setItem(SESSION_KEYS[i], JSON.stringify(sess)); } catch(e){}
+      }
+    } catch(e){}
   }
 
   function purgeAndRedirect(reason) {
@@ -55,14 +71,14 @@
   }
 
   var cached = readCache();
-  if (cached === 'canceled' || cached === 'unpaid' || cached === 'incomplete' || cached === 'incomplete_expired') {
-    purgeAndRedirect(cached);
+  if (cached && (cached.status === 'canceled' || cached.status === 'unpaid' || cached.status === 'incomplete' || cached.status === 'incomplete_expired')) {
+    purgeAndRedirect(cached.status);
     return;
   }
-  if (cached === 'active' || cached === 'trialing' || cached === 'past_due') {
-    // OK : rien à faire côté UI pour cet appel. On laisse l'app charger
-    // normalement. Un prochain passage sur portail.html affichera le
-    // bandeau past_due.
+  if (cached && (cached.status === 'active' || cached.status === 'trialing' || cached.status === 'past_due')) {
+    // OK : rien à faire côté UI pour cet appel. On applique seulement la
+    // synchronisation du codeType legacy avec l'Audit activé côté admin.
+    syncAuditCodeType(cached.audit_active);
     return;
   }
 
@@ -87,10 +103,13 @@
       .then(function(data){
         var sub = data && data.subscription;
         var status = sub ? sub.status : 'none';
-        writeCache(status);
+        var auditActive = !!(data && data.audit_active);
+        writeCache(status, auditActive);
         if (!sub || status === 'canceled' || status === 'unpaid' || status === 'incomplete' || status === 'incomplete_expired') {
           purgeAndRedirect(status);
+          return;
         }
+        syncAuditCodeType(auditActive);
       })
       .catch(function(){ /* réseau KO : on laisse l'app tourner */ });
     });
