@@ -72,6 +72,12 @@
     Pas de souci : rien ne vous a été débité. Reprenez votre souscription quand vous voulez en cliquant sur une formule.
   </div>
 
+  <div class="notice-canceled" id="notice-suspended" role="status" style="background:#fef2f2;border-color:#fca5a5;color:#991b1b">
+    <button type="button" class="close" id="notice-suspended-close" aria-label="Fermer" style="color:#991b1b">×</button>
+    <strong id="suspended-title">Accès suspendu</strong>
+    <span id="suspended-text">Votre abonnement n'est plus actif. Souscrivez à nouveau pour retrouver vos outils Nomos.</span>
+  </div>
+
   <div class="toggle" role="tablist" aria-label="Type d'engagement">
     <button type="button" class="active" data-commitment="engaged" role="tab" aria-selected="true">Engagé 12 mois <span class="save">— jusqu'à -33 %</span></button>
     <button type="button" data-commitment="flex" role="tab" aria-selected="false">Sans engagement</button>
@@ -259,6 +265,30 @@
     try {
       var cleanUrl = window.location.pathname + window.location.hash;
       window.history.replaceState({}, '', cleanUrl);
+    } catch(e){}
+  }
+
+  // --- Query ?suspended=... (venant du garde-fou Stripe) ---
+  var suspended = qs.get('suspended');
+  if (suspended) {
+    var sMap = {
+      canceled: { title: 'Abonnement résilié', text: 'Votre abonnement a été résilié. Souscrivez à nouveau pour retrouver vos outils Nomos.' },
+      unpaid: { title: 'Abonnement impayé', text: 'Votre dernier paiement n\'a pas été réglé et votre accès est coupé. Souscrivez à nouveau ou mettez à jour votre carte.' },
+      incomplete: { title: 'Paiement non finalisé', text: 'Votre paiement initial n\'a pas été finalisé. Reprenez une souscription pour activer votre accès.' },
+      incomplete_expired: { title: 'Session de paiement expirée', text: 'La session de paiement a expiré. Souscrivez à nouveau pour activer votre accès.' },
+      none: { title: 'Aucun abonnement actif', text: 'Nous ne trouvons aucun abonnement actif rattaché à votre compte.' }
+    };
+    var s = sMap[suspended] || sMap.canceled;
+    var sNotice = document.getElementById('notice-suspended');
+    document.getElementById('suspended-title').textContent = s.title;
+    document.getElementById('suspended-text').textContent = s.text;
+    sNotice.style.display = 'block';
+    document.getElementById('notice-suspended-close').addEventListener('click', function(){
+      sNotice.style.display = 'none';
+    });
+    try {
+      var cleanUrl2 = window.location.pathname + window.location.hash;
+      window.history.replaceState({}, '', cleanUrl2);
     } catch(e){}
   }
 })();

@@ -98,7 +98,13 @@ Deno.serve(async (req) => {
 
 // deno-lint-ignore no-explicit-any
 async function handleCheckoutCompleted(session: any) {
-  if (session.payment_status === 'unpaid') return
+  // On n'invite et n'enregistre le client QUE si Stripe confirme le paiement.
+  // 'paid' = carte prélevée OK. 'no_payment_required' = essai gratuit ou
+  // coupon 100%. Tout autre état (unpaid, incomplete_expired...) : on sort.
+  if (session.payment_status !== 'paid' && session.payment_status !== 'no_payment_required') {
+    console.log('[webhook] checkout.completed ignoré, payment_status =', session.payment_status)
+    return
+  }
 
   const email = (session.customer_details?.email ?? session.customer_email ?? session.metadata?.source_email ?? '').toLowerCase().trim()
   const stripeCustomerId = session.customer as string | null

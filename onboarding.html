@@ -97,9 +97,9 @@
   const supabase = createClient(SUPABASE_URL, SUPABASE_ANON);
 
   const PLAN_LABELS = { essentiel: 'Nomos Essentiel', pro: 'Nomos Pro', business: 'Nomos Business' };
-  // Pour les 3 formules Hygiène+, on débloque tout (Traça + Audit + Docs).
-  // Différenciation possible plus tard via plan_key.
-  const PLAN_TO_CODETYPE = { essentiel: 'complet', pro: 'complet', business: 'complet' };
+  // Stripe ne débloque QUE Traça. L'Audit est payé par virement hors Stripe
+  // et activé manuellement par l'administrateur sur demande du client.
+  const PLAN_TO_CODETYPE = { essentiel: 'traca', pro: 'traca', business: 'traca' };
 
   const loading = document.getElementById('loading');
   const formView = document.getElementById('formView');
