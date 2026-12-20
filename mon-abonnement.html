@@ -12,35 +12,75 @@
   h1 { font-size: 1.5rem; margin: 0 0 8px; }
   p.sub { color: #4b5563; margin: 0 0 20px; line-height: 1.5; font-size: 0.95rem; }
   label { display: block; font-weight: 600; margin: 14px 0 6px; font-size: 0.95rem; }
-  input { width: 100%; padding: 12px 14px; border: 1px solid #e5e7eb; border-radius: 10px; font-size: 1rem; box-sizing: border-box; }
-  button { width: 100%; background: #0a7b63; color: #fff; border: 0; padding: 14px; border-radius: 10px; font-weight: 600; font-size: 1rem; margin-top: 18px; cursor: pointer; }
-  button:hover { background: #075a48; }
-  button:disabled { opacity: 0.6; cursor: not-allowed; }
-  .msg { padding: 12px; border-radius: 10px; margin-top: 14px; font-size: 0.9rem; display: none; }
+  input { width: 100%; padding: 12px 14px; border: 1px solid #e5e7eb; border-radius: 10px; font-size: 1rem; box-sizing: border-box; font-family: inherit; }
+  .btn { display: block; width: 100%; border: 0; padding: 14px; border-radius: 10px; font-weight: 600; font-size: 1rem; margin-top: 14px; cursor: pointer; font-family: inherit; text-align: center; text-decoration: none; box-sizing: border-box; }
+  .btn.primary { background: #0a7b63; color: #fff; }
+  .btn.primary:hover { background: #075a48; }
+  .btn.ghost { background: transparent; color: #0a7b63; border: 1px solid #0a7b63; }
+  .btn.ghost:hover { background: #ecfdf5; }
+  .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  .msg { padding: 10px 12px; border-radius: 8px; margin-top: 12px; font-size: 0.88rem; display: none; }
   .msg.err { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
-  .msg.ok { background: #f0fdf4; color: #065f46; border: 1px solid #bbf7d0; }
-  .back { display: block; text-align: center; margin-top: 20px; font-size: 0.9rem; color: #6b7280; text-decoration: none; }
-  .loader { text-align: center; color: #6b7280; }
+  .msg.ok { background: #ecfdf5; color: #065f46; border: 1px solid #bbf7d0; }
+  .back { display: block; text-align: center; margin-top: 16px; font-size: 0.88rem; color: #6b7280; text-decoration: none; }
+  .back:hover { color: #0a7b63; }
+  .loader { text-align: center; color: #6b7280; padding: 20px 0; }
+
+  .user-line { background: #f0fdf4; border: 1px solid #bbf7d0; color: #065f46; padding: 10px 14px; border-radius: 8px; font-size: 0.88rem; margin-bottom: 16px; word-break: break-all; }
+  .recap { background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; margin: 14px 0; text-align: left; font-size: 0.92rem; }
+  .recap .row { display: flex; justify-content: space-between; align-items: center; margin: 5px 0; gap: 8px; }
+  .recap .lbl { color: #6b7280; }
+  .recap .val { color: #111827; font-weight: 600; text-align: right; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
+  .badge.active { background: #ecfdf5; color: #065f46; border: 1px solid #bbf7d0; }
+  .badge.trialing { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+  .badge.past_due { background: #fef3c7; border: 1px solid #fde68a; color: #92400e; }
+  .badge.canceled { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+  .warn { background: #fef3c7; border: 1px solid #fde68a; color: #92400e; padding: 10px 12px; border-radius: 8px; font-size: 0.88rem; margin-top: 12px; text-align: left; }
+  .no-sub { background: #fef3c7; border: 1px solid #fde68a; color: #92400e; padding: 14px 16px; border-radius: 10px; font-size: 0.92rem; margin-top: 12px; text-align: left; }
 </style>
 </head>
 <body>
 <div class="box">
   <div class="loader" id="loading">Vérification de votre session…</div>
 
+  <!-- Utilisateur connecte via Supabase -->
+  <div id="viewAuth" style="display:none;">
+    <h1>Mon abonnement</h1>
+    <div class="user-line" id="userEmail"></div>
+
+    <div id="recapWrap" style="display:none;">
+      <div class="recap">
+        <div class="row"><span class="lbl">Formule</span><span class="val" id="planLabel">—</span></div>
+        <div class="row"><span class="lbl">Engagement</span><span class="val" id="commitmentLabel">—</span></div>
+        <div class="row"><span class="lbl">Statut</span><span class="val"><span class="badge" id="statusBadge">—</span></span></div>
+        <div class="row"><span class="lbl" id="nextLbl">Prochaine échéance</span><span class="val" id="nextDate">—</span></div>
+      </div>
+      <div class="warn" id="cancelWarn" style="display:none;"></div>
+      <button type="button" class="btn primary" id="btnPortal">Gérer sur Stripe (facturation, résiliation)</button>
+    </div>
+
+    <div id="noSubWrap" style="display:none;">
+      <div class="no-sub">Aucun abonnement actif rattaché à votre compte. Si vous venez de payer, patientez quelques secondes puis rafraîchissez cette page.</div>
+      <a class="btn primary" href="tarifs.html">Voir les formules</a>
+    </div>
+
+    <div class="msg err" id="err"></div>
+    <a href="portail.html" class="back">← Retour au portail</a>
+    <button type="button" class="back" id="btnSignout" style="background:transparent;border:0;cursor:pointer;margin-top:4px;color:#dc2626;font-family:inherit;">Se déconnecter</button>
+  </div>
+
+  <!-- Utilisateur non connecte : saisie email + magic link -->
   <div id="viewEmail" style="display:none;">
     <h1>Gérer mon abonnement</h1>
     <p class="sub">Entrez l'adresse email de votre abonnement. Vous recevrez un lien sécurisé pour accéder à votre espace de facturation Stripe.</p>
     <label for="email">Email</label>
     <input type="email" id="email" autocomplete="email" required placeholder="vous@exemple.fr">
-    <div class="msg err" id="err"></div>
-    <div class="msg ok" id="ok"></div>
-    <button type="button" id="btnSend">Recevoir le lien</button>
+    <div class="msg err" id="errMail"></div>
+    <div class="msg ok" id="okMail"></div>
+    <button type="button" class="btn primary" id="btnSend">Recevoir le lien</button>
+    <a href="connexion.html" class="back">J'ai un mot de passe, me connecter</a>
     <a href="portail.html" class="back">← Retour au portail</a>
-  </div>
-
-  <div id="viewRedir" style="display:none; text-align:center;">
-    <h1>Ouverture du portail…</h1>
-    <p class="sub">Redirection vers l'espace de facturation Stripe.</p>
   </div>
 </div>
 
@@ -51,12 +91,49 @@
   const SUPABASE_ANON = 'sb_publishable_hH7xvXyplV50Ob28-T1qBw_4jivVaN9';
   const supabase = createClient(SUPABASE_URL, SUPABASE_ANON);
 
+  const PLAN_LABELS = { essentiel: 'Nomos Essentiel', pro: 'Nomos Pro', business: 'Nomos Business' };
+  const STATUS_LABELS = {
+    active: 'Actif',
+    trialing: 'Période d\'essai',
+    past_due: 'Paiement en retard',
+    canceled: 'Résilié',
+    incomplete: 'À finaliser',
+    unpaid: 'Impayé'
+  };
+
   const loading = document.getElementById('loading');
+  const viewAuth = document.getElementById('viewAuth');
   const viewEmail = document.getElementById('viewEmail');
-  const viewRedir = document.getElementById('viewRedir');
+  const userEmail = document.getElementById('userEmail');
+  const recapWrap = document.getElementById('recapWrap');
+  const noSubWrap = document.getElementById('noSubWrap');
   const err = document.getElementById('err');
-  const ok = document.getElementById('ok');
-  const btn = document.getElementById('btnSend');
+  const errMail = document.getElementById('errMail');
+  const okMail = document.getElementById('okMail');
+  const btnPortal = document.getElementById('btnPortal');
+  const btnSend = document.getElementById('btnSend');
+  const btnSignout = document.getElementById('btnSignout');
+
+  function fmtDate(iso) {
+    if (!iso) return '—';
+    try {
+      const d = new Date(iso);
+      return d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' });
+    } catch(e) { return '—'; }
+  }
+  function fmtCommitment(c) {
+    if (c === 'engaged') return 'Engagé 12 mois';
+    if (c === 'flex') return 'Sans engagement';
+    return '—';
+  }
+
+  async function loadSub(token) {
+    const res = await fetch(SUPABASE_URL + '/functions/v1/my-subscription', {
+      headers: { 'Authorization': 'Bearer ' + token, 'apikey': SUPABASE_ANON }
+    });
+    if (!res.ok) throw new Error('my-sub ' + res.status);
+    return res.json();
+  }
 
   async function openPortal(token) {
     const res = await fetch(SUPABASE_URL + '/functions/v1/create-portal-session', {
@@ -66,57 +143,100 @@
         'Authorization': 'Bearer ' + token,
         'apikey': SUPABASE_ANON
       },
-      body: JSON.stringify({ return_url: window.location.origin + '/portail.html' })
+      body: JSON.stringify({ return_url: window.location.origin + '/mon-abonnement.html' })
     });
-    if (!res.ok) {
-      const t = await res.text();
-      throw new Error('portal ' + res.status + ' : ' + t);
-    }
-    const data = await res.json();
-    if (!data.url) throw new Error('url manquante');
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.url) throw new Error(data.error || ('portal ' + res.status));
     window.location.href = data.url;
   }
 
   (async () => {
     const { data: { session } } = await supabase.auth.getSession();
-    if (session && session.access_token) {
+    if (!session || !session.access_token) {
       loading.style.display = 'none';
-      viewRedir.style.display = 'block';
+      viewEmail.style.display = 'block';
       try {
-        await openPortal(session.access_token);
-      } catch (e) {
-        viewRedir.style.display = 'none';
-        viewEmail.style.display = 'block';
-        err.textContent = 'Impossible d\'ouvrir le portail : ' + e.message;
-        err.style.display = 'block';
-      }
+        const saved = localStorage.getItem('hp_last_email');
+        if (saved) document.getElementById('email').value = saved;
+      } catch(e){}
       return;
     }
+    userEmail.textContent = session.user.email || '';
     loading.style.display = 'none';
-    viewEmail.style.display = 'block';
+    viewAuth.style.display = 'block';
+
+    try {
+      const data = await loadSub(session.access_token);
+      const sub = data && data.subscription;
+      if (!sub) {
+        noSubWrap.style.display = 'block';
+        return;
+      }
+      document.getElementById('planLabel').textContent = PLAN_LABELS[sub.plan_key] || (sub.plan_key || '—');
+      document.getElementById('commitmentLabel').textContent = fmtCommitment(sub.commitment);
+      const badge = document.getElementById('statusBadge');
+      badge.textContent = STATUS_LABELS[sub.status] || sub.status || '—';
+      badge.className = 'badge ' + (sub.status || '');
+
+      if (sub.cancel_at_period_end) {
+        document.getElementById('nextLbl').textContent = 'Fin d\'accès';
+        const w = document.getElementById('cancelWarn');
+        w.textContent = 'Votre abonnement prendra fin le ' + fmtDate(sub.current_period_end) + '. Vous pouvez le réactiver depuis Stripe.';
+        w.style.display = 'block';
+      } else {
+        document.getElementById('nextLbl').textContent = 'Prochaine échéance';
+      }
+      document.getElementById('nextDate').textContent = fmtDate(sub.current_period_end);
+      recapWrap.style.display = 'block';
+    } catch(e) {
+      err.textContent = 'Impossible de charger votre abonnement : ' + e.message;
+      err.style.display = 'block';
+    }
   })();
 
-  btn.addEventListener('click', async () => {
-    const email = document.getElementById('email').value.trim();
-    err.style.display = 'none'; ok.style.display = 'none';
-    if (!email || !email.includes('@')) {
-      err.textContent = 'Email invalide.'; err.style.display = 'block'; return;
+  btnPortal.addEventListener('click', async () => {
+    err.style.display = 'none';
+    btnPortal.disabled = true; btnPortal.textContent = 'Redirection…';
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) throw new Error('Session expirée, reconnectez-vous.');
+      await openPortal(session.access_token);
+    } catch(e) {
+      btnPortal.disabled = false; btnPortal.textContent = 'Gérer sur Stripe (facturation, résiliation)';
+      err.textContent = 'Erreur : ' + e.message;
+      err.style.display = 'block';
     }
-    btn.disabled = true; btn.textContent = 'Envoi…';
-    const { error } = await supabase.auth.signInWithOtp({
+  });
+
+  btnSignout.addEventListener('click', async () => {
+    await supabase.auth.signOut();
+    window.location.href = 'accueil.html';
+  });
+
+  btnSend.addEventListener('click', async () => {
+    const email = document.getElementById('email').value.trim().toLowerCase();
+    errMail.style.display = 'none'; okMail.style.display = 'none';
+    if (!email || !email.includes('@')) {
+      errMail.textContent = 'Email invalide.'; errMail.style.display = 'block'; return;
+    }
+    btnSend.disabled = true; btnSend.textContent = 'Envoi…';
+    try { localStorage.setItem('hp_last_email', email); } catch(e){}
+    const { error: otpErr } = await supabase.auth.signInWithOtp({
       email: email,
       options: {
         shouldCreateUser: false,
         emailRedirectTo: window.location.origin + '/mon-abonnement.html'
       }
     });
-    if (error) {
-      btn.disabled = false; btn.textContent = 'Recevoir le lien';
-      err.textContent = 'Erreur : ' + error.message; err.style.display = 'block';
+    if (otpErr) {
+      btnSend.disabled = false; btnSend.textContent = 'Recevoir le lien';
+      errMail.textContent = 'Erreur : ' + otpErr.message;
+      errMail.style.display = 'block';
       return;
     }
-    ok.textContent = 'Lien envoyé. Consultez votre boîte email.'; ok.style.display = 'block';
-    btn.textContent = 'Lien envoyé';
+    okMail.textContent = 'Lien envoyé. Consultez votre boîte email.';
+    okMail.style.display = 'block';
+    btnSend.textContent = 'Lien envoyé';
   });
 </script>
 </body>
