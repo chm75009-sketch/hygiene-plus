@@ -4,18 +4,34 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://kiknaxuzpovvivkjqzss.supabase.co; object-src 'none'; base-uri 'self'">
-<title>Nomos HACCP — Abonnement confirmé</title>
+<title>Nomos — Abonnement confirmé</title>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <style>
   body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: #f7f8fa; color: #111827; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
-  .box { background: #fff; border-radius: 16px; padding: 48px 32px; max-width: 480px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
-  .check { width: 72px; height: 72px; background: #0a7b63; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 20px; }
-  .check svg { width: 36px; height: 36px; stroke: #fff; stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; }
-  h1 { font-size: 1.6rem; margin: 0 0 12px; }
-  p { color: #4b5563; line-height: 1.5; margin: 0 0 16px; }
-  .next { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 16px; margin: 24px 0; font-size: 0.95rem; color: #065f46; }
-  a.btn { display: inline-block; background: #0a7b63; color: #fff; text-decoration: none; padding: 12px 24px; border-radius: 10px; font-weight: 600; margin-top: 8px; }
-  a.btn:hover { background: #075a48; }
+  .box { background: #fff; border-radius: 16px; padding: 40px 28px; max-width: 480px; width: 100%; box-sizing: border-box; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
+  .check { width: 68px; height: 68px; background: #0a7b63; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 18px; }
+  .check svg { width: 34px; height: 34px; stroke: #fff; stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  h1 { font-size: 1.5rem; margin: 0 0 10px; }
+  p { color: #4b5563; line-height: 1.5; margin: 0 0 14px; }
+  .recap { background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; margin: 16px 0; text-align: left; font-size: 0.92rem; }
+  .recap .row { display: flex; justify-content: space-between; margin: 4px 0; }
+  .recap .lbl { color: #6b7280; }
+  .recap .val { color: #111827; font-weight: 600; }
+  .next { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 14px 16px; margin: 16px 0; font-size: 0.92rem; color: #065f46; text-align: left; }
+  .next strong { display: block; margin-bottom: 4px; }
+  .actions { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
+  .btn { display: inline-block; text-decoration: none; padding: 12px 22px; border-radius: 10px; font-weight: 600; font-size: 0.95rem; cursor: pointer; border: 0; font-family: inherit; }
+  .btn-primary { background: #0a7b63; color: #fff; }
+  .btn-primary:hover { background: #075a48; }
+  .btn-ghost { background: transparent; color: #0a7b63; border: 1px solid #0a7b63; }
+  .btn-ghost:hover { background: #ecfdf5; }
+  .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  .msg { padding: 10px 12px; border-radius: 8px; margin-top: 12px; font-size: 0.88rem; display: none; text-align: left; }
+  .msg.ok { background: #ecfdf5; color: #065f46; border: 1px solid #bbf7d0; }
+  .msg.err { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+  .foot { font-size: 0.82rem; color: #6b7280; margin-top: 18px; }
+  .foot a { color: #0a7b63; text-decoration: none; }
+  .loader { color: #9ca3af; font-size: 0.9rem; }
 </style>
 </head>
 <body>
@@ -25,11 +41,120 @@
   </div>
   <h1>Paiement confirmé</h1>
   <p>Merci ! Votre abonnement Nomos est bien enregistré.</p>
-  <div class="next">
-    <strong>Prochaine étape :</strong> consultez votre boîte email. Un lien d'activation vient de vous être envoyé pour créer votre mot de passe et accéder à votre espace Nomos.
+
+  <div id="recap" class="recap" style="display:none;">
+    <div class="row"><span class="lbl">Formule</span><span class="val" id="planLabel">—</span></div>
+    <div class="row"><span class="lbl">Engagement</span><span class="val" id="engagementLabel">—</span></div>
+    <div class="row"><span class="lbl">Montant débité</span><span class="val" id="amountLabel">—</span></div>
+    <div class="row"><span class="lbl">Email</span><span class="val" id="emailLabel">—</span></div>
   </div>
-  <p style="font-size: 0.85rem; color: #6b7280;">Pas d'email dans les 5 minutes ? Vérifiez vos spams, puis contactez-nous.</p>
-  <a class="btn" href="accueil.html">Retour à l'accueil</a>
+  <div id="recapLoader" class="loader">Chargement du récapitulatif…</div>
+
+  <div class="next">
+    <strong>Prochaine étape</strong>
+    Consultez votre boîte email : un lien d'activation vient d'être envoyé pour créer votre mot de passe et accéder à votre espace Nomos.
+  </div>
+
+  <div class="actions">
+    <button type="button" class="btn btn-ghost" id="btnResend">Je n'ai rien reçu, renvoyer l'email</button>
+    <a class="btn btn-primary" href="accueil.html">Retour à l'accueil</a>
+  </div>
+
+  <div id="msgOk" class="msg ok"></div>
+  <div id="msgErr" class="msg err"></div>
+
+  <p class="foot">Toujours rien dans 10 min ? Vérifiez vos spams, puis <a href="mailto:lea@nomos-haccp.fr">contactez-nous</a>.</p>
 </div>
+
+<script>
+(function(){
+  'use strict';
+  var SUPABASE_URL = 'https://kiknaxuzpovvivkjqzss.supabase.co';
+  var SUPABASE_ANON = 'sb_publishable_hH7xvXyplV50Ob28-T1qBw_4jivVaN9';
+
+  var PLAN_LABELS = {
+    essentiel: 'Nomos Essentiel',
+    pro: 'Nomos Pro',
+    business: 'Nomos Business'
+  };
+
+  var qs = new URLSearchParams(window.location.search);
+  var sessionId = qs.get('session_id');
+
+  var recap = document.getElementById('recap');
+  var recapLoader = document.getElementById('recapLoader');
+  var btnResend = document.getElementById('btnResend');
+  var msgOk = document.getElementById('msgOk');
+  var msgErr = document.getElementById('msgErr');
+
+  if (!sessionId) {
+    recapLoader.textContent = '';
+    btnResend.style.display = 'none';
+    return;
+  }
+
+  function fmtEur(cents) {
+    if (cents == null) return '—';
+    return (cents / 100).toFixed(2).replace('.', ',') + ' €';
+  }
+
+  function fmtEngagement(commitment, months) {
+    if (commitment === 'engaged') {
+      var m = parseInt(months || '12', 10);
+      return 'Engagé ' + m + ' mois';
+    }
+    return 'Sans engagement';
+  }
+
+  fetch(SUPABASE_URL + '/functions/v1/checkout-summary?session_id=' + encodeURIComponent(sessionId), {
+    headers: { 'apikey': SUPABASE_ANON }
+  })
+  .then(function(r){ if (!r.ok) throw new Error('summary_' + r.status); return r.json(); })
+  .then(function(d){
+    document.getElementById('planLabel').textContent = PLAN_LABELS[d.plan_key] || (d.plan_key || '—');
+    document.getElementById('engagementLabel').textContent = fmtEngagement(d.commitment, d.engagement_months);
+    document.getElementById('amountLabel').textContent = fmtEur(d.amount_total);
+    document.getElementById('emailLabel').textContent = d.email || '—';
+    recapLoader.style.display = 'none';
+    recap.style.display = 'block';
+  })
+  .catch(function(){
+    recapLoader.textContent = 'Récapitulatif indisponible.';
+  });
+
+  btnResend.addEventListener('click', function(){
+    msgOk.style.display = 'none'; msgErr.style.display = 'none';
+    btnResend.disabled = true;
+    var oldLabel = btnResend.textContent;
+    btnResend.textContent = 'Envoi…';
+    fetch(SUPABASE_URL + '/functions/v1/resend-invite', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_ANON },
+      body: JSON.stringify({ session_id: sessionId })
+    })
+    .then(function(r){ return r.json().then(function(d){ return { ok: r.ok, data: d }; }); })
+    .then(function(res){
+      btnResend.disabled = false;
+      btnResend.textContent = oldLabel;
+      if (res.ok && res.data.status === 'invite_sent') {
+        msgOk.textContent = 'Lien d\'activation renvoyé. Consultez votre boîte email.';
+        msgOk.style.display = 'block';
+      } else if (res.data.status === 'already_confirmed') {
+        msgOk.textContent = 'Votre compte est déjà activé. Connectez-vous depuis l\'accueil.';
+        msgOk.style.display = 'block';
+      } else {
+        msgErr.textContent = 'Erreur : ' + (res.data.error || 'renvoi impossible');
+        msgErr.style.display = 'block';
+      }
+    })
+    .catch(function(){
+      btnResend.disabled = false;
+      btnResend.textContent = oldLabel;
+      msgErr.textContent = 'Erreur réseau. Réessayez dans un instant.';
+      msgErr.style.display = 'block';
+    });
+  });
+})();
+</script>
 </body>
 </html>
