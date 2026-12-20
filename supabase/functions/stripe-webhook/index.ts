@@ -33,15 +33,56 @@ Deno.serve(async (req) => {
         await handleCheckoutCompleted(event.data.object); break
       case 'customer.subscription.created':
       case 'customer.subscription.updated':
-      case 'customer.subscription.deleted':
         await upsertSubscription(event.data.object); break
+      case 'customer.subscription.deleted':
+        await upsertSubscription(event.data.object)
+        await recordAlert({
+          kind: 'subscription_canceled',
+          severity: 'info',
+          message: `Résiliation effective de l'abonnement ${event.data.object.id}`,
+          stripe_customer_id: event.data.object.customer,
+          stripe_object_id: event.data.object.id,
+          stripe_event_id: event.id,
+          payload: event.data.object,
+        })
+        break
       case 'invoice.paid':
         await recordInvoicePayment(event.data.object); break
       case 'invoice.payment_failed':
+        await handleInvoiceFailed(event.data.object, event.id); break
       case 'charge.dispute.created':
+        await recordAlert({
+          kind: 'dispute_created',
+          severity: 'critical',
+          message: `Litige ouvert sur charge ${event.data.object.charge ?? event.data.object.id}`,
+          stripe_customer_id: event.data.object.customer ?? null,
+          stripe_object_id: event.data.object.id,
+          stripe_event_id: event.id,
+          payload: event.data.object,
+        })
+        break
       case 'charge.refunded':
+        await recordAlert({
+          kind: 'charge_refunded',
+          severity: 'info',
+          message: `Remboursement enregistré sur charge ${event.data.object.id}`,
+          stripe_customer_id: event.data.object.customer ?? null,
+          stripe_object_id: event.data.object.id,
+          stripe_event_id: event.id,
+          payload: event.data.object,
+        })
+        break
       case 'radar.early_fraud_warning.created':
-        console.warn('[webhook]', event.type, event.data.object.id); break
+        await recordAlert({
+          kind: 'early_fraud_warning',
+          severity: 'critical',
+          message: `Alerte Stripe Radar fraude précoce : charge ${event.data.object.charge}`,
+          stripe_customer_id: null,
+          stripe_object_id: event.data.object.id,
+          stripe_event_id: event.id,
+          payload: event.data.object,
+        })
+        break
       case 'customer.updated':
         await syncCustomerEmail(event.data.object); break
       default: break
@@ -62,7 +103,6 @@ async function handleCheckoutCompleted(session: any) {
   const email = (session.customer_details?.email ?? session.customer_email ?? session.metadata?.source_email ?? '').toLowerCase().trim()
   const stripeCustomerId = session.customer as string | null
 
-  // Résout l'user Supabase (crée + invite si inconnu).
   let userId = session.metadata?.supabase_user_id || session.client_reference_id || null
   if (!userId || !isUuid(userId)) userId = null
 
@@ -74,7 +114,6 @@ async function handleCheckoutCompleted(session: any) {
     })
   }
 
-  // Rattache customer Stripe <-> user Supabase.
   if (userId && stripeCustomerId) {
     await supabase.from('customers').upsert({
       user_id: userId,
@@ -86,7 +125,6 @@ async function handleCheckoutCompleted(session: any) {
     console.warn('[webhook] checkout completed without resolvable user', { email, stripeCustomerId })
   }
 
-  // Charge la subscription complète si applicable.
   if (session.mode === 'subscription' && session.subscription) {
     const sub = await stripe.subscriptions.retrieve(session.subscription)
     await upsertSubscription(sub)
@@ -110,7 +148,6 @@ async function inviteUserByEmail(email: string, meta: Record<string, string | un
     redirectTo: `${siteUrl}/bienvenue.html`,
   })
   if (error) {
-    // Si l'user existe déjà (course), on retente le lookup.
     if (`${error.message}`.toLowerCase().includes('already')) {
       return await resolveUserIdByEmail(email)
     }
@@ -166,7 +203,67 @@ async function recordInvoicePayment(invoice: any) {
 }
 
 // deno-lint-ignore no-explicit-any
+async function handleInvoiceFailed(invoice: any, eventId: string) {
+  // On enregistre le paiement raté en 'payments' avec status=failed et on
+  // ouvre un admin_alert. Le customer_email est resolu si possible.
+  const { data: customer } = await supabase.from('customers').select('id, email').eq('stripe_customer_id', invoice.customer).maybeSingle()
+  const row = {
+    id: invoice.id,
+    customer_id: customer?.id ?? null,
+    stripe_customer_id: invoice.customer,
+    kind: invoice.subscription ? 'subscription_invoice' : 'one_time',
+    amount_total: invoice.amount_due || invoice.total || 0,
+    currency: invoice.currency || 'eur',
+    status: 'failed',
+    description: invoice.description ?? null,
+    stripe_invoice_id: invoice.id,
+    stripe_checkout_session_id: null,
+    metadata: { ...(invoice.metadata ?? {}), failure_reason: invoice.last_finalization_error?.message ?? null },
+  }
+  const { error } = await supabase.from('payments').upsert(row, { onConflict: 'id' })
+  if (error) console.error('[webhook] upsert failed-payment failed', JSON.stringify(error))
+
+  const amount = ((invoice.amount_due ?? invoice.total ?? 0) / 100).toFixed(2)
+  await recordAlert({
+    kind: 'payment_failed',
+    severity: 'warning',
+    message: `Paiement échoué : ${amount}€ pour ${customer?.email ?? invoice.customer_email ?? invoice.customer}`,
+    stripe_customer_id: invoice.customer ?? null,
+    email: customer?.email ?? invoice.customer_email ?? null,
+    stripe_object_id: invoice.id,
+    stripe_event_id: eventId,
+    payload: invoice,
+  })
+}
+
+// deno-lint-ignore no-explicit-any
 async function syncCustomerEmail(customer: any) {
   const { error } = await supabase.from('customers').update({ email: customer.email, updated_at: new Date().toISOString() }).eq('stripe_customer_id', customer.id)
   if (error) console.error('[webhook] update customer email failed', JSON.stringify(error))
+}
+
+type AlertInput = {
+  kind: string
+  severity: 'info' | 'warning' | 'critical'
+  message: string
+  stripe_customer_id?: string | null
+  email?: string | null
+  stripe_object_id?: string | null
+  stripe_event_id?: string | null
+  // deno-lint-ignore no-explicit-any
+  payload?: any
+}
+
+async function recordAlert(a: AlertInput) {
+  const { error } = await supabase.from('admin_alerts').insert({
+    kind: a.kind,
+    severity: a.severity,
+    message: a.message,
+    stripe_customer_id: a.stripe_customer_id ?? null,
+    email: a.email ?? null,
+    stripe_object_id: a.stripe_object_id ?? null,
+    stripe_event_id: a.stripe_event_id ?? null,
+    payload: a.payload ?? null,
+  })
+  if (error) console.error('[webhook] admin_alerts insert failed', a.kind, JSON.stringify(error))
 }
