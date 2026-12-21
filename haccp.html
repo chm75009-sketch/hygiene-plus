@@ -567,7 +567,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
           <div class="side-mono">N</div>
           <span class="side-brand"><span class="b-green">Nomos</span> Traça</span>
         </div>
-        <p class="topbar-ttl">Espace membre</p>
+        <p class="topbar-ttl" id="topbar-ttl">Cockpit</p>
         <div class="topbar-actions">
           <button class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg><span class="num" style="font-weight:700">96</span></button>
           <button class="icon-btn" title="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326z"/></svg><span class="badge"></span></button>
@@ -596,10 +596,11 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   <div class="sheet" id="sheet">
     <div class="sheet-panel">
       <div class="sheet-head">
-        <span class="microlabel">Navigation</span>
+        <div id="sheet-id"></div>
         <button class="sheet-x" id="sheet-x"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       </div>
       <div id="sheet-nav"></div>
+      <div id="sheet-foot" style="margin-top:auto;padding-top:20px;border-top:1px solid var(--line)"></div>
     </div>
   </div>
 
@@ -2249,7 +2250,40 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     el.style.animation = '';
     document.getElementById('side-nav').innerHTML = renderNav();
     document.getElementById('sheet-nav').innerHTML = renderNav();
+    /* En-tête personnalisé de la feuille mobile : prénom + nom d'établissement. */
+    const prenom = readPrenom();
+    const etabNom = readEtabNom();
+    const ini = ((prenom || '?').charAt(0) + (etabNom ? etabNom.charAt(0) : '')).toUpperCase().slice(0,2);
+    document.getElementById('sheet-id').innerHTML = `
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="width:36px;height:36px;border-radius:10px;background:var(--primary);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:700;font-size:14px;letter-spacing:-.01em">${escH(ini || 'N')}</div>
+        <div style="min-width:0">
+          <div style="font-family:var(--font-display);font-weight:700;font-size:14px;letter-spacing:-.02em;color:var(--ink)">${escH(prenom || 'Bienvenue')}</div>
+          <div style="font-family:var(--font-mono);font-size:10.5px;color:var(--ink-mute);letter-spacing:.04em;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escH(etabNom || 'Nomos Traça')}</div>
+        </div>
+      </div>
+    `;
+    /* Pied : Support + lien déconnexion. */
+    document.getElementById('sheet-foot').innerHTML = `
+      <div style="padding:14px 16px;border-radius:12px;background:var(--primary-soft);border:1px solid var(--primary-tint);margin-bottom:12px">
+        <div style="font-family:var(--font-display);font-weight:700;font-size:13px;color:var(--primary-ink);letter-spacing:-.01em">Support Nomos</div>
+        <div style="font-family:var(--font-mono);font-size:11px;color:var(--primary-ink);opacity:.75;letter-spacing:.02em;margin-top:2px">Lun–ven · 9h→22h</div>
+        <a href="tel:0661476165" style="display:inline-flex;margin-top:10px;padding:8px 12px;border-radius:9px;background:var(--primary);color:#fff;font-family:var(--font-sans);font-size:12.5px;font-weight:600">Appeler · 06 61 47 61 65</a>
+      </div>
+      <button class="btn-ghost" id="btnLogout" style="width:100%;justify-content:center">${ic.arrL}Se déconnecter</button>
+    `;
     renderTabs();
+    /* Titre topbar + onglet navigateur selon l'écran. */
+    const TITRES = {
+      home:'Cockpit', modules:'Modules', temperatures:'Températures', hygiene:'Hygiène équipe',
+      nettoyage:'Nettoyage', receptions:'Réceptions', cuisson:'Cuisson', huiles:'Huiles friture',
+      etiquetage:'Étiquettes & DLC', documents:'Documents',
+      history:'Historique', analytics:'Analyse', reports:'Rapports', pack:'Pack DDPP',
+      nc:'Non-conformités', equipe:'Mon équipe', dossier:'Dossier admin', settings:'Réglages'
+    };
+    const t = TITRES[state.ecran] || 'Cockpit';
+    const ttlEl = document.getElementById('topbar-ttl'); if (ttlEl) ttlEl.textContent = t;
+    try { document.title = 'Nomos Traça — ' + t; } catch(_){}
     document.getElementById('sheet').classList.toggle('open', state.sheetOpen);
   }
 
