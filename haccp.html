@@ -2704,6 +2704,27 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     const all = Array.isArray(state.controlesMois) ? state.controlesMois : [];
     const sow = startOfWeek();
     const semaine = all.filter(r => new Date(r.date_controle) >= sow);
+    /* Sélection de période (persistée dans state.packSel). */
+    if (!state.packSel) state.packSel = { preset:'7j', from:'', to:'', modules:null };
+    const dLoc = (ms) => { const d = new Date(ms); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+    const today = dLoc(Date.now());
+    const PRESETS = [
+      { k:'jour',  lbl:"Aujourd'hui",       from:today,                       to:today },
+      { k:'hier',  lbl:'Hier',              from:dLoc(Date.now()-86400000),   to:dLoc(Date.now()-86400000) },
+      { k:'7j',    lbl:'7 derniers jours',  from:dLoc(Date.now()-7*86400000), to:today },
+      { k:'30j',   lbl:'30 derniers jours', from:dLoc(Date.now()-30*86400000),to:today }
+    ];
+    /* Liste de tous les modules disponibles. */
+    const TOUS_MODULES = [
+      'Températures enceintes', 'Hygiène du Personnel', 'Nettoyage — Ouverture',
+      'Nettoyage & Désinfection — Fermeture', 'Réception & Traçabilité', 'Cuisson',
+      'Refroidissement Rapide', 'Gestion Huiles de Friture', 'Étiquetage & DLC Internes',
+      'Revue documents obligatoires', 'Pertes & Invendus', 'Déchets & Biodéchets',
+      'Suivi des Nuisibles', 'Plats Témoins', 'Liaison chaude/froide',
+      'Registre des Convives', 'Analyses Microbiologiques', 'Affichage Réglementaire',
+      'Audits Internes', 'Matrice Allergènes', 'Procédure TIAC'
+    ];
+    const modSel = state.packSel.modules; /* null = tous */
     const count = slot => semaine.filter(r => moduleToSlot(r.module) === slot).length;
     const ncIn = slot => semaine.some(r => moduleToSlot(r.module) === slot && r.nc_detectee);
     const mods = [
@@ -2725,7 +2746,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         <div class="pack-bar"><div class="pack-bar-fill" style="width:${pct}%"></div></div>
         <div class="pack-meta"><span>${pct} % · ${semaine.length} pièce${semaine.length>1?'s':''}</span><span>${pct >= 90 ? 'Prêt à envoyer' : done+'/'+mods.length+' modules'}</span></div>
       </div>
-      <div class="block block-flat">
+
+      <div class="block block-flat" style="margin-top:14px">
+        <div class="block-h"><span class="block-ttl">Progression · cette semaine</span></div>
         ${mods.map(m => {
           const c = count(m.slot), nc = ncIn(m.slot), fait = c > 0;
           return `
@@ -2737,7 +2760,49 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
           `;
         }).join('')}
       </div>
-      <button class="btn-primary" id="btnPackDDPP">${ic.dl}Télécharger le Pack (PDF)</button>
+
+      <div class="block" style="margin-top:14px">
+        <div class="block-h"><span class="block-ttl">Période à inclure</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          ${PRESETS.map(p => `
+            <button class="${state.packSel.preset===p.k?'btn-primary':'btn-ghost'}" data-pack-preset="${p.k}" style="padding:10px 12px;justify-content:center">${p.lbl}</button>
+          `).join('')}
+        </div>
+        <div class="field-hint" style="margin:10px 0 6px">Ou choisir une période personnalisée.</div>
+        <div class="field-row">
+          <div class="field">
+            <label class="field-lbl">Du</label>
+            <input type="date" value="${escH(state.packSel.from||PRESETS[2].from)}" data-pack-from>
+          </div>
+          <div class="field">
+            <label class="field-lbl">Au</label>
+            <input type="date" value="${escH(state.packSel.to||today)}" data-pack-to>
+          </div>
+        </div>
+      </div>
+
+      <div class="block" style="margin-top:14px">
+        <div class="block-h">
+          <span class="block-ttl">Modules à inclure</span>
+          <button class="btn-ghost" data-pack-modules="all" style="padding:6px 12px">${modSel===null?'Tous ✓':'Tout cocher'}</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px;margin-top:4px">
+          ${TOUS_MODULES.map(m => {
+            const on = modSel===null || (Array.isArray(modSel) && modSel.includes(m));
+            return `<button class="${on?'btn-primary':'btn-ghost'}" data-pack-mod="${escH(m)}" style="padding:8px 10px;font-size:12px;justify-content:flex-start">${on?ic.chk:''}${escH(m)}</button>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <button class="btn-primary" id="btnPackDDPP" style="margin-top:14px">${ic.dl}Télécharger le Pack DDPP</button>
+
+      <div class="block block-flat" style="margin-top:14px">
+        <div class="block-h"><span class="block-ttl">Autres exports</span></div>
+        <div style="display:grid;grid-template-columns:1fr;gap:6px;margin-top:4px">
+          <button class="btn-ghost" id="btnTableauTemp" style="padding:10px 12px;justify-content:flex-start">${ic.xls||ic.dl}Tableau T° enceintes · 30 j (CSV)</button>
+          <button class="btn-ghost" id="btnExportNC" style="padding:10px 12px;justify-content:flex-start">${ic.warn}Registre NC · toutes périodes (CSV)</button>
+        </div>
+      </div>
     `;
   }
 
@@ -4166,24 +4231,38 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   /* Pack DDPP téléchargeable : ouvre une fenêtre d'impression regroupant tous
      les contrôles signés de la semaine. L'utilisateur choisit "Enregistrer en
      PDF" dans le dialogue d'impression du navigateur (iOS inclus). */
+  /* Pack DDPP : respecte la période (state.packSel.from/to) et le filtre
+     modules (state.packSel.modules === null → tous ; sinon liste d'intitulés). */
   function genererPackDDPP(){
     const all = Array.isArray(state.controlesMois) ? state.controlesMois : [];
-    const sow = startOfWeek();
-    const semaine = all.filter(r => new Date(r.date_controle) >= sow);
+    const sel = state.packSel || { preset:'7j', modules:null };
+    const dLoc = (ms) => { const d = new Date(ms); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+    const today = dLoc(Date.now());
+    let from = sel.from, to = sel.to;
+    if (!from || !to){
+      /* Reconstruit depuis le preset. */
+      const DEF = { 'jour':[today,today], 'hier':[dLoc(Date.now()-86400000),dLoc(Date.now()-86400000)],
+                    '7j':[dLoc(Date.now()-7*86400000),today], '30j':[dLoc(Date.now()-30*86400000),today] };
+      [from, to] = DEF[sel.preset] || DEF['7j'];
+    }
+    /* Borne inclusive côté "to". */
+    const dFrom = new Date(from+'T00:00:00');
+    const dTo   = new Date(to+'T23:59:59');
+    const inPeriode = (iso) => { const d = new Date(iso); return d >= dFrom && d <= dTo; };
+    const inSel = (mod) => sel.modules === null || (Array.isArray(sel.modules) && sel.modules.includes(mod));
+    const items = all.filter(r => inPeriode(r.date_controle) && inSel(r.module || ''));
     const etabNom = readEtabNom() || 'Mon établissement';
     const prenom = readPrenom() || '';
     const dateStr = new Date().toLocaleDateString('fr-FR', { day:'2-digit', month:'long', year:'numeric' });
-    const weekNo = (() => {
-      const d = new Date(); d.setHours(0,0,0,0);
-      const first = new Date(d.getFullYear(),0,1);
-      return Math.ceil(((d - first)/86400000 + first.getDay()+1)/7);
-    })();
+    const periodeStr = (from === to)
+      ? new Date(from).toLocaleDateString('fr-FR', { day:'2-digit', month:'long', year:'numeric' })
+      : new Date(from).toLocaleDateString('fr-FR') + ' → ' + new Date(to).toLocaleDateString('fr-FR');
     const fmtDT = (iso) => {
       try { return new Date(iso).toLocaleString('fr-FR', { day:'2-digit', month:'2-digit', year:'2-digit', hour:'2-digit', minute:'2-digit' }); } catch(_){ return iso || ''; }
     };
     const esc = (s) => String(s==null?'':s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
     const groupes = {};
-    semaine.forEach(r => { const m = r.module || 'Autre'; (groupes[m] = groupes[m] || []).push(r); });
+    items.forEach(r => { const m = r.module || 'Autre'; (groupes[m] = groupes[m] || []).push(r); });
     const sections = Object.keys(groupes).sort().map(mod => `
       <h2>${esc(mod)}</h2>
       <table>
@@ -4195,7 +4274,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
             const details = (() => {
               const c = r.contenu || {};
               const bits = [];
-              if (c.temperatures) bits.push(Object.keys(c.temperatures).length + ' T°');
+              if (c.temperatures) bits.push((Array.isArray(c.temperatures)?c.temperatures.length:Object.keys(c.temperatures).length) + ' T°');
               if (c.produits) bits.push(c.produits.length + ' produits');
               if (c.plats) bits.push(c.plats.length + ' plats');
               if (c.statuts) bits.push(Object.keys(c.statuts).length + ' zones');
@@ -4208,7 +4287,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       </table>
     `).join('');
     const html = `<!DOCTYPE html>
-<html lang="fr"><head><meta charset="UTF-8"><title>Pack DDPP — ${esc(etabNom)} — Semaine ${weekNo}</title>
+<html lang="fr"><head><meta charset="UTF-8"><title>Pack DDPP — ${esc(etabNom)} — ${esc(periodeStr)}</title>
 <style>
   body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#0d1b14;max-width:900px;margin:30px auto;padding:0 20px;line-height:1.5}
   h1{font-size:28px;margin:0 0 4px}
@@ -4224,11 +4303,11 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   @media print{body{margin:0}.noprint{display:none}}
 </style></head><body>
 <div class="hdr">
-  <h1>Pack DDPP — Semaine ${weekNo}</h1>
+  <h1>Pack DDPP · ${esc(periodeStr)}</h1>
   <div class="hdr-meta">${esc(etabNom)} · Édité le ${dateStr}${prenom?' par '+esc(prenom):''}</div>
-  <div class="hdr-meta">${semaine.length} relevé${semaine.length>1?'s':''} · ${Object.keys(groupes).length} module${Object.keys(groupes).length>1?'s':''}</div>
+  <div class="hdr-meta">${items.length} relevé${items.length>1?'s':''} · ${Object.keys(groupes).length} module${Object.keys(groupes).length>1?'s':''}${sel.modules ? ' · sélection personnalisée' : ''}</div>
 </div>
-${semaine.length ? sections : '<p>Aucun contrôle enregistré cette semaine.</p>'}
+${items.length ? sections : '<p>Aucun contrôle enregistré sur cette période.</p>'}
 <div class="footer">Nomos Traça — Preuves horodatées et signées. Document établi pour contrôle officiel DDPP / DDETSPP.</div>
 <button class="noprint" onclick="window.print()" style="margin-top:20px;padding:12px 20px;background:#0d1b14;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:14px">Imprimer / Enregistrer en PDF</button>
 </body></html>`;
@@ -4236,6 +4315,69 @@ ${semaine.length ? sections : '<p>Aucun contrôle enregistré cette semaine.</p>
     if (!w){ toast('Veuillez autoriser les pop-ups pour générer le Pack.'); return; }
     w.document.open(); w.document.write(html); w.document.close();
     setTimeout(() => { try { w.print(); } catch(_){} }, 500);
+  }
+
+  /* Tableau Excel/CSV des températures enceintes sur 30 jours. */
+  function genererTableauTemp(){
+    const all = Array.isArray(state.controlesMois) ? state.controlesMois : [];
+    const d30 = new Date(); d30.setHours(0,0,0,0); d30.setDate(d30.getDate()-29);
+    const temps = all.filter(r => /températur/i.test(r.module||'') && new Date(r.date_controle) >= d30);
+    const rows = [['Date','Heure','Enceinte','Type','T° relevée (°C)','Seuil (°C)','Statut','Signataire','Cause NC','Action NC']];
+    temps.forEach(r => {
+      const c = r.contenu || {};
+      const d = new Date(r.date_controle);
+      const date = d.toLocaleDateString('fr-FR');
+      const heure = d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+      const sig = c.signataire || c.signe || '';
+      const list = Array.isArray(c.temperatures) ? c.temperatures : [];
+      if (!list.length){ rows.push([date, heure, '—', '—', '—', '—', r.nc_detectee?'NC':'OK', sig, '', '']); return; }
+      list.forEach(t => {
+        const nc = (c.ncParId && c.ncParId[t.id]) || {};
+        rows.push([date, heure, t.nom||t.id||'', t.type||'', t.temp!=null?t.temp:'', t.seuil!=null?t.seuil:'', (t.statut==='NC'||nc.cause)?'NC':'OK', sig, nc.cause||'', nc.action||'']);
+      });
+    });
+    /* BOM UTF-8 + séparateur ; (Excel FR). */
+    const csv = '\uFEFF' + rows.map(r => r.map(v => {
+      const s = String(v==null?'':v);
+      return /[;"\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s;
+    }).join(';')).join('\r\n');
+    const blob = new Blob([csv], { type:'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'Tableau-Temperatures-'+new Date().toISOString().slice(0,10)+'.csv';
+    document.body.appendChild(a); a.click();
+    setTimeout(()=>{ try{ document.body.removeChild(a); URL.revokeObjectURL(url); }catch(_){} }, 1200);
+    toast('Tableau T° exporté en CSV');
+  }
+
+  /* Registre NC exportable en CSV. */
+  function genererExportNC(){
+    const all = Array.isArray(state.controlesMois) ? state.controlesMois : [];
+    const ncs = all.filter(r => r.nc_detectee);
+    const rows = [['Date','Heure','Module','Gravité','Signataire','Observations','Statut']];
+    ncs.forEach(r => {
+      const d = new Date(r.date_controle);
+      const c = r.contenu || {};
+      rows.push([
+        d.toLocaleDateString('fr-FR'), d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),
+        r.module || '', c.gravite || '', c.signataire || c.signe || '', (c.obs||c.observations||'').slice(0,200),
+        c.statut || ''
+      ]);
+    });
+    (state.ncManuelles||[]).forEach(n => {
+      rows.push(['(manuelle)','', n.module||'', n.gravite||'', n.resp||'', (n.description||'')+' / '+(n.action||''), n.statut||'']);
+    });
+    const csv = '\uFEFF' + rows.map(r => r.map(v => {
+      const s = String(v==null?'':v);
+      return /[;"\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s;
+    }).join(';')).join('\r\n');
+    const blob = new Blob([csv], { type:'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'Registre-NC-'+new Date().toISOString().slice(0,10)+'.csv';
+    document.body.appendChild(a); a.click();
+    setTimeout(()=>{ try{ document.body.removeChild(a); URL.revokeObjectURL(url); }catch(_){} }, 1200);
+    toast('Registre NC exporté en CSV');
   }
 
   /* PDF relevé unitaire : ouvre une fenêtre d'impression avec le détail
@@ -4313,6 +4455,41 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
     const valider = e.target.closest('[data-valider]');
 
     if (e.target.closest('#btnPackDDPP')){ e.stopPropagation(); genererPackDDPP(); return; }
+    if (e.target.closest('#btnTableauTemp')){ e.stopPropagation(); genererTableauTemp(); return; }
+    if (e.target.closest('#btnExportNC')){ e.stopPropagation(); genererExportNC(); return; }
+    const packPreset = e.target.closest('[data-pack-preset]');
+    if (packPreset){
+      e.stopPropagation();
+      const k = packPreset.dataset.packPreset;
+      const dLoc = (ms) => { const d = new Date(ms); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+      const today = dLoc(Date.now());
+      const DEF = { 'jour':[today,today], 'hier':[dLoc(Date.now()-86400000),dLoc(Date.now()-86400000)],
+                    '7j':[dLoc(Date.now()-7*86400000),today], '30j':[dLoc(Date.now()-30*86400000),today] };
+      const [f, t] = DEF[k] || DEF['7j'];
+      state.packSel = { preset:k, from:f, to:t, modules: state.packSel ? state.packSel.modules : null };
+      render(); return;
+    }
+    const packMod = e.target.closest('[data-pack-mod]');
+    if (packMod){
+      e.stopPropagation();
+      const m = packMod.dataset.packMod;
+      const s = state.packSel = state.packSel || { preset:'7j', from:'', to:'', modules:null };
+      if (s.modules === null){ /* tous → on bascule en liste sans celui-ci. */
+        const TOUS = ['Températures enceintes','Hygiène du Personnel','Nettoyage — Ouverture','Nettoyage & Désinfection — Fermeture','Réception & Traçabilité','Cuisson','Refroidissement Rapide','Gestion Huiles de Friture','Étiquetage & DLC Internes','Revue documents obligatoires','Pertes & Invendus','Déchets & Biodéchets','Suivi des Nuisibles','Plats Témoins','Liaison chaude/froide','Registre des Convives','Analyses Microbiologiques','Affichage Réglementaire','Audits Internes','Matrice Allergènes','Procédure TIAC'];
+        s.modules = TOUS.filter(x => x !== m);
+      } else if (s.modules.includes(m)){
+        s.modules = s.modules.filter(x => x !== m);
+      } else {
+        s.modules = s.modules.concat([m]);
+      }
+      render(); return;
+    }
+    if (e.target.closest('[data-pack-modules="all"]')){
+      e.stopPropagation();
+      state.packSel = state.packSel || { preset:'7j', from:'', to:'', modules:null };
+      state.packSel.modules = null;
+      render(); return;
+    }
     const pdfBtn = e.target.closest('[data-pdf-releve]');
     if (pdfBtn){
       e.stopPropagation();
@@ -4763,6 +4940,11 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
     if (dDate){ const i = parseInt(dDate.dataset.docDate, 10); if (state.docs[i]){ state.docs[i].date = dDate.value; render(); } }
     const dCycle = e.target.closest('[data-doc-cycle]');
     if (dCycle){ const i = parseInt(dCycle.dataset.docCycle, 10); if (state.docs[i]) state.docs[i].cycle = dCycle.value; }
+    /* Pack DDPP : dates personnalisées. */
+    const packFrom = e.target.closest('[data-pack-from]');
+    if (packFrom){ state.packSel = state.packSel || {}; state.packSel.from = packFrom.value; state.packSel.preset = 'custom'; }
+    const packTo = e.target.closest('[data-pack-to]');
+    if (packTo){ state.packSel = state.packSel || {}; state.packSel.to = packTo.value; state.packSel.preset = 'custom'; }
     /* NC manuelles : saisie des champs. */
     const ncM = e.target.closest('[data-nc-m]');
     if (ncM){
