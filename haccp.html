@@ -2537,6 +2537,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       return `<div class="time-row">
         <span class="time-ico">${icForModule(r.module)}</span>
         <span class="time-body"><div class="time-name">${escH(r.module || 'Contrôle')} · ${heure}</div><div class="time-meta">${escH(sig)}<span class="dot"></span>${meta2}</div></span>
+        <button class="btn-ghost" data-pdf-releve="${escH(r.id||r.date_controle)}" style="padding:4px 10px;font-size:12px">PDF</button>
       </div>`;
     };
     const body = dayKeys.length
@@ -4048,6 +4049,72 @@ ${semaine.length ? sections : '<p>Aucun contrôle enregistré cette semaine.</p>
     setTimeout(() => { try { w.print(); } catch(_){} }, 500);
   }
 
+  /* PDF relevé unitaire : ouvre une fenêtre d'impression avec le détail
+     d'un seul contrôle (toutes clés du contenu jsonb affichées). */
+  function genererPdfReleve(r){
+    const esc = (s) => String(s==null?'':s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+    const etabNom = readEtabNom() || 'Mon établissement';
+    const dt = new Date(r.date_controle).toLocaleString('fr-FR', { day:'2-digit', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit' });
+    const c = r.contenu || {};
+    const sig = c.signataire || c.signe || '—';
+    const sigImg = c.image || c.signatureImage || null;
+    const photos = Array.isArray(c.photos) ? c.photos : [];
+    const kv = (label, val) => `<tr><th>${esc(label)}</th><td>${val}</td></tr>`;
+    const details = [];
+    if (c.obs) details.push(kv('Observations', esc(c.obs)));
+    if (c.temperatures){
+      const items = Array.isArray(c.temperatures) ? c.temperatures : Object.entries(c.temperatures).map(([k,v]) => ({ nom:k, temp:v }));
+      details.push(kv('Températures', '<ul>' + items.map(t => `<li>${esc(t.nom||t.id||'')} : ${esc(t.temp)} °C${t.seuil?' (seuil '+esc(t.seuil)+' °C)':''}</li>`).join('') + '</ul>'));
+    }
+    if (c.statuts){
+      details.push(kv('Zones', '<ul>' + Object.entries(c.statuts).map(([k,v]) => `<li>${esc(k)} : <strong>${esc(v)}</strong></li>`).join('') + '</ul>'));
+    }
+    if (Array.isArray(c.produits) && c.produits.length){
+      details.push(kv('Produits', '<ul>' + c.produits.map(p => `<li>${esc(p.nom||p.produit||'')}${p.lot?' · lot '+esc(p.lot):''}${p.dlc?' · DLC '+esc(p.dlc):''}${p.temp!=null?' · '+esc(p.temp)+' °C':''}</li>`).join('') + '</ul>'));
+    }
+    if (Array.isArray(c.plats) && c.plats.length){
+      details.push(kv('Plats', '<ul>' + c.plats.map(p => `<li>${esc(p.plat||p.nom||'')}${p.temp!=null?' · '+esc(p.temp)+' °C':''}${p.duree?' · '+esc(p.duree)+' min':''}</li>`).join('') + '</ul>'));
+    }
+    if (Array.isArray(c.lignes) && c.lignes.length){
+      details.push(kv('Lignes', '<ul>' + c.lignes.map(l => `<li>${Object.entries(l).map(([k,v]) => esc(k)+': '+esc(v)).join(' · ')}</li>`).join('') + '</ul>'));
+    }
+    if (c.prestataire) details.push(kv('Prestataire', esc(c.prestataire)));
+    if (r.nc_detectee) details.push(kv('Non-conformité', '<strong style="color:#b32424">Oui — action corrective tracée</strong>'));
+    const html = `<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><title>Relevé — ${esc(r.module||'Contrôle')} — ${esc(dt)}</title>
+<style>
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#0d1b14;max-width:800px;margin:30px auto;padding:0 20px;line-height:1.55}
+  h1{font-size:24px;margin:0 0 4px}
+  .hdr{padding:16px;background:#f5f7f6;border-radius:12px;margin-bottom:24px}
+  .meta{color:#4a5c53;font-size:13px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid #e5eae7}
+  th{width:35%;background:#eef1ef;font-weight:600}
+  ul{margin:4px 0;padding-left:20px}
+  .sig{margin-top:30px;padding:16px;border:1px solid #e5eae7;border-radius:12px;background:#fafbfa}
+  .sig img{max-width:300px;border:1px solid #e5eae7;background:#fff}
+  .photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+  .photos img{width:100%;border:1px solid #e5eae7;border-radius:8px}
+  .footer{margin-top:40px;padding-top:16px;border-top:1px solid #e5eae7;font-size:11px;color:#7a8a82}
+  @media print{body{margin:0}.noprint{display:none}}
+</style></head><body>
+<div class="hdr">
+  <h1>${esc(r.module||'Contrôle')}</h1>
+  <div class="meta">${esc(etabNom)} · ${esc(dt)}</div>
+  <div class="meta">Signataire : <strong>${esc(sig)}</strong></div>
+</div>
+<table>${details.join('')}</table>
+${sigImg ? `<div class="sig"><div style="font-weight:600;margin-bottom:8px">Signature manuscrite</div><img src="${esc(sigImg)}" alt="Signature"></div>` : ''}
+${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="photos">${photos.map(p => `<img src="${esc(p)}" alt="">`).join('')}</div>` : ''}
+<div class="footer">Nomos Traça — Preuve horodatée signée. Document établi pour contrôle officiel DDPP / DDETSPP.</div>
+<button class="noprint" onclick="window.print()" style="margin-top:20px;padding:12px 20px;background:#0d1b14;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:14px">Imprimer / Enregistrer en PDF</button>
+</body></html>`;
+    const w = window.open('', '_blank');
+    if (!w){ toast('Veuillez autoriser les pop-ups pour générer le PDF.'); return; }
+    w.document.open(); w.document.write(html); w.document.close();
+    setTimeout(() => { try { w.print(); } catch(_){} }, 500);
+  }
+
   document.addEventListener('click', e => {
     const goBtn = e.target.closest('[data-go]');
     const toggle = e.target.closest('[data-toggle]');
@@ -4057,6 +4124,15 @@ ${semaine.length ? sections : '<p>Aucun contrôle enregistré cette semaine.</p>
     const valider = e.target.closest('[data-valider]');
 
     if (e.target.closest('#btnPackDDPP')){ e.stopPropagation(); genererPackDDPP(); return; }
+    const pdfBtn = e.target.closest('[data-pdf-releve]');
+    if (pdfBtn){
+      e.stopPropagation();
+      const key = pdfBtn.dataset.pdfReleve;
+      const all = Array.isArray(state.controlesMois) ? state.controlesMois : [];
+      const r = all.find(x => String(x.id||x.date_controle) === key);
+      if (r) genererPdfReleve(r);
+      return;
+    }
     if (e.target.closest('#burger')){ state.sheetOpen = true; render(); return; }
     if (e.target.closest('#sheet-x') || (e.target.id === 'sheet' && state.sheetOpen)){ state.sheetOpen = false; render(); return; }
     if (e.target.closest('#btnDossierPin')){ e.stopPropagation(); dossierTryUnlock(); return; }
