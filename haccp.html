@@ -643,7 +643,12 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     netStatut: {},         /* zoneId -> 'ok'|'bad' */
     netNC:     {},         /* zoneId -> { produit, action, resp } */
     netObs: '',
-    netSig: { prenom:'', nom:'' }
+    netSig: { prenom:'', nom:'' },
+    /* Nouveaux modules réintégrés depuis le legacy. */
+    refroid:   { lots:[], obs:'', sig:{prenom:'',nom:''} },
+    pertes:    { lignes:[], obs:'', sig:{prenom:'',nom:''} },
+    dechets:   { lignes:[], contrats:{ enlevement:'', dsd:'', stockage:'' }, obs:'', sig:{prenom:'',nom:''} },
+    nuisibles: { items:{ visite:'', appats:'', traces:'', ouvertures:'', stockage:'' }, derniereVisite:'', prochaineVisite:'', prestataire:'', obs:'', sig:{prenom:'',nom:''} }
   };
 
   const CAUSES_NC_REC = [
@@ -1347,6 +1352,81 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     } catch(e){ console.warn('saveDocuments ex', e); return false; }
   }
 
+  function _buildSig(state_, key){
+    const pren = (state_[key] && state_[key].prenom) || readPrenom() || '';
+    const nom  = (state_[key] && state_[key].nom) || '';
+    return { pren, nom, sig: (pren + ' ' + nom).trim() || 'Responsable' };
+  }
+  async function _insert(payload){
+    const supa = window.__NOMOS_SUPABASE__;
+    const etabId = localStorage.getItem('haccp_etab_id');
+    if (!supa || !etabId) return false;
+    payload.code_client = String(etabId);
+    const { error } = await supa.from('controles_haccp').insert([payload]);
+    if (error) { console.warn('insert', error); return false; }
+    return true;
+  }
+  async function saveRefroid(){
+    try {
+      const r = state.refroid;
+      const { pren, nom, sig } = _buildSig(r, 'sig');
+      const lots = (r.lots||[]).map(l => {
+        const tf = parseFloat(l.tFin); const has = !isNaN(tf);
+        const ok = has && tf <= 10;
+        return { plat:l.plat||'', tDeb: l.tDeb!=null?String(l.tDeb):'', tFin: has?String(tf):'', heure:l.heure||'', statut: ok?'Conforme':(has?'Hors seuil':'Non relevé'), nc: has&&!ok, action:l.action||'', responsable:l.resp||'' };
+      });
+      const now = new Date();
+      return await _insert({
+        module: 'Refroidissement Rapide',
+        contenu: { auto:false, source:'cockpit', pageId:'page-refroid', signe:sig, signataire:sig, signaturePrenom:pren, signatureNom:nom, timestamp:now.toLocaleString('fr-FR'), lots, observations:r.obs||'' },
+        nc_detectee: lots.some(l => l.nc), date_controle: now.toISOString()
+      });
+    } catch(e){ return false; }
+  }
+  async function savePertes(){
+    try {
+      const p = state.pertes;
+      const { pren, nom, sig } = _buildSig(p, 'sig');
+      const lignes = (p.lignes||[]).map(l => ({ produit:l.produit||'', qty:l.qty||'', valeur:l.valeur||'', raison:l.raison||'', destination:l.destination||'' }));
+      const total = lignes.reduce((s,l) => s + (parseFloat(l.valeur)||0), 0);
+      const now = new Date();
+      return await _insert({
+        module: 'Pertes & Invendus',
+        contenu: { auto:false, source:'cockpit', pageId:'page-pertes', signe:sig, signataire:sig, signaturePrenom:pren, signatureNom:nom, timestamp:now.toLocaleString('fr-FR'), lignes, total_euros:total, observations:p.obs||'' },
+        nc_detectee: false, date_controle: now.toISOString()
+      });
+    } catch(e){ return false; }
+  }
+  async function saveDechets(){
+    try {
+      const d = state.dechets;
+      const { pren, nom, sig } = _buildSig(d, 'sig');
+      const now = new Date();
+      return await _insert({
+        module: 'Déchets & Biodéchets',
+        contenu: { auto:false, source:'cockpit', pageId:'page-dechets', signe:sig, signataire:sig, signaturePrenom:pren, signatureNom:nom, timestamp:now.toLocaleString('fr-FR'), contrats:d.contrats, sorties:d.lignes||[], observations:d.obs||'' },
+        nc_detectee: false, date_controle: now.toISOString()
+      });
+    } catch(e){ return false; }
+  }
+  async function saveNuisibles(){
+    try {
+      const n = state.nuisibles;
+      const { pren, nom, sig } = _buildSig(n, 'sig');
+      const LBL = { visite:'Plan de pose des appâts respecté', appats:'Appâts intacts et non consommés', traces:'Absence de traces (rongeurs, insectes)', ouvertures:'Ouvertures bouchées', stockage:'Stockage denrées surélevé et fermé' };
+      const statuts = Object.keys(LBL).map(k => {
+        const v = n.items[k] || '';
+        return { label: LBL[k], statut: v==='ok'?'RAS':(v==='bad'?'Présence détectée':'Non renseigné'), nc: v==='bad' };
+      });
+      const now = new Date();
+      return await _insert({
+        module: 'Suivi des Nuisibles',
+        contenu: { auto:false, source:'cockpit', pageId:'page-nuisibles', signe:sig, signataire:sig, signaturePrenom:pren, signatureNom:nom, timestamp:now.toLocaleString('fr-FR'), prestataire:n.prestataire||'', derniere_visite:n.derniereVisite||'', prochaine_visite:n.prochaineVisite||'', statuts, observations:n.obs||'' },
+        nc_detectee: statuts.some(s => s.nc), date_controle: now.toISOString()
+      });
+    } catch(e){ return false; }
+  }
+
   const ic = {
     thermo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></svg>',
     hand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M11 14h1v4"/><path d="M15.33 14 18 20H6l2.67-6"/><circle cx="12" cy="7" r="5"/></svg>',
@@ -1774,6 +1854,10 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       { k:'cuisson',      slot:'cuis',    n:'Cuissons', s:'Sonde · ≥ 63 °C', i:ic.flame, g:'act' },
       { k:'huiles',       slot:'huiles',  n:'Huiles friture', s:'T° + TPM', i:ic.droplet, g:'act' },
       { k:'etiquetage',   slot:'etiq',    n:'Étiquettes & DLC', s:'Internes + DLC', i:ic.tag, g:'act' },
+      { k:'refroid',      slot:null,      n:'Refroidissement', s:'63 °C → ≤ 10 °C en 2 h', i:ic.thermo, g:'act' },
+      { k:'pertes',       slot:null,      n:'Pertes & invendus', s:'Registre quotidien', i:ic.warn, g:'pil' },
+      { k:'dechets',      slot:null,      n:'Déchets & biodéchets', s:'Tri + collecteurs agréés', i:ic.trash||ic.file, g:'pil' },
+      { k:'nuisibles',    slot:null,      n:'Nuisibles', s:'Contrat 3D + contrôles', i:ic.shield, g:'pil' },
       { k:'documents',    slot:'docs',    n:'Documents', s:'DUER · PMS · formations', i:ic.file, g:'pil' },
       { k:'nc',           slot:null,      n:'Non-conformités', s:(state.ncJour>0?state.ncJour+' NC aujourd\'hui':'Suivi + actions'), i:ic.warn, g:'pil' }
     ];
@@ -3054,6 +3138,276 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     `;
   }
 
+  /* Un helper générique : bloc signature + obs commun à ces modules. */
+  function sigBlock(state_, keyObs, keySig){
+    if (!state_[keySig].prenom) state_[keySig].prenom = readPrenom() || '';
+    return `
+      <div class="block block-flat" style="margin-top:12px">
+        <div class="block-h"><span class="block-ttl">Observations</span></div>
+        <div class="field">
+          <textarea data-g-obs="${keyObs}" rows="3" placeholder="Remarques…">${escH(state_[keyObs]||'')}</textarea>
+        </div>
+      </div>
+      <div class="block block-flat" style="margin-top:12px">
+        <div class="block-h"><span class="block-ttl">Signature du responsable</span></div>
+        <div class="field-row">
+          <div class="field">
+            <label class="field-lbl">Prénom</label>
+            <input type="text" value="${escH(state_[keySig].prenom||'')}" data-g-sig="${keySig}.prenom" placeholder="Prénom">
+          </div>
+          <div class="field">
+            <label class="field-lbl">Nom</label>
+            <input type="text" value="${escH(state_[keySig].nom||'')}" data-g-sig="${keySig}.nom" placeholder="Nom de famille">
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function screenRefroid(){
+    const r = state.refroid; if (!Array.isArray(r.lots)) r.lots = [];
+    const row = (l, i) => {
+      const tf = parseFloat(l.tFin); const has = !isNaN(tf);
+      const ok = has && tf <= 10;
+      const ko = has && !ok;
+      return `
+        <div class="block" style="margin-bottom:10px">
+          <div class="block-h">
+            <input type="text" value="${escH(l.plat||'')}" data-ref-lot="${i}.plat" placeholder="Plat ou préparation (ex : Blanquette…)"
+                   style="flex:1;border:none;background:transparent;font-weight:700;font-size:15px;padding:0">
+            <button class="btn-ghost" data-ref-lot-del="${i}" style="padding:6px 10px;font-weight:700">✕</button>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label class="field-lbl">T° début (°C)</label>
+              <input type="number" step="0.1" value="${l.tDeb!=null?l.tDeb:''}" data-ref-lot="${i}.tDeb" placeholder="≥ 63">
+            </div>
+            <div class="field">
+              <label class="field-lbl">T° après 2 h (°C)</label>
+              <input type="number" step="0.1" value="${l.tFin!=null?l.tFin:''}" data-ref-lot="${i}.tFin" placeholder="≤ 10">
+            </div>
+            <div class="field">
+              <label class="field-lbl">Heure début</label>
+              <input type="time" value="${escH(l.heure||'')}" data-ref-lot="${i}.heure">
+            </div>
+          </div>
+          <span class="conform ${ok?'ok':(ko?'ko':'')}" style="${!has?'opacity:.4':''}">${ok?'Conforme · ≤ 10 °C en 2 h':(ko?'Hors seuil · > 10 °C · NC':'En attente')}</span>
+          ${ko ? `
+            <div class="block block-flat" style="margin-top:10px;background:#fef2f2;border:1px solid #fecaca">
+              <div class="block-h"><span class="block-ttl" style="color:#b91c1c">Action corrective obligatoire</span></div>
+              <div class="field">
+                <label class="field-lbl">Action effectuée</label>
+                <select data-ref-lot="${i}.action">
+                  <option value="">— Sélectionner —</option>
+                  <option ${l.action==='Produit détruit (barème non respecté)'?'selected':''}>Produit détruit (barème non respecté)</option>
+                  <option ${l.action==='Refroidissement relancé en cellule'?'selected':''}>Refroidissement relancé en cellule</option>
+                  <option ${l.action==='Produit requalifié (chaud / consommation immédiate)'?'selected':''}>Produit requalifié (chaud / consommation immédiate)</option>
+                  <option ${l.action==='Autre action (préciser)'?'selected':''}>Autre action (préciser)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="field-lbl">Responsable</label>
+                <input type="text" value="${escH(l.resp||'')}" data-ref-lot="${i}.resp" placeholder="Nom & prénom">
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    };
+    return sh("Module · Selon l'activité", 'Refroidissement rapide') + `
+      <div class="field-hint" style="margin-bottom:12px">
+        Un plat chaud doit passer de <strong>+63 °C à ≤ 10 °C en moins de 2 h</strong>.
+        Hors de ce barème, l'action corrective est obligatoire.
+      </div>
+      <div class="block-h" style="margin:0 0 10px"><span class="block-ttl">Lots refroidis aujourd'hui</span>
+        <button class="btn-ghost" id="btnRefAdd" style="padding:6px 12px">${ic.add}Ajouter un lot</button>
+      </div>
+      ${r.lots.length ? r.lots.map(row).join('') : `
+        <div class="block block-flat" style="padding:16px;text-align:center">
+          <div class="field-hint">Aucun lot encore. Ajoutez vos refroidissements.</div>
+        </div>`}
+      ${sigBlock(r, 'obs', 'sig')}
+      <button class="btn-primary" data-valider="refroid" style="margin-top:12px">${ic.chk}Valider le refroidissement</button>
+    `;
+  }
+
+  function screenPertes(){
+    const p = state.pertes; if (!Array.isArray(p.lignes)) p.lignes = [];
+    const row = (l, i) => `
+      <div class="block" style="margin-bottom:10px">
+        <div class="block-h">
+          <input type="text" value="${escH(l.produit||'')}" data-pt-lgn="${i}.produit" placeholder="Produit perdu"
+                 style="flex:1;border:none;background:transparent;font-weight:700;font-size:15px;padding:0">
+          <button class="btn-ghost" data-pt-lgn-del="${i}" style="padding:6px 10px;font-weight:700">✕</button>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label class="field-lbl">Quantité</label>
+            <input type="text" value="${escH(l.qty||'')}" data-pt-lgn="${i}.qty" placeholder="Ex : 2 kg">
+          </div>
+          <div class="field">
+            <label class="field-lbl">Valeur estimée (€)</label>
+            <input type="number" step="0.01" value="${l.valeur||''}" data-pt-lgn="${i}.valeur">
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-lbl">Raison</label>
+          <select data-pt-lgn="${i}.raison">
+            <option value="">— Sélectionner —</option>
+            <option ${l.raison==='DLC dépassée'?'selected':''}>DLC dépassée</option>
+            <option ${l.raison==='Rupture de la chaîne du froid'?'selected':''}>Rupture de la chaîne du froid</option>
+            <option ${l.raison==='Casse / contamination'?'selected':''}>Casse / contamination</option>
+            <option ${l.raison==='Erreur de production'?'selected':''}>Erreur de production</option>
+            <option ${l.raison==='Invendus service'?'selected':''}>Invendus service</option>
+            <option ${l.raison==='Autre (préciser)'?'selected':''}>Autre (préciser)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-lbl">Destination</label>
+          <select data-pt-lgn="${i}.destination">
+            <option value="">— Sélectionner —</option>
+            <option ${l.destination==='Poubelle alimentaire'?'selected':''}>Poubelle alimentaire</option>
+            <option ${l.destination==='Dons (association)'?'selected':''}>Dons (association)</option>
+            <option ${l.destination==='Compost / biodéchets'?'selected':''}>Compost / biodéchets</option>
+            <option ${l.destination==='Alimentation animale'?'selected':''}>Alimentation animale</option>
+          </select>
+        </div>
+      </div>
+    `;
+    const totalEuros = p.lignes.reduce((s,l) => s + (parseFloat(l.valeur)||0), 0);
+    return sh('Module · Pilotage', 'Pertes & invendus') + `
+      <div class="field-hint" style="margin-bottom:12px">
+        Enregistrer les pertes aide à piloter les gaspillages et prouver la traçabilité des produits sortis.
+      </div>
+      <div class="block block-flat" style="margin-bottom:12px">
+        <div class="block-h"><span class="block-ttl">Cumul du jour : ${totalEuros.toFixed(2)} €</span>
+          <button class="btn-ghost" id="btnPertesAdd" style="padding:6px 12px">${ic.add}Ajouter une perte</button>
+        </div>
+      </div>
+      ${p.lignes.length ? p.lignes.map(row).join('') : `
+        <div class="block block-flat" style="padding:16px;text-align:center">
+          <div class="field-hint">Aucune perte enregistrée aujourd'hui.</div>
+        </div>`}
+      ${sigBlock(p, 'obs', 'sig')}
+      <button class="btn-primary" data-valider="pertes" style="margin-top:12px">${ic.chk}Valider le registre</button>
+    `;
+  }
+
+  function screenDechets(){
+    const d = state.dechets; if (!Array.isArray(d.lignes)) d.lignes = [];
+    const row = (l, i) => `
+      <div class="block" style="margin-bottom:10px">
+        <div class="block-h">
+          <span class="block-ttl">Sortie n°${i+1}</span>
+          <button class="btn-ghost" data-dec-lgn-del="${i}" style="padding:6px 10px;font-weight:700">✕</button>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label class="field-lbl">Type</label>
+            <select data-dec-lgn="${i}.type">
+              <option value="">— Sélectionner —</option>
+              <option ${l.type==='Biodéchets'?'selected':''}>Biodéchets</option>
+              <option ${l.type==='Huiles usagées'?'selected':''}>Huiles usagées</option>
+              <option ${l.type==='Cartons / papiers'?'selected':''}>Cartons / papiers</option>
+              <option ${l.type==='Verre'?'selected':''}>Verre</option>
+              <option ${l.type==='Emballages plastiques'?'selected':''}>Emballages plastiques</option>
+              <option ${l.type==='Déchets non recyclables'?'selected':''}>Déchets non recyclables</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-lbl">Volume / poids</label>
+            <input type="text" value="${escH(l.volume||'')}" data-dec-lgn="${i}.volume" placeholder="Ex : 2 bacs 240 L">
+          </div>
+          <div class="field">
+            <label class="field-lbl">Date sortie</label>
+            <input type="date" value="${escH(l.date||'')}" data-dec-lgn="${i}.date">
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-lbl">Collecteur / destination</label>
+          <input type="text" value="${escH(l.destinataire||'')}" data-dec-lgn="${i}.destinataire" placeholder="Nom du collecteur agréé">
+        </div>
+      </div>
+    `;
+    return sh('Module · Pilotage', 'Déchets & biodéchets') + `
+      <div class="field-hint" style="margin-bottom:12px">
+        Depuis 2024, tri obligatoire des biodéchets et huiles usagées. Tracer chaque sortie avec son collecteur agréé.
+      </div>
+      <div class="block">
+        <div class="block-h"><span class="block-ttl">Contrats & procédures</span></div>
+        <div class="field">
+          <label class="field-lbl">Contrat enlèvement biodéchets</label>
+          <input type="text" value="${escH(d.contrats.enlevement||'')}" data-dec-contr="enlevement" placeholder="Nom du prestataire + référence">
+        </div>
+        <div class="field">
+          <label class="field-lbl">DSD (Déclaration Suivi Déchets)</label>
+          <input type="text" value="${escH(d.contrats.dsd||'')}" data-dec-contr="dsd" placeholder="N° DSD / référence">
+        </div>
+        <div class="field">
+          <label class="field-lbl">Stockage temporaire</label>
+          <input type="text" value="${escH(d.contrats.stockage||'')}" data-dec-contr="stockage" placeholder="Local poubelles fermé, hors flux alimentaire">
+        </div>
+      </div>
+      <div class="block-h" style="margin:12px 0 10px"><span class="block-ttl">Sorties enregistrées</span>
+        <button class="btn-ghost" id="btnDecAdd" style="padding:6px 12px">${ic.add}Ajouter une sortie</button>
+      </div>
+      ${d.lignes.length ? d.lignes.map(row).join('') : `
+        <div class="block block-flat" style="padding:16px;text-align:center">
+          <div class="field-hint">Aucune sortie enregistrée.</div>
+        </div>`}
+      ${sigBlock(d, 'obs', 'sig')}
+      <button class="btn-primary" data-valider="dechets" style="margin-top:12px">${ic.chk}Valider le registre déchets</button>
+    `;
+  }
+
+  function screenNuisibles(){
+    const n = state.nuisibles;
+    const chk = (key, lbl) => {
+      const v = n.items[key] || '';
+      return `
+        <div class="field" style="margin-bottom:10px">
+          <div class="field-lbl" style="margin-bottom:6px">${escH(lbl)}</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="${v==='ok'?'btn-primary':'btn-ghost'}" data-nui-set="${key}.ok" style="padding:8px 14px">RAS</button>
+            <button class="${v==='bad'?'btn-primary':'btn-ghost'}" data-nui-set="${key}.bad" style="padding:8px 14px;${v==='bad'?'background:#b91c1c':''}">Présence détectée → NC</button>
+          </div>
+        </div>
+      `;
+    };
+    return sh('Module · Pilotage', 'Suivi des nuisibles') + `
+      <div class="field-hint" style="margin-bottom:12px">
+        Un contrat annuel avec un prestataire agréé 3D est obligatoire. Les passages et contrôles internes se tracent ici.
+      </div>
+      <div class="block">
+        <div class="block-h"><span class="block-ttl">Contrat 3D</span></div>
+        <div class="field">
+          <label class="field-lbl">Prestataire (nom + société)</label>
+          <input type="text" value="${escH(n.prestataire||'')}" data-nui="prestataire" placeholder="Rentokil, ASPI, APIA…">
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label class="field-lbl">Dernière visite</label>
+            <input type="date" value="${escH(n.derniereVisite||'')}" data-nui="derniereVisite">
+          </div>
+          <div class="field">
+            <label class="field-lbl">Prochaine visite</label>
+            <input type="date" value="${escH(n.prochaineVisite||'')}" data-nui="prochaineVisite">
+          </div>
+        </div>
+      </div>
+      <div class="block" style="margin-top:12px">
+        <div class="block-h"><span class="block-ttl">Contrôle interne quotidien</span></div>
+        ${chk('visite','Plan de pose des appâts respecté')}
+        ${chk('appats','Appâts intacts et non consommés')}
+        ${chk('traces','Absence de traces (rongeurs, insectes)')}
+        ${chk('ouvertures','Ouvertures bouchées (siphon, portes)')}
+        ${chk('stockage','Stockage des denrées surélevé et fermé')}
+      </div>
+      ${sigBlock(n, 'obs', 'sig')}
+      <button class="btn-primary" data-valider="nuisibles" style="margin-top:12px">${ic.chk}Valider le contrôle nuisibles</button>
+    `;
+  }
+
   function screenCapteurs(){
     const caps = (Array.isArray(state.capteurs) && state.capteurs.length) ? state.capteurs : [];
     const vide = `
@@ -3107,7 +3461,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     history: screenHistory, analytics: screenAnalytics,
     reports: screenReports, pack: screenPack,
     nc: screenNC, equipe: screenEquipe, dossier: screenDossier, settings: screenSettings,
-    capteurs: screenCapteurs
+    capteurs: screenCapteurs,
+    refroid: screenRefroid, pertes: screenPertes, dechets: screenDechets, nuisibles: screenNuisibles
   };
 
   function render(){
@@ -3148,7 +3503,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       etiquetage:'Étiquettes & DLC', documents:'Documents',
       history:'Historique', analytics:'Analyse', reports:'Rapports', pack:'Pack DDPP',
       nc:'Non-conformités', equipe:'Mon équipe', dossier:'Dossier admin', settings:'Réglages',
-      capteurs:'Capteurs connectés'
+      capteurs:'Capteurs connectés',
+      refroid:'Refroidissement rapide', pertes:'Pertes & invendus', dechets:'Déchets & biodéchets', nuisibles:'Suivi des nuisibles'
     };
     const t = TITRES[state.ecran] || 'Cockpit';
     const ttlEl = document.getElementById('topbar-ttl'); if (ttlEl) ttlEl.textContent = t;
@@ -3225,6 +3581,50 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     if (dDel){
       e.stopPropagation();
       state.docs.splice(parseInt(dDel.dataset.docDel, 10), 1);
+      render(); return;
+    }
+    /* Refroidissement : add/del lot. */
+    if (e.target.closest('#btnRefAdd')){
+      e.stopPropagation();
+      (state.refroid.lots = state.refroid.lots || []).push({ plat:'', tDeb:'', tFin:'', heure:'', action:'', resp:'' });
+      render(); return;
+    }
+    const refDel = e.target.closest('[data-ref-lot-del]');
+    if (refDel){
+      e.stopPropagation();
+      state.refroid.lots.splice(parseInt(refDel.dataset.refLotDel, 10), 1);
+      render(); return;
+    }
+    /* Pertes : add/del. */
+    if (e.target.closest('#btnPertesAdd')){
+      e.stopPropagation();
+      (state.pertes.lignes = state.pertes.lignes || []).push({ produit:'', qty:'', valeur:'', raison:'', destination:'' });
+      render(); return;
+    }
+    const ptDel = e.target.closest('[data-pt-lgn-del]');
+    if (ptDel){
+      e.stopPropagation();
+      state.pertes.lignes.splice(parseInt(ptDel.dataset.ptLgnDel, 10), 1);
+      render(); return;
+    }
+    /* Déchets : add/del. */
+    if (e.target.closest('#btnDecAdd')){
+      e.stopPropagation();
+      (state.dechets.lignes = state.dechets.lignes || []).push({ type:'', volume:'', date:new Date().toISOString().slice(0,10), destinataire:'' });
+      render(); return;
+    }
+    const decDel = e.target.closest('[data-dec-lgn-del]');
+    if (decDel){
+      e.stopPropagation();
+      state.dechets.lignes.splice(parseInt(decDel.dataset.decLgnDel, 10), 1);
+      render(); return;
+    }
+    /* Nuisibles : boutons RAS / Présence. */
+    const nuiSet = e.target.closest('[data-nui-set]');
+    if (nuiSet){
+      e.stopPropagation();
+      const parts = nuiSet.dataset.nuiSet.split('.');
+      state.nuisibles.items[parts[0]] = parts[1];
       render(); return;
     }
     const encDel = e.target.closest('[data-enc-del]');
@@ -3373,7 +3773,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       const slot = valider.dataset.valider;
       state.taches[slot] = true;
       state.pack = Math.min(100, state.pack + 7);
-      const savers = { 'temp': saveTemperatures, 'hyg': saveHygiene, 'net-ouv': () => saveNettoyage('net-ouv'), 'net-ferm': () => saveNettoyage('net-ferm'), 'rec': saveReception, 'cuis': saveCuisson, 'huiles': saveHuiles, 'etiq': saveEtiquetage, 'docs': saveDocuments };
+      const savers = { 'temp': saveTemperatures, 'hyg': saveHygiene, 'net-ouv': () => saveNettoyage('net-ouv'), 'net-ferm': () => saveNettoyage('net-ferm'), 'rec': saveReception, 'cuis': saveCuisson, 'huiles': saveHuiles, 'etiq': saveEtiquetage, 'docs': saveDocuments, 'refroid': saveRefroid, 'pertes': savePertes, 'dechets': saveDechets, 'nuisibles': saveNuisibles };
       const fn = savers[slot];
       if (fn) {
         fn().then(ok => {
@@ -3435,6 +3835,50 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     if (dObs){ state.docsObs = dObs.value; }
     const dSg = e.target.closest('[data-docs-sig]');
     if (dSg){ state.docsSig[dSg.dataset.docsSig] = dSg.value; }
+    /* Signature + observations génériques (refroid/pertes/dechets/nuisibles). */
+    const gObs = e.target.closest('[data-g-obs]');
+    if (gObs){
+      const key = gObs.dataset.gObs;
+      /* Les 4 modules stockent obs dans state.<mod>.obs. */
+      const mods = { obs:['refroid','pertes','dechets','nuisibles'] };
+      mods.obs.forEach(m => { if (gObs.closest('button[data-valider="'+m+'"]')===null && key==='obs' && state[m]) state[m].obs = gObs.value; });
+      /* Fallback : écrit sur tous (idempotent, un seul écran est visible à la fois). */
+      ['refroid','pertes','dechets','nuisibles'].forEach(m => { if (state[m]) state[m].obs = gObs.value; });
+    }
+    const gSg = e.target.closest('[data-g-sig]');
+    if (gSg){
+      const parts = gSg.dataset.gSig.split('.');
+      ['refroid','pertes','dechets','nuisibles'].forEach(m => { if (state[m] && state[m][parts[0]]) state[m][parts[0]][parts[1]] = gSg.value; });
+    }
+    /* Refroidissement rapide. */
+    const refL = e.target.closest('[data-ref-lot]');
+    if (refL){
+      const parts = refL.dataset.refLot.split('.');
+      const i = parseInt(parts[0], 10), k = parts[1];
+      if (state.refroid.lots[i]) state.refroid.lots[i][k] = (refL.type === 'number' && refL.value !== '') ? parseFloat(refL.value) : refL.value;
+      if (k === 'tFin') render();
+    }
+    /* Pertes & invendus. */
+    const ptL = e.target.closest('[data-pt-lgn]');
+    if (ptL){
+      const parts = ptL.dataset.ptLgn.split('.');
+      const i = parseInt(parts[0], 10), k = parts[1];
+      if (state.pertes.lignes[i]) state.pertes.lignes[i][k] = (ptL.type === 'number' && ptL.value !== '') ? parseFloat(ptL.value) : ptL.value;
+      if (k === 'valeur') render();
+    }
+    /* Déchets. */
+    const decL = e.target.closest('[data-dec-lgn]');
+    if (decL){
+      const parts = decL.dataset.decLgn.split('.');
+      const i = parseInt(parts[0], 10), k = parts[1];
+      if (state.dechets.lignes[i]) state.dechets.lignes[i][k] = decL.value;
+    }
+    const decC = e.target.closest('[data-dec-contr]');
+    if (decC){ state.dechets.contrats[decC.dataset.decContr] = decC.value; }
+    /* Nuisibles : prestataire + dates + obs (sig gérés par data-g-sig). */
+    const nui = e.target.closest('[data-nui]');
+    if (nui){ state.nuisibles[nui.dataset.nui] = nui.value; }
+  });
     const et = e.target.closest('[data-et]');
     if (et){
       const id = et.dataset.et, k = et.dataset.etk;
