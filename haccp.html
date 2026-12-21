@@ -1041,6 +1041,100 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     } catch(e){ console.warn('saveCuisson ex', e); return false; }
   }
 
+  async function saveHuiles(){
+    try {
+      const supa = window.__NOMOS_SUPABASE__;
+      const etabId = localStorage.getItem('haccp_etab_id');
+      if (!supa || !etabId) return false;
+      const bacs = state.huiles || [];
+      if (!bacs.length) return false;
+      const huiles = bacs.map((b,i) => {
+        const t = parseFloat(b.temp)||0, p = parseFloat(b.tpm)||0;
+        const nc = t > 175 || p > 24;
+        return { num: String(i+1), type: 'Non renseigné', temp: String(t), tpm: String(p), nom: '', conformite: nc ? '✗ NC' : '✓ Conforme' };
+      });
+      const sig = readPrenom() || 'Responsable';
+      const now = new Date();
+      const payload = {
+        code_client: String(etabId),
+        module: 'Gestion Huiles de Friture',
+        contenu: {
+          auto: false, source: 'cockpit',
+          pageId: 'page-huiles',
+          signe: sig, signataire: sig,
+          timestamp: now.toLocaleString('fr-FR'),
+          huiles,
+          statuts: huiles.map(h => ({ label:'Bac '+h.num, statut: h.conformite.startsWith('✓') ? 'Conforme' : 'NC', nc: !h.conformite.startsWith('✓') }))
+        },
+        nc_detectee: huiles.some(h => !h.conformite.startsWith('✓')),
+        date_controle: now.toISOString()
+      };
+      const { error } = await supa.from('controles_haccp').insert([payload]);
+      if (error) { console.warn('saveHuiles', error); return false; }
+      return true;
+    } catch(e){ console.warn('saveHuiles ex', e); return false; }
+  }
+
+  async function saveEtiquetage(){
+    try {
+      const supa = window.__NOMOS_SUPABASE__;
+      const etabId = localStorage.getItem('haccp_etab_id');
+      if (!supa || !etabId) return false;
+      const lots = (state.etiq || []).filter(l => (l.produit||'').trim());
+      if (!lots.length) return false;
+      const sig = readPrenom() || 'Responsable';
+      const now = new Date();
+      const statuts = lots.map(l => ({ label: l.produit + ' · DLC ' + (l.dlc||'—'), statut: 'Conforme', nc: false }));
+      const payload = {
+        code_client: String(etabId),
+        module: 'Étiquetage & DLC Internes',
+        contenu: {
+          auto: false, source: 'cockpit',
+          pageId: 'page-etiquetage',
+          signe: sig, signataire: sig,
+          timestamp: now.toLocaleString('fr-FR'),
+          etiquettes: lots.map(l => ({ produit:l.produit, prepare:l.prepare, dlc:l.dlc })),
+          statuts
+        },
+        nc_detectee: false,
+        date_controle: now.toISOString()
+      };
+      const { error } = await supa.from('controles_haccp').insert([payload]);
+      if (error) { console.warn('saveEtiquetage', error); return false; }
+      return true;
+    } catch(e){ console.warn('saveEtiquetage ex', e); return false; }
+  }
+
+  async function saveDocuments(){
+    try {
+      const supa = window.__NOMOS_SUPABASE__;
+      const etabId = localStorage.getItem('haccp_etab_id');
+      if (!supa || !etabId) return false;
+      const docs = state.docs || [];
+      if (!docs.length) return false;
+      const sig = readPrenom() || 'Responsable';
+      const now = new Date();
+      const statuts = docs.map(d => ({ label: d.k, statut: d.fait ? 'Conforme' : 'NC', nc: !d.fait }));
+      const allOk = docs.every(d => d.fait);
+      const payload = {
+        code_client: String(etabId),
+        module: 'Revue documents obligatoires',
+        contenu: {
+          auto: false, source: 'cockpit',
+          pageId: 'page-documents',
+          signe: sig, signataire: sig,
+          timestamp: now.toLocaleString('fr-FR'),
+          statuts
+        },
+        nc_detectee: !allOk,
+        date_controle: now.toISOString()
+      };
+      const { error } = await supa.from('controles_haccp').insert([payload]);
+      if (error) { console.warn('saveDocuments', error); return false; }
+      return true;
+    } catch(e){ console.warn('saveDocuments ex', e); return false; }
+  }
+
   const ic = {
     thermo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></svg>',
     hand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M11 14h1v4"/><path d="M15.33 14 18 20H6l2.67-6"/><circle cx="12" cy="7" r="5"/></svg>',
@@ -1450,9 +1544,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       { k:'nettoyage',    slot:netSlot,   n:'Nettoyage', s:'Matin + soir · 14 zones', i:ic.spray, g:'quot' },
       { k:'receptions',   slot:'rec',     n:'Réceptions', s:'Fournisseur · BL · photo', i:ic.package, g:'act' },
       { k:'cuisson',      slot:'cuis',    n:'Cuissons', s:'Sonde · ≥ 63 °C', i:ic.flame, g:'act' },
-      { k:'temperatures', slot:'huiles',  n:'Huiles friture', s:'Test polaire', i:ic.droplet, g:'act' },
-      { k:'temperatures', slot:'etiq',    n:'Étiquettes & DLC', s:'Internes', i:ic.tag, g:'act' },
-      { k:'dossier',      slot:'docs',    n:'Documents', s:'DUER · PMS · formations', i:ic.file, g:'pil' },
+      { k:'huiles',       slot:'huiles',  n:'Huiles friture', s:'T° + TPM', i:ic.droplet, g:'act' },
+      { k:'etiquetage',   slot:'etiq',    n:'Étiquettes & DLC', s:'Internes + DLC', i:ic.tag, g:'act' },
+      { k:'documents',    slot:'docs',    n:'Documents', s:'DUER · PMS · formations', i:ic.file, g:'pil' },
       { k:'nc',           slot:null,      n:'Non-conformités', s:(state.ncJour>0?state.ncJour+' NC aujourd\'hui':'Suivi + actions'), i:ic.warn, g:'pil' }
     ];
     const tile = (m, variant) => {
@@ -2042,6 +2136,93 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       <button class="btn-ghost" style="margin-top:16px;width:fit-content" id="btnLogout">${ic.arrL}Se déconnecter</button>
     `;
   }
+  function screenHuiles(){
+    const bacs = (state.huiles && state.huiles.length) ? state.huiles : [
+      { id:'h1', temp: 175, tpm: 15 },
+      { id:'h2', temp: 170, tpm: 18 }
+    ];
+    state.huiles = bacs;
+    const rows = bacs.map((b, i) => {
+      const t = parseFloat(b.temp) || 0;
+      const p = parseFloat(b.tpm) || 0;
+      const tOk = t <= 175, pOk = p <= 24;
+      const ok = tOk && pOk;
+      return `
+        <div class="block" style="margin-bottom:12px">
+          <div class="block-h"><span class="block-ttl">Bac n°${i+1}</span><span class="conform ${ok?'ok':'ko'}">${ok?'Conforme':(p>24?'Changer l\'huile':'Hors seuil')}</span></div>
+          <div class="field-row">
+            <div class="field">
+              <label class="field-lbl">Température (°C)</label>
+              <input type="number" step="1" value="${t}" data-hb="${b.id}" data-hbk="temp">
+            </div>
+            <div class="field">
+              <label class="field-lbl">TPM (%)</label>
+              <input type="number" step="1" value="${p}" data-hb="${b.id}" data-hbk="tpm">
+            </div>
+          </div>
+          <div style="margin-top:8px;font-family:var(--font-mono);font-size:11px;color:var(--ink-mute);letter-spacing:.04em">Seuils : T° ≤ 175 °C · TPM ≤ 24 %</div>
+        </div>
+      `;
+    }).join('');
+    return sh("Module · Selon l'activité", 'Huiles de friture') + rows + `
+      <button class="btn-primary" data-valider="huiles">${ic.chk}Valider les ${bacs.length} bac${bacs.length>1?'s':''}</button>
+    `;
+  }
+
+  function screenEtiquetage(){
+    const lots = state.etiq && state.etiq.length ? state.etiq : [
+      { id:'e1', produit:'', dlc:'', prepare: new Date().toISOString().slice(0,10) }
+    ];
+    state.etiq = lots;
+    const rows = lots.map((l, i) => `
+      <div class="block" style="margin-bottom:12px">
+        <div class="block-h"><span class="block-ttl">Étiquette n°${i+1}</span></div>
+        <div class="field">
+          <label class="field-lbl">Produit interne</label>
+          <input type="text" placeholder="Soupe de légumes, mayonnaise maison…" value="${escH(l.produit)}" data-et="${l.id}" data-etk="produit">
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label class="field-lbl">Date de préparation</label>
+            <input type="date" value="${escH(l.prepare)}" data-et="${l.id}" data-etk="prepare">
+          </div>
+          <div class="field">
+            <label class="field-lbl">DLC</label>
+            <input type="date" value="${escH(l.dlc)}" data-et="${l.id}" data-etk="dlc">
+          </div>
+        </div>
+      </div>
+    `).join('');
+    return sh("Module · Selon l'activité", 'Étiquettes & DLC') + rows + `
+      <div style="display:flex;gap:10px;margin:10px 0">
+        <button class="btn-ghost" id="btnEtiqAdd">${ic.add}Ajouter une étiquette</button>
+      </div>
+      <button class="btn-primary" data-valider="etiq">${ic.chk}Valider les ${lots.length} étiquette${lots.length>1?'s':''}</button>
+    `;
+  }
+
+  function screenDocuments(){
+    const docs = state.docs || [
+      { k:'DUER à jour',         fait:false },
+      { k:'PMS consulté',        fait:false },
+      { k:'Plan de nettoyage affiché', fait:false },
+      { k:'Formations HACCP valides', fait:false },
+      { k:'Analyses microbio OK', fait:false }
+    ];
+    state.docs = docs;
+    return sh('Module · Pilotage', 'Documents à vérifier') + `
+      <div class="block block-flat">
+        ${docs.map((d,i) => `
+          <button class="check-row ${d.fait?'done':''}" data-doc="${i}">
+            <span class="check-box">${d.fait?ic.chk:''}</span>
+            <span class="check-lbl">${escH(d.k)}<div class="check-meta">Contrôle mensuel</div></span>
+          </button>
+        `).join('')}
+      </div>
+      <button class="btn-primary" data-valider="docs">${ic.chk}Valider la revue documents</button>
+    `;
+  }
+
   function setRow(icon, ttl, sub, goto){
     return `<button class="set-row" ${goto?`data-go="${goto}"`:''}>
       <span class="set-ico">${icon}</span>
@@ -2054,6 +2235,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     home: screenHome, modules: screenModules,
     temperatures: screenTemperatures, receptions: screenReceptions,
     hygiene: screenHygiene, nettoyage: screenNettoyage, cuisson: screenCuisson,
+    huiles: screenHuiles, etiquetage: screenEtiquetage, documents: screenDocuments,
     history: screenHistory, analytics: screenAnalytics,
     reports: screenReports, pack: screenPack,
     nc: screenNC, equipe: screenEquipe, dossier: screenDossier, settings: screenSettings
@@ -2119,12 +2301,15 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     }
     if (hyg){ e.stopPropagation(); state.hygieneEq[hyg.dataset.hyg] = !state.hygieneEq[hyg.dataset.hyg]; render(); return; }
     if (net){ e.stopPropagation(); state.nettoyage[net.dataset.net] = !state.nettoyage[net.dataset.net]; render(); return; }
+    const docBtn = e.target.closest('[data-doc]');
+    if (docBtn){ e.stopPropagation(); const i = parseInt(docBtn.dataset.doc, 10); if (state.docs && state.docs[i]) state.docs[i].fait = !state.docs[i].fait; render(); return; }
+    if (e.target.closest('#btnEtiqAdd')){ e.stopPropagation(); (state.etiq = state.etiq || []).push({ id:'e'+Date.now(), produit:'', dlc:'', prepare: new Date().toISOString().slice(0,10) }); render(); return; }
     if (valider){
       e.stopPropagation();
       const slot = valider.dataset.valider;
       state.taches[slot] = true;
       state.pack = Math.min(100, state.pack + 7);
-      const savers = { 'temp': saveTemperatures, 'hyg': saveHygiene, 'net-ouv': () => saveNettoyage('net-ouv'), 'net-ferm': () => saveNettoyage('net-ferm'), 'rec': saveReception, 'cuis': saveCuisson };
+      const savers = { 'temp': saveTemperatures, 'hyg': saveHygiene, 'net-ouv': () => saveNettoyage('net-ouv'), 'net-ferm': () => saveNettoyage('net-ferm'), 'rec': saveReception, 'cuis': saveCuisson, 'huiles': saveHuiles, 'etiq': saveEtiquetage, 'docs': saveDocuments };
       const fn = savers[slot];
       if (fn) {
         fn().then(ok => {
@@ -2145,6 +2330,18 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     if (rec){ state.reception[rec.dataset.rec] = rec.type === 'number' ? parseFloat(rec.value) || 0 : rec.value; }
     const cuis = e.target.closest('[data-cuis]');
     if (cuis){ state.cuisson[cuis.dataset.cuis] = cuis.type === 'number' ? parseFloat(cuis.value) || 0 : cuis.value; }
+    const hb = e.target.closest('[data-hb]');
+    if (hb){
+      const id = hb.dataset.hb, k = hb.dataset.hbk;
+      const bac = (state.huiles || []).find(b => b.id === id);
+      if (bac) bac[k] = hb.type === 'number' ? parseFloat(hb.value) || 0 : hb.value;
+    }
+    const et = e.target.closest('[data-et]');
+    if (et){
+      const id = et.dataset.et, k = et.dataset.etk;
+      const lot = (state.etiq || []).find(l => l.id === id);
+      if (lot) lot[k] = et.value;
+    }
   });
 
   render();
