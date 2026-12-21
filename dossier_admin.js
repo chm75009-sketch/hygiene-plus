@@ -51,7 +51,8 @@
         ['Bail commercial', ''],
         ['Licence et permis d\'exploitation', ''],
         ['Contrats nuisibles et biodéchets', ''],
-        ['Affichages obligatoires', '16 affiches prêtes à imprimer, une par fichier', 'affichages']
+        ['Affichages obligatoires', '16 affiches prêtes à imprimer, une par fichier', 'affichages'],
+        ['Expert-comptable', 'Lettre de mission, courriers, résiliation']
       ] },
     { id: 'echeances', ico: '⏰', titre: 'Échéances', sous: 'Alertes automatiques',
       rub: [
@@ -377,7 +378,41 @@
     var rq = o.querySelector && o.querySelector('#daRechQ');
     if (rq && !rq.getAttribute('data-ok')) { rq.setAttribute('data-ok', '1'); brancherRecherche(o); }
   }
+  // ── RETOUR À LA MÊME PLACE (20/12/2026) ──
+  // Demande : après avoir ouvert un document depuis une fiche, « ← Retour » doit ramener
+  // exactement là où l'on était (même hauteur dans la page, mêmes volets ouverts), et non
+  // en haut de la fiche. Chaque écran garde sa position quand on le quitte ; « ← Retour »
+  // la rétablit, une fois le contenu chargé (le coffre-fort arrive après la fiche).
+  var POSITIONS = {};
+  function memoriserPosition() {
+    var o = document.getElementById('daOverlay'); if (!o || !ecranCourant) return;
+    POSITIONS[ecranCourant] = { y: o.scrollTop, ouverts: Array.prototype.map.call(o.querySelectorAll('details'), function (d) { return d.open; }) };
+  }
+  function retablirPosition(cle) {
+    var p = POSITIONS[cle]; if (!p) return;
+    var essais = 0;
+    (function suite() {
+      var o = document.getElementById('daOverlay'); if (!o) return;
+      var D = o.querySelectorAll('details');
+      p.ouverts.forEach(function (v, i) { if (v && D[i] && !D[i].open) D[i].open = true; });
+      o.scrollTop = p.y;
+      if (Math.abs(o.scrollTop - p.y) <= 4 || essais >= 16) return;
+      essais++; setTimeout(suite, 250);
+    })();
+  }
+  // Le geste « retour » du téléphone fait comme le bouton « ← Retour » du dossier.
+  window.daRetour = function () {
+    var o = document.getElementById('daOverlay'); if (!o) return false;
+    var r = o.querySelector('.da-top [data-da]'); if (!r) return false;
+    r.click(); return true;
+  };
   function allerA(a, b) {
+        var parRetour = !!(b && b.closest && b.closest('.da-top')) && a !== 'verrou' && a !== 'fermer';
+        if (!parRetour && a !== 'verrou' && a !== 'fermer') memoriserPosition();
+        allerVers(a, b);
+        if (parRetour) retablirPosition(a);
+  }
+  function allerVers(a, b) {
         if (/^(fiche:|doc:|coffre$|assoc:|listeassoc$|salaries$|procvoir:|procs$|registre$|releves$|menu$|personnel$|associes$|declarations$|echeances$|formations$)/.test(a)) ecranCourant = a;
         if (a === 'fermer') fermer();
         else if (a === 'coffre') vueCoffre();
@@ -785,8 +820,20 @@
         : '<iframe src="' + url + '" title="' + esc(r.nom_fichier) + '" style="width:100%;height:70vh;border:1px solid #e3e4ef;border-radius:12px;background:#fff"></iframe>';
       var bouton = estImg ? '<button class="da-main" type="button" id="daPdfImg">⬇️ Télécharger en PDF</button>'
         : '<a class="da-main" style="text-align:center;text-decoration:none" href="' + url + '" download="' + esc(r.nom_fichier) + '" target="_blank" rel="noopener">⬇️ Télécharger' + (estWord ? ' en Word' : estPdf ? ' en PDF' : '') + '</a>';
-      o.innerHTML = '<div class="da-wrap">' + entete(retour) + '<b>' + esc(r.nom_fichier) + '</b>' + vue + bouton + '<p class="da-err" id="daPdfMsg"></p></div>';
+      // IMPRIMER (20/12/2026) : en cas de contrôle, chaque document (PDF ou photo) s'imprime
+      // d'un toucher, sans passer par le téléchargement. Un Word se télécharge pour être imprimé.
+      var imprimer = estWord ? '' : '<button class="da-main" type="button" id="daImprimer" style="background:#0f766e">🖨️ Imprimer</button>';
+      o.innerHTML = '<div class="da-wrap">' + entete(retour) + '<b>' + esc(r.nom_fichier) + '</b>' + vue
+        + (imprimer ? '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' + imprimer + bouton + '</div>' : bouton)
+        + '<p class="da-err" id="daPdfMsg"></p></div>';
       brancher(o); o.scrollTop = 0;
+      var bi = o.querySelector('#daImprimer');
+      if (bi) bi.addEventListener('click', function () {
+        var m = o.querySelector('#daPdfMsg'); if (m) m.textContent = '';
+        imprimerDocument(url, estImg, r.nom_fichier || 'document', function () {
+          if (m) m.innerHTML = 'L\'impression ne s\'est pas ouverte : <a href="' + url + '" target="_blank" rel="noopener">ouvrir le document</a>, puis imprimez-le depuis la page qui s\'ouvre.';
+        });
+      });
       var bp = o.querySelector('#daPdfImg');
       if (bp) bp.addEventListener('click', function () {
         bp.disabled = true; bp.textContent = 'Préparation du PDF…';
@@ -803,6 +850,39 @@
         im.src = url;
       });
     }, function () { alert('Pas de connexion internet.'); });
+  }
+  // Impression d'un document du dossier. Sur ordinateur et Android, la fenêtre d'impression
+  // s'ouvre directement. Sur iPhone et iPad, Safari n'imprime pas un document caché : le
+  // document s'ouvre dans un nouvel onglet, d'où « Partager » puis « Imprimer ».
+  function imprimerDocument(url, estImg, nom, surEchec) {
+    var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (ios && !estImg) { window.open(url, '_blank', 'noopener'); return; }
+    var f = document.createElement('iframe');
+    f.setAttribute('aria-hidden', 'true');
+    f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
+    var parti = false;
+    var lancer = function () {
+      parti = true;
+      try { f.contentWindow.focus(); f.contentWindow.print(); }
+      catch (e) { if (surEchec) surEchec(); }
+      setTimeout(function () { try { f.remove(); } catch (e) {} }, 60000);
+    };
+    if (estImg) {
+      f.srcdoc = '<!doctype html><html><head><meta charset="utf-8"><title>' + esc(nom) + '</title>'
+        + '<style>@page{margin:10mm}html,body{margin:0;height:100%}img{display:block;max-width:100%;max-height:100%;margin:0 auto;object-fit:contain}</style></head>'
+        + '<body><img src="' + url + '" alt=""></body></html>';
+      f.onload = function () {
+        var im = f.contentDocument && f.contentDocument.querySelector('img');
+        if (im && !im.complete) im.onload = lancer; else lancer();
+      };
+    } else {
+      f.onload = function () { setTimeout(lancer, 300); };
+      f.src = url;
+    }
+    document.body.appendChild(f);
+    // Sans lecteur PDF dans le navigateur, la page cachée ne se charge jamais : on propose
+    // alors d'ouvrir le document pour l'imprimer.
+    setTimeout(function () { if (!parti && surEchec) surEchec(); }, 5000);
   }
   // Suppression en deux touchers (le premier demande confirmation)
   function supprimerDocument(id, btn) {
