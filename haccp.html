@@ -1753,7 +1753,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       { groupe: 'Données', items: [
         { to: 'history', label: 'Historique', icon: ic.clock },
         { to: 'reports', label: 'Rapports', icon: ic.file },
-        { to: 'analytics', label: 'Analyse', icon: ic.chart }
+        { to: 'analytics', label: 'Analyse', icon: ic.chart },
+        { to: 'inspecteur', label: 'Mode Inspecteur', icon: ic.shield }
       ]},
       { groupe: 'Établissement', items: [
         { to: 'nc', label: 'Non-conformités', icon: ic.warn, count: ncOuv > 0 ? String(ncOuv) : '', countCrit: ncOuv > 0 },
@@ -1761,6 +1762,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         { to: 'dossier', label: 'Dossier admin', icon: ic.lock }
       ]},
       { groupe: 'Système', items: [
+        { to: 'faq', label: 'FAQ réglementaire', icon: ic.file },
         { to: 'settings', label: 'Réglages', icon: ic.cog }
       ]}
     ];
@@ -1773,7 +1775,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   ];
 
   function renderNav(){
-    const topMap = { home:'home', modules:'modules', history:'history', reports:'reports', analytics:'analytics', nc:'nc', equipe:'equipe', dossier:'dossier', settings:'settings' };
+    const topMap = { home:'home', modules:'modules', history:'history', reports:'reports', analytics:'analytics', inspecteur:'inspecteur', faq:'faq', nc:'nc', equipe:'equipe', dossier:'dossier', settings:'settings' };
     const activeTop = topMap[state.ecran] || (['temperatures','hygiene','nettoyage','receptions','cuisson','pack'].includes(state.ecran) ? 'modules' : 'home');
     return navData().map(section => `
       <div class="side-group">
@@ -4706,6 +4708,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
   function screenAllergenes(){
     const al = state.allergenes; if (!Array.isArray(al.produits)) al.produits = [];
+    /* Avertissement INCO affiché une fois par session, acquitté par l'utilisateur. */
+    const avAcq = !!state._allergAvertAck;
     const row = (p, i) => {
       const cells = LISTE_ALLERGENES.map(a => {
         const set = Array.isArray(p.aller) ? p.aller : [];
@@ -4736,9 +4740,25 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       `;
     };
     return sh('Module · Pilotage', 'Matrice allergènes') + `
-      <div class="field-hint" style="margin-bottom:12px">
-        Déclaration INCO : indiquer pour chaque plat les allergènes parmi les 14 obligatoires.
-      </div>
+      ${!avAcq ? `
+        <div class="block block-flat" style="background:#fef2f2;border:1px solid #fecaca;margin-bottom:12px">
+          <div class="block-h"><span class="block-ttl" style="color:#b91c1c">Avertissement juridique · à lire</span></div>
+          <div class="field-hint" style="margin-bottom:8px">
+            La matrice allergènes générée par Hygiène+ est un <strong>outil d'aide à la saisie</strong>. Elle n'a pas la valeur d'une déclaration officielle au sens du règlement INCO n° 1169/2011 et du décret R.412-14 du Code de la consommation.
+          </div>
+          <div class="field-hint" style="margin-bottom:8px">
+            Vous restez seul responsable de la vérification de la liste des allergènes pour chacun de vos plats, en vous appuyant sur les étiquettes et fiches techniques fournisseurs. La détection automatique à partir de la liste d'ingrédients ne couvre pas toutes les contaminations croisées possibles en cuisine.
+          </div>
+          <div class="field-hint" style="margin-bottom:12px">
+            L'information client doit être tenue à disposition en salle (affiche, classeur, écran) et formulée par écrit ou oralement par le personnel formé, à la demande du consommateur.
+          </div>
+          <button class="btn-primary" id="btnAllergAck" style="padding:10px 16px">${ic.chk}J'ai lu et compris</button>
+        </div>
+      ` : `
+        <div class="field-hint" style="margin-bottom:12px">
+          Déclaration INCO : indiquer pour chaque plat les allergènes parmi les 14 obligatoires. Vérifiez chaque fiche fournisseur.
+        </div>
+      `}
       <div class="block-h" style="margin:0 0 10px"><span class="block-ttl">Plats & allergènes</span>
         <button class="btn-ghost" id="btnAlAdd" style="padding:6px 12px">${ic.add}Ajouter un plat</button>
       </div>
@@ -5211,6 +5231,121 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
     </button>`;
   }
 
+  /* FAQ HACCP : réponses réglementaires courtes avec références. */
+  const FAQ_HACCP = [
+    { c:'Températures', q:'Quelle température maximale pour un réfrigérateur de produits frais ?', a:'+4 °C pour viandes, volailles, poissons et plats cuisinés réfrigérés. Jusqu\'à +8 °C pour fruits et légumes. Congélateur : −18 °C minimum.', src:'Arrêté du 21/12/2009' },
+    { c:'Températures', q:'Température minimale de maintien au chaud ?', a:'≥ 63 °C à cœur en continu, de la fin de cuisson à la consommation.', src:'Arrêté 21/12/2009 art. 32' },
+    { c:'Cuisson', q:'Quelle température à cœur pour une cuisson ?', a:'≥ 63 °C à cœur pour la plupart des produits. Volaille entière : ≥ 74 °C. Porc haché : ≥ 70 °C. Bœuf haché : ≥ 70 °C.', src:'Paquet Hygiène 2006' },
+    { c:'Refroidissement', q:'Combien de temps pour refroidir un plat cuit ?', a:'De +63 °C à +10 °C en moins de 2 heures (cellule de refroidissement rapide recommandée).', src:'Arrêté 21/12/2009 art. 32' },
+    { c:'DLC', q:'Puis-je prolonger une DLC fabricant ?', a:'Non. La DLC interne ne peut jamais dépasser la DLC primaire du fabricant.', src:'Règl. INCO 1169/2011' },
+    { c:'DLC', q:'Durée de conservation d\'un produit entamé ?', a:'3 jours maximum après ouverture pour un produit réfrigéré, sauf si le fabricant en précise une plus courte.', src:'Guide GBPH restauration' },
+    { c:'Étiquetage', q:'Quelles mentions sur une préparation interne ?', a:'Nom du produit, date de préparation, DLC interne, numéro de lot, conservation, allergènes, nom de l\'établissement.', src:'Paquet Hygiène' },
+    { c:'Allergènes', q:'Quels sont les 14 allergènes à déclaration obligatoire ?', a:'Gluten, crustacés, œufs, poissons, arachides, soja, lait, fruits à coque, céleri, moutarde, sésame, sulfites, lupin, mollusques.', src:'Règl. INCO 1169/2011 annexe II' },
+    { c:'Allergènes', q:'Comment informer le client des allergènes ?', a:'Par écrit (affiche, classeur, écran) à disposition en salle, ou oralement par un personnel formé à la demande du client.', src:'Décret R.412-14' },
+    { c:'Réception', q:'Que faire si un produit est hors température à réception ?', a:'Refuser la livraison et noter la cause sur le BL. Isoler le produit si déjà accepté et prévenir le fournisseur.', src:'GBPH restauration' },
+    { c:'Hygiène personnel', q:'Fréquence du lavage des mains ?', a:'À la prise de poste, après chaque pause, après être allé aux toilettes, entre chaque tâche souillée et propre, au minimum toutes les heures.', src:'Règl. 852/2004' },
+    { c:'Hygiène personnel', q:'Que faire d\'un employé avec gastro-entérite ?', a:'Éviction immédiate du contact avec les denrées. Reprise possible 48 h après l\'arrêt complet des symptômes et avis médical.', src:'Arrêté 10/03/1977' },
+    { c:'Nettoyage', q:'Faut-il un plan de nettoyage écrit ?', a:'Oui. Il doit préciser les zones, la fréquence, les produits utilisés, les concentrations et les responsables. Consigner les contrôles.', src:'Règl. 852/2004 annexe II' },
+    { c:'Nuisibles', q:'Suis-je obligé d\'avoir un contrat 3D ?', a:'Non obligatoire par la loi mais fortement recommandé. Un plan de lutte écrit avec traçabilité est obligatoire.', src:'Règl. 852/2004 annexe II' },
+    { c:'Plats témoins', q:'Dois-je garder des plats témoins ?', a:'Obligatoire en restauration collective (≥ 80 repas/jour). 100 g par plat, conservés 5 jours à +0/+3 °C.', src:'Arrêté 29/09/1997' },
+    { c:'Documents', q:'Quelle est la durée de conservation des relevés HACCP ?', a:'Minimum 1 an (recommandé 3 ans). Consultables par la DDPP à tout moment.', src:'Règl. 852/2004' },
+    { c:'TIAC', q:'Quand déclarer une TIAC ?', a:'Dès 2 personnes présentant les mêmes symptômes après consommation dans votre établissement. Déclaration ARS + DDPP sous 24 h. 0 800 13 00 00.', src:'CSP art. L3113-1' },
+    { c:'Huiles friture', q:'Quand changer l\'huile de friture ?', a:'Composés polaires > 24 %, test polaire couleur noire, mousse persistante, fumée dès 170 °C. T° max 175 °C.', src:'Décret 86-857' },
+    { c:'Audits', q:'Quelle fréquence pour un audit interne HACCP ?', a:'Au minimum annuel, recommandé semestriel. Un audit documenté avec plan d\'action correctif.', src:'HACCP Codex Alimentarius' },
+    { c:'Affichage', q:'Quels affichages obligatoires en salle ?', a:'Menu et prix TTC, origine des viandes, allergènes (ou mention de disponibilité), interdiction de fumer, tarif service, note DDPP si notée.', src:'Décret 2014-1489' }
+  ];
+
+  function screenFAQ(){
+    if (!state._faqQ) state._faqQ = '';
+    const q = state._faqQ.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    const matches = q
+      ? FAQ_HACCP.filter(f => (f.c+' '+f.q+' '+f.a).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').indexOf(q) !== -1)
+      : FAQ_HACCP;
+    const groups = {};
+    matches.forEach(f => (groups[f.c] = groups[f.c] || []).push(f));
+    const rows = Object.keys(groups).map(c => `
+      <div class="group-head" style="margin-top:14px"><span class="group-dot"></span><span class="group-ttl">${escH(c)}</span></div>
+      ${groups[c].map(f => `
+        <div class="block" style="margin-bottom:10px">
+          <div class="block-h"><span class="block-ttl" style="font-size:14px">${escH(f.q)}</span></div>
+          <div class="field-hint" style="margin-bottom:6px;color:var(--ink)">${escH(f.a)}</div>
+          <div class="field-hint" style="font-size:11px">Référence : ${escH(f.src)}</div>
+        </div>
+      `).join('')}
+    `).join('');
+    return sh('Aide', 'FAQ réglementaire HACCP') + `
+      <div class="field-hint" style="margin-bottom:12px">${FAQ_HACCP.length} questions / réponses réglementaires, sources Paquet Hygiène et arrêtés français.</div>
+      <div class="field" style="margin-bottom:12px">
+        <input type="search" id="faqSearch" value="${escH(state._faqQ)}" placeholder="Rechercher : DLC, cuisson, allergènes, TIAC…" style="width:100%">
+        ${q?`<div class="field-hint" style="margin-top:6px">${matches.length} résultat${matches.length>1?'s':''}</div>`:''}
+      </div>
+      ${matches.length ? rows : '<div class="block block-flat" style="padding:16px;text-align:center"><div class="field-hint">Aucune question ne correspond à votre recherche.</div></div>'}
+    `;
+  }
+
+  /* Mode Inspecteur : écran épuré prêt à tendre à la DDPP.
+     Score global, 10 contrôles clés, dernières signatures, bouton Pack DDPP direct. */
+  function screenInspecteur(){
+    const etabNom = readEtabNom() || 'Mon établissement';
+    const all = Array.isArray(state.controlesMois) ? state.controlesMois : [];
+    const d7 = new Date(); d7.setHours(0,0,0,0); d7.setDate(d7.getDate()-6);
+    const sem = all.filter(r => new Date(r.date_controle) >= d7);
+    const ncSem = sem.filter(r => r.nc_detectee).length;
+    const confPct = sem.length ? Math.round((sem.length - ncSem) / sem.length * 100) : 100;
+    /* 10 points réglementaires DDPP. */
+    const CHECKS = [
+      { k:'Températures enceintes', mod:'températur', target:'7 jours sur 7', critique:true },
+      { k:'Réception livraisons',   mod:'réception',   target:'À chaque BL',  critique:true },
+      { k:'Cuisson ≥ 63 °C',        mod:'cuisson',     target:'À chaque service', critique:true },
+      { k:'Refroidissement rapide', mod:'refroid',     target:'À chaque préparation chaude', critique:true },
+      { k:'Hygiène personnel',      mod:'hygiène',     target:'Journalier',    critique:true },
+      { k:'Nettoyage & Désinfection',mod:'nettoyage',  target:'Ouverture + fermeture', critique:true },
+      { k:'Plats témoins (≥ 100g, 5 j)', mod:'plat', target:'À chaque service collectivité', critique:false },
+      { k:'Lutte nuisibles',        mod:'nuisible',    target:'Contrat 3D annuel', critique:true },
+      { k:'Huiles de friture',      mod:'huile',       target:'Hebdomadaire',  critique:false },
+      { k:'Allergènes INCO',        mod:'allergène',   target:'Matrice à jour', critique:true }
+    ];
+    const rows = CHECKS.map(c => {
+      const matches = sem.filter(r => (r.module||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').indexOf(c.mod.normalize('NFD').replace(/[\u0300-\u036f]/g,'')) !== -1);
+      const dernier = matches[0];
+      const ok = matches.length > 0 && !matches.some(r => r.nc_detectee);
+      const ko = matches.some(r => r.nc_detectee);
+      const vide = !matches.length;
+      return `
+        <div class="check-row" style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line-soft)">
+          <span class="check-ico" style="width:28px;height:28px;border-radius:50%;background:${ok?'#dcfce7':(ko?'#fee2e2':(vide?'#f3f4f6':'#fef3c7'))};color:${ok?'#15803d':(ko?'#b91c1c':'#92400e')};display:flex;align-items:center;justify-content:center;font-weight:900">${ok?'✓':(ko?'!':(vide?'·':'~'))}</span>
+          <div style="flex:1;min-width:0">
+            <div style="font-weight:600;font-size:14px">${escH(c.k)}${c.critique?' <span style="color:#b91c1c;font-size:10px">·CRITIQUE</span>':''}</div>
+            <div class="field-hint" style="margin:0;font-size:12px">${escH(c.target)}${dernier?' · dernier : '+fmtAgoFR(dernier.date_controle):' · jamais relevé'}</div>
+          </div>
+          <span class="conform ${ok?'ok':(ko?'ko':'')}" style="${vide?'opacity:.4':''}">${ok?'Conforme':(ko?'NC':(vide?'À faire':'Vérifier'))}</span>
+        </div>
+      `;
+    }).join('');
+    return sh('Mode Inspecteur', 'À tendre à la DDPP') + `
+      <div class="block" style="background:linear-gradient(135deg,var(--primary-tint),#fff);border:1px solid var(--primary-soft);margin-bottom:14px">
+        <div class="block-h"><span class="block-ttl" style="font-size:18px">${escH(etabNom)}</span></div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:6px">
+          <div><div class="microlabel">Conformité 7 j</div><div style="font-size:22px;font-weight:800;color:${confPct>=90?'#15803d':(confPct>=70?'#92400e':'#b91c1c')}">${confPct}%</div></div>
+          <div><div class="microlabel">Contrôles 7 j</div><div style="font-size:22px;font-weight:800">${sem.length}</div></div>
+          <div><div class="microlabel">NC ouvertes</div><div style="font-size:22px;font-weight:800;color:${ncSem===0?'#15803d':'#b91c1c'}">${ncSem}</div></div>
+        </div>
+      </div>
+      <div class="block">
+        <div class="block-h"><span class="block-ttl">Les 10 contrôles réglementaires essentiels</span></div>
+        ${rows}
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+        <button class="btn-primary" id="btnPackDDPP">${ic.file}Pack DDPP (PDF signé)</button>
+        <button class="btn-ghost" id="btnDashPrint">${ic.file}Tableau de bord PDF</button>
+        <button class="btn-ghost" data-go="documents">${ic.folder}Documents obligatoires</button>
+      </div>
+      <div class="field-hint" style="margin-top:14px">
+        Cet écran présente l'essentiel de votre PMS en un coup d'œil. Pour le dossier complet sur 30 jours, utilisez le Pack DDPP ci-dessus.
+      </div>
+    `;
+  }
+
   const SCREENS = {
     home: screenHome, modules: screenModules,
     temperatures: screenTemperatures, receptions: screenReceptions,
@@ -5219,7 +5354,7 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
     history: screenHistory, analytics: screenAnalytics,
     reports: screenReports, pack: screenPack,
     nc: screenNC, equipe: screenEquipe, dossier: screenDossier, settings: screenSettings,
-    capteurs: screenCapteurs,
+    capteurs: screenCapteurs, inspecteur: screenInspecteur, faq: screenFAQ,
     refroid: screenRefroid, pertes: screenPertes, dechets: screenDechets, nuisibles: screenNuisibles,
     platTemoin: screenPlatTemoin, liaison: screenLiaison, convives: screenConvives,
     microbio: screenMicrobio, affichage: screenAffichage, audits: screenAudits, allergenes: screenAllergenes
@@ -5675,6 +5810,7 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
     if (e.target.closest('#btnTempCsv30')){ e.stopPropagation(); genererTableauTemp(); return; }
     if (e.target.closest('#btnAlPrint')){ e.stopPropagation(); imprimerMatriceAllergenes(); return; }
     if (e.target.closest('#btnTiacPrint')){ e.stopPropagation(); imprimerFicheTIAC(); return; }
+    if (e.target.closest('#btnAllergAck')){ e.stopPropagation(); state._allergAvertAck = true; render(); return; }
     if (e.target.closest('#btnDashPrint')){ e.stopPropagation(); exporterTableauBord(); return; }
     if (e.target.closest('#btnDashWord')){ e.stopPropagation(); exporterTableauBordWord(); return; }
     const histR = e.target.closest('[data-hist-range]');
@@ -6421,7 +6557,7 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
     }
   });
 
-  /* Historique : recherche live debouncée (sans render → garde le focus). */
+  /* Historique + FAQ : recherche live debouncée (sans render → garde le focus). */
   let _histSTimer = null;
   document.addEventListener('input', e => {
     const histS = e.target.closest('#histSearch');
@@ -6432,6 +6568,17 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
       _histSTimer = setTimeout(() => {
         render();
         const n = document.getElementById('histSearch');
+        if (n){ n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
+      }, 220);
+      return;
+    }
+    const faqS = e.target.closest('#faqSearch');
+    if (faqS){
+      state._faqQ = faqS.value;
+      clearTimeout(_histSTimer);
+      _histSTimer = setTimeout(() => {
+        render();
+        const n = document.getElementById('faqSearch');
         if (n){ n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
       }, 220);
       return;
