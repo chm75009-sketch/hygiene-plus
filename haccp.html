@@ -655,7 +655,11 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     microbio:    { analyses:[], prestataire:'', obs:'', sig:{prenom:'',nom:''} },
     affichage:   { items:{ menus:'', allergenes:'', origine:'', tarifs:'', numInspec:'', interdictions:'', consignes:'' }, obs:'', sig:{prenom:'',nom:''} },
     audits:      { lignes:[], obs:'', sig:{prenom:'',nom:''} },
-    allergenes:  { produits:[], obs:'', sig:{prenom:'',nom:''} }
+    allergenes:  { produits:[], obs:'', sig:{prenom:'',nom:''} },
+    /* NC manuelles + procédure TIAC (Toxi-Infection Alimentaire Collective). */
+    ncManuelles: [],
+    tiac: { actif:false, nb:'', symptomes:'', plats:'', arsHeure:'', arsFait:'', ddppFait:'', denreesBloq:'',
+            actPlatsRetires:'', actDetail:'', actResp:'', actHeure:'', obs:'', sig:{ prenom:'', nom:'' } }
   };
 
   const LISTE_ALLERGENES = [
@@ -1535,6 +1539,25 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         module: 'Matrice Allergènes',
         contenu: { auto:false, source:'cockpit', pageId:'page-allergenes', signe:sig, signataire:sig, signaturePrenom:pren, signatureNom:nom, timestamp:now.toLocaleString('fr-FR'), produits:al.produits||[], observations:al.obs||'' },
         nc_detectee: false, date_controle: now.toISOString()
+      });
+    } catch(e){ return false; }
+  }
+
+  /* TIAC : déclaration de toxi-infection alimentaire collective. NC critique. */
+  async function saveTIAC(){
+    try {
+      const t = state.tiac;
+      const { pren, nom, sig } = _buildSig(t, 'sig');
+      const now = new Date();
+      return await _insert({
+        module: 'Procédure TIAC',
+        contenu: { auto:false, source:'cockpit', pageId:'page-nc', signe:sig, signataire:sig, signaturePrenom:pren, signatureNom:nom, timestamp:now.toLocaleString('fr-FR'),
+          gravite: 'crit',
+          actif: !!t.actif, nb: t.nb||'', symptomes: t.symptomes||'', plats: t.plats||'',
+          ars_heure: t.arsHeure||'', ars_fait: t.arsFait||'', ddpp_fait: t.ddppFait||'', denrees_bloq: t.denreesBloq||'',
+          plats_retires: t.actPlatsRetires||'', mesures: t.actDetail||'', responsable: t.actResp||'', heure_declaration: t.actHeure||'',
+          image: (t.sig && t.sig.image) || '', observations: t.obs||'' },
+        nc_detectee: !!t.actif, date_controle: now.toISOString()
       });
     } catch(e){ return false; }
   }
@@ -2724,13 +2747,80 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     const d7 = new Date(); d7.setHours(0,0,0,0); d7.setDate(d7.getDate()-6);
     const ouvertes = ncs.filter(r => new Date(r.date_controle) >= d7);
     const cloturees = ncs.filter(r => new Date(r.date_controle) < d7);
+    /* Compteurs par gravité (sur NC manuelles + auto avec gravité). */
+    const grav = { crit:0, maj:0, min:0 };
+    (state.ncManuelles || []).forEach(n => { if (grav[n.gravite] !== undefined) grav[n.gravite]++; });
+    ouvertes.forEach(r => {
+      const g = (r.contenu && r.contenu.gravite) || 'maj';
+      if (grav[g] !== undefined) grav[g]++;
+    });
+    const t = state.tiac || { actif:false };
+    const ncRow = (n, i) => {
+      const gLabel = { crit:'Critique', maj:'Majeure', min:'Mineure' }[n.gravite] || 'À qualifier';
+      const gCls = { crit:'ko', maj:'', min:'' }[n.gravite] || '';
+      return `
+        <div class="block" style="margin-bottom:10px">
+          <div class="block-h">
+            <span class="block-ttl">NC manuelle · ${escH(n.module||'Module à préciser')}</span>
+            <span class="conform ${gCls}" style="${!n.gravite?'opacity:.4':''}">${gLabel}</span>
+            <button class="btn-ghost" data-nc-del="${i}" style="padding:6px 10px;font-weight:700;margin-left:8px">✕</button>
+          </div>
+          <div class="field">
+            <label class="field-lbl">Module concerné</label>
+            <select data-nc-m="${i}.module">
+              <option value="">— Sélectionner —</option>
+              ${['Réception','Températures','Hygiène du Personnel','Nettoyage','Cuisson','Refroidissement','Huiles','Étiquetage','Pertes','Déchets','Nuisibles','Plats témoins','Liaison thermique','Convives','Analyses microbio','Documents','Affichage','Audits','Allergènes','Autre']
+                .map(m => `<option ${n.module===m?'selected':''}>${m}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-lbl">Description de la non-conformité</label>
+            <textarea data-nc-m="${i}.description" rows="3" placeholder="Décrire précisément ce qui a été constaté…">${escH(n.description||'')}</textarea>
+          </div>
+          <div class="field">
+            <label class="field-lbl">Gravité</label>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="${n.gravite==='crit'?'btn-primary':'btn-ghost'}" data-nc-grav="${i}.crit" style="padding:8px 14px;${n.gravite==='crit'?'background:#b91c1c':''}">Critique</button>
+              <button class="${n.gravite==='maj'?'btn-primary':'btn-ghost'}" data-nc-grav="${i}.maj" style="padding:8px 14px;${n.gravite==='maj'?'background:#f97316':''}">Majeure</button>
+              <button class="${n.gravite==='min'?'btn-primary':'btn-ghost'}" data-nc-grav="${i}.min" style="padding:8px 14px;${n.gravite==='min'?'background:#f59e0b':''}">Mineure</button>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-lbl">Action corrective mise en place</label>
+            <textarea data-nc-m="${i}.action" rows="3" placeholder="Action effectuée ou prévue…">${escH(n.action||'')}</textarea>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label class="field-lbl">Responsable</label>
+              <input type="text" value="${escH(n.resp||'')}" data-nc-m="${i}.resp" placeholder="Nom & prénom">
+            </div>
+            <div class="field">
+              <label class="field-lbl">Date limite de clôture</label>
+              <input type="date" value="${escH(n.echeance||'')}" data-nc-m="${i}.echeance">
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-lbl">Statut</label>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="${n.statut==='ok'?'btn-primary':'btn-ghost'}" data-nc-stat="${i}.ok" style="padding:8px 14px">${ic.chk}Clôturée</button>
+              <button class="${n.statut==='warn'?'btn-primary':'btn-ghost'}" data-nc-stat="${i}.warn" style="padding:8px 14px">En cours</button>
+              <button class="${n.statut==='bad'?'btn-primary':'btn-ghost'}" data-nc-stat="${i}.bad" style="padding:8px 14px">En attente</button>
+            </div>
+          </div>
+        </div>
+      `;
+    };
     return sh('Pilotage', 'Non-conformités') + `
-      <div class="kpi-grid" style="grid-template-columns:repeat(2,1fr)">
-        <div class="kpi"><div class="microlabel kpi-eye-m">Ouvertes</div><div class="kpi-num-m">${ouvertes.length}</div><div class="kpi-sub-m">7 derniers jours</div></div>
-        <div class="kpi"><div class="microlabel kpi-eye-m">Clôturées</div><div class="kpi-num-m">${cloturees.length}</div><div class="kpi-sub-m">sur 30 jours</div></div>
+      <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="kpi"><div class="microlabel kpi-eye-m">Critiques</div><div class="kpi-num-m" style="color:#b91c1c">${grav.crit}</div><div class="kpi-sub-m">rouge</div></div>
+        <div class="kpi"><div class="microlabel kpi-eye-m">Majeures</div><div class="kpi-num-m" style="color:#f97316">${grav.maj}</div><div class="kpi-sub-m">orange</div></div>
+        <div class="kpi"><div class="microlabel kpi-eye-m">Mineures</div><div class="kpi-num-m" style="color:#f59e0b">${grav.min}</div><div class="kpi-sub-m">jaune</div></div>
       </div>
+
+      <div class="field-hint" style="margin:10px 0 14px">Les NC générées automatiquement par les autres modules apparaissent ci-dessous en temps réel. Ajoutez une NC manuellement si nécessaire.</div>
+
       ${ouvertes.length ? `
-        <div class="group-head"><span class="group-dot gold"></span><span class="group-ttl">À traiter</span></div>
+        <div class="group-head"><span class="group-dot gold"></span><span class="group-ttl">À traiter · 7 derniers jours</span></div>
         ${ouvertes.map(r => `
           <div class="nc-row">
             <div class="nc-ico">${ic.warn}</div>
@@ -2738,14 +2828,112 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
           </div>
         `).join('')}
       ` : `
-        <div class="group-head"><span class="group-dot"></span><span class="group-ttl">À traiter</span></div>
+        <div class="group-head"><span class="group-dot"></span><span class="group-ttl">À traiter · 7 derniers jours</span></div>
         <div class="nc-row ok">
           <div class="nc-ico">${ic.chk}</div>
           <div class="nc-body"><div class="nc-ttl">Aucune NC sur les 7 derniers jours</div><div class="nc-sub">Tous les relevés sont conformes.</div></div>
         </div>
       `}
+
+      ${(state.ncManuelles||[]).length ? `
+        <div class="group-head"><span class="group-dot gold"></span><span class="group-ttl">NC manuelles</span></div>
+        ${(state.ncManuelles||[]).map(ncRow).join('')}
+      ` : ''}
+
+      <button class="btn-ghost" id="btnNCAdd" style="margin-top:8px;width:100%;justify-content:center">${ic.add}Ajouter une NC manuellement</button>
+
+      <!-- Bloc TIAC - Toxi-Infection Alimentaire Collective -->
+      <div class="block" style="margin-top:18px;border-left:4px solid #b91c1c">
+        <div class="block-h"><span class="block-ttl" style="color:#b91c1c">Suspicion TIAC · Toxi-infection alimentaire collective</span></div>
+        <div class="field-hint" style="color:#991b1b;background:#fef2f2;padding:10px 12px;border-radius:9px;border:1px solid #fecaca;line-height:1.6">
+          Une TIAC est déclarée si <strong>2 personnes ou plus</strong> présentent les mêmes symptômes après avoir mangé dans votre établissement. <strong>Déclaration obligatoire sous 24 h</strong> auprès de l'ARS et de la DDPP.
+        </div>
+        <div class="field" style="margin-top:12px">
+          <label class="field-lbl">Suspicion TIAC en cours</label>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="${t.actif?'btn-primary':'btn-ghost'}" data-tiac-set="true" style="padding:8px 14px;${t.actif?'background:#b91c1c':''}">Oui — Activer la procédure</button>
+            <button class="${t.actif===false?'btn-primary':'btn-ghost'}" data-tiac-set="false" style="padding:8px 14px">${ic.chk}Non — Situation normale</button>
+          </div>
+        </div>
+        ${t.actif ? `
+          <div class="block block-flat" style="margin-top:12px;background:#fef2f2;border:1px solid #fecaca">
+            <div class="block-h"><span class="block-ttl" style="color:#b91c1c">Procédure d'urgence TIAC · à appliquer immédiatement</span></div>
+            <ol style="font-size:13px;line-height:1.75;color:#991b1b;padding-left:20px;margin:6px 0 0">
+              <li>Conserver <strong>tous les plats témoins</strong> (ne pas ouvrir ni toucher).</li>
+              <li>Bloquer et conserver les <strong>denrées suspectes</strong> en chambre froide.</li>
+              <li>Lister les personnes atteintes (nom, symptômes, heure d'apparition).</li>
+              <li>Appeler l'<strong>ARS</strong> : <a href="tel:0800130000" style="color:#b91c1c;font-weight:700">0800 13 00 00</a> (gratuit).</li>
+              <li>Appeler la <strong>DDPP</strong> de votre département.</li>
+              <li>NE PAS nettoyer ni désinfecter avant prélèvement des autorités.</li>
+            </ol>
+          </div>
+          <div class="field-row" style="margin-top:12px">
+            <div class="field">
+              <label class="field-lbl">Nombre de personnes atteintes</label>
+              <input type="number" min="2" value="${escH(t.nb||'')}" data-tiac="nb" placeholder="Nombre estimé">
+            </div>
+            <div class="field">
+              <label class="field-lbl">Heure signalement ARS</label>
+              <input type="time" value="${escH(t.arsHeure||'')}" data-tiac="arsHeure">
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-lbl">Symptômes décrits</label>
+            <input type="text" value="${escH(t.symptomes||'')}" data-tiac="symptomes" placeholder="Nausées, vomissements, diarrhées, fièvre…">
+          </div>
+          <div class="field">
+            <label class="field-lbl">Plat(s) suspect(s)</label>
+            <input type="text" value="${escH(t.plats||'')}" data-tiac="plats" placeholder="Poulet rôti du déjeuner, sauce vinaigrette…">
+          </div>
+          <div class="field">
+            <label class="field-lbl">ARS contactée</label>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="${t.arsFait==='ok'?'btn-primary':'btn-ghost'}" data-tiac-b="arsFait.ok" style="padding:8px 14px">${ic.chk}Oui — 0800 13 00 00</button>
+              <button class="${t.arsFait==='bad'?'btn-primary':'btn-ghost'}" data-tiac-b="arsFait.bad" style="padding:8px 14px;${t.arsFait==='bad'?'background:#b91c1c':''}">Non encore</button>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-lbl">DDPP contactée</label>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="${t.ddppFait==='ok'?'btn-primary':'btn-ghost'}" data-tiac-b="ddppFait.ok" style="padding:8px 14px">${ic.chk}Oui</button>
+              <button class="${t.ddppFait==='bad'?'btn-primary':'btn-ghost'}" data-tiac-b="ddppFait.bad" style="padding:8px 14px;${t.ddppFait==='bad'?'background:#b91c1c':''}">Non encore</button>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-lbl">Denrées suspectes bloquées</label>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="${t.denreesBloq==='ok'?'btn-primary':'btn-ghost'}" data-tiac-b="denreesBloq.ok" style="padding:8px 14px">${ic.chk}Oui — chambre froide dédiée</button>
+              <button class="${t.denreesBloq==='bad'?'btn-primary':'btn-ghost'}" data-tiac-b="denreesBloq.bad" style="padding:8px 14px;${t.denreesBloq==='bad'?'background:#b91c1c':''}">Non</button>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-lbl">Plats suspects retirés du service</label>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="${t.actPlatsRetires==='ok'?'btn-primary':'btn-ghost'}" data-tiac-b="actPlatsRetires.ok" style="padding:8px 14px">${ic.chk}Oui</button>
+              <button class="${t.actPlatsRetires==='bad'?'btn-primary':'btn-ghost'}" data-tiac-b="actPlatsRetires.bad" style="padding:8px 14px;${t.actPlatsRetires==='bad'?'background:#b91c1c':''}">Non</button>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-lbl">Mesures complémentaires</label>
+            <input type="text" value="${escH(t.actDetail||'')}" data-tiac="actDetail" placeholder="Précisions sur les actions menées…">
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label class="field-lbl">Responsable déclaration</label>
+              <input type="text" value="${escH(t.actResp||'')}" data-tiac="actResp" placeholder="Nom & prénom">
+            </div>
+            <div class="field">
+              <label class="field-lbl">Heure de déclaration</label>
+              <input type="time" value="${escH(t.actHeure||'')}" data-tiac="actHeure">
+            </div>
+          </div>
+          ${sigBlock('tiac.obs','tiac.sig')}
+          <button class="btn-primary" data-valider="tiac" style="margin-top:12px;background:#b91c1c">${ic.chk}Enregistrer la déclaration TIAC</button>
+        ` : ''}
+      </div>
+
       ${cloturees.length ? `
-        <div class="group-head"><span class="group-dot"></span><span class="group-ttl">Historiques</span></div>
+        <div class="group-head" style="margin-top:14px"><span class="group-dot"></span><span class="group-ttl">Historiques · plus de 7 jours</span></div>
         ${cloturees.slice(0,10).map(r => `
           <div class="nc-row ok">
             <div class="nc-ico">${ic.chk}</div>
@@ -3949,7 +4137,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   const BROUILLON_MODS = ['tempNC','tempObs','tempSig','tempPhotos','hygR','hygGastroAction','hygEvinces','hygObs','hygSig',
     'netStatut','netNC','netObs','netSig','netPhotos','reception','cuisson','huiles','huilesObs','huilesSig',
     'etiq','etiqObs','etiqSig','docs','docsObs','docsSig','refroid','pertes','dechets','nuisibles',
-    'platTemoin','liaison','convives','microbio','affichage','audits','allergenes','temps'];
+    'platTemoin','liaison','convives','microbio','affichage','audits','allergenes','temps',
+    'ncManuelles','tiac'];
   let _brouillonTimer = null;
   function saveBrouillon(){
     clearTimeout(_brouillonTimer);
@@ -4442,7 +4631,7 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
       const slot = valider.dataset.valider;
       state.taches[slot] = true;
       state.pack = Math.min(100, state.pack + 7);
-      const savers = { 'temp': saveTemperatures, 'hyg': saveHygiene, 'net-ouv': () => saveNettoyage('net-ouv'), 'net-ferm': () => saveNettoyage('net-ferm'), 'rec': saveReception, 'cuis': saveCuisson, 'huiles': saveHuiles, 'etiq': saveEtiquetage, 'docs': saveDocuments, 'refroid': saveRefroid, 'pertes': savePertes, 'dechets': saveDechets, 'nuisibles': saveNuisibles, 'platTemoin': savePlatTemoin, 'liaison': saveLiaison, 'convives': saveConvives, 'microbio': saveMicrobio, 'affichage': saveAffichage, 'audits': saveAudits, 'allergenes': saveAllergenes };
+      const savers = { 'temp': saveTemperatures, 'hyg': saveHygiene, 'net-ouv': () => saveNettoyage('net-ouv'), 'net-ferm': () => saveNettoyage('net-ferm'), 'rec': saveReception, 'cuis': saveCuisson, 'huiles': saveHuiles, 'etiq': saveEtiquetage, 'docs': saveDocuments, 'refroid': saveRefroid, 'pertes': savePertes, 'dechets': saveDechets, 'nuisibles': saveNuisibles, 'platTemoin': savePlatTemoin, 'liaison': saveLiaison, 'convives': saveConvives, 'microbio': saveMicrobio, 'affichage': saveAffichage, 'audits': saveAudits, 'allergenes': saveAllergenes, 'tiac': saveTIAC };
       const fn = savers[slot];
       if (fn) {
         fn().then(ok => {
@@ -4454,6 +4643,46 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
         setTimeout(() => go('home'), 650);
       }
       return;
+    }
+    /* NC manuelles : ajout, suppression, gravité, statut. */
+    if (e.target.closest('#btnNCAdd')){
+      e.stopPropagation();
+      (state.ncManuelles = state.ncManuelles || []).push({ module:'', description:'', gravite:'', action:'', resp:'', echeance:'', statut:'warn' });
+      render(); return;
+    }
+    const ncDel = e.target.closest('[data-nc-del]');
+    if (ncDel){
+      e.stopPropagation();
+      state.ncManuelles.splice(parseInt(ncDel.dataset.ncDel, 10), 1);
+      render(); return;
+    }
+    const ncGrav = e.target.closest('[data-nc-grav]');
+    if (ncGrav){
+      e.stopPropagation();
+      const [i, g] = ncGrav.dataset.ncGrav.split('.');
+      if (state.ncManuelles[i]){ state.ncManuelles[i].gravite = g; render(); }
+      return;
+    }
+    const ncStat = e.target.closest('[data-nc-stat]');
+    if (ncStat){
+      e.stopPropagation();
+      const [i, s] = ncStat.dataset.ncStat.split('.');
+      if (state.ncManuelles[i]){ state.ncManuelles[i].statut = s; render(); }
+      return;
+    }
+    /* TIAC : activer/désactiver + boutons ternaires. */
+    const tiacSet = e.target.closest('[data-tiac-set]');
+    if (tiacSet){
+      e.stopPropagation();
+      state.tiac.actif = tiacSet.dataset.tiacSet === 'true';
+      render(); return;
+    }
+    const tiacBtn = e.target.closest('[data-tiac-b]');
+    if (tiacBtn){
+      e.stopPropagation();
+      const [k, v] = tiacBtn.dataset.tiacB.split('.');
+      state.tiac[k] = v;
+      render(); return;
     }
     /* Photos : suppression. */
     const phDel = e.target.closest('[data-g-photo-del]');
@@ -4534,6 +4763,15 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
     if (dDate){ const i = parseInt(dDate.dataset.docDate, 10); if (state.docs[i]){ state.docs[i].date = dDate.value; render(); } }
     const dCycle = e.target.closest('[data-doc-cycle]');
     if (dCycle){ const i = parseInt(dCycle.dataset.docCycle, 10); if (state.docs[i]) state.docs[i].cycle = dCycle.value; }
+    /* NC manuelles : saisie des champs. */
+    const ncM = e.target.closest('[data-nc-m]');
+    if (ncM){
+      const [i, k] = ncM.dataset.ncM.split('.');
+      if (state.ncManuelles[i]) state.ncManuelles[i][k] = ncM.value;
+    }
+    /* TIAC : saisie des champs textuels. */
+    const tiacIn = e.target.closest('[data-tiac]');
+    if (tiacIn){ state.tiac[tiacIn.dataset.tiac] = tiacIn.value; }
     /* Signature + observations génériques via chemin dans state. */
     const gObs = e.target.closest('[data-g-obs]');
     if (gObs){ stSet(gObs.dataset.gObs, gObs.value); }
