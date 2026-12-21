@@ -696,8 +696,41 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         }
       });
       state.ncJour = ncJour;
+      /* Feed d'activité : les 4 derniers contrôles, tous modules confondus, 7 derniers jours. */
+      try {
+        const startFeed = new Date(Date.now() - 7*24*3600*1000).toISOString();
+        const f = await supa
+          .from('controles_haccp')
+          .select('module, date_controle, nc_detectee, contenu')
+          .eq('code_client', String(etabId))
+          .gte('date_controle', startFeed)
+          .order('date_controle', { ascending: false })
+          .limit(4);
+        if (f && Array.isArray(f.data)) state.feedItems = f.data;
+      } catch(_){}
       try { render(); } catch(e){}
     } catch(e){}
+  }
+
+  function fmtAgoFR(iso){
+    try {
+      const t = new Date(iso).getTime();
+      const diff = Date.now() - t;
+      const h = Math.floor(diff / 3600000);
+      if (h < 1) return 'Il y a ' + Math.max(1, Math.floor(diff/60000)) + ' min';
+      if (h < 12) return 'Il y a ' + h + ' h';
+      const sameDay = (new Date(iso).toDateString() === new Date().toDateString());
+      const hh = String(new Date(iso).getHours()).padStart(2,'0');
+      const mm = String(new Date(iso).getMinutes()).padStart(2,'0');
+      return (sameDay ? 'Aujourd\'hui ' : 'Hier ') + hh + ':' + mm;
+    } catch(e){ return ''; }
+  }
+  function feedAvaFor(name){
+    const n = (name || '?').trim();
+    const ini = n.split(/\s+/).map(w=>w[0]).filter(Boolean).slice(0,2).join('').toUpperCase() || '?';
+    const palette = ['sarah','marc','lea','tom','ad'];
+    const idx = Math.abs([...n].reduce((a,c)=>a + c.charCodeAt(0), 0)) % palette.length;
+    return { ini, cls: palette[idx] };
   }
   /* Rafraîchit cockpit + prénom dès que la session Supabase est prête. */
   window.addEventListener('nomos:session', () => {
@@ -1015,58 +1048,62 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
       <div class="feed">
         <div class="feed-h">
-          <h3>Activité équipe · aujourd'hui</h3>
+          <h3>Activité équipe · 7 derniers jours</h3>
           <span class="feed-live">En direct</span>
         </div>
-        <div class="feed-row">
-          <div class="feed-ava sarah">SN</div>
-          <div class="feed-body"><div class="feed-txt"><b>Sarah</b> <span class="act">a validé le nettoyage du matin</span></div><div class="feed-time">Il y a 2 h · 6/6 zones · PDF signé</div></div>
-          <span class="feed-stat ok">Conforme</span>
-        </div>
-        <div class="feed-row">
-          <div class="feed-ava marc">MP</div>
-          <div class="feed-body"><div class="feed-txt"><b>Marc</b> <span class="act">a relevé la T° du frigo</span></div><div class="feed-time">Il y a 3 h · 4.0 °C</div></div>
-          <span class="feed-stat ok">Conforme</span>
-        </div>
-        <div class="feed-row">
-          <div class="feed-ava ad">AD</div>
-          <div class="feed-body"><div class="feed-txt"><b>Alex</b> <span class="act">a réceptionné Metro</span></div><div class="feed-time">Hier 14:20 · BL-2026-1182 · T° véhicule 6 °C détecté</div></div>
-          <span class="feed-stat warn">NC</span>
-        </div>
-        <div class="feed-row">
-          <div class="feed-ava tom">TR</div>
-          <div class="feed-body"><div class="feed-txt"><b>Tom</b> <span class="act">a fermé la plonge</span></div><div class="feed-time">Hier 22:15 · 8/8 zones · PDF signé</div></div>
-          <span class="feed-stat ok">Conforme</span>
-        </div>
+        ${(() => {
+          const items = Array.isArray(state.feedItems) ? state.feedItems : [];
+          if (!items.length) {
+            return `<div class="feed-row"><div class="feed-body"><div class="feed-txt act">Aucun contrôle encore enregistré pour cet établissement.</div><div class="feed-time">Les relevés apparaîtront ici dès le premier module validé.</div></div></div>`;
+          }
+          return items.map(r => {
+            const sig = (r && r.contenu && (r.contenu.signataire || r.contenu.prenom || r.contenu.nom)) || '';
+            const ava = feedAvaFor(sig || 'Nomos');
+            const stat = r && r.nc_detectee
+              ? '<span class="feed-stat warn">NC</span>'
+              : '<span class="feed-stat ok">Conforme</span>';
+            return `<div class="feed-row">
+              <div class="feed-ava ${ava.cls}">${ava.ini}</div>
+              <div class="feed-body">
+                <div class="feed-txt">${sig ? '<b>'+escH(sig)+'</b> ' : ''}<span class="act">${escH(r.module || 'Contrôle')}</span></div>
+                <div class="feed-time">${fmtAgoFR(r.date_controle)}</div>
+              </div>
+              ${stat}
+            </div>`;
+          }).join('');
+        })()}
       </div>
     `;
   }
 
   function screenModules(){
+    const h = new Date().getHours();
+    const netSlot = h < 14 ? 'net-ouv' : 'net-ferm';
     const mods = [
-      { k:'temperatures', n:'Températures', s:'3 enceintes · UbiBot', i:ic.thermo, g:'quot' },
-      { k:'hygiene', n:'Hygiène équipe', s:'5 personnes', i:ic.hand, g:'quot' },
-      { k:'nettoyage', n:'Nettoyage', s:'Matin + soir · 14 zones', i:ic.spray, g:'quot' },
-      { k:'receptions', n:'Réceptions', s:'Fournisseur · BL · photo', i:ic.package, g:'act' },
-      { k:'cuisson', n:'Cuissons', s:'Sonde · ≥ 63 °C', i:ic.flame, g:'act' },
-      { k:'temperatures', n:'Huiles friture', s:'Test polaire', i:ic.droplet, g:'act' },
-      { k:'temperatures', n:'Étiquettes & DLC', s:'Internes', i:ic.tag, g:'act' },
-      { k:'dossier', n:'Documents', s:'DUER · PMS · formations', i:ic.file, g:'pil' },
-      { k:'nc', n:'Non-conformités', s:'Suivi + actions', i:ic.warn, g:'pil' }
+      { k:'temperatures', slot:'temp',    n:'Températures', s:'3 enceintes · UbiBot', i:ic.thermo, g:'quot' },
+      { k:'hygiene',      slot:'hyg',     n:'Hygiène équipe', s:'5 personnes', i:ic.hand, g:'quot' },
+      { k:'nettoyage',    slot:netSlot,   n:'Nettoyage', s:'Matin + soir · 14 zones', i:ic.spray, g:'quot' },
+      { k:'receptions',   slot:'rec',     n:'Réceptions', s:'Fournisseur · BL · photo', i:ic.package, g:'act' },
+      { k:'cuisson',      slot:'cuis',    n:'Cuissons', s:'Sonde · ≥ 63 °C', i:ic.flame, g:'act' },
+      { k:'temperatures', slot:'huiles',  n:'Huiles friture', s:'Test polaire', i:ic.droplet, g:'act' },
+      { k:'temperatures', slot:'etiq',    n:'Étiquettes & DLC', s:'Internes', i:ic.tag, g:'act' },
+      { k:'dossier',      slot:'docs',    n:'Documents', s:'DUER · PMS · formations', i:ic.file, g:'pil' },
+      { k:'nc',           slot:null,      n:'Non-conformités', s:(state.ncJour>0?state.ncJour+' NC aujourd\'hui':'Suivi + actions'), i:ic.warn, g:'pil' }
     ];
+    const tile = (m, variant) => {
+      const fait = m.slot && state.taches[m.slot];
+      const badge = fait
+        ? '<span style="display:inline-flex;align-items:center;gap:4px;font-family:var(--font-mono);font-size:10px;font-weight:700;color:var(--primary);letter-spacing:.06em;text-transform:uppercase;margin-top:4px">✓ Fait aujourd\'hui</span>'
+        : (m.slot ? '<span style="display:inline-flex;align-items:center;gap:4px;font-family:var(--font-mono);font-size:10px;font-weight:700;color:var(--ink-mute);letter-spacing:.06em;text-transform:uppercase;margin-top:4px">À faire</span>' : '');
+      return `<button class="shortcut ${variant}" data-go="${m.k}"><span class="shortcut-ico">${m.i}</span><div class="shortcut-txt"><div class="shortcut-lbl">${m.n}</div><div class="shortcut-sub">${m.s}</div>${badge}</div></button>`;
+    };
     return sh('Section', 'Tous les modules') + `
       <div class="group-head"><span class="group-dot"></span><span class="group-ttl">Quotidien</span></div>
-      <div class="shortcuts">
-        ${mods.filter(m => m.g==='quot').map(m => `<button class="shortcut brand" data-go="${m.k}"><span class="shortcut-ico">${m.i}</span><div class="shortcut-txt"><div class="shortcut-lbl">${m.n}</div><div class="shortcut-sub">${m.s}</div></div></button>`).join('')}
-      </div>
+      <div class="shortcuts">${mods.filter(m => m.g==='quot').map(m => tile(m,'brand')).join('')}</div>
       <div class="group-head"><span class="group-dot gold"></span><span class="group-ttl">Selon l'activité</span></div>
-      <div class="shortcuts">
-        ${mods.filter(m => m.g==='act').map(m => `<button class="shortcut plain" data-go="${m.k}"><span class="shortcut-ico">${m.i}</span><div class="shortcut-txt"><div class="shortcut-lbl">${m.n}</div><div class="shortcut-sub">${m.s}</div></div></button>`).join('')}
-      </div>
+      <div class="shortcuts">${mods.filter(m => m.g==='act').map(m => tile(m,'plain')).join('')}</div>
       <div class="group-head"><span class="group-dot"></span><span class="group-ttl">Pilotage</span></div>
-      <div class="shortcuts">
-        ${mods.filter(m => m.g==='pil').map(m => `<button class="shortcut plain" data-go="${m.k}"><span class="shortcut-ico">${m.i}</span><div class="shortcut-txt"><div class="shortcut-lbl">${m.n}</div><div class="shortcut-sub">${m.s}</div></div></button>`).join('')}
-      </div>
+      <div class="shortcuts">${mods.filter(m => m.g==='pil').map(m => tile(m,'plain')).join('')}</div>
     `;
   }
 
