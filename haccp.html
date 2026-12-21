@@ -2304,7 +2304,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0">
         <button class="btn-ghost" id="btnEncAdd">${ic.add} Ajouter une enceinte</button>
         <button class="btn-ghost" id="btnEncSave">${ic.chk} Enregistrer mes enceintes</button>
-        <button class="btn-ghost" id="btnTempCsv30">${ic.xls} Tableau Excel 30 jours</button>
+        <button class="btn-ghost" id="btnTempCsv30">${ic.xls} Export CSV 30 j</button>
+        <button class="btn-ghost" id="btnTempXls30">${ic.xls} Export Excel multi-feuilles</button>
       </div>
       ${sigBlock('tempObs','tempSig')}
       <button class="btn-primary" data-valider="temp" style="margin-top:12px">${ic.chk}Valider & enregistrer</button>
@@ -2416,7 +2417,11 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
             ${state.modeDetaille ? `
               <div class="field">
                 <label class="field-lbl">Code-barres EAN</label>
-                <input type="text" inputmode="numeric" value="${escH(p.ean||'')}" data-rec-prod="${i}.ean" placeholder="Scan pistolet ou saisie">
+                <div style="display:flex;gap:6px">
+                  <input type="text" inputmode="numeric" value="${escH(p.ean||'')}" data-rec-prod="${i}.ean" placeholder="Scan pistolet ou saisie" style="flex:1">
+                  <button class="btn-ghost" data-ean-scan="${i}" title="Scanner avec la caméra" style="padding:8px 10px">${ic.camera}</button>
+                </div>
+                <div class="field-hint">Si votre navigateur supporte BarcodeDetector (Chrome Android), le scan caméra fonctionne.</div>
               </div>
             ` : ''}
             <div class="field">
@@ -3967,10 +3972,22 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
   function screenRefroid(){
     const r = state.refroid; if (!Array.isArray(r.lots)) r.lots = [];
+    /* Calcule la durée en minutes entre deux HH:MM ; 0 si entrée incomplète. */
+    const dureeMin = (h1, h2) => {
+      if (!h1 || !h2) return 0;
+      const toM = (s) => { const p = s.split(':'); return parseInt(p[0],10)*60 + parseInt(p[1],10); };
+      const d = toM(h2) - toM(h1);
+      return d >= 0 ? d : d + 1440; /* gère passage de minuit */
+    };
     const row = (l, i) => {
       const tf = parseFloat(l.tFin); const has = !isNaN(tf);
-      const ok = has && tf <= 10;
-      const ko = has && !ok;
+      const duree = dureeMin(l.heure, l.heureFin);
+      const dureeOk = duree > 0 && duree <= 120;
+      const dureeKo = duree > 120;
+      const tempOk = has && tf <= 10;
+      const tempKo = has && !tempOk;
+      const ok = tempOk && (duree === 0 || dureeOk);
+      const ko = tempKo || dureeKo;
       return `
         <div class="block" style="margin-bottom:10px">
           <div class="block-h">
@@ -3984,15 +4001,25 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
               <input type="number" step="0.1" value="${l.tDeb!=null?l.tDeb:''}" data-ref-lot="${i}.tDeb" placeholder="≥ 63">
             </div>
             <div class="field">
-              <label class="field-lbl">T° après 2 h (°C)</label>
+              <label class="field-lbl">T° fin (°C)</label>
               <input type="number" step="0.1" value="${l.tFin!=null?l.tFin:''}" data-ref-lot="${i}.tFin" placeholder="≤ 10">
             </div>
+          </div>
+          <div class="field-row">
             <div class="field">
               <label class="field-lbl">Heure début</label>
               <input type="time" value="${escH(l.heure||'')}" data-ref-lot="${i}.heure">
             </div>
+            <div class="field">
+              <label class="field-lbl">Heure fin</label>
+              <input type="time" value="${escH(l.heureFin||'')}" data-ref-lot="${i}.heureFin">
+            </div>
+            <div class="field">
+              <label class="field-lbl">Durée</label>
+              <div style="padding:10px 12px;background:var(--surface-sunk);border-radius:8px;font-weight:600;color:${dureeKo?'#b91c1c':(dureeOk?'#15803d':'var(--ink-mute)')}">${duree>0?duree+' min':'—'}</div>
+            </div>
           </div>
-          <span class="conform ${ok?'ok':(ko?'ko':'')}" style="${!has?'opacity:.4':''}">${ok?'Conforme · ≤ 10 °C en 2 h':(ko?'Hors seuil · > 10 °C · NC':'En attente')}</span>
+          <span class="conform ${ok?'ok':(ko?'ko':'')}" style="${!has && !duree?'opacity:.4':''}">${ok?'Conforme · ≤ 10 °C en ≤ 2 h':(ko?(dureeKo?'Durée > 2 h · NC':'Hors seuil · > 10 °C · NC'):'En attente')}</span>
           ${ko ? `
             <div class="block block-flat" style="margin-top:10px;background:#fef2f2;border:1px solid #fecaca">
               <div class="block-h"><span class="block-ttl" style="color:#b91c1c">Action corrective obligatoire</span></div>
@@ -4625,6 +4652,32 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     ]}
   };
 
+  /* Catalogue des actions correctives suggérées par mot-clé du point d'audit.
+     Détection par inclusion de la clé normalisée dans l'intitulé du point. */
+  const CATALOGUE_NC_AUDIT = [
+    { k:'chaine du froid', acts:['Vérifier et étalonner les thermomètres', 'Former l\'équipe à la rotation FIFO', 'Mettre en place un relevé bi-quotidien avec alerte', 'Contrôler les joints de porte et le dégivrage', 'Isoler et détruire tout produit en rupture de chaîne'] },
+    { k:'chaud', acts:['Contrôler la sonde à cœur avant service', 'Augmenter la T° de maintien si < 63 °C', 'Raccourcir le délai entre cuisson et service', 'Former l\'équipe aux seuils 63/74 °C'] },
+    { k:'hygiene du personnel', acts:['Afficher la procédure de lavage des mains', 'Renouveler les tenues de travail', 'Planifier une formation hygiène annuelle', 'Mettre en place un suivi d\'éviction médicale'] },
+    { k:'nettoyage', acts:['Afficher le plan de nettoyage et désinfection', 'Doser chaque produit selon la FDS', 'Former à la méthode TACT (T° / Action / Concentration / Temps)', 'Tracer chaque passage dans un registre dédié'] },
+    { k:'nuisible', acts:['Souscrire un contrat 3D avec passage trimestriel', 'Combler les points d\'entrée identifiés', 'Mettre en place les postes d\'appâtage sécurisés', 'Conserver les rapports d\'intervention 3 ans'] },
+    { k:'document', acts:['Mettre à jour le DUER avec la direction', 'Réviser le PMS (étude HACCP + bonnes pratiques)', 'Compléter les attestations de formation équipe', 'Classer les analyses microbiologiques par date'] },
+    { k:'allerg', acts:['Mettre à jour la matrice allergènes par plat', 'Former chaque serveur aux 14 allergènes', 'Afficher le classeur allergènes en salle', 'Vérifier la contamination croisée en cuisine'] },
+    { k:'tracabil', acts:['Conserver les BL fournisseurs 3 ans', 'Enregistrer tous les numéros de lot à réception', 'Lier chaque plat servi à son lot d\'ingrédient', 'Tester la procédure de retrait-rappel'] },
+    { k:'maintenance', acts:['Planifier un contrat de maintenance annuel', 'Tenir un carnet de bord par équipement', 'Remplacer les joints et consommables à date', 'Prévoir une révision après chaque alarme'] },
+    { k:'approvision', acts:['Signer un cahier des charges fournisseur', 'Demander les agréments sanitaires en vigueur', 'Contrôler systématiquement T° et DLC à réception', 'Refuser et tracer tout produit non conforme'] },
+    { k:'registre', acts:['Centraliser toutes les NC dans un registre unique', 'Attribuer un responsable et une échéance à chaque NC', 'Vérifier mensuellement la clôture des NC', 'Partager un bilan NC trimestriel'] },
+    { k:'nc', acts:['Formaliser la procédure NC écrite', 'Prioriser les NC critiques < 24 h', 'Clôturer avec preuve (photo, signature)', 'Faire un retour d\'expérience en réunion équipe'] },
+    { k:'tiac', acts:['Afficher le numéro ARS 0 800 13 00 00 en cuisine', 'Préparer un modèle de fiche TIAC prête à envoyer', 'Désigner un référent TIAC formé', 'Tester la procédure une fois par an'] },
+    { k:'affich', acts:['Mettre à jour le panneau menu & prix TTC', 'Afficher l\'origine des viandes bovines', 'Afficher les pictogrammes interdiction de fumer', 'Vérifier l\'affichage de la note DDPP si notée'] }
+  ];
+  function suggestionsActionsPoint(point){
+    const n = String(point||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    for (let i = 0; i < CATALOGUE_NC_AUDIT.length; i++){
+      if (n.indexOf(CATALOGUE_NC_AUDIT[i].k) !== -1) return CATALOGUE_NC_AUDIT[i].acts;
+    }
+    return [];
+  }
+
   function screenAudits(){
     const au = state.audits; if (!Array.isArray(au.lignes)) au.lignes = [];
     const perimetreRow = (x, i) => {
@@ -4667,6 +4720,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
             </div>
             ${per.points.map((p, j) => {
               const v = points[j] || '';
+              const sug = v === 'bad' ? suggestionsActionsPoint(p) : [];
               return `
                 <div class="field" style="margin-bottom:8px">
                   <div class="field-lbl" style="margin-bottom:6px;font-size:12px">${escH(p)}</div>
@@ -4675,6 +4729,12 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
                     <button class="${v==='bad'?'btn-primary':'btn-ghost'}" data-au-pt="${i}.${j}.bad" style="padding:6px 12px;font-size:12px;${v==='bad'?'background:#b91c1c':''}">Écart</button>
                     <button class="${v==='na'?'btn-primary':'btn-ghost'}" data-au-pt="${i}.${j}.na" style="padding:6px 12px;font-size:12px">N/A</button>
                   </div>
+                  ${sug.length ? `
+                    <div class="field-hint" style="margin-top:6px;margin-bottom:4px;color:#b91c1c;font-size:11px">Actions correctives suggérées (cliquez pour ajouter au plan)</div>
+                    <div style="display:flex;gap:4px;flex-wrap:wrap">
+                      ${sug.map(a => `<button class="btn-ghost" data-au-sug="${i}.${escH(a).replace(/"/g,'&#34;')}" style="padding:4px 8px;font-size:11px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c">+ ${escH(a)}</button>`).join('')}
+                    </div>
+                  ` : ''}
                 </div>
               `;
             }).join('')}
@@ -5147,20 +5207,44 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
         ${errSync ? `<div class="field-hint" style="margin-top:6px;color:#b91c1c">${escH(errSync)}</div>` : ''}
       </div>
     `;
+    const encs = Array.isArray(state.enceintes) ? state.enceintes : [];
     const liste = caps.length ? `
-      <div class="block block-flat" style="margin-top:12px">
-        ${caps.map(c => {
+      <div class="block" style="margin-top:12px">
+        <div class="block-h"><span class="block-ttl">Capteurs détectés · mapping & créneaux</span></div>
+        <div class="field-hint" style="margin-bottom:10px">Associez chaque sonde à une enceinte configurée pour que ses relevés alimentent automatiquement le module Températures.</div>
+        ${caps.map((c, i) => {
           const t = (typeof c.temp === 'number') ? c.temp.toFixed(1)+' °C' : '—';
           const seuil = (typeof c.seuil === 'number') ? c.seuil : null;
           const ok = (typeof c.temp === 'number' && seuil != null) ? (seuil <= 0 ? c.temp <= seuil : (c.temp >= 0 && c.temp <= seuil)) : null;
+          const releves = Array.isArray(c.releves) ? c.releves : [];
           return `
-            <div class="set-row" style="cursor:default">
-              <span class="set-ico">${ic.bolt}</span>
-              <span class="set-body">
-                <div class="set-ttl">${escH(c.nom||'Capteur')}</div>
-                <div class="set-sub">${escH(c.ref||c.id||'')} · ${escH(t)}${c.lastSeen?' · '+escH(c.lastSeen):''}</div>
-              </span>
-              <span class="conform ${ok===true?'ok':(ok===false?'ko':'')}" style="${ok===null?'opacity:.4':''}">${c.online?'Actif':'Hors ligne'}</span>
+            <div class="block block-flat" style="margin-bottom:10px">
+              <div class="block-h">
+                <span class="set-ico">${ic.bolt}</span>
+                <span style="flex:1;min-width:0">
+                  <div style="font-weight:700">${escH(c.nom||'Capteur')}</div>
+                  <div class="field-hint" style="margin:0">${escH(c.ref||c.id||'')} · ${escH(t)}${c.lastSeen?' · '+escH(c.lastSeen):''}</div>
+                </span>
+                <span class="conform ${ok===true?'ok':(ok===false?'ko':'')}" style="${ok===null?'opacity:.4':''}">${c.online?'Actif':'Hors ligne'}</span>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label class="field-lbl">Enceinte associée</label>
+                  <select data-cap-map="${i}">
+                    <option value="">— Non associée —</option>
+                    ${encs.map(e => `<option value="${escH(e.id)}" ${c.encId===e.id?'selected':''}>${escH(e.nom||'Enceinte')} · seuil ${e.seuil} °C</option>`).join('')}
+                  </select>
+                </div>
+                <div class="field">
+                  <label class="field-lbl">Nb relevés / jour</label>
+                  <input type="number" min="1" max="24" value="${c.nbReleves||2}" data-cap-nb="${i}">
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-lbl">Créneaux horaires (séparés par virgule, ex : 08:00, 14:00, 20:00)</label>
+                <input type="text" value="${escH((releves).join(', '))}" data-cap-cren="${i}" placeholder="HH:MM, HH:MM">
+                <div class="field-hint">Horaires auxquels le relevé de la sonde est pris en compte pour le module Températures.</div>
+              </div>
             </div>
           `;
         }).join('')}
@@ -5229,6 +5313,69 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
       <span class="set-body"><div class="set-ttl">${ttl}</div><div class="set-sub">${sub}</div></span>
       <span class="set-arr">${ic.arrR}</span>
     </button>`;
+  }
+
+  /* Scan EAN par la caméra via BarcodeDetector natif (Chrome Android, Safari iOS 17+).
+     Fallback : ouverture d'un prompt de saisie manuelle si l'API n'existe pas. */
+  async function scanEAN(prodIdx){
+    if (typeof BarcodeDetector === 'undefined'){
+      const v = prompt('Saisie manuelle du code-barres :');
+      if (v && state.reception.produits[prodIdx]){
+        state.reception.produits[prodIdx].ean = v.trim();
+        render();
+      }
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      const video = document.createElement('video');
+      video.srcObject = stream;
+      video.setAttribute('playsinline', '');
+      await video.play();
+      const detector = new BarcodeDetector({ formats: ['ean_13','ean_8','code_128','code_39','upc_a','upc_e'] });
+      const overlay = document.createElement('div');
+      overlay.style.cssText = 'position:fixed;inset:0;background:#000;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center';
+      video.style.cssText = 'max-width:100%;max-height:70vh;border-radius:12px';
+      const info = document.createElement('div');
+      info.style.cssText = 'color:#fff;padding:14px;font-size:14px;text-align:center';
+      info.textContent = 'Placez le code-barres dans le cadre de la caméra…';
+      const btnClose = document.createElement('button');
+      btnClose.textContent = 'Annuler';
+      btnClose.style.cssText = 'margin-top:14px;padding:10px 20px;background:#b91c1c;color:#fff;border:none;border-radius:8px;cursor:pointer';
+      overlay.appendChild(video); overlay.appendChild(info); overlay.appendChild(btnClose);
+      document.body.appendChild(overlay);
+      let stopped = false;
+      const cleanup = () => {
+        stopped = true;
+        stream.getTracks().forEach(t => t.stop());
+        try { document.body.removeChild(overlay); } catch(_){}
+      };
+      btnClose.addEventListener('click', cleanup);
+      const tick = async () => {
+        if (stopped) return;
+        try {
+          const codes = await detector.detect(video);
+          if (codes && codes.length){
+            const ean = codes[0].rawValue;
+            if (state.reception.produits[prodIdx]){
+              state.reception.produits[prodIdx].ean = ean;
+              cleanup();
+              render();
+              toast('Code-barres : ' + ean);
+              return;
+            }
+          }
+        } catch(_){}
+        requestAnimationFrame(tick);
+      };
+      tick();
+    } catch(err){
+      const v = prompt('Caméra indisponible. Saisie manuelle du code-barres :');
+      if (v && state.reception.produits[prodIdx]){
+        state.reception.produits[prodIdx].ean = v.trim();
+        render();
+      }
+    }
   }
 
   /* FAQ HACCP : réponses réglementaires courtes avec références. */
@@ -5614,6 +5761,76 @@ ${items.length ? sections : '<p>Aucun contrôle enregistré sur cette période.<
     toast('Tableau T° exporté en CSV');
   }
 
+  /* Export Excel multi-feuilles T° : une feuille par enceinte + une feuille Synthèse.
+     Format HTML avec xmlns Excel : Excel ouvre comme classeur multi-feuilles. */
+  function genererTableauTempExcel(){
+    const all = Array.isArray(state.controlesMois) ? state.controlesMois : [];
+    const d30 = new Date(); d30.setHours(0,0,0,0); d30.setDate(d30.getDate()-29);
+    const temps = all.filter(r => /températur/i.test(r.module||'') && new Date(r.date_controle) >= d30);
+    const esc = (s) => String(s==null?'':s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+    /* Regroupe par enceinte. */
+    const parEnc = {};
+    temps.forEach(r => {
+      const c = r.contenu || {};
+      const d = new Date(r.date_controle);
+      const sig = c.signataire || c.signe || '';
+      const list = Array.isArray(c.temperatures) ? c.temperatures : [];
+      list.forEach(t => {
+        const nom = t.nom || t.id || 'Enceinte';
+        (parEnc[nom] = parEnc[nom] || []).push({
+          date: d.toLocaleDateString('fr-FR'),
+          heure: d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),
+          type: t.type || '',
+          temp: t.temp,
+          seuil: t.seuil,
+          statut: (t.statut==='NC' || (c.ncParId && c.ncParId[t.id])) ? 'NC' : 'OK',
+          sig: sig
+        });
+      });
+    });
+    const feuilles = Object.keys(parEnc);
+    if (!feuilles.length){ toast('Aucun relevé T° sur les 30 derniers jours'); return; }
+    const feuilleRows = (nom) => {
+      const rs = parEnc[nom].sort((a,b) => (a.date+a.heure).localeCompare(b.date+b.heure));
+      const temps = rs.map(r => typeof r.temp === 'number' ? r.temp : parseFloat(r.temp)).filter(v => !isNaN(v));
+      const min = temps.length ? Math.min(...temps).toFixed(1) : '—';
+      const max = temps.length ? Math.max(...temps).toFixed(1) : '—';
+      const moy = temps.length ? (temps.reduce((a,b)=>a+b,0)/temps.length).toFixed(1) : '—';
+      const body = rs.map(r => `<tr><td>${esc(r.date)}</td><td>${esc(r.heure)}</td><td>${esc(r.type)}</td><td style="color:${r.statut==='NC'?'#b91c1c':'#15803d'};font-weight:${r.statut==='NC'?'700':'500'}">${esc(r.temp)}</td><td>${esc(r.seuil)}</td><td>${esc(r.statut)}</td><td>${esc(r.sig)}</td></tr>`).join('');
+      return `<tr><td colspan="7" style="background:#0d1b14;color:#fff;font-weight:700;padding:6pt">${esc(nom)} · ${rs.length} relevés · min ${min} °C · moy ${moy} °C · max ${max} °C</td></tr>
+        <tr style="background:#f3f4f6;font-weight:700"><td>Date</td><td>Heure</td><td>Type</td><td>T° (°C)</td><td>Seuil</td><td>Statut</td><td>Signataire</td></tr>
+        ${body}
+        <tr><td colspan="7" style="height:14pt"></td></tr>`;
+    };
+    const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office"
+  xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+<head><meta charset="UTF-8"><title>Températures 30 jours</title>
+<!--[if gte mso 9]><xml>
+  <x:ExcelWorkbook><x:ExcelWorksheets>
+    <x:ExcelWorksheet><x:Name>Relevés T°</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet>
+  </x:ExcelWorksheets></x:ExcelWorkbook>
+</xml><![endif]-->
+<style>
+  body{font-family:Calibri,Arial,sans-serif;font-size:10pt;color:#111}
+  h1{font-size:14pt;margin:0 0 10pt}
+  table{border-collapse:collapse;width:100%}
+  td{border:0.3pt solid #999;padding:4pt 6pt}
+</style></head>
+<body>
+<h1>Relevés T° des enceintes · 30 derniers jours · ${esc(readEtabNom()||'')}</h1>
+<table>
+${feuilles.map(feuilleRows).join('')}
+</table>
+</body></html>`;
+    const blob = new Blob(['\ufeff', html], { type: 'application/vnd.ms-excel' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'Tableau-Temperatures-'+new Date().toISOString().slice(0,10)+'.xls';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast('Tableau Excel généré · ' + feuilles.length + ' enceinte(s)');
+  }
+
   /* Registre NC exportable en CSV. */
   function genererExportNC(){
     const all = Array.isArray(state.controlesMois) ? state.controlesMois : [];
@@ -5808,9 +6025,16 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
     if (e.target.closest('#btnPackDDPP')){ e.stopPropagation(); genererPackDDPP(); return; }
     if (e.target.closest('#btnTableauTemp')){ e.stopPropagation(); genererTableauTemp(); return; }
     if (e.target.closest('#btnTempCsv30')){ e.stopPropagation(); genererTableauTemp(); return; }
+    if (e.target.closest('#btnTempXls30')){ e.stopPropagation(); genererTableauTempExcel(); return; }
     if (e.target.closest('#btnAlPrint')){ e.stopPropagation(); imprimerMatriceAllergenes(); return; }
     if (e.target.closest('#btnTiacPrint')){ e.stopPropagation(); imprimerFicheTIAC(); return; }
     if (e.target.closest('#btnAllergAck')){ e.stopPropagation(); state._allergAvertAck = true; render(); return; }
+    const eanBtn = e.target.closest('[data-ean-scan]');
+    if (eanBtn){
+      e.stopPropagation();
+      scanEAN(parseInt(eanBtn.dataset.eanScan, 10));
+      return;
+    }
     if (e.target.closest('#btnDashPrint')){ e.stopPropagation(); exporterTableauBord(); return; }
     if (e.target.closest('#btnDashWord')){ e.stopPropagation(); exporterTableauBordWord(); return; }
     const histR = e.target.closest('[data-hist-range]');
@@ -6032,6 +6256,24 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
         const nbOk = lgn.points.filter(p => p === 'ok').length;
         lgn.score = Math.round(nbOk / per.points.length * 100);
         render();
+      }
+      return;
+    }
+    /* Audits : ajout d'une suggestion d'action corrective au plan. */
+    const auSug = e.target.closest('[data-au-sug]');
+    if (auSug){
+      e.stopPropagation();
+      const raw = auSug.dataset.auSug;
+      const dotIdx = raw.indexOf('.');
+      const i = parseInt(raw.slice(0, dotIdx), 10);
+      const action = raw.slice(dotIdx + 1);
+      const lgn = state.audits.lignes[i];
+      if (lgn){
+        const cur = (lgn.plan || '').trim();
+        const sep = cur ? '\n' : '';
+        if (cur.indexOf(action) === -1) lgn.plan = cur + sep + '- ' + action;
+        render();
+        toast('Action ajoutée au plan');
       }
       return;
     }
@@ -6452,6 +6694,22 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
       cfAdd.value = '';
       return;
     }
+    /* Capteurs : association sonde ↔ enceinte. */
+    const capMap = e.target.closest('[data-cap-map]');
+    if (capMap){
+      const i = parseInt(capMap.dataset.capMap, 10);
+      const c = state.capteurs && state.capteurs[i];
+      if (c){
+        c.encId = capMap.value || '';
+        /* Reprendre le seuil de l'enceinte associée pour la pastille Conforme/Hors seuil. */
+        if (c.encId){
+          const enc = (state.enceintes||[]).find(x => x.id === c.encId);
+          if (enc) c.seuil = enc.seuil;
+        }
+        render();
+      }
+      return;
+    }
     /* Équipe : upload photo membre (compressée 256px jpeg). */
     const eqPh = e.target.closest('[data-eq-photo]');
     if (eqPh){
@@ -6560,6 +6818,23 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
   /* Historique + FAQ : recherche live debouncée (sans render → garde le focus). */
   let _histSTimer = null;
   document.addEventListener('input', e => {
+    /* Capteurs : mapping + créneaux. */
+    const capNb = e.target.closest('[data-cap-nb]');
+    if (capNb){
+      const i = parseInt(capNb.dataset.capNb, 10);
+      const c = state.capteurs && state.capteurs[i];
+      if (c) c.nbReleves = parseInt(capNb.value, 10) || 2;
+      return;
+    }
+    const capCren = e.target.closest('[data-cap-cren]');
+    if (capCren){
+      const i = parseInt(capCren.dataset.capCren, 10);
+      const c = state.capteurs && state.capteurs[i];
+      if (c){
+        c.releves = capCren.value.split(',').map(s => s.trim()).filter(Boolean);
+      }
+      return;
+    }
     const histS = e.target.closest('#histSearch');
     if (histS){
       state.histFilter = state.histFilter || { q:'', range:'7j', ncOnly:false };
