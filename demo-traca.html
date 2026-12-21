@@ -1,0 +1,1370 @@
+<title>Nomos Traça</title>
+<meta name="claude:search" content="Démo interactive de Nomos Traça, plateforme HACCP pour les restaurateurs. Fond blanc épuré, accent vert émeraude, typographie Space Grotesk / Inter / JetBrains Mono. Cockpit aéré avec score du jour, tâches, capteurs UbiBot, heatmap 30 jours. Modules : températures, hygiène, nettoyage, réception, cuisson, historique, rapports, Pack DDPP, non-conformités, équipe, dossier admin, réglages.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root{
+  --font-display:"Space Grotesk",ui-sans-serif,system-ui,sans-serif;
+  --font-sans:"Inter",ui-sans-serif,system-ui,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,monospace;
+
+  --bg:#fafbfa;
+  --surface:#ffffff;
+  --surface-soft:#f5f7f6;
+  --surface-sunk:#eef1ef;
+
+  --ink:#0d1b14;
+  --ink-soft:#4a5c53;
+  --ink-mute:#7a8a82;
+
+  --line:#e5eae7;
+  --line-soft:#eff2f0;
+
+  --primary:oklch(0.5 0.1 170);
+  --primary-deep:oklch(0.38 0.08 172);
+  --primary-ink:oklch(0.26 0.05 172);
+  --primary-soft:oklch(0.5 0.1 170 / 8%);
+  --primary-tint:oklch(0.5 0.1 170 / 22%);
+
+  --warn:#d97706;
+  --warn-soft:#fef3c7;
+  --warn-ink:#78350f;
+
+  --crit:#dc2626;
+  --crit-soft:#fef2f2;
+  --crit-ink:#7f1d1d;
+
+  --sidebar:#ffffff;
+  --sidebar-hover:#f5f7f6;
+
+  --radius:14px;
+  --shadow-xs:0 1px 0 rgba(13,27,20,.04);
+  --shadow-sm:0 1px 2px rgba(13,27,20,.04),0 1px 1px rgba(13,27,20,.03);
+  --shadow-md:0 2px 4px rgba(13,27,20,.04),0 8px 16px -4px rgba(13,27,20,.06);
+  --shadow-lift:0 12px 36px -16px rgba(16,185,129,.22),0 4px 12px -2px rgba(13,27,20,.08);
+
+  color-scheme:light;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink)}
+body{
+  min-height:100vh;
+  font-family:var(--font-sans);
+  font-size:14.5px;line-height:1.5;letter-spacing:-.003em;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  text-rendering:optimizeLegibility;
+}
+h1,h2,h3,h4{margin:0;font-family:var(--font-display);font-weight:700;letter-spacing:-.025em;text-wrap:balance;color:var(--ink)}
+button{font-family:inherit;color:inherit;border:none;background:none;cursor:pointer}
+a{color:inherit;text-decoration:none}
+input,textarea,select{font-family:inherit}
+
+.microlabel{text-transform:uppercase;letter-spacing:.14em;font-size:.6875rem;font-weight:600;line-height:1.2;color:var(--ink-mute)}
+.num{font-family:var(--font-mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+
+.copy-strip{position:fixed;inset:0 0 auto 0;z-index:200;background:var(--crit);color:#fff;text-align:center;font:600 10px/1 var(--font-mono);letter-spacing:.1em;padding:5px 12px;padding-top:calc(5px + env(safe-area-inset-top,0px));text-transform:uppercase}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:150;background:var(--crit)}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.app{position:relative;min-height:100vh;padding-top:calc(26px + env(safe-area-inset-top,0px))}
+
+.side{display:none}
+@media (min-width:1024px){
+  .app{padding-left:264px}
+  .side{display:flex;flex-direction:column;position:fixed;inset:calc(26px + env(safe-area-inset-top,0px)) auto 0 0;width:264px;background:var(--sidebar);border-right:1px solid var(--line);z-index:40}
+}
+.side-head{display:flex;align-items:center;gap:11px;height:68px;padding:0 22px;flex-shrink:0;border-bottom:1px solid var(--line)}
+.side-mono{display:flex;width:32px;height:32px;align-items:center;justify-content:center;border-radius:9px;background:var(--primary);color:#fff;font-family:var(--font-display);font-weight:700;font-size:15px;flex-shrink:0;box-shadow:0 4px 10px -2px oklch(0.5 0.1 170 / 40%)}
+.side-brand{font-family:var(--font-display);font-weight:700;letter-spacing:-.02em;font-size:15.5px;color:var(--ink)}
+.side-brand .b-green{color:var(--primary)}
+
+.side-body{flex:1;min-height:0;overflow-y:auto;padding:22px 14px}
+.side-group{margin-bottom:22px}
+.side-group:last-child{margin-bottom:0}
+.side-group-h{padding:0 12px 8px}
+.side-item{position:relative;display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:10px;font-family:var(--font-sans);font-size:13.5px;font-weight:500;color:var(--ink-soft);text-align:left;width:100%;transition:all .16s;line-height:1.1}
+.side-item:hover{background:var(--sidebar-hover);color:var(--ink)}
+.side-item.active{background:var(--primary-soft);color:var(--primary-ink);font-weight:600}
+.side-item.active::before{content:"";position:absolute;left:-14px;top:50%;height:22px;width:3px;transform:translateY(-50%);border-radius:0 3px 3px 0;background:var(--primary)}
+.side-item svg.lucide{width:18px;height:18px;flex-shrink:0;color:var(--ink-mute);transition:color .16s;stroke-width:1.75}
+.side-item:hover svg.lucide{color:var(--ink)}
+.side-item.active svg.lucide{color:var(--primary)}
+.side-item .side-lbl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.side-item .side-count{font-family:var(--font-mono);font-size:10.5px;font-weight:600;background:var(--surface-sunk);color:var(--ink-mute);padding:3px 7px;border-radius:5px;letter-spacing:.02em}
+.side-item.active .side-count{background:#fff;color:var(--primary)}
+.side-item .side-count.crit{background:var(--crit-soft);color:var(--crit)}
+.side-item.active .side-count.crit{background:var(--crit);color:#fff}
+
+.side-foot{margin:14px;flex-shrink:0;border-radius:14px;background:var(--primary-soft);padding:16px;border:1px solid var(--primary-tint)}
+.side-foot h4{font-family:var(--font-display);font-size:13.5px;font-weight:700;color:var(--primary-ink);letter-spacing:-.018em}
+.side-foot p{margin:4px 0 12px;font-size:12px;color:var(--primary-ink);opacity:.75;line-height:1.4}
+.side-foot a{display:block;border-radius:9px;background:var(--primary);padding:9px 12px;text-align:center;font-size:12.5px;font-weight:600;color:#fff;transition:all .15s;font-family:var(--font-sans)}
+.side-foot a:hover{background:var(--primary-deep);transform:translateY(-1px)}
+
+.topbar{position:sticky;top:calc(26px + env(safe-area-inset-top,0px));z-index:30;background:color-mix(in oklab,var(--bg) 85%,transparent);backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);border-bottom:1px solid var(--line);height:68px}
+.topbar-in{display:flex;height:100%;align-items:center;justify-content:space-between;gap:16px;padding:0 20px}
+.topbar-brand{display:flex;align-items:center;gap:10px}
+.topbar-ttl{display:none;font-family:var(--font-display);font-size:16px;font-weight:600;color:var(--ink)}
+.topbar-actions{display:flex;align-items:center;gap:10px}
+.icon-btn{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink-soft);display:inline-flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0;position:relative}
+.icon-btn:hover{border-color:var(--primary);color:var(--primary);transform:translateY(-1px)}
+.icon-btn svg{width:17px;height:17px;stroke-width:1.75}
+.icon-btn .badge{position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--crit);border:2px solid var(--surface)}
+.chip{display:inline-flex;align-items:center;gap:.4rem;border-radius:9999px;border:1px solid var(--primary-tint);background:var(--primary-soft);padding:.4rem .8rem;font-size:.78rem;line-height:1.35;color:var(--primary-ink);font-weight:600;transition:all .15s}
+.chip:hover{background:#fff;border-color:var(--primary)}
+.chip svg{width:14px;height:14px;color:var(--primary)}
+
+@media (min-width:1024px){
+  .topbar-brand{display:none}
+  .topbar-ttl{display:block}
+  .topbar-in{padding:0 36px}
+}
+
+.main{margin:0 auto;width:100%;min-width:0;max-width:1340px;padding:28px 20px 112px;flex:1}
+@media (min-width:640px){.main{padding:36px 28px 112px}}
+@media (min-width:1024px){.main{padding:44px 44px 72px}}
+@media (min-width:1280px){.main{padding:52px 60px 72px}}
+
+.screen{animation:fade-in .28s cubic-bezier(.22,1,.36,1) both}
+@keyframes fade-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.sh-head{display:flex;align-items:center;gap:14px;margin-bottom:28px}
+.sh-back{width:40px;height:40px;border-radius:12px;background:var(--surface);border:1px solid var(--line);color:var(--ink-soft);display:inline-flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0;box-shadow:var(--shadow-xs)}
+.sh-back:hover{border-color:var(--primary);color:var(--primary)}
+.sh-back svg{width:17px;height:17px;stroke-width:1.75}
+.sh-head-txt{flex:1;min-width:0}
+.sh-head-eye{display:block;margin-bottom:6px}
+.sh-head h2{font-family:var(--font-display);font-size:clamp(26px,3.4vw,34px);line-height:1;letter-spacing:-.03em}
+
+.hero{margin-bottom:36px;display:grid;grid-template-columns:1fr;gap:20px;align-items:end}
+@media (min-width:900px){.hero{grid-template-columns:1.1fr auto}}
+.hero-left .eye{display:inline-flex;align-items:center;gap:8px;margin-bottom:14px;color:var(--primary);font-family:var(--font-mono);font-size:11.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase}
+.hero-left .eye::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 4px var(--primary-soft);animation:pulse 2.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in oklab,var(--primary) 40%,transparent)}50%{box-shadow:0 0 0 8px color-mix(in oklab,var(--primary) 0%,transparent)}}
+.hero-h{font-family:var(--font-display);font-size:clamp(34px,5.4vw,52px);line-height:1.02;letter-spacing:-.04em;font-weight:700;color:var(--ink)}
+.hero-h em{font-style:normal;color:var(--ink-mute);font-weight:500}
+.hero-sub{margin-top:14px;font-size:15.5px;color:var(--ink-soft);max-width:38rem;line-height:1.55}
+
+.hero-date{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 18px;text-align:center;min-width:140px;box-shadow:var(--shadow-xs)}
+.hero-date .dn{font-family:var(--font-mono);font-size:10.5px;font-weight:600;color:var(--ink-mute);letter-spacing:.14em;text-transform:uppercase}
+.hero-date .dd{font-family:var(--font-display);font-size:40px;font-weight:700;color:var(--ink);line-height:1;margin:4px 0;letter-spacing:-.04em}
+.hero-date .dm{font-family:var(--font-mono);font-size:11px;font-weight:600;color:var(--primary);letter-spacing:.08em;text-transform:uppercase}
+
+.ddpp-fab{position:fixed;right:16px;bottom:calc(140px + env(safe-area-inset-bottom,0px));z-index:45;display:inline-flex;align-items:center;gap:8px;padding:10px 14px 10px 10px;background:var(--warn);color:#fff;border-radius:9999px;font-family:var(--font-display);font-size:12.5px;font-weight:700;letter-spacing:-.015em;box-shadow:0 14px 34px -10px rgba(217,119,6,.55),0 4px 10px -2px rgba(13,27,20,.15);transition:all .18s}
+.ddpp-fab:hover{transform:translateY(-2px);box-shadow:0 20px 42px -10px rgba(217,119,6,.65),0 4px 10px -2px rgba(13,27,20,.18)}
+.ddpp-fab-dot{width:26px;height:26px;border-radius:50%;background:#fff;color:var(--warn);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;position:relative}
+.ddpp-fab-dot::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px solid #fff;opacity:.55;animation:pulse-ring 2s ease-out infinite}
+@keyframes pulse-ring{0%{transform:scale(.85);opacity:.6}100%{transform:scale(1.35);opacity:0}}
+.ddpp-fab-dot svg{width:13px;height:13px;stroke-width:2.5}
+.ddpp-fab-txt{white-space:nowrap}
+@media (min-width:1024px){.ddpp-fab{right:24px;bottom:84px;font-size:13px}}
+.ai-fab{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:45;width:52px;height:52px;border-radius:50%;background:var(--ink);color:var(--primary);display:inline-flex;align-items:center;justify-content:center;box-shadow:0 14px 30px -8px rgba(13,27,20,.4);transition:all .2s}
+.ai-fab:hover{transform:translateY(-2px) scale(1.04);box-shadow:0 20px 40px -8px rgba(13,27,20,.5)}
+.ai-fab svg{width:22px;height:22px;stroke-width:1.75}
+@media (min-width:1024px){.ai-fab{right:24px;bottom:24px}}
+
+.cockpit{display:grid;grid-template-columns:1fr;gap:16px;margin-bottom:32px}
+@media (min-width:900px){.cockpit{grid-template-columns:1.3fr 1fr}}
+
+.score-card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:30px;box-shadow:var(--shadow-sm);position:relative;overflow:hidden}
+.score-card::before{content:"";position:absolute;top:-30%;right:-15%;width:55%;height:180%;background:radial-gradient(ellipse at center,var(--primary-tint) 0%,transparent 55%);pointer-events:none;opacity:.55}
+.score-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:28px;position:relative;gap:12px;flex-wrap:wrap}
+.score-top-l .microlabel{color:var(--primary);display:inline-flex;align-items:center;gap:6px}
+.score-top-l .microlabel::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--primary)}
+.score-top-l h3{font-family:var(--font-display);font-size:17px;font-weight:700;color:var(--ink);letter-spacing:-.025em;margin-top:8px}
+.score-sub{font-family:var(--font-mono);font-size:11.5px;color:var(--ink-mute);letter-spacing:.04em;margin-top:4px}
+.score-pct{background:var(--primary);color:#fff;padding:7px 14px;border-radius:9px;font-family:var(--font-mono);font-size:12px;font-weight:700;letter-spacing:.04em;box-shadow:0 6px 14px -4px oklch(0.5 0.1 170 / 40%)}
+
+.score-row{display:flex;align-items:center;gap:28px;position:relative;flex-wrap:wrap}
+.score-fig{display:flex;align-items:baseline;gap:4px;flex:1;min-width:0}
+.score-num{font-family:var(--font-mono);font-weight:700;font-size:clamp(80px,12vw,120px);line-height:.82;color:var(--ink);letter-spacing:-.07em}
+.score-den{font-family:var(--font-mono);font-weight:500;font-size:46px;color:var(--ink-mute);letter-spacing:-.04em;margin:0 14px 0 4px}
+.score-arc{width:112px;height:112px;flex-shrink:0;position:relative}
+.score-arc svg{width:100%;height:100%;transform:rotate(-90deg)}
+.score-arc circle{fill:none;stroke-width:10;stroke-linecap:round}
+.arc-bg{stroke:var(--primary-tint)}
+.arc-fg{stroke:var(--primary);transition:stroke-dashoffset .9s cubic-bezier(.22,1,.36,1);filter:drop-shadow(0 2px 6px oklch(0.5 0.1 170 / 35%))}
+
+.score-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:28px;padding-top:22px;border-top:1px dashed var(--line);position:relative;flex-wrap:wrap}
+.streak{display:flex;align-items:center;gap:10px}
+.streak-flame{width:34px;height:34px;border-radius:10px;background:var(--primary-soft);color:var(--primary);display:flex;align-items:center;justify-content:center;border:1px solid var(--primary-tint)}
+.streak-flame svg{width:16px;height:16px;fill:currentColor;stroke-width:1.5}
+.streak-txt{font-size:13px;color:var(--ink-soft)}
+.streak-txt b{font-family:var(--font-display);font-weight:700;color:var(--ink);letter-spacing:-.015em}
+
+.next-card{background:linear-gradient(145deg,oklch(0.56 0.11 170),var(--primary-deep));color:#fff;padding:26px 28px;border-radius:22px;text-align:left;transition:all .2s;position:relative;overflow:hidden;box-shadow:0 20px 48px -18px oklch(0.5 0.1 170 / 55%);display:flex;flex-direction:column;justify-content:space-between;min-height:180px}
+.next-card:hover{transform:translateY(-3px);box-shadow:0 26px 60px -18px oklch(0.5 0.1 170 / 65%)}
+.next-card::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 80% 20%,rgba(255,255,255,.15) 0%,transparent 50%);pointer-events:none}
+.next-eye{font-family:var(--font-mono);font-size:11px;font-weight:600;color:rgba(255,255,255,.75);letter-spacing:.14em;text-transform:uppercase;margin-bottom:10px;position:relative}
+.next-name{font-family:var(--font-display);font-size:clamp(22px,2.6vw,28px);font-weight:700;letter-spacing:-.03em;line-height:1.1;color:#fff;position:relative}
+.next-sub{font-family:var(--font-mono);font-size:12.5px;color:rgba(255,255,255,.88);margin-top:10px;letter-spacing:.02em;position:relative}
+.next-foot{display:flex;align-items:center;justify-content:space-between;margin-top:22px;position:relative}
+.next-cta{font-family:var(--font-display);font-size:14px;font-weight:700;color:#fff;letter-spacing:-.015em;display:inline-flex;align-items:center;gap:7px}
+.next-ico-big{width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,.2);color:#fff;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.3)}
+.next-ico-big svg{width:22px;height:22px;stroke-width:2;fill:currentColor}
+
+.kpi-row{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:32px}
+@media (min-width:720px){.kpi-row{grid-template-columns:repeat(4,1fr)}}
+.kpi-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 20px;transition:all .15s;position:relative;overflow:hidden;box-shadow:var(--shadow-xs)}
+.kpi-card:hover{border-color:var(--primary-tint);box-shadow:var(--shadow-sm);transform:translateY(-1px)}
+.kpi-card-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.kpi-delta{font-family:var(--font-mono);font-size:10px;font-weight:700;padding:4px 7px;border-radius:5px;letter-spacing:.04em;display:inline-flex;align-items:center;gap:3px}
+.kpi-delta.up{background:var(--primary-soft);color:var(--primary-ink)}
+.kpi-delta.dn{background:var(--crit-soft);color:var(--crit-ink)}
+.kpi-delta.flat{background:var(--surface-sunk);color:var(--ink-mute)}
+.kpi-delta svg{width:9px;height:9px;stroke-width:3}
+.kpi-val{display:flex;align-items:baseline;gap:4px}
+.kpi-num{font-family:var(--font-mono);font-weight:700;font-size:32px;line-height:1;color:var(--ink);letter-spacing:-.045em}
+.kpi-unit{font-family:var(--font-mono);font-size:12.5px;color:var(--ink-mute)}
+.kpi-spark{position:absolute;right:14px;bottom:12px;width:60px;height:22px;opacity:.5}
+
+.sensors{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:32px;box-shadow:var(--shadow-xs)}
+.sensors-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:8px;flex-wrap:wrap}
+.sensors-h-l{display:flex;flex-direction:column}
+.sensors-h-l h3{font-family:var(--font-display);font-size:17px;font-weight:700;color:var(--ink);letter-spacing:-.025em}
+.sensors-h-l span{font-family:var(--font-mono);font-size:11px;color:var(--ink-mute);letter-spacing:.02em;margin-top:2px}
+.sensors-live{display:inline-flex;align-items:center;gap:7px;font-family:var(--font-mono);font-size:10.5px;font-weight:700;color:var(--primary);letter-spacing:.12em;text-transform:uppercase;padding:5px 10px;background:var(--primary-soft);border-radius:9999px;border:1px solid var(--primary-tint)}
+.sensors-live::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--primary);animation:pulse 2s ease-in-out infinite}
+.sensors-grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media (min-width:640px){.sensors-grid{grid-template-columns:repeat(3,1fr)}}
+.sensor{background:var(--surface-soft);border:1px solid var(--line-soft);border-radius:14px;padding:16px;transition:all .15s}
+.sensor:hover{border-color:var(--primary-tint);background:#fff}
+.sensor-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.sensor-name{font-family:var(--font-display);font-size:12.5px;font-weight:600;color:var(--ink);letter-spacing:-.015em;line-height:1.2}
+.sensor-dot{width:8px;height:8px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 4px var(--primary-soft);flex-shrink:0;animation:pulse 2s ease-in-out infinite}
+.sensor-dot.warn{background:var(--warn);box-shadow:0 0 0 4px var(--warn-soft)}
+.sensor-val{display:flex;align-items:baseline;gap:4px}
+.sensor-num{font-family:var(--font-mono);font-weight:700;font-size:30px;line-height:1;color:var(--ink);letter-spacing:-.045em}
+.sensor-unit{font-family:var(--font-mono);font-size:13px;color:var(--ink-mute)}
+.sensor-seuil{font-family:var(--font-mono);font-size:10.5px;color:var(--ink-mute);margin-top:6px;letter-spacing:.02em}
+
+.shortcuts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:32px}
+@media (min-width:720px){.shortcuts{grid-template-columns:repeat(4,1fr)}}
+.shortcut{background:var(--surface);border:1px solid var(--line);padding:18px;border-radius:14px;display:flex;flex-direction:column;align-items:flex-start;gap:14px;text-align:left;transition:all .18s;box-shadow:var(--shadow-xs);min-height:130px}
+.shortcut:hover{transform:translateY(-2px);border-color:var(--primary-tint);box-shadow:var(--shadow-md)}
+.shortcut-ico{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.shortcut.brand .shortcut-ico{background:var(--primary);color:#fff;box-shadow:0 6px 14px -4px oklch(0.5 0.1 170 / 35%)}
+.shortcut.plain .shortcut-ico{background:var(--primary-soft);color:var(--primary);border:1px solid var(--primary-tint)}
+.shortcut-ico svg{width:19px;height:19px;stroke-width:1.75}
+.shortcut-txt{flex:1;display:flex;flex-direction:column;gap:3px}
+.shortcut-lbl{font-family:var(--font-display);font-size:15px;font-weight:700;color:var(--ink);letter-spacing:-.025em;line-height:1.2}
+.shortcut-sub{font-family:var(--font-mono);font-size:11px;color:var(--ink-mute);letter-spacing:.02em}
+
+.sect-head{display:flex;justify-content:space-between;align-items:baseline;margin:40px 2px 20px;gap:12px;flex-wrap:wrap}
+.sect-ttl{font-family:var(--font-display);font-size:24px;font-weight:700;color:var(--ink);letter-spacing:-.03em;line-height:1}
+.sect-ttl em{font-style:normal;color:var(--ink-mute);font-weight:500}
+.sect-link{font-family:var(--font-mono);font-size:10.5px;font-weight:700;color:var(--primary);padding:9px 14px;border-radius:9px;background:var(--primary-soft);letter-spacing:.08em;text-transform:uppercase;transition:all .15s;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--primary-tint)}
+.sect-link:hover{background:var(--primary);color:#fff;border-color:var(--primary)}
+.sect-link svg{width:10px;height:10px;stroke-width:2.5}
+
+.tabs{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:18px;gap:2px;overflow-x:auto;box-shadow:var(--shadow-xs)}
+.tab{flex:1;padding:10px 16px;border-radius:9px;font-family:var(--font-sans);font-size:13px;font-weight:600;color:var(--ink-mute);transition:all .15s;letter-spacing:-.005em;white-space:nowrap;min-width:fit-content}
+.tab.active{background:var(--primary-soft);color:var(--primary-ink)}
+.tab:hover:not(.active){color:var(--ink)}
+
+.group-head{display:flex;align-items:center;gap:10px;margin:28px 2px 12px;flex-wrap:wrap}
+.group-dot{width:8px;height:8px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+.group-dot.gold{background:var(--warn);box-shadow:0 0 0 3px var(--warn-soft)}
+.group-ttl{font-family:var(--font-mono);font-size:10.5px;font-weight:700;color:var(--ink);letter-spacing:.14em;text-transform:uppercase}
+.group-sub{font-family:var(--font-mono);font-size:11px;color:var(--ink-mute);letter-spacing:.02em}
+
+.tasks{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:14px;box-shadow:var(--shadow-xs)}
+.task{display:flex;align-items:center;gap:16px;padding:18px 22px;width:100%;text-align:left;border-bottom:1px solid var(--line-soft);transition:background .15s;min-height:76px}
+.task:last-child{border-bottom:none}
+.task:hover{background:var(--surface-soft)}
+.task-check{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);flex-shrink:0;display:flex;align-items:center;justify-content:center;background:var(--surface);transition:all .22s cubic-bezier(.65,0,.35,1)}
+.task.done .task-check{background:var(--primary);border-color:var(--primary)}
+.task.done .task-check svg{width:13px;height:13px;stroke:#fff;stroke-width:3.5;animation:zoom-in .2s ease-out}
+@keyframes zoom-in{from{transform:scale(0)}to{transform:scale(1)}}
+.task-ico{width:40px;height:40px;border-radius:12px;background:var(--primary-soft);color:var(--primary);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .3s;border:1px solid var(--primary-tint)}
+.task.done .task-ico{background:var(--primary);color:#fff;border-color:var(--primary)}
+.task-ico svg{width:18px;height:18px;stroke-width:1.75}
+.task-body{flex:1;min-width:0}
+.task-name{font-family:var(--font-display);font-size:15px;font-weight:700;color:var(--ink);letter-spacing:-.022em;line-height:1.25;transition:color .3s}
+.task.done .task-name{color:var(--ink-mute)}
+.task-meta{font-family:var(--font-mono);font-size:11.5px;color:var(--ink-mute);letter-spacing:.02em;margin-top:3px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.task-meta .dot{width:3px;height:3px;border-radius:50%;background:var(--ink-mute)}
+.task-state{display:inline-flex;align-items:center;font-family:var(--font-mono);font-size:10px;font-weight:700;padding:5px 10px;border-radius:5px;letter-spacing:.08em;text-transform:uppercase;flex-shrink:0}
+.task-state.todo{background:var(--surface-sunk);color:var(--ink-mute)}
+.task-state.ok{background:var(--primary);color:#fff}
+.task-arr{color:var(--ink-mute);flex-shrink:0;transition:transform .15s}
+.task-arr svg{width:16px;height:16px;stroke-width:2}
+.task:hover .task-arr{transform:translateX(3px);color:var(--primary)}
+
+.feed{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:16px;box-shadow:var(--shadow-xs)}
+.feed-h{padding:16px 22px;border-bottom:1px solid var(--line-soft);display:flex;justify-content:space-between;align-items:center;background:var(--surface-soft)}
+.feed-h h3{font-family:var(--font-display);font-size:14px;font-weight:700;color:var(--ink);letter-spacing:-.02em}
+.feed-live{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:10px;font-weight:700;color:var(--primary);letter-spacing:.1em;text-transform:uppercase;padding:4px 9px;background:#fff;border-radius:9999px;border:1px solid var(--primary-tint)}
+.feed-live::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--primary);animation:pulse 2s ease-in-out infinite}
+.feed-row{display:flex;align-items:center;gap:14px;padding:14px 22px;border-bottom:1px solid var(--line-soft)}
+.feed-row:last-child{border-bottom:none}
+.feed-ava{width:34px;height:34px;border-radius:50%;background:var(--surface-sunk);color:var(--ink);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:11.5px;font-weight:700;letter-spacing:-.02em;flex-shrink:0}
+.feed-ava.sarah{background:#fee2e2;color:#991b1b}
+.feed-ava.marc{background:#fed7aa;color:#9a3412}
+.feed-ava.lea{background:#e9d5ff;color:#6b21a8}
+.feed-ava.tom{background:#cffafe;color:#155e75}
+.feed-ava.ad{background:var(--primary);color:#fff}
+.feed-body{flex:1;min-width:0}
+.feed-txt{font-size:13.5px;color:var(--ink);line-height:1.4}
+.feed-txt b{font-family:var(--font-display);font-weight:700;letter-spacing:-.015em}
+.feed-txt .act{color:var(--ink-soft);font-weight:400}
+.feed-time{font-family:var(--font-mono);font-size:11px;color:var(--ink-mute);letter-spacing:.02em;margin-top:3px}
+.feed-stat{font-family:var(--font-mono);font-size:10px;font-weight:700;padding:5px 9px;border-radius:5px;letter-spacing:.08em;text-transform:uppercase;flex-shrink:0}
+.feed-stat.ok{background:var(--primary-soft);color:var(--primary-ink);border:1px solid var(--primary-tint)}
+.feed-stat.warn{background:var(--warn-soft);color:var(--warn-ink);border:1px solid color-mix(in oklab,var(--warn) 25%,transparent)}
+
+.heat-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:24px;margin-bottom:16px;box-shadow:var(--shadow-xs)}
+.heat-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:12px;flex-wrap:wrap}
+.heat-ttl h3{font-family:var(--font-display);font-size:18px;font-weight:700;color:var(--ink);letter-spacing:-.025em}
+.heat-ttl em{font-style:normal;color:var(--ink-mute);font-weight:500}
+.heat-legend{display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:10px;color:var(--ink-mute);letter-spacing:.08em;text-transform:uppercase}
+.heat-legend-sw{display:flex;gap:3px}
+.heat-legend-sw span{width:11px;height:11px;border-radius:3px}
+.heat-grid{display:grid;grid-template-columns:repeat(30, 1fr);gap:4px;margin-bottom:14px}
+.heat-cell{aspect-ratio:1;border-radius:4px;background:var(--surface-sunk);transition:transform .15s;cursor:pointer}
+.heat-cell:hover{transform:scale(1.3);z-index:1}
+.heat-cell.l0{background:var(--surface-sunk)}
+.heat-cell.l1{background:oklch(0.86 0.04 170)}
+.heat-cell.l2{background:oklch(0.74 0.07 170)}
+.heat-cell.l3{background:oklch(0.62 0.09 170)}
+.heat-cell.l4{background:var(--primary)}
+.heat-cell.warn{background:var(--warn)}
+.heat-cell.crit{background:var(--crit)}
+.heat-foot{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono);font-size:11px;color:var(--ink-mute);letter-spacing:.04em;flex-wrap:wrap;gap:8px}
+
+.block{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:14px;box-shadow:var(--shadow-xs)}
+.block-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:12px}
+.block-ttl{font-family:var(--font-display);font-size:17px;font-weight:700;color:var(--ink);letter-spacing:-.025em}
+.block-flat{padding:0;overflow:hidden}
+
+.stepper-row{display:flex;align-items:center;gap:14px;padding:16px 22px;border-bottom:1px solid var(--line-soft);flex-wrap:wrap}
+.stepper-row:last-child{border-bottom:none}
+.stepper-row-ico{width:38px;height:38px;border-radius:11px;background:var(--primary-soft);color:var(--primary);display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid var(--primary-tint)}
+.stepper-row-ico svg{width:16px;height:16px;stroke-width:1.75}
+.stepper-lbl{flex:1;min-width:140px}
+.stepper-name{font-family:var(--font-display);font-size:14.5px;font-weight:700;color:var(--ink);letter-spacing:-.02em}
+.stepper-seuil{font-family:var(--font-mono);font-size:11px;color:var(--ink-mute);letter-spacing:.02em;margin-top:3px}
+.stepper{display:inline-flex;align-items:center;background:var(--surface-soft);border:1px solid var(--line);border-radius:9999px;padding:3px;flex-shrink:0}
+.stepper button{width:32px;height:32px;border-radius:9999px;color:var(--ink);font-family:var(--font-display);font-size:18px;font-weight:700;transition:all .15s;display:flex;align-items:center;justify-content:center}
+.stepper button:hover{background:var(--primary);color:#fff}
+.stepper-val{min-width:72px;text-align:center;font-family:var(--font-mono);font-size:14px;font-weight:700;color:var(--ink);letter-spacing:-.01em}
+.conform{display:inline-flex;align-items:center;gap:4px;font-family:var(--font-mono);font-size:10px;font-weight:700;padding:6px 10px;border-radius:5px;letter-spacing:.08em;text-transform:uppercase;flex-shrink:0}
+.conform.ok{background:var(--primary-soft);color:var(--primary-ink);border:1px solid var(--primary-tint)}
+.conform.ko{background:var(--crit-soft);color:var(--crit-ink);border:1px solid color-mix(in oklab,var(--crit) 25%,transparent)}
+
+.jauge-wrap{padding:0 22px 18px;margin-top:-8px}
+.jauge-top{display:flex;justify-content:space-between;margin-bottom:6px;font-family:var(--font-mono);font-size:10px;color:var(--ink-mute);letter-spacing:.04em}
+.jauge{position:relative;height:9px;background:var(--surface-sunk);border-radius:9999px;overflow:hidden}
+.jauge-zone{position:absolute;top:0;bottom:0;background:var(--primary-tint);border-left:2px solid var(--primary);border-right:2px solid var(--primary)}
+.jauge-point{position:absolute;top:-4px;width:17px;height:17px;border-radius:50%;background:#fff;border:3px solid var(--primary);box-shadow:0 2px 8px oklch(0.5 0.1 170 / 40%);transition:left .4s cubic-bezier(.22,1,.36,1);margin-left:-8.5px}
+
+.check-row{display:flex;align-items:center;gap:16px;padding:15px 22px;border-bottom:1px solid var(--line-soft);transition:background .15s;width:100%;text-align:left}
+.check-row:last-child{border-bottom:none}
+.check-row:hover{background:var(--surface-soft)}
+.check-box{width:24px;height:24px;border-radius:7px;border:1.5px solid var(--line);flex-shrink:0;display:flex;align-items:center;justify-content:center;background:var(--surface);transition:all .22s}
+.check-row.done .check-box{background:var(--primary);border-color:var(--primary)}
+.check-row.done .check-box svg{width:13px;height:13px;stroke:#fff;stroke-width:3.5;animation:zoom-in .2s ease-out}
+.check-lbl{flex:1;font-family:var(--font-display);font-size:14.5px;font-weight:600;color:var(--ink);letter-spacing:-.018em;transition:color .3s;min-width:0}
+.check-row.done .check-lbl{color:var(--ink-mute)}
+.check-meta{font-family:var(--font-mono);font-size:11px;color:var(--ink-mute);letter-spacing:.02em;margin-top:3px;font-weight:400}
+.check-ava{width:32px;height:32px;border-radius:50%;background:var(--surface-sunk);color:var(--ink);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:11px;font-weight:700;letter-spacing:-.02em;flex-shrink:0;margin-right:4px}
+.check-ava.sarah{background:#fee2e2;color:#991b1b}
+.check-ava.marc{background:#fed7aa;color:#9a3412}
+.check-ava.lea{background:#e9d5ff;color:#6b21a8}
+.check-ava.tom{background:#cffafe;color:#155e75}
+
+.field{display:flex;flex-direction:column;gap:7px;margin-bottom:16px}
+.field-lbl{font-family:var(--font-mono);font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-mute)}
+.field input,.field textarea,.field select{width:100%;padding:13px 15px;border-radius:11px;border:1px solid var(--line);background:var(--surface);font-family:var(--font-sans);font-size:14px;font-weight:500;color:var(--ink);transition:all .15s}
+.field input::placeholder,.field textarea::placeholder{color:var(--ink-mute)}
+.field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+
+.btn-primary{width:100%;background:var(--primary);color:#fff;padding:15px 20px;border-radius:12px;font-family:var(--font-display);font-size:14.5px;font-weight:700;letter-spacing:-.018em;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:all .18s;margin-top:6px;box-shadow:0 10px 24px -8px oklch(0.5 0.1 170 / 50%)}
+.btn-primary:hover{background:var(--primary-deep);transform:translateY(-1px);box-shadow:0 14px 30px -8px oklch(0.5 0.1 170 / 55%)}
+.btn-primary:active{transform:scale(.99)}
+.btn-primary svg{width:15px;height:15px;stroke-width:2.5}
+.btn-ghost{background:var(--surface);color:var(--ink);padding:10px 16px;border-radius:11px;font-family:var(--font-display);font-size:13px;font-weight:700;letter-spacing:-.015em;border:1px solid var(--line);display:inline-flex;align-items:center;gap:7px;transition:all .15s;box-shadow:var(--shadow-xs)}
+.btn-ghost:hover{border-color:var(--primary);color:var(--primary)}
+.btn-ghost svg{width:13px;height:13px;stroke-width:2}
+
+.toast{position:fixed;left:50%;transform:translateX(-50%) translateY(10px);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--ink);color:#fff;padding:13px 24px;border-radius:9999px;font-family:var(--font-display);font-size:13px;font-weight:700;letter-spacing:-.02em;z-index:200;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;display:inline-flex;align-items:center;gap:8px;box-shadow:0 20px 40px -14px rgba(13,27,20,.3)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast svg{width:14px;height:14px;stroke:var(--primary);stroke-width:3}
+
+.time-day{font-family:var(--font-mono);font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);margin:24px 2px 12px;padding:5px 0 5px 14px;border-left:3px solid var(--primary)}
+.time-row{display:flex;align-items:center;gap:16px;padding:14px 18px;background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;transition:all .15s;box-shadow:var(--shadow-xs)}
+.time-row:hover{border-color:var(--primary-tint);box-shadow:var(--shadow-sm)}
+.time-ico{width:38px;height:38px;border-radius:11px;background:var(--primary-soft);color:var(--primary);display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid var(--primary-tint)}
+.time-ico svg{width:16px;height:16px;stroke-width:1.75}
+.time-body{flex:1;min-width:0}
+.time-name{font-family:var(--font-display);font-size:14px;font-weight:700;color:var(--ink);letter-spacing:-.02em}
+.time-meta{font-family:var(--font-mono);font-size:11px;color:var(--ink-mute);letter-spacing:.02em;margin-top:2px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.time-meta .dot{width:3px;height:3px;border-radius:50%;background:var(--ink-mute)}
+.time-pdf{background:var(--surface-soft);border:1px solid var(--line);padding:8px 13px;border-radius:9999px;font-family:var(--font-mono);font-size:10.5px;font-weight:700;color:var(--ink-soft);letter-spacing:.08em;text-transform:uppercase;transition:all .15s;flex-shrink:0;display:inline-flex;align-items:center;gap:5px}
+.time-pdf:hover{background:var(--primary);color:#fff;border-color:var(--primary)}
+.time-pdf svg{width:11px;height:11px;stroke-width:2.2}
+
+.pack-ink{background:linear-gradient(145deg,oklch(0.28 0.05 170),oklch(0.18 0.03 172));color:#fff;border-radius:22px;padding:28px;margin-bottom:16px;position:relative;overflow:hidden;box-shadow:0 20px 48px -20px oklch(0.3 0.05 170 / 50%)}
+.pack-ink::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--primary),transparent)}
+.pack-ink .microlabel{color:var(--primary);margin-bottom:8px;display:block;position:relative}
+.pack-ink h3{font-size:26px;font-weight:700;letter-spacing:-.035em;margin-bottom:10px;position:relative;color:#fff;font-family:var(--font-display)}
+.pack-ink h3 em{font-style:normal;color:oklch(0.78 0.08 170);font-weight:500}
+.pack-ink p{font-size:13.5px;color:rgba(255,255,255,.75);margin:0 0 20px;max-width:42rem;position:relative;line-height:1.55}
+.pack-bar{height:9px;background:rgba(255,255,255,.08);border-radius:9999px;overflow:hidden;margin-bottom:12px;position:relative}
+.pack-bar-fill{height:100%;background:linear-gradient(90deg,oklch(0.62 0.09 170),var(--primary));border-radius:9999px;transition:width .9s cubic-bezier(.22,1,.36,1);position:relative;box-shadow:0 0 12px oklch(0.5 0.1 170 / 60%)}
+.pack-bar-fill::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.3),transparent);animation:shimmer 2.4s ease-in-out infinite;background-size:200% 100%}
+@keyframes shimmer{0%{transform:translateX(-100%)}50%,100%{transform:translateX(100%)}}
+.pack-meta{display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:11px;font-weight:600;color:oklch(0.78 0.08 170);letter-spacing:.06em;text-transform:uppercase;position:relative;gap:8px;flex-wrap:wrap}
+.pack-opts{display:grid;grid-template-columns:1fr;gap:12px}
+@media (min-width:720px){.pack-opts{grid-template-columns:repeat(3,1fr)}}
+.pack-opt{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 20px;text-align:left;transition:all .18s;display:flex;align-items:flex-start;gap:14px;width:100%;box-shadow:var(--shadow-xs)}
+.pack-opt:hover{transform:translateY(-2px);border-color:var(--primary-tint);box-shadow:var(--shadow-md)}
+.pack-opt-ico{width:42px;height:42px;border-radius:11px;background:var(--primary-soft);color:var(--primary);display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid var(--primary-tint)}
+.pack-opt-ico svg{width:18px;height:18px;stroke-width:1.75}
+.pack-opt-txt{flex:1;min-width:0}
+.pack-opt-ttl{font-family:var(--font-display);font-size:15px;font-weight:700;color:var(--ink);letter-spacing:-.025em;margin-bottom:4px}
+.pack-opt-sub{font-family:var(--font-mono);font-size:11.5px;color:var(--ink-mute);letter-spacing:.02em}
+
+.kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 16px;box-shadow:var(--shadow-xs)}
+.kpi-eye-m{color:var(--ink-mute);margin-bottom:10px}
+.kpi-num-m{font-family:var(--font-mono);font-weight:700;font-size:32px;line-height:1;color:var(--ink);letter-spacing:-.045em}
+.kpi-sub-m{font-family:var(--font-mono);font-size:11px;color:var(--ink-mute);margin-top:4px}
+
+.nc-row{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:12px;padding:16px 18px;margin-bottom:10px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;box-shadow:var(--shadow-xs)}
+.nc-row.danger{border-left-color:var(--crit)}
+.nc-row.ok{border-left-color:var(--primary)}
+.nc-ico{width:38px;height:38px;border-radius:11px;background:var(--warn-soft);color:var(--warn);display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid color-mix(in oklab,var(--warn) 25%,transparent)}
+.nc-row.danger .nc-ico{background:var(--crit-soft);color:var(--crit);border-color:color-mix(in oklab,var(--crit) 25%,transparent)}
+.nc-row.ok .nc-ico{background:var(--primary-soft);color:var(--primary);border-color:var(--primary-tint)}
+.nc-ico svg{width:16px;height:16px;stroke-width:1.75}
+.nc-body{flex:1;min-width:140px}
+.nc-ttl{font-family:var(--font-display);font-size:14px;font-weight:700;color:var(--ink);letter-spacing:-.02em}
+.nc-sub{font-family:var(--font-mono);font-size:11px;color:var(--ink-mute);letter-spacing:.02em;margin-top:3px}
+
+.team-grid{display:grid;grid-template-columns:1fr;gap:10px}
+.team-row{display:flex;align-items:center;gap:16px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 18px;transition:all .15s;box-shadow:var(--shadow-xs)}
+.team-row:hover{border-color:var(--primary-tint)}
+.team-ava{width:46px;height:46px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:14.5px;font-weight:700;letter-spacing:-.02em;flex-shrink:0}
+.team-ava.sarah{background:#dc2626}
+.team-ava.marc{background:#d97706}
+.team-ava.lea{background:#7c3aed}
+.team-ava.tom{background:#0891b2}
+.team-ava.ad{background:var(--primary)}
+.team-body{flex:1;min-width:0}
+.team-name{font-family:var(--font-display);font-size:14.5px;font-weight:700;color:var(--ink);letter-spacing:-.02em}
+.team-role{font-family:var(--font-mono);font-size:11px;color:var(--ink-mute);letter-spacing:.02em;margin-top:2px}
+.team-chip{font-family:var(--font-mono);font-size:10px;font-weight:700;padding:5px 9px;border-radius:5px;background:var(--primary-soft);color:var(--primary-ink);letter-spacing:.06em;text-transform:uppercase;flex-shrink:0;border:1px solid var(--primary-tint)}
+
+.set-grp{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:14px;box-shadow:var(--shadow-xs)}
+.set-row{display:flex;align-items:center;gap:16px;padding:16px 22px;border-bottom:1px solid var(--line-soft);width:100%;text-align:left;transition:background .15s}
+.set-row:last-child{border-bottom:none}
+.set-row:hover{background:var(--surface-soft)}
+.set-ico{width:38px;height:38px;border-radius:11px;background:var(--primary-soft);color:var(--primary);display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid var(--primary-tint)}
+.set-ico svg{width:16px;height:16px;stroke-width:1.75}
+.set-body{flex:1;min-width:0}
+.set-ttl{font-family:var(--font-display);font-size:14.5px;font-weight:700;color:var(--ink);letter-spacing:-.02em}
+.set-sub{font-family:var(--font-mono);font-size:11px;color:var(--ink-mute);letter-spacing:.02em;margin-top:3px}
+.set-arr{color:var(--ink-mute);flex-shrink:0}
+.set-arr svg{width:16px;height:16px;stroke-width:1.75}
+
+.tabbar{position:fixed;inset:auto 0 0 0;z-index:40;display:grid;grid-auto-flow:column;border-top:1px solid var(--line);background:color-mix(in oklab, var(--bg) 92%, transparent);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar-item{display:flex;flex-direction:column;align-items:center;gap:4px;padding:11px 4px;font-size:10px;font-weight:600;color:var(--ink-mute);transition:color .15s}
+.tabbar-item.active{color:var(--primary)}
+.tabbar-item svg{width:19px;height:19px;stroke-width:1.75}
+
+@media (min-width:1024px){.tabbar{display:none}}
+
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(13,27,20,.5);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:none}
+.sheet.open{display:block}
+.sheet-panel{position:fixed;inset:0 0 0 auto;width:84%;max-width:320px;background:var(--bg);padding:24px;box-shadow:-20px 0 60px rgba(13,27,20,.15);overflow-y:auto;display:flex;flex-direction:column;animation:slide-in .25s cubic-bezier(.22,1,.36,1)}
+@keyframes slide-in{from{transform:translateX(100%)}to{transform:translateX(0)}}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:20px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.sheet-x{width:34px;height:34px;border-radius:9px;color:var(--ink-soft);display:inline-flex;align-items:center;justify-content:center;transition:all .15s}
+.sheet-x:hover{background:var(--surface-soft);color:var(--ink)}
+.sheet-x svg{width:18px;height:18px;stroke-width:1.75}
+</style>
+
+<div class="copy-strip">Hygiène+ — Copie de travail (démo visuelle, pas le site client)</div>
+
+<div class="app">
+
+  <aside class="side">
+    <div class="side-head">
+      <div class="side-mono">N</div>
+      <span class="side-brand"><span class="b-green">Nomos</span> Traça</span>
+    </div>
+    <div class="side-body" id="side-nav"></div>
+    <div class="side-foot">
+      <h4>Support Nomos</h4>
+      <p>Lun–ven · 9h→22h · Mounir, expert HACCP</p>
+      <a href="tel:0661476165">Contacter · 06 61 47 61 65</a>
+    </div>
+  </aside>
+
+  <div style="display:flex;flex-direction:column;min-height:calc(100vh - 26px)">
+    <header class="topbar">
+      <div class="topbar-in">
+        <div class="topbar-brand">
+          <div class="side-mono">N</div>
+          <span class="side-brand"><span class="b-green">Nomos</span> Traça</span>
+        </div>
+        <p class="topbar-ttl">Espace membre</p>
+        <div class="topbar-actions">
+          <button class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg><span class="num" style="font-weight:700">96</span></button>
+          <button class="icon-btn" title="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326z"/></svg><span class="badge"></span></button>
+          <button class="icon-btn" data-go="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="4"/><path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg></button>
+          <button class="icon-btn" id="burger" style="display:none" title="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <div class="screen" id="screen"></div>
+    </main>
+  </div>
+
+  <nav class="tabbar" id="tabbar"></nav>
+
+  <button class="ddpp-fab" data-go="reports" title="Rapport DDPP sem. 51 — échéance mardi 23 déc.">
+    <span class="ddpp-fab-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span>
+    <span class="ddpp-fab-txt">DDPP</span>
+  </button>
+
+  <button class="ai-fab" title="Assistant Nomos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg></button>
+
+  <div class="toast" id="toast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span id="toast-txt">Enregistré</span></div>
+
+  <div class="sheet" id="sheet">
+    <div class="sheet-panel">
+      <div class="sheet-head">
+        <span class="microlabel">Navigation</span>
+        <button class="sheet-x" id="sheet-x"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <div id="sheet-nav"></div>
+    </div>
+  </div>
+
+</div>
+
+<style>
+@media (max-width:1023px){
+  #burger{display:inline-flex!important}
+}
+</style>
+
+<script>
+(function(){
+  const state = {
+    ecran: 'home',
+    taches: { 'temp': false, 'hyg': false, 'net-ouv': true, 'rec': false, 'cuis': false, 'huiles': false, 'etiq': false, 'net-ferm': false, 'docs': false },
+    temps: { 'f1': 4, 'f2': 6, 'f3': -18 },
+    hygieneEq: { 'alex': false, 'sarah': false, 'marc': false, 'lea': false, 'tom': false },
+    nettoyage: { 'cuis-plan': false, 'cuis-sol': false, 'frigo-ext': false, 'plonge': false, 'poubelle': false, 'salle-tables': false },
+    reception: { fournisseur: '', bl: '', temp: 4 },
+    pack: 42,
+    sheetOpen: false
+  };
+
+  const SCORE_TOTAL = 9;
+  const scoreOk = () => Object.values(state.taches).filter(v => v).length;
+  const scorePct = () => Math.round(scoreOk() * 100 / SCORE_TOTAL);
+
+  const ic = {
+    thermo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></svg>',
+    hand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M11 14h1v4"/><path d="M15.33 14 18 20H6l2.67-6"/><circle cx="12" cy="7" r="5"/></svg>',
+    spray: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="m21 3-8 8"/><path d="M8 21H3v-5"/><path d="m3 21 8-8"/><path d="M7 7 4 4"/><path d="m20 20-3-3"/></svg>',
+    package: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M16 16h6"/><path d="m19 19 3-3-3-3"/><path d="M7.5 4.27 16.5 9.44"/><path d="m21 8-9-5-9 5v8l6.11 3.4"/><path d="m3.3 7 8.7 5 5.2-3"/><path d="M12 22V12"/></svg>',
+    flame: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>',
+    droplet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7z"/></svg>',
+    tag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r="1" fill="currentColor"/></svg>',
+    file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>',
+    shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>',
+    folder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V6a2 2 0 0 1 2-2h4l2 3h6a2 2 0 0 1 2 2v4"/><rect x="12" y="13" width="8" height="8" rx="2"/><path d="M16 17h.01"/></svg>',
+    lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+    users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    chk: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+    arrR: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>',
+    arrL: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>',
+    arrU: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>',
+    arrD: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>',
+    play: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>',
+    warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>',
+    bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326z"/></svg>',
+    camera: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>',
+    cog: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+    dl: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+    xls: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/></svg>',
+    brief: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>',
+    add: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+    trend: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>',
+    flamesm: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>',
+    bolt: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+    gauge: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>',
+    grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>',
+    clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>',
+    chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M7 16V9"/><path d="M11 16v-4"/><path d="M15 16V7"/><path d="M19 16V11"/></svg>'
+  };
+
+  const NAV = [
+    { groupe: 'Pilotage', items: [
+      { to: 'home', label: 'Cockpit', icon: ic.gauge, count: '2', countCrit: true },
+      { to: 'modules', label: 'Modules', icon: ic.grid, count: '9' }
+    ]},
+    { groupe: 'Données', items: [
+      { to: 'history', label: 'Historique', icon: ic.clock },
+      { to: 'reports', label: 'Rapports', icon: ic.file },
+      { to: 'analytics', label: 'Analyse', icon: ic.chart }
+    ]},
+    { groupe: 'Établissement', items: [
+      { to: 'nc', label: 'Non-conformités', icon: ic.warn, count: '1', countCrit: true },
+      { to: 'equipe', label: 'Mon équipe', icon: ic.users, count: '5' },
+      { to: 'dossier', label: 'Dossier admin', icon: ic.lock }
+    ]},
+    { groupe: 'Système', items: [
+      { to: 'settings', label: 'Réglages', icon: ic.cog }
+    ]}
+  ];
+  const TABS = [
+    { to: 'home', label: 'Cockpit', icon: ic.gauge },
+    { to: 'modules', label: 'Modules', icon: ic.grid },
+    { to: 'history', label: 'Historique', icon: ic.clock },
+    { to: 'settings', label: 'Compte', icon: ic.cog }
+  ];
+
+  function renderNav(){
+    const topMap = { home:'home', modules:'modules', history:'history', reports:'reports', analytics:'analytics', nc:'nc', equipe:'equipe', dossier:'dossier', settings:'settings' };
+    const activeTop = topMap[state.ecran] || (['temperatures','hygiene','nettoyage','receptions','cuisson','pack'].includes(state.ecran) ? 'modules' : 'home');
+    return NAV.map(section => `
+      <div class="side-group">
+        <p class="microlabel side-group-h">${section.groupe}</p>
+        ${section.items.map(it => `
+          <button class="side-item ${activeTop===it.to?'active':''}" data-go="${it.to}">
+            <span class="lucide">${it.icon}</span>
+            <span class="side-lbl">${it.label}</span>
+            ${it.count ? `<span class="side-count ${it.countCrit?'crit':''}">${it.count}</span>` : ''}
+          </button>
+        `).join('')}
+      </div>
+    `).join('');
+  }
+  function renderTabs(){
+    const topMap = { home:'home', modules:'modules', history:'history', settings:'settings' };
+    const activeTop = topMap[state.ecran] || (['temperatures','hygiene','nettoyage','receptions','cuisson','pack','reports','analytics'].includes(state.ecran) ? 'modules' : state.ecran);
+    document.getElementById('tabbar').innerHTML = TABS.map(t => `
+      <button class="tabbar-item ${activeTop===t.to?'active':''}" data-go="${t.to}">
+        ${t.icon}<span>${t.label}</span>
+      </button>
+    `).join('');
+  }
+
+  function escH(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c])}
+  function toast(msg){
+    const t = document.getElementById('toast'), tx = document.getElementById('toast-txt');
+    tx.textContent = msg || 'Enregistré';
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 1800);
+  }
+  function go(e){ state.ecran = e; state.sheetOpen = false; render(); window.scrollTo({top:0,behavior:'instant'}); }
+
+  function sh(eye, title){
+    return `<div class="sh-head">
+      <button class="sh-back" data-go="home">${ic.arrL}</button>
+      <div class="sh-head-txt"><span class="microlabel sh-head-eye">${eye}</span><h2>${title}</h2></div>
+    </div>`;
+  }
+
+  function kpiCard(eye, num, unit, dir, delta, spark){
+    const dirIc = dir === 'up' ? ic.arrU : dir === 'dn' ? ic.arrD : '';
+    const max = Math.max(...spark), min = Math.min(...spark);
+    const range = max - min || 1;
+    const pts = spark.map((v,i) => `${(i/(spark.length-1))*60},${22 - ((v-min)/range)*20}`).join(' ');
+    return `<div class="kpi-card">
+      <div class="kpi-card-h">
+        <span class="microlabel">${eye}</span>
+        <span class="kpi-delta ${dir}">${dirIc}${delta}</span>
+      </div>
+      <div class="kpi-val"><span class="kpi-num">${num}</span><span class="kpi-unit">${unit}</span></div>
+      <svg class="kpi-spark" viewBox="0 0 60 22" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="var(--primary)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>`;
+  }
+
+  function tache(k, nom, metaA, metaB, icon, dest){
+    const done = state.taches[k];
+    return `<button class="task ${done?'done':''}" data-tache="${k}" data-go="${dest}">
+      <span class="task-check" data-toggle="${k}">${done?ic.chk:''}</span>
+      <span class="task-ico">${icon}</span>
+      <span class="task-body">
+        <div class="task-name">${nom}</div>
+        <div class="task-meta">${metaA}<span class="dot"></span>${metaB}</div>
+      </span>
+      <span class="task-state ${done?'ok':'todo'}">${done?'Fait':'À faire'}</span>
+      <span class="task-arr">${ic.arrR}</span>
+    </button>`;
+  }
+
+  function buildHeat(){
+    const levels = [4,3,4,4,2,3,4,4,4,'crit',3,4,4,2,4,4,4,'warn',3,4,4,4,2,3,4,4,4,3,4,4];
+    return levels.map(l => {
+      const cls = typeof l === 'string' ? l : 'l' + l;
+      return `<div class="heat-cell ${cls}"></div>`;
+    }).join('');
+  }
+
+  function screenHome(){
+    const ok = scoreOk(), pct = scorePct();
+    const arcLen = 2 * Math.PI * 36;
+    const arcDash = arcLen - (arcLen * pct / 100);
+    const nextModule = Object.keys(state.taches).find(k => !state.taches[k]);
+    const nextName = ({
+      'temp': 'Température des enceintes', 'hyg': "Hygiène de l'équipe", 'net-ouv': 'Nettoyage du matin',
+      'rec': 'Réception livraison', 'cuis': 'Cuisson plat', 'huiles': 'Huiles de friture',
+      'etiq': 'Étiquettes & DLC', 'net-ferm': 'Nettoyage du soir', 'docs': 'Documents à vérifier'
+    })[nextModule] || 'Tous les contrôles sont faits';
+    const nextSub = ({
+      'temp': '3 enceintes · capteurs connectés', 'hyg': '5 personnes · tenue + mains',
+      'rec': 'BL + température + photo', 'cuis': 'Sonde à cœur · ≥ 63 °C',
+      'huiles': 'Test polaire · changement si > 24 %', 'etiq': 'Internes + traçabilité',
+      'net-ferm': '8 zones · fin de service', 'docs': 'DUER, plan de maîtrise'
+    })[nextModule] || '';
+    const nextGo = ({ 'temp': 'temperatures', 'hyg': 'hygiene', 'rec': 'receptions', 'net-ouv':'nettoyage', 'net-ferm':'nettoyage', 'cuis':'cuisson' })[nextModule] || 'temperatures';
+    const restants = SCORE_TOTAL - ok;
+
+    return `
+      <div class="hero">
+        <div class="hero-left">
+          <span class="eye">Bonsoir Alex</span>
+          <h1 class="hero-h">Votre établissement,<br><em>en un coup d'œil.</em></h1>
+          <p class="hero-sub">${restants} contrôle${restants > 1 ? 's' : ''} ${restants > 1 ? 'restent' : 'reste'} à faire aujourd'hui. Environ ${restants * 4} min de travail.</p>
+        </div>
+        <div class="hero-date">
+          <div class="dn">Dimanche</div>
+          <div class="dd">21</div>
+          <div class="dm">Décembre</div>
+        </div>
+      </div>
+
+      <div class="cockpit">
+        <div class="score-card">
+          <div class="score-top">
+            <div class="score-top-l">
+              <span class="microlabel">Score du jour</span>
+              <h3>Contrôles obligatoires</h3>
+              <div class="score-sub">${restants} restants · ~${restants * 4} min</div>
+            </div>
+            <span class="score-pct">${pct} %</span>
+          </div>
+          <div class="score-row">
+            <div class="score-fig">
+              <span class="score-num">${ok}</span><span class="score-den">/${SCORE_TOTAL}</span>
+            </div>
+            <div class="score-arc">
+              <svg viewBox="0 0 88 88">
+                <circle class="arc-bg" cx="44" cy="44" r="36"/>
+                <circle class="arc-fg" cx="44" cy="44" r="36" stroke-dasharray="${arcLen}" stroke-dashoffset="${arcDash}"/>
+              </svg>
+            </div>
+          </div>
+          <div class="score-foot">
+            <div class="streak">
+              <span class="streak-flame">${ic.flamesm}</span>
+              <span class="streak-txt"><b>23 jours</b> consécutifs conformes</span>
+            </div>
+            <span class="microlabel">Record 47 j</span>
+          </div>
+        </div>
+
+        <button class="next-card" data-go="${nextGo}">
+          <div>
+            <div class="next-eye">Prochain contrôle</div>
+            <div class="next-name">${escH(nextName)}</div>
+            <div class="next-sub">${escH(nextSub)}</div>
+          </div>
+          <div class="next-foot">
+            <span class="next-cta">Commencer ${ic.arrR}</span>
+            <span class="next-ico-big">${ic.play}</span>
+          </div>
+        </button>
+      </div>
+
+      <div class="kpi-row">
+        ${kpiCard('Conformité 7 j', '96', '%', 'up', '+4', [60,72,68,78,82,88,96])}
+        ${kpiCard('T° frigo', '4.2', '°C', 'flat', 'Stable', [4.1,4.3,4.2,4.0,4.4,4.1,4.2])}
+        ${kpiCard('Contrôles', '47', '/ mois', 'up', '+8', [5,6,4,7,8,9,8])}
+        ${kpiCard('NC ouvertes', '1', '', 'dn', '−2', [3,3,2,2,1,1,1])}
+      </div>
+
+      <div class="sensors">
+        <div class="sensors-h">
+          <div class="sensors-h-l">
+            <h3>Capteurs connectés</h3>
+            <span>UbiBot · mesure en direct</span>
+          </div>
+          <span class="sensors-live">En direct</span>
+        </div>
+        <div class="sensors-grid">
+          <div class="sensor"><div class="sensor-top"><div class="sensor-name">Frigo cuisine</div><div class="sensor-dot"></div></div><div class="sensor-val"><span class="sensor-num">${state.temps.f1.toFixed(1)}</span><span class="sensor-unit">°C</span></div><div class="sensor-seuil">Seuil : 0 → +4 °C</div></div>
+          <div class="sensor"><div class="sensor-top"><div class="sensor-name">Chambre froide</div><div class="sensor-dot warn"></div></div><div class="sensor-val"><span class="sensor-num">${state.temps.f2.toFixed(1)}</span><span class="sensor-unit">°C</span></div><div class="sensor-seuil">Seuil : 0 → +4 °C</div></div>
+          <div class="sensor"><div class="sensor-top"><div class="sensor-name">Congélateur</div><div class="sensor-dot"></div></div><div class="sensor-val"><span class="sensor-num">${state.temps.f3.toFixed(0)}</span><span class="sensor-unit">°C</span></div><div class="sensor-seuil">Seuil : ≤ −18 °C</div></div>
+        </div>
+      </div>
+
+      <div class="shortcuts">
+        <button class="shortcut brand" data-go="pack">
+          <span class="shortcut-ico">${ic.shield}</span>
+          <div class="shortcut-txt"><div class="shortcut-lbl">Pack DDPP</div><div class="shortcut-sub">Prêt inspection</div></div>
+        </button>
+        <button class="shortcut plain" data-go="dossier">
+          <span class="shortcut-ico">${ic.folder}</span>
+          <div class="shortcut-txt"><div class="shortcut-lbl">Dossier admin</div><div class="shortcut-sub">PIN · 12 docs</div></div>
+        </button>
+        <button class="shortcut plain" data-go="equipe">
+          <span class="shortcut-ico">${ic.users}</span>
+          <div class="shortcut-txt"><div class="shortcut-lbl">Mon équipe</div><div class="shortcut-sub">5 actifs</div></div>
+        </button>
+        <button class="shortcut plain" data-go="analytics">
+          <span class="shortcut-ico">${ic.trend}</span>
+          <div class="shortcut-txt"><div class="shortcut-lbl">Analyse</div><div class="shortcut-sub">30 j · tendances</div></div>
+        </button>
+      </div>
+
+      <div class="sect-head">
+        <div class="sect-ttl"><em>À faire</em> aujourd'hui.</div>
+        <button class="sect-link" data-go="history">Voir tout ${ic.arrR}</button>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active">Quotidien</button>
+        <button class="tab">Périodique</button>
+        <button class="tab">Ponctuel</button>
+        <button class="tab">Pilotage</button>
+      </div>
+
+      <div class="group-head"><span class="group-dot"></span><span class="group-ttl">Chaque jour</span><span class="group-sub">· obligatoires</span></div>
+      <div class="tasks">
+        ${tache('temp', 'Température des enceintes', '3 enceintes', 'UbiBot connecté', ic.thermo, 'temperatures')}
+        ${tache('hyg', "Hygiène de l'équipe", '5 personnes', 'Tenue · mains · santé', ic.hand, 'hygiene')}
+        ${tache('net-ouv', 'Nettoyage du matin', 'Validé 08:42', 'Sarah · 6/6 zones', ic.spray, 'nettoyage')}
+      </div>
+
+      <div class="group-head"><span class="group-dot gold"></span><span class="group-ttl">Selon l'activité</span><span class="group-sub">· si concerné</span></div>
+      <div class="tasks">
+        ${tache('rec', "Réception d'une livraison", 'Fournisseur', 'BL · photo · T° véhicule', ic.package, 'receptions')}
+        ${tache('cuis', "Cuisson d'un plat", 'Sonde à cœur', '≥ 63 °C obligatoire', ic.flame, 'cuisson')}
+        ${tache('huiles', 'Huiles de friture', 'Test polaire', 'Changement si > 24 %', ic.droplet, 'temperatures')}
+        ${tache('etiq', 'Étiquettes & DLC', 'Internes', 'Création + traçabilité', ic.tag, 'temperatures')}
+      </div>
+
+      <div class="heat-card">
+        <div class="heat-top">
+          <div class="heat-ttl"><h3>Conformité <em>30 derniers jours.</em></h3></div>
+          <div class="heat-legend">
+            Moins
+            <div class="heat-legend-sw"><span style="background:var(--surface-sunk)"></span><span style="background:#a7f3d0"></span><span style="background:#6ee7b7"></span><span style="background:#34d399"></span><span style="background:var(--primary)"></span></div>
+            Plus
+          </div>
+        </div>
+        <div class="heat-grid">${buildHeat()}</div>
+        <div class="heat-foot">
+          <span>23 jours conformes · 5 partiels · 2 NC · 0 manqués</span>
+          <span>22 nov. → 21 déc.</span>
+        </div>
+      </div>
+
+      <div class="feed">
+        <div class="feed-h">
+          <h3>Activité équipe · aujourd'hui</h3>
+          <span class="feed-live">En direct</span>
+        </div>
+        <div class="feed-row">
+          <div class="feed-ava sarah">SN</div>
+          <div class="feed-body"><div class="feed-txt"><b>Sarah</b> <span class="act">a validé le nettoyage du matin</span></div><div class="feed-time">Il y a 2 h · 6/6 zones · PDF signé</div></div>
+          <span class="feed-stat ok">Conforme</span>
+        </div>
+        <div class="feed-row">
+          <div class="feed-ava marc">MP</div>
+          <div class="feed-body"><div class="feed-txt"><b>Marc</b> <span class="act">a relevé la T° du frigo</span></div><div class="feed-time">Il y a 3 h · 4.0 °C</div></div>
+          <span class="feed-stat ok">Conforme</span>
+        </div>
+        <div class="feed-row">
+          <div class="feed-ava ad">AD</div>
+          <div class="feed-body"><div class="feed-txt"><b>Alex</b> <span class="act">a réceptionné Metro</span></div><div class="feed-time">Hier 14:20 · BL-2026-1182 · T° véhicule 6 °C détecté</div></div>
+          <span class="feed-stat warn">NC</span>
+        </div>
+        <div class="feed-row">
+          <div class="feed-ava tom">TR</div>
+          <div class="feed-body"><div class="feed-txt"><b>Tom</b> <span class="act">a fermé la plonge</span></div><div class="feed-time">Hier 22:15 · 8/8 zones · PDF signé</div></div>
+          <span class="feed-stat ok">Conforme</span>
+        </div>
+      </div>
+    `;
+  }
+
+  function screenModules(){
+    const mods = [
+      { k:'temperatures', n:'Températures', s:'3 enceintes · UbiBot', i:ic.thermo, g:'quot' },
+      { k:'hygiene', n:'Hygiène équipe', s:'5 personnes', i:ic.hand, g:'quot' },
+      { k:'nettoyage', n:'Nettoyage', s:'Matin + soir · 14 zones', i:ic.spray, g:'quot' },
+      { k:'receptions', n:'Réceptions', s:'Fournisseur · BL · photo', i:ic.package, g:'act' },
+      { k:'cuisson', n:'Cuissons', s:'Sonde · ≥ 63 °C', i:ic.flame, g:'act' },
+      { k:'temperatures', n:'Huiles friture', s:'Test polaire', i:ic.droplet, g:'act' },
+      { k:'temperatures', n:'Étiquettes & DLC', s:'Internes', i:ic.tag, g:'act' },
+      { k:'dossier', n:'Documents', s:'DUER · PMS · formations', i:ic.file, g:'pil' },
+      { k:'nc', n:'Non-conformités', s:'Suivi + actions', i:ic.warn, g:'pil' }
+    ];
+    return sh('Section', 'Tous les modules') + `
+      <div class="group-head"><span class="group-dot"></span><span class="group-ttl">Quotidien</span></div>
+      <div class="shortcuts">
+        ${mods.filter(m => m.g==='quot').map(m => `<button class="shortcut brand" data-go="${m.k}"><span class="shortcut-ico">${m.i}</span><div class="shortcut-txt"><div class="shortcut-lbl">${m.n}</div><div class="shortcut-sub">${m.s}</div></div></button>`).join('')}
+      </div>
+      <div class="group-head"><span class="group-dot gold"></span><span class="group-ttl">Selon l'activité</span></div>
+      <div class="shortcuts">
+        ${mods.filter(m => m.g==='act').map(m => `<button class="shortcut plain" data-go="${m.k}"><span class="shortcut-ico">${m.i}</span><div class="shortcut-txt"><div class="shortcut-lbl">${m.n}</div><div class="shortcut-sub">${m.s}</div></div></button>`).join('')}
+      </div>
+      <div class="group-head"><span class="group-dot"></span><span class="group-ttl">Pilotage</span></div>
+      <div class="shortcuts">
+        ${mods.filter(m => m.g==='pil').map(m => `<button class="shortcut plain" data-go="${m.k}"><span class="shortcut-ico">${m.i}</span><div class="shortcut-txt"><div class="shortcut-lbl">${m.n}</div><div class="shortcut-sub">${m.s}</div></div></button>`).join('')}
+      </div>
+    `;
+  }
+
+  function screenTemperatures(){
+    const enc = [
+      { id:'f1', nom:'Frigo cuisine', seuil:'0 à +4 °C', min:0, max:4 },
+      { id:'f2', nom:'Chambre froide positive', seuil:'0 à +4 °C', min:0, max:4 },
+      { id:'f3', nom:'Congélateur', seuil:'−18 °C ou moins', min:-30, max:-18 }
+    ];
+    const rows = enc.map(e => {
+      const v = state.temps[e.id];
+      const ok = e.id === 'f3' ? v <= e.max : (v >= e.min && v <= e.max);
+      const left = e.id === 'f3' ? Math.max(0, Math.min(100, ((v + 30) / 20) * 100)) : Math.max(0, Math.min(100, ((v + 2) / 10) * 100));
+      const zoneL = e.id === 'f3' ? 0 : 20, zoneR = e.id === 'f3' ? 60 : 60;
+      return `
+        <div>
+          <div class="stepper-row">
+            <div class="stepper-row-ico">${ic.thermo}</div>
+            <div class="stepper-lbl">
+              <div class="stepper-name">${e.nom}</div>
+              <div class="stepper-seuil">Seuil : ${e.seuil}</div>
+            </div>
+            <div class="stepper">
+              <button data-temp="${e.id}" data-delta="-1">−</button>
+              <span class="stepper-val">${v.toFixed(1)} °C</span>
+              <button data-temp="${e.id}" data-delta="1">+</button>
+            </div>
+            <span class="conform ${ok?'ok':'ko'}">${ok?'Conforme':'Hors seuil'}</span>
+          </div>
+          <div class="jauge-wrap">
+            <div class="jauge-top"><span>${e.id==='f3'?'−30':'−2'} °C</span><span>${e.id==='f3'?'−10':'+8'} °C</span></div>
+            <div class="jauge"><div class="jauge-zone" style="left:${zoneL}%;right:${100-zoneR}%"></div><div class="jauge-point" style="left:${left}%"></div></div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    return sh('Module · Quotidien', 'Températures des enceintes') + `
+      <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap">
+        <button class="btn-ghost">${ic.xls}Tableau Excel</button>
+        <button class="btn-ghost">${ic.bolt}Lire capteurs UbiBot</button>
+      </div>
+      <div class="block block-flat">${rows}</div>
+      <button class="btn-primary" data-valider="temp">${ic.chk}Valider & enregistrer</button>
+    `;
+  }
+
+  function screenReceptions(){
+    return sh("Module · Selon l'activité", 'Réception & traçabilité') + `
+      <div class="block">
+        <div class="field">
+          <label class="field-lbl">Fournisseur</label>
+          <input type="text" placeholder="Metro, Pomona, Transgourmet…" value="${escH(state.reception.fournisseur)}" data-rec="fournisseur">
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label class="field-lbl">N° bon de livraison</label>
+            <input type="text" placeholder="BL-2026-..." value="${escH(state.reception.bl)}" data-rec="bl">
+          </div>
+          <div class="field">
+            <label class="field-lbl">T° véhicule</label>
+            <input type="number" step="0.5" value="${state.reception.temp}" data-rec="temp">
+          </div>
+          <div class="field">
+            <label class="field-lbl">Heure arrivée</label>
+            <input type="time" value="14:20">
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-lbl">Photo du BL</label>
+          <button class="btn-ghost" style="width:fit-content">${ic.camera}Prendre la photo</button>
+        </div>
+      </div>
+      <div class="block block-flat">
+        <div style="padding:16px 22px;border-bottom:1px solid var(--line-soft);background:var(--surface-soft)"><span class="microlabel">Contrôle véhicule</span></div>
+        <button class="check-row done"><span class="check-box">${ic.chk}</span><span class="check-lbl">Hygiène des compartiments<div class="check-meta">OK</div></span></button>
+        <button class="check-row done"><span class="check-box">${ic.chk}</span><span class="check-lbl">Températures transport respectées<div class="check-meta">OK</div></span></button>
+        <button class="check-row"><span class="check-box"></span><span class="check-lbl">Emballages intacts<div class="check-meta">Contrôle visuel</div></span></button>
+      </div>
+      <button class="btn-primary" data-valider="rec">${ic.chk}Valider la réception</button>
+    `;
+  }
+
+  function screenHygiene(){
+    const eq = [
+      { id:'alex', nom:'Alex Dubois', role:'Chef', ini:'AD', cl:'ad' },
+      { id:'sarah', nom:'Sarah Nguyen', role:'Second', ini:'SN', cl:'sarah' },
+      { id:'marc', nom:'Marc Perrin', role:'Commis', ini:'MP', cl:'marc' },
+      { id:'lea', nom:'Léa Martin', role:'Salle', ini:'LM', cl:'lea' },
+      { id:'tom', nom:'Tom Richard', role:'Plonge', ini:'TR', cl:'tom' }
+    ];
+    return sh('Module · Quotidien', "Hygiène de l'équipe") + `
+      <div class="block block-flat">
+        ${eq.map(p => `
+          <button class="check-row ${state.hygieneEq[p.id]?'done':''}" data-hyg="${p.id}">
+            <span class="check-box">${state.hygieneEq[p.id]?ic.chk:''}</span>
+            <span class="check-ava ${p.cl||''}">${p.ini}</span>
+            <span class="check-lbl">${p.nom}<div class="check-meta">${p.role} · tenue · mains · santé</div></span>
+          </button>
+        `).join('')}
+      </div>
+      <button class="btn-primary" data-valider="hyg">${ic.chk}Valider les 5 vérifications</button>
+    `;
+  }
+
+  function screenNettoyage(){
+    const zones = [
+      { id:'cuis-plan', nom:'Plan de travail cuisine', meta:'Dégraissage + désinfection' },
+      { id:'cuis-sol', nom:'Sol cuisine', meta:'Balayage humide + autolaveuse' },
+      { id:'frigo-ext', nom:'Extérieur des enceintes', meta:'Poignées · joints · témoins' },
+      { id:'plonge', nom:'Zone plonge', meta:'Bacs + égouttoirs' },
+      { id:'poubelle', nom:'Local poubelles', meta:'Containers + sol' },
+      { id:'salle-tables', nom:'Tables salle', meta:'Nappage changé' }
+    ];
+    const done = zones.filter(z => state.nettoyage[z.id]).length;
+    const pct = Math.round(done / zones.length * 100);
+    return sh('Module · Quotidien', 'Nettoyage du matin') + `
+      <div class="block">
+        <div class="block-h"><span class="block-ttl">Progression</span><span class="score-pct">${done}/${zones.length} zones</span></div>
+        <div class="pack-bar" style="background:var(--surface-sunk)"><div class="pack-bar-fill" style="width:${pct}%"></div></div>
+      </div>
+      <div class="block block-flat">
+        ${zones.map(z => `
+          <button class="check-row ${state.nettoyage[z.id]?'done':''}" data-net="${z.id}">
+            <span class="check-box">${state.nettoyage[z.id]?ic.chk:''}</span>
+            <span class="check-lbl">${z.nom}<div class="check-meta">${z.meta}</div></span>
+          </button>
+        `).join('')}
+      </div>
+      <button class="btn-primary" data-valider="net-ouv">${ic.chk}Valider le nettoyage</button>
+    `;
+  }
+
+  function screenCuisson(){
+    return sh("Module · Selon l'activité", "Cuisson d'un plat") + `
+      <div class="block">
+        <div class="field">
+          <label class="field-lbl">Plat</label>
+          <input type="text" placeholder="Blanquette de veau, risotto…">
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label class="field-lbl">T° à cœur</label>
+            <input type="number" value="68" step="0.5">
+          </div>
+          <div class="field">
+            <label class="field-lbl">Durée (min)</label>
+            <input type="number" value="12">
+          </div>
+          <div class="field">
+            <label class="field-lbl">Seuil réglementaire</label>
+            <input type="text" value="≥ 63 °C" disabled style="background:var(--surface-soft);color:var(--ink-mute)">
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;background:var(--primary-soft);border-radius:12px;padding:14px 16px;color:var(--primary-ink);font-family:var(--font-display);font-weight:700;font-size:13.5px;letter-spacing:-.02em;border:1px solid var(--primary-tint)">
+          ${ic.chk}<span>Conforme · 68 °C ≥ 63 °C</span>
+        </div>
+      </div>
+      <button class="btn-primary" data-valider="cuis">${ic.chk}Valider la cuisson</button>
+    `;
+  }
+
+  function screenHistory(){
+    const items = [
+      { d:"Aujourd'hui · 08:42", t:'Nettoyage du matin', m:'Sarah', m2:'6/6 zones', i:ic.spray },
+      { d:"Aujourd'hui · 07:30", t:'Températures enceintes', m:'Marc', m2:'3 enceintes · conformes', i:ic.thermo },
+      { d:'Hier · 22:15', t:'Nettoyage de fermeture', m:'Tom', m2:'8/8 zones', i:ic.spray },
+      { d:'Hier · 14:20', t:'Réception Metro', m:'Alex', m2:'BL-2026-1182 · véhicule OK', i:ic.package },
+      { d:'Hier · 11:05', t:'Cuisson blanquette', m:'Alex', m2:'72 °C · 15 min', i:ic.flame }
+    ];
+    return sh('Section', 'Historique') + `
+      <div class="kpi-grid">
+        <div class="kpi"><div class="microlabel kpi-eye-m">Total mois</div><div class="kpi-num-m">47</div><div class="kpi-sub-m">contrôles</div></div>
+        <div class="kpi"><div class="microlabel kpi-eye-m">Cette sem.</div><div class="kpi-num-m">12</div><div class="kpi-sub-m">+2 vs n-1</div></div>
+        <div class="kpi"><div class="microlabel kpi-eye-m">Signataires</div><div class="kpi-num-m">5</div><div class="kpi-sub-m">membres actifs</div></div>
+      </div>
+      <div class="tabs">
+        <button class="tab active">7 jours</button>
+        <button class="tab">30 jours</button>
+        <button class="tab">Tout</button>
+      </div>
+      <div class="time-day">Aujourd'hui · dimanche 21 déc.</div>
+      ${items.slice(0,2).map(i => timeRow(i)).join('')}
+      <div class="time-day">Hier · samedi 20 déc.</div>
+      ${items.slice(2).map(i => timeRow(i)).join('')}
+    `;
+  }
+  function timeRow(i){
+    return `<div class="time-row">
+      <span class="time-ico">${i.i}</span>
+      <span class="time-body"><div class="time-name">${i.t}</div><div class="time-meta">${i.m}<span class="dot"></span>${i.m2}</div></span>
+      <button class="time-pdf">${ic.dl}PDF</button>
+    </div>`;
+  }
+
+  function screenAnalytics(){
+    return sh('Section', 'Analyse des contrôles') + `
+      <div class="kpi-row">
+        ${kpiCard('Conformité 30 j', '94', '%', 'up', '+6', [85,88,86,90,91,92,94])}
+        ${kpiCard('T° frigo', '4.2', '°C', 'flat', 'Stable', [4.0,4.3,4.1,4.4,4.2,4.1,4.2])}
+        ${kpiCard('NC / mois', '1.2', '', 'dn', '−40 %', [3,2.5,2,1.8,1.5,1.3,1.2])}
+        ${kpiCard('Streak', '23', 'j', 'up', 'Record 47', [12,14,17,19,21,22,23])}
+      </div>
+      <div class="block">
+        <div class="block-h">
+          <div><span class="microlabel">T° frigo cuisine · 30 jours</span><div style="margin-top:6px"><span class="num" style="font-size:28px;font-weight:700;color:var(--ink);letter-spacing:-.035em">4.2</span> <span class="num" style="font-size:13px;color:var(--ink-mute)">°C frigo</span></div></div>
+          <span style="background:var(--primary);color:#fff;padding:6px 11px;border-radius:5px;font-family:var(--font-mono);font-size:10.5px;font-weight:700;letter-spacing:.04em;display:inline-flex;align-items:center;gap:4px">${ic.arrU}Stable</span>
+        </div>
+        <svg viewBox="0 0 400 84" preserveAspectRatio="none" style="width:100%;height:84px;display:block">
+          <defs>
+            <linearGradient id="chF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--primary)" stop-opacity=".3"/><stop offset="1" stop-color="var(--primary)" stop-opacity="0"/></linearGradient>
+          </defs>
+          <line x1="0" y1="50" x2="400" y2="50" stroke="var(--line)" stroke-width="1" stroke-dasharray="2 4"/>
+          <path d="M0 52 L30 48 L60 50 L90 44 L120 48 L150 42 L180 46 L210 40 L240 44 L270 36 L300 42 L330 34 L360 38 L400 30 L400 84 L0 84 Z" fill="url(#chF)"/>
+          <path d="M0 52 L30 48 L60 50 L90 44 L120 48 L150 42 L180 46 L210 40 L240 44 L270 36 L300 42 L330 34 L360 38 L400 30" fill="none" stroke="var(--primary)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="400" cy="30" r="4" fill="#fff" stroke="var(--primary)" stroke-width="2"/>
+        </svg>
+        <div style="display:flex;justify-content:space-between;margin-top:10px;font-family:var(--font-mono);font-size:10px;color:var(--ink-mute);letter-spacing:.08em;text-transform:uppercase"><span>22 nov.</span><span>29 nov.</span><span>6 déc.</span><span>13 déc.</span><span>21 déc.</span></div>
+      </div>
+      <div class="block">
+        <div class="block-h"><span class="block-ttl">Points forts</span></div>
+        <div class="feed-row" style="padding:10px 0;border-bottom:1px solid var(--line-soft)"><div class="feed-ava ad">1</div><div class="feed-body"><div class="feed-txt"><b>Nettoyage</b> · 100 % conformité sur 30 j</div><div class="feed-time">Meilleur module de l'équipe</div></div></div>
+        <div class="feed-row" style="padding:10px 0;border-bottom:none"><div class="feed-ava ad">2</div><div class="feed-body"><div class="feed-txt"><b>Sarah</b> · 97 % contrôles signés à l'heure</div><div class="feed-time">Référente hygiène</div></div></div>
+      </div>
+    `;
+  }
+
+  function screenReports(){
+    return sh('Section', 'Rapports & exports') + `
+      <div class="pack-ink">
+        <span class="microlabel">Pack DDPP · hebdomadaire</span>
+        <h3>Rapport <em>semaine 51.</em></h3>
+        <p>Toutes vos preuves de contrôle rassemblées dans un seul PDF, prêt à être remis à l'inspecteur DDPP.</p>
+        <div class="pack-bar"><div class="pack-bar-fill" style="width:${state.pack}%"></div></div>
+        <div class="pack-meta"><span>${state.pack} % · 19 pièces</span><span>Généré en 60 s</span></div>
+      </div>
+      <div class="pack-opts">
+        <button class="pack-opt" data-go="pack">
+          <span class="pack-opt-ico">${ic.shield}</span>
+          <span class="pack-opt-txt"><div class="pack-opt-ttl">Pack DDPP complet</div><div class="pack-opt-sub">PDF signé · 28 pages</div></span>
+        </button>
+        <button class="pack-opt">
+          <span class="pack-opt-ico">${ic.xls}</span>
+          <span class="pack-opt-txt"><div class="pack-opt-ttl">Excel températures</div><div class="pack-opt-sub">30 derniers jours</div></span>
+        </button>
+        <button class="pack-opt">
+          <span class="pack-opt-ico">${ic.brief}</span>
+          <span class="pack-opt-txt"><div class="pack-opt-ttl">Export personnalisé</div><div class="pack-opt-sub">Cocher les modules</div></span>
+        </button>
+      </div>
+      <div class="sect-head"><div class="sect-ttl">Non-conformités <em>en cours.</em></div><button class="sect-link" data-go="nc">Toutes${ic.arrR}</button></div>
+      <div class="nc-row">
+        <div class="nc-ico">${ic.warn}</div>
+        <div class="nc-body"><div class="nc-ttl">Frigo cuisine · 6 °C détecté</div><div class="nc-sub">Hier 14:20 · action corrective en cours</div></div>
+      </div>
+    `;
+  }
+
+  function screenPack(){
+    const mods = [
+      { k:'T° enceintes', v:'7/7 jours' },
+      { k:'Réceptions', v:'12 BL signés' },
+      { k:'Hygiène équipe', v:'7/7 jours' },
+      { k:'Nettoyages', v:'14 cycles' },
+      { k:'Cuissons', v:'38 relevés' },
+      { k:'Documents à jour', v:'12/12' }
+    ];
+    return sh('Rapport', 'Pack DDPP complet') + `
+      <div class="pack-ink">
+        <span class="microlabel">Prêt à présenter</span>
+        <h3>Votre semaine, <em>prouvée.</em></h3>
+        <p>Tous les relevés signés, horodatés, fournisseur par fournisseur. Rien à préparer, rien à chercher.</p>
+        <div class="pack-bar"><div class="pack-bar-fill" style="width:100%"></div></div>
+        <div class="pack-meta"><span>100 % · 28 pages</span><span>Signé · prêt à envoyer</span></div>
+      </div>
+      <div class="block block-flat">
+        ${mods.map(m => `
+          <div class="stepper-row">
+            <div class="stepper-row-ico" style="background:var(--primary);color:#fff;border-color:var(--primary)">${ic.chk}</div>
+            <div class="stepper-lbl"><div class="stepper-name">${m.k}</div><div class="stepper-seuil">${m.v}</div></div>
+            <span class="conform ok">Conforme</span>
+          </div>
+        `).join('')}
+      </div>
+      <button class="btn-primary">${ic.dl}Télécharger le Pack (PDF · 28 p)</button>
+    `;
+  }
+
+  function screenNC(){
+    return sh('Pilotage', 'Non-conformités') + `
+      <div class="kpi-grid" style="grid-template-columns:repeat(2,1fr)">
+        <div class="kpi"><div class="microlabel kpi-eye-m">Ouvertes</div><div class="kpi-num-m">1</div><div class="kpi-sub-m">à traiter</div></div>
+        <div class="kpi"><div class="microlabel kpi-eye-m">Clôturées</div><div class="kpi-num-m">14</div><div class="kpi-sub-m">ce mois</div></div>
+      </div>
+      <div class="group-head"><span class="group-dot gold"></span><span class="group-ttl">À traiter</span></div>
+      <div class="nc-row">
+        <div class="nc-ico">${ic.warn}</div>
+        <div class="nc-body"><div class="nc-ttl">Frigo cuisine · 6 °C détecté</div><div class="nc-sub">Hier 14:20 · T° &gt; seuil 4 °C</div></div>
+        <button class="btn-ghost">Traiter</button>
+      </div>
+      <div class="group-head"><span class="group-dot"></span><span class="group-ttl">Clôturées récentes</span></div>
+      <div class="nc-row ok">
+        <div class="nc-ico">${ic.chk}</div>
+        <div class="nc-body"><div class="nc-ttl">Lave-vaisselle · T° rinçage 82 °C</div><div class="nc-sub">Clôturé 18/12 · maintenance</div></div>
+      </div>
+      <div class="nc-row ok">
+        <div class="nc-ico">${ic.chk}</div>
+        <div class="nc-body"><div class="nc-ttl">DLC poulet dépassée</div><div class="nc-sub">Clôturé 16/12 · retrait + info équipe</div></div>
+      </div>
+    `;
+  }
+
+  function screenEquipe(){
+    const eq = [
+      { nom:'Alex Dubois', role:'Chef de cuisine', ini:'AD', cl:'ad', ch:'3 contrôles' },
+      { nom:'Sarah Nguyen', role:'Second', ini:'SN', cl:'sarah', ch:'4 contrôles' },
+      { nom:'Marc Perrin', role:'Commis', ini:'MP', cl:'marc', ch:'2 contrôles' },
+      { nom:'Léa Martin', role:'Service salle', ini:'LM', cl:'lea', ch:'1 contrôle' },
+      { nom:'Tom Richard', role:'Plonge', ini:'TR', cl:'tom', ch:'2 contrôles' }
+    ];
+    return sh('Pilotage', 'Mon équipe') + `
+      <div class="team-grid">
+        ${eq.map(p => `
+          <div class="team-row">
+            <div class="team-ava ${p.cl||''}">${p.ini}</div>
+            <div class="team-body"><div class="team-name">${p.nom}</div><div class="team-role">${p.role} · ${p.ch} cette sem.</div></div>
+            <span class="team-chip">Actif</span>
+          </div>
+        `).join('')}
+      </div>
+      <button class="btn-primary" style="margin-top:16px">${ic.add}Ajouter un membre</button>
+    `;
+  }
+
+  function screenDossier(){
+    return sh('Pilotage', 'Dossier administratif') + `
+      <div class="block" style="text-align:center;padding:48px 24px">
+        <div style="width:68px;height:68px;border-radius:18px;background:var(--primary-soft);color:var(--primary);display:inline-flex;align-items:center;justify-content:center;margin:0 auto 20px;border:1px solid var(--primary-tint)">${ic.lock}</div>
+        <h3 style="font-size:26px;font-weight:700;letter-spacing:-.035em;margin-bottom:10px;color:var(--ink);font-family:var(--font-display)">Accès <em style="font-style:normal;color:var(--ink-mute);font-weight:500">verrouillé.</em></h3>
+        <p style="font-size:14px;color:var(--ink-soft);max-width:26rem;margin:0 auto 24px;line-height:1.55">Entrez votre PIN à 6 chiffres pour accéder au dossier administratif : associés, déclarations, formations, DUER, plan de maîtrise sanitaire.</p>
+        <div class="num" style="letter-spacing:.5em;font-size:26px;color:var(--ink-mute);margin-bottom:24px;font-weight:700">• • • • • •</div>
+        <button class="btn-primary" style="max-width:260px;margin:0 auto">Entrer mon PIN</button>
+      </div>
+    `;
+  }
+
+  function screenSettings(){
+    return sh('Système', 'Réglages') + `
+      <div class="set-grp">
+        ${setRow(ic.brief, 'Établissement', 'Restaurant Test · SIRET 123 456 789')}
+        ${setRow(ic.users, 'Mon équipe', '5 membres · gestion des rôles', 'equipe')}
+        ${setRow(ic.thermo, 'Enceintes & capteurs', '3 enceintes · UbiBot connecté')}
+        ${setRow(ic.file, 'Documents obligatoires', '12/12 à jour')}
+      </div>
+      <div class="set-grp">
+        ${setRow(ic.bell, 'Notifications', 'Rappels · alertes dérive')}
+        ${setRow(ic.cog, 'Préférences', 'Secteur · fuseau · langue')}
+        ${setRow(ic.shield, 'Sécurité', 'Changer mot de passe · PIN')}
+      </div>
+      <button class="btn-ghost" style="margin-top:16px;width:fit-content" data-go="home">${ic.arrL}Retour au cockpit</button>
+    `;
+  }
+  function setRow(icon, ttl, sub, goto){
+    return `<button class="set-row" ${goto?`data-go="${goto}"`:''}>
+      <span class="set-ico">${icon}</span>
+      <span class="set-body"><div class="set-ttl">${ttl}</div><div class="set-sub">${sub}</div></span>
+      <span class="set-arr">${ic.arrR}</span>
+    </button>`;
+  }
+
+  const SCREENS = {
+    home: screenHome, modules: screenModules,
+    temperatures: screenTemperatures, receptions: screenReceptions,
+    hygiene: screenHygiene, nettoyage: screenNettoyage, cuisson: screenCuisson,
+    history: screenHistory, analytics: screenAnalytics,
+    reports: screenReports, pack: screenPack,
+    nc: screenNC, equipe: screenEquipe, dossier: screenDossier, settings: screenSettings
+  };
+
+  function render(){
+    const el = document.getElementById('screen');
+    el.innerHTML = (SCREENS[state.ecran] || screenHome)();
+    el.style.animation = 'none';
+    el.offsetHeight;
+    el.style.animation = '';
+    document.getElementById('side-nav').innerHTML = renderNav();
+    document.getElementById('sheet-nav').innerHTML = renderNav();
+    renderTabs();
+    document.getElementById('sheet').classList.toggle('open', state.sheetOpen);
+  }
+
+  document.addEventListener('click', e => {
+    const goBtn = e.target.closest('[data-go]');
+    const toggle = e.target.closest('[data-toggle]');
+    const temp = e.target.closest('[data-temp]');
+    const hyg = e.target.closest('[data-hyg]');
+    const net = e.target.closest('[data-net]');
+    const valider = e.target.closest('[data-valider]');
+
+    if (e.target.closest('#burger')){ state.sheetOpen = true; render(); return; }
+    if (e.target.closest('#sheet-x') || (e.target.id === 'sheet' && state.sheetOpen)){ state.sheetOpen = false; render(); return; }
+
+    if (toggle){
+      e.stopPropagation();
+      const k = toggle.dataset.toggle;
+      state.taches[k] = !state.taches[k];
+      render();
+      toast(state.taches[k] ? 'Contrôle validé · +1 au score' : 'Contrôle remis à faire');
+      return;
+    }
+    if (temp){
+      e.stopPropagation();
+      const id = temp.dataset.temp, d = parseFloat(temp.dataset.delta);
+      state.temps[id] = Math.round((state.temps[id] + d * 0.5) * 2) / 2;
+      render();
+      return;
+    }
+    if (hyg){ e.stopPropagation(); state.hygieneEq[hyg.dataset.hyg] = !state.hygieneEq[hyg.dataset.hyg]; render(); return; }
+    if (net){ e.stopPropagation(); state.nettoyage[net.dataset.net] = !state.nettoyage[net.dataset.net]; render(); return; }
+    if (valider){
+      e.stopPropagation();
+      state.taches[valider.dataset.valider] = true;
+      state.pack = Math.min(100, state.pack + 7);
+      toast('Validé · PDF horodaté généré');
+      setTimeout(() => go('home'), 650);
+      return;
+    }
+    if (goBtn){ e.stopPropagation(); go(goBtn.dataset.go); return; }
+  });
+
+  document.addEventListener('input', e => {
+    const rec = e.target.closest('[data-rec]');
+    if (rec){ state.reception[rec.dataset.rec] = rec.type === 'number' ? parseFloat(rec.value) || 0 : rec.value; }
+  });
+
+  render();
+})();
+</script>
