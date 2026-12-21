@@ -378,7 +378,41 @@
     var rq = o.querySelector && o.querySelector('#daRechQ');
     if (rq && !rq.getAttribute('data-ok')) { rq.setAttribute('data-ok', '1'); brancherRecherche(o); }
   }
+  // ── RETOUR À LA MÊME PLACE (20/12/2026) ──
+  // Demande : après avoir ouvert un document depuis une fiche, « ← Retour » doit ramener
+  // exactement là où l'on était (même hauteur dans la page, mêmes volets ouverts), et non
+  // en haut de la fiche. Chaque écran garde sa position quand on le quitte ; « ← Retour »
+  // la rétablit, une fois le contenu chargé (le coffre-fort arrive après la fiche).
+  var POSITIONS = {};
+  function memoriserPosition() {
+    var o = document.getElementById('daOverlay'); if (!o || !ecranCourant) return;
+    POSITIONS[ecranCourant] = { y: o.scrollTop, ouverts: Array.prototype.map.call(o.querySelectorAll('details'), function (d) { return d.open; }) };
+  }
+  function retablirPosition(cle) {
+    var p = POSITIONS[cle]; if (!p) return;
+    var essais = 0;
+    (function suite() {
+      var o = document.getElementById('daOverlay'); if (!o) return;
+      var D = o.querySelectorAll('details');
+      p.ouverts.forEach(function (v, i) { if (v && D[i] && !D[i].open) D[i].open = true; });
+      o.scrollTop = p.y;
+      if (Math.abs(o.scrollTop - p.y) <= 4 || essais >= 16) return;
+      essais++; setTimeout(suite, 250);
+    })();
+  }
+  // Le geste « retour » du téléphone fait comme le bouton « ← Retour » du dossier.
+  window.daRetour = function () {
+    var o = document.getElementById('daOverlay'); if (!o) return false;
+    var r = o.querySelector('.da-top [data-da]'); if (!r) return false;
+    r.click(); return true;
+  };
   function allerA(a, b) {
+        var parRetour = !!(b && b.closest && b.closest('.da-top')) && a !== 'verrou' && a !== 'fermer';
+        if (!parRetour && a !== 'verrou' && a !== 'fermer') memoriserPosition();
+        allerVers(a, b);
+        if (parRetour) retablirPosition(a);
+  }
+  function allerVers(a, b) {
         if (/^(fiche:|doc:|coffre$|assoc:|listeassoc$|salaries$|procvoir:|procs$|registre$|releves$|menu$|personnel$|associes$|declarations$|echeances$|formations$)/.test(a)) ecranCourant = a;
         if (a === 'fermer') fermer();
         else if (a === 'coffre') vueCoffre();
