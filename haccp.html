@@ -1320,11 +1320,18 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       'rec': 'Réception livraison', 'cuis': 'Cuisson plat', 'huiles': 'Huiles de friture',
       'etiq': 'Étiquettes & DLC', 'net-ferm': 'Nettoyage du soir', 'docs': 'Documents à vérifier'
     })[nextModule] || 'Tous les contrôles sont faits';
+    const _nbEncSub = (state.enceintes||[]).length;
+    const _nbEqSub  = (state.equipe||[]).length;
     const nextSub = ({
-      'temp': '3 enceintes · capteurs connectés', 'hyg': '5 personnes · tenue + mains',
-      'rec': 'BL + température + photo', 'cuis': 'Sonde à cœur · ≥ 63 °C',
-      'huiles': 'Test polaire · changement si > 24 %', 'etiq': 'Internes + traçabilité',
-      'net-ferm': '8 zones · fin de service', 'docs': 'DUER, plan de maîtrise'
+      'temp': (_nbEncSub? _nbEncSub+' enceinte(s)':'À configurer dans Paramètres'),
+      'hyg':  (_nbEqSub ? _nbEqSub +' personne(s)':'Ajouter l\'équipe dans Paramètres'),
+      'rec':  'BL + température + photo',
+      'cuis': 'Sonde à cœur · ≥ 63 °C',
+      'huiles':'Test polaire · changement si > 24 %',
+      'etiq': 'Internes + traçabilité',
+      'net-ouv':'Zones de service · ouverture',
+      'net-ferm':'Zones de service · fermeture',
+      'docs': 'DUER, PMS, formations'
     })[nextModule] || '';
     const nextGo = ({ 'temp': 'temperatures', 'hyg': 'hygiene', 'rec': 'receptions', 'net-ouv':'nettoyage', 'net-ferm':'nettoyage', 'cuis':'cuisson' })[nextModule] || 'temperatures';
     const restants = SCORE_TOTAL - ok;
@@ -1548,8 +1555,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     const h = new Date().getHours();
     const netSlot = h < 14 ? 'net-ouv' : 'net-ferm';
     const mods = [
-      { k:'temperatures', slot:'temp',    n:'Températures', s:((state.enceintes||[]).length||3)+' enceintes', i:ic.thermo, g:'quot' },
-      { k:'hygiene',      slot:'hyg',     n:'Hygiène équipe', s:'5 personnes', i:ic.hand, g:'quot' },
+      { k:'temperatures', slot:'temp',    n:'Températures', s:((state.enceintes||[]).length? (state.enceintes||[]).length+' enceinte(s)':'À configurer'), i:ic.thermo, g:'quot' },
+      { k:'hygiene',      slot:'hyg',     n:'Hygiène équipe', s:((state.equipe||[]).length? (state.equipe||[]).length+' personne(s)':'Équipe à ajouter'), i:ic.hand, g:'quot' },
       { k:'nettoyage',    slot:netSlot,   n:'Nettoyage', s:'Matin + soir · 14 zones', i:ic.spray, g:'quot' },
       { k:'receptions',   slot:'rec',     n:'Réceptions', s:'Fournisseur · BL · photo', i:ic.package, g:'act' },
       { k:'cuisson',      slot:'cuis',    n:'Cuissons', s:'Sonde · ≥ 63 °C', i:ic.flame, g:'act' },
@@ -1618,10 +1625,6 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     }).join('');
 
     return sh('Module · Quotidien', 'Températures des enceintes') + `
-      <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap">
-        <button class="btn-ghost">${ic.xls}Tableau Excel</button>
-        <button class="btn-ghost">${ic.bolt}Lire capteurs UbiBot</button>
-      </div>
       <div class="block block-flat">${rows}</div>
       <button class="btn-primary" data-valider="temp">${ic.chk}Valider & enregistrer</button>
     `;
@@ -1664,13 +1667,16 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   }
 
   function screenHygiene(){
-    const eq = (Array.isArray(state.equipe) && state.equipe.length) ? state.equipe : [
-      { id:'alex', nom:'Alex Dubois', role:'Chef', ini:'AD', cl:'ad' },
-      { id:'sarah', nom:'Sarah Nguyen', role:'Second', ini:'SN', cl:'sarah' },
-      { id:'marc', nom:'Marc Perrin', role:'Commis', ini:'MP', cl:'marc' },
-      { id:'lea', nom:'Léa Martin', role:'Salle', ini:'LM', cl:'lea' },
-      { id:'tom', nom:'Tom Richard', role:'Plonge', ini:'TR', cl:'tom' }
-    ];
+    const eq = (Array.isArray(state.equipe) && state.equipe.length) ? state.equipe : [];
+    if (!eq.length){
+      return sh('Module · Quotidien', "Hygiène de l'équipe") + `
+        <div class="block block-flat" style="padding:20px;text-align:center">
+          <div style="font-weight:700;margin-bottom:6px">Aucun membre d'équipe enregistré</div>
+          <div class="field-hint" style="margin-bottom:12px">Ajoutez votre équipe depuis Paramètres pour contrôler l'hygiène quotidienne.</div>
+          <button class="btn-ghost" data-go="settings">Ouvrir les paramètres</button>
+        </div>
+      `;
+    }
     eq.forEach(p => { if (!(p.id in state.hygieneEq)) state.hygieneEq[p.id] = false; });
     return sh('Module · Quotidien', "Hygiène de l'équipe") + `
       <div class="block block-flat">
@@ -2004,13 +2010,16 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   }
 
   function screenEquipe(){
-    const base = (Array.isArray(state.equipe) && state.equipe.length) ? state.equipe : [
-      { id:'alex', nom:'Alex Dubois', role:'Chef de cuisine', ini:'AD', cl:'ad' },
-      { id:'sarah', nom:'Sarah Nguyen', role:'Second', ini:'SN', cl:'sarah' },
-      { id:'marc', nom:'Marc Perrin', role:'Commis', ini:'MP', cl:'marc' },
-      { id:'lea', nom:'Léa Martin', role:'Service salle', ini:'LM', cl:'lea' },
-      { id:'tom', nom:'Tom Richard', role:'Plonge', ini:'TR', cl:'tom' }
-    ];
+    const base = (Array.isArray(state.equipe) && state.equipe.length) ? state.equipe : [];
+    if (!base.length){
+      return sh('Vue · Pilotage', "L'équipe") + `
+        <div class="block block-flat" style="padding:20px;text-align:center">
+          <div style="font-weight:700;margin-bottom:6px">Aucun membre enregistré</div>
+          <div class="field-hint" style="margin-bottom:12px">Ajoutez votre équipe depuis Paramètres pour la retrouver ici avec son activité.</div>
+          <button class="btn-ghost" data-go="settings">Ouvrir les paramètres</button>
+        </div>
+      `;
+    }
     /* Compte les contrôles de la semaine courante dont contenu.signataire/signe matche le prénom ou le nom du membre. */
     const all = Array.isArray(state.controlesMois) ? state.controlesMois : [];
     const sow = startOfWeek();
