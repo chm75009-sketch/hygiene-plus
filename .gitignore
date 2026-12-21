@@ -1,6 +1,5 @@
 node_modules/
-package.json
-package-lock.json
+.netlify/
 test/
 
 # Maquettes / rapports de travail (ne pas publier sur le site)

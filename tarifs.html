@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://kiknaxuzpovvivkjqzss.supabase.co wss://kiknaxuzpovvivkjqzss.supabase.co; object-src 'none'; base-uri 'self'">
+<title>Nomos HACCP — Tarifs & abonnement</title>
+<meta name="description" content="Choisissez votre formule Nomos Traça : Essentiel, Pro ou Business. Engagement 12 mois ou sans engagement.">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="pages.css?v=1">
+<style>
+  /* style.css global pose html,body{overflow:hidden} pour les pages d'app
+     (haccp.html, audit.html) qui ont leur propre scroll interne. Sur cette
+     page de marketing on veut le scroll natif du document. */
+  html, body { overflow: visible !important; overflow-x: hidden !important; height: auto !important; touch-action: auto !important; }
+  :root {
+    --tarifs-accent: #0a7b63;
+    --tarifs-accent-dark: #075a48;
+    --tarifs-bg: #f7f8fa;
+    --tarifs-card-border: #e5e7eb;
+    --tarifs-text-muted: #6b7280;
+  }
+  .tarifs-wrap { max-width: 1100px; margin: 0 auto; padding: 48px 20px; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color: #111827; }
+  .tarifs-wrap h1 { font-size: 2rem; margin: 0 0 8px; }
+  .tarifs-wrap .sub { color: var(--tarifs-text-muted); margin: 0 0 32px; }
+  .toggle { display: inline-flex; background: #fff; border: 1px solid var(--tarifs-card-border); border-radius: 999px; padding: 4px; margin-bottom: 32px; }
+  .toggle button { border: 0; background: transparent; padding: 10px 18px; border-radius: 999px; font-weight: 600; cursor: pointer; color: #374151; font-size: 0.95rem; }
+  .toggle button.active { background: var(--tarifs-accent); color: #fff; }
+  .toggle .save { font-size: 0.75rem; margin-left: 6px; opacity: 0.85; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+  .card { position: relative; background: #fff; border: 1px solid var(--tarifs-card-border); border-radius: 16px; padding: 28px 24px; display: flex; flex-direction: column; }
+  .card.featured { border-color: var(--tarifs-accent); box-shadow: 0 10px 30px rgba(10, 123, 99, 0.15); }
+  .card .badge { position: absolute; top: -12px; right: 20px; background: var(--tarifs-accent); color: #fff; font-size: 0.75rem; font-weight: 600; padding: 4px 10px; border-radius: 999px; }
+  .card h2 { font-size: 1.25rem; margin: 0 0 4px; }
+  .card .for { color: var(--tarifs-text-muted); font-size: 0.9rem; margin: 0 0 16px; }
+  .card .price { font-size: 2.2rem; font-weight: 700; line-height: 1; margin: 8px 0 4px; }
+  .card .price small { font-size: 0.9rem; color: var(--tarifs-text-muted); font-weight: 500; }
+  .card .ht { font-size: 0.8rem; color: var(--tarifs-text-muted); margin: 0 0 24px; }
+  .card ul { list-style: none; padding: 0; margin: 0 0 28px; flex: 1; }
+  .card li { padding: 6px 0 6px 24px; position: relative; font-size: 0.95rem; }
+  .card li::before { content: "✓"; position: absolute; left: 0; color: var(--tarifs-accent); font-weight: 700; }
+  .card button.subscribe { background: var(--tarifs-accent); color: #fff; border: 0; padding: 14px 20px; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 1rem; }
+  .card button.subscribe:hover { background: var(--tarifs-accent-dark); }
+  .footnote { margin-top: 32px; font-size: 0.85rem; color: var(--tarifs-text-muted); }
+  .notice-canceled { background: #fef3c7; border: 1px solid #fde68a; color: #92400e; padding: 12px 16px; border-radius: 10px; margin-bottom: 24px; display: none; position: relative; padding-right: 44px; line-height: 1.4; }
+  .notice-canceled strong { display: block; margin-bottom: 2px; }
+  .notice-canceled .close { position: absolute; top: 8px; right: 8px; background: transparent; border: 0; cursor: pointer; width: 28px; height: 28px; border-radius: 6px; color: #92400e; font-size: 1.1rem; line-height: 1; }
+  .notice-canceled .close:hover { background: rgba(146, 64, 14, 0.1); }
+  /* Modal email */
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none; align-items: center; justify-content: center; z-index: 1000; }
+  .modal-backdrop.open { display: flex; }
+  .modal { background: #fff; border-radius: 16px; padding: 28px; max-width: 420px; width: 92%; }
+  .modal h3 { margin: 0 0 8px; }
+  .modal p { color: var(--tarifs-text-muted); margin: 0 0 20px; font-size: 0.95rem; }
+  .modal input[type=email] { width: 100%; padding: 12px 14px; border: 1px solid var(--tarifs-card-border); border-radius: 10px; font-size: 1rem; box-sizing: border-box; }
+  .modal .row { display: flex; gap: 10px; margin-top: 20px; }
+  .modal .row button { flex: 1; padding: 12px; border-radius: 10px; border: 0; font-weight: 600; cursor: pointer; font-size: 1rem; }
+  .modal .cancel { background: #f3f4f6; color: #374151; }
+  .modal .go { background: var(--tarifs-accent); color: #fff; }
+  .modal .go:disabled { opacity: 0.6; cursor: not-allowed; }
+  .modal .err { color: #b91c1c; font-size: 0.85rem; margin-top: 10px; display: none; }
+</style>
+</head>
+<body style="background: var(--tarifs-bg);">
+
+<div class="tarifs-wrap">
+
+  <h1>Choisissez votre formule Traça</h1>
+  <p class="sub">Paiement sécurisé par Stripe. TVA 20 % appliquée au moment du paiement.</p>
+
+  <div class="notice-canceled" id="notice-canceled" role="status">
+    <button type="button" class="close" id="notice-close" aria-label="Fermer">×</button>
+    <strong>Paiement non finalisé</strong>
+    Pas de souci : rien ne vous a été débité. Reprenez votre souscription quand vous voulez en cliquant sur une formule.
+  </div>
+
+  <div class="notice-canceled" id="notice-suspended" role="status" style="background:#fef2f2;border-color:#fca5a5;color:#991b1b">
+    <button type="button" class="close" id="notice-suspended-close" aria-label="Fermer" style="color:#991b1b">×</button>
+    <strong id="suspended-title">Accès suspendu</strong>
+    <span id="suspended-text">Votre abonnement n'est plus actif. Souscrivez à nouveau pour retrouver vos outils Nomos.</span>
+  </div>
+
+  <div class="toggle" role="tablist" aria-label="Type d'engagement">
+    <button type="button" class="active" data-commitment="engaged" role="tab" aria-selected="true">Engagé 12 mois <span class="save">— jusqu'à -33 %</span></button>
+    <button type="button" data-commitment="flex" role="tab" aria-selected="false">Sans engagement</button>
+  </div>
+
+  <div class="cards" id="cards">
+    <article class="card" data-plan="essentiel">
+      <h2>Essentiel</h2>
+      <p class="for">Pour les petites structures qui démarrent la traçabilité.</p>
+      <div class="price"><span class="amount">9,90 €</span><small>/mois</small></div>
+      <p class="ht">HT par mois</p>
+      <ul>
+        <li>Relevés HACCP numériques</li>
+        <li>1 établissement</li>
+        <li>Accès 1 utilisateur</li>
+        <li>Export Pack DDPP</li>
+      </ul>
+      <button type="button" class="subscribe">S'abonner</button>
+    </article>
+
+    <article class="card featured" data-plan="pro">
+      <span class="badge">Recommandée</span>
+      <h2>Pro</h2>
+      <p class="for">Pour piloter au quotidien sans y passer du temps.</p>
+      <div class="price"><span class="amount">44,00 €</span><small>/mois</small></div>
+      <p class="ht">HT par mois</p>
+      <ul>
+        <li>Tout l'Essentiel</li>
+        <li>Jusqu'à 3 établissements</li>
+        <li>5 utilisateurs</li>
+        <li>Rappels et alertes</li>
+        <li>Dossier Admin complet</li>
+      </ul>
+      <button type="button" class="subscribe">S'abonner</button>
+    </article>
+
+    <article class="card" data-plan="business">
+      <h2>Business</h2>
+      <p class="for">Pour les enseignes et chaînes multi-sites.</p>
+      <div class="price"><span class="amount">79,00 €</span><small>/mois</small></div>
+      <p class="ht">HT par mois</p>
+      <ul>
+        <li>Tout le Pro</li>
+        <li>Établissements illimités</li>
+        <li>Utilisateurs illimités</li>
+        <li>Rôles et permissions</li>
+        <li>Accompagnement prioritaire</li>
+      </ul>
+      <button type="button" class="subscribe">S'abonner</button>
+    </article>
+  </div>
+
+  <p class="footnote">Audit ponctuel (Diagnostic, Essentiel documenté, Sérénité 12 mois) : facturation par virement, hors Stripe. <a href="mailto:contact@nomos-haccp.fr">Nous contacter</a>.</p>
+  <p class="footnote" style="margin-top:8px;">Déjà abonnée ou abonné ? <a href="connexion.html">Me connecter</a>.</p>
+</div>
+
+<!-- Modal email -->
+<div class="modal-backdrop" id="modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <h3 id="modal-title">Votre email</h3>
+    <p>Pour vous envoyer votre accès Nomos après le paiement.</p>
+    <input type="email" id="email-input" placeholder="vous@exemple.com" autocomplete="email" required>
+    <div class="err" id="err"></div>
+    <div class="row">
+      <button type="button" class="cancel" id="btn-cancel">Annuler</button>
+      <button type="button" class="go" id="btn-go">Continuer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // --- Config ---
+  var SUPABASE_URL = 'https://kiknaxuzpovvivkjqzss.supabase.co';
+  var SUPABASE_ANON = 'sb_publishable_hH7xvXyplV50Ob28-T1qBw_4jivVaN9';
+
+  var PRICES = {
+    engaged: { essentiel: '9,90',  pro: '44,00', business: '79,00' },
+    flex:    { essentiel: '14,90', pro: '54,00', business: '99,00' }
+  };
+
+  var currentCommitment = 'engaged';
+  var pendingPlanKey = null;
+
+  // --- Toggle commitment ---
+  var toggleBtns = document.querySelectorAll('.toggle button');
+  toggleBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      toggleBtns.forEach(function (x) { x.classList.remove('active'); x.setAttribute('aria-selected', 'false'); });
+      b.classList.add('active'); b.setAttribute('aria-selected', 'true');
+      currentCommitment = b.dataset.commitment;
+      updatePrices();
+    });
+  });
+
+  function updatePrices() {
+    document.querySelectorAll('.card').forEach(function (card) {
+      var plan = card.dataset.plan;
+      var amountEl = card.querySelector('.amount');
+      if (amountEl && PRICES[currentCommitment] && PRICES[currentCommitment][plan]) {
+        amountEl.textContent = PRICES[currentCommitment][plan] + ' €';
+      }
+    });
+  }
+
+  // --- Subscribe buttons ---
+  document.querySelectorAll('.subscribe').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      pendingPlanKey = btn.closest('.card').dataset.plan;
+      openModal();
+    });
+  });
+
+  // --- Modal ---
+  var modal = document.getElementById('modal');
+  var emailInput = document.getElementById('email-input');
+  var btnGo = document.getElementById('btn-go');
+  var btnCancel = document.getElementById('btn-cancel');
+  var errEl = document.getElementById('err');
+
+  var EMAIL_KEY = 'hp_last_email';
+  function openModal() {
+    modal.classList.add('open');
+    errEl.style.display = 'none';
+    try { var saved = localStorage.getItem(EMAIL_KEY); if (saved && !emailInput.value) emailInput.value = saved; } catch(e){}
+    emailInput.focus();
+  }
+  function closeModal() { modal.classList.remove('open'); }
+
+  btnCancel.addEventListener('click', closeModal);
+  modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+  });
+
+  emailInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') btnGo.click(); });
+
+  btnGo.addEventListener('click', function () {
+    var email = (emailInput.value || '').trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      errEl.textContent = 'Email invalide.'; errEl.style.display = 'block'; return;
+    }
+    errEl.style.display = 'none';
+    btnGo.disabled = true; btnGo.textContent = 'Redirection...';
+    try { localStorage.setItem(EMAIL_KEY, email); } catch(e){}
+
+    fetch(SUPABASE_URL + '/functions/v1/create-checkout-session', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': SUPABASE_ANON
+      },
+      body: JSON.stringify({
+        plan_key: pendingPlanKey,
+        commitment: currentCommitment,
+        email: email
+      })
+    })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
+      .then(function (res) {
+        if (!res.ok || !res.body.url) {
+          throw new Error(res.body.error || 'Erreur serveur');
+        }
+        window.location.href = res.body.url;
+      })
+      .catch(function (err) {
+        btnGo.disabled = false; btnGo.textContent = 'Continuer';
+        errEl.textContent = 'Erreur : ' + err.message + '. Réessayez dans un instant.';
+        errEl.style.display = 'block';
+      });
+  });
+
+  // --- Query ?canceled=1 ---
+  var qs = new URLSearchParams(window.location.search);
+  if (qs.get('canceled') === '1') {
+    var notice = document.getElementById('notice-canceled');
+    notice.style.display = 'block';
+    document.getElementById('notice-close').addEventListener('click', function(){
+      notice.style.display = 'none';
+    });
+    // Nettoie l'URL pour pas re-afficher au refresh.
+    try {
+      var cleanUrl = window.location.pathname + window.location.hash;
+      window.history.replaceState({}, '', cleanUrl);
+    } catch(e){}
+  }
+
+  // --- Query ?suspended=... (venant du garde-fou Stripe) ---
+  var suspended = qs.get('suspended');
+  if (suspended) {
+    var sMap = {
+      canceled: { title: 'Abonnement résilié', text: 'Votre abonnement a été résilié. Souscrivez à nouveau pour retrouver vos outils Nomos.' },
+      unpaid: { title: 'Abonnement impayé', text: 'Votre dernier paiement n\'a pas été réglé et votre accès est coupé. Souscrivez à nouveau ou mettez à jour votre carte.' },
+      incomplete: { title: 'Paiement non finalisé', text: 'Votre paiement initial n\'a pas été finalisé. Reprenez une souscription pour activer votre accès.' },
+      incomplete_expired: { title: 'Session de paiement expirée', text: 'La session de paiement a expiré. Souscrivez à nouveau pour activer votre accès.' },
+      none: { title: 'Aucun abonnement actif', text: 'Nous ne trouvons aucun abonnement actif rattaché à votre compte.' }
+    };
+    var s = sMap[suspended] || sMap.canceled;
+    var sNotice = document.getElementById('notice-suspended');
+    document.getElementById('suspended-title').textContent = s.title;
+    document.getElementById('suspended-text').textContent = s.text;
+    sNotice.style.display = 'block';
+    document.getElementById('notice-suspended-close').addEventListener('click', function(){
+      sNotice.style.display = 'none';
+    });
+    try {
+      var cleanUrl2 = window.location.pathname + window.location.hash;
+      window.history.replaceState({}, '', cleanUrl2);
+    } catch(e){}
+  }
+})();
+</script>
+</body>
+</html>

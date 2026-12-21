@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://kiknaxuzpovvivkjqzss.supabase.co wss://kiknaxuzpovvivkjqzss.supabase.co; object-src 'none'; base-uri 'self'">
+<title>Nomos — Mise en service</title>
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>
+  :root {
+    --n-bg:#faf8f3; --n-paper:#fdfbf6; --n-line:#e9e4d6;
+    --n-ink:#0b0e0d; --n-ink-2:#4a4e4c; --n-ink-3:#8a8e8c;
+    --n-teal:#0f766e; --n-teal-dk:#0b4e49; --n-teal-ink:#083a36; --n-teal-soft:#edf5f3;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--n-bg); color: var(--n-ink); min-height: 100vh; padding: 20px; display: flex; align-items: center; justify-content: center; }
+  .box { background: var(--n-paper); border: 1px solid var(--n-line); border-radius: 18px; padding: 32px 26px; max-width: 480px; width: 100%; box-shadow: 0 10px 30px rgba(11,14,13,.08); }
+  .step { font-size: .78rem; color: var(--n-teal); letter-spacing: .14em; text-transform: uppercase; font-weight: 700; margin-bottom: 6px; }
+  h1 { font-size: 1.55rem; margin: 0 0 6px; color: var(--n-teal-ink); letter-spacing: -.01em; }
+  p.sub { color: var(--n-ink-2); margin: 0 0 22px; line-height: 1.5; font-size: .95rem; }
+  .user-line { background: var(--n-teal-soft); border: 1px solid #bbe6df; color: var(--n-teal-ink); padding: 10px 14px; border-radius: 10px; font-size: .88rem; margin-bottom: 18px; word-break: break-all; }
+  label { display: block; font-weight: 600; margin: 14px 0 6px; font-size: .92rem; color: var(--n-ink); }
+  label .opt { color: var(--n-ink-3); font-weight: 500; font-size: .82rem; }
+  input, select { width: 100%; padding: 12px 14px; border: 1px solid var(--n-line); border-radius: 10px; font-size: 1rem; background: #fff; font-family: inherit; color: var(--n-ink); }
+  input:focus, select:focus { outline: 2px solid var(--n-teal); outline-offset: -2px; border-color: var(--n-teal); }
+  .btn { display: block; width: 100%; border: 0; padding: 14px; border-radius: 999px; font-weight: 700; font-size: 1rem; margin-top: 20px; cursor: pointer; font-family: inherit; background: var(--n-teal); color: #fff; transition: background .2s; }
+  .btn:hover { background: var(--n-teal-dk); }
+  .btn:disabled { opacity: .6; cursor: not-allowed; }
+  .msg { padding: 10px 12px; border-radius: 8px; margin-top: 12px; font-size: .88rem; display: none; line-height: 1.4; }
+  .msg.err { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+  .msg.ok { background: #ecfdf5; color: #065f46; border: 1px solid #bbf7d0; }
+  .back { display: block; text-align: center; margin-top: 16px; font-size: .86rem; color: var(--n-ink-3); text-decoration: none; }
+  .back:hover { color: var(--n-teal); }
+  .loader { text-align: center; color: var(--n-ink-3); padding: 40px 0; }
+  .plan-chip { display: inline-block; background: #fef3c7; border: 1px solid #fde68a; color: #92400e; padding: 3px 10px; border-radius: 999px; font-size: .78rem; font-weight: 700; margin-left: 6px; }
+</style>
+</head>
+<body>
+<div class="box">
+
+  <div class="loader" id="loading">Vérification de votre abonnement…</div>
+
+  <div id="formView" style="display:none;">
+    <div class="step">Étape finale</div>
+    <h1>Mise en service</h1>
+    <p class="sub">Quelques informations sur votre établissement pour activer vos outils Nomos.</p>
+
+    <div class="user-line" id="userInfo"></div>
+
+    <label for="etabNom">Nom de votre établissement</label>
+    <input type="text" id="etabNom" required placeholder="Ex. Restaurant Le Bistrot" autocomplete="organization">
+
+    <label for="secteur">Type d'activité</label>
+    <select id="secteur" required>
+      <option value="resto">Restauration</option>
+      <option value="boulangerie">Boulangerie / Pâtisserie</option>
+      <option value="boucherie">Boucherie / Charcuterie</option>
+      <option value="traiteur">Traiteur</option>
+      <option value="commerce">Commerce alimentaire</option>
+      <option value="collectivite">Restauration collective</option>
+      <option value="autre">Autre</option>
+    </select>
+
+    <label for="siret">SIRET <span class="opt">(facultatif)</span></label>
+    <input type="text" id="siret" inputmode="numeric" maxlength="14" placeholder="14 chiffres">
+
+    <label for="adresse">Adresse <span class="opt">(facultatif)</span></label>
+    <input type="text" id="adresse" placeholder="Ex. 12 rue de la Paix, 75002 Paris" autocomplete="street-address">
+
+    <div class="msg err" id="err"></div>
+    <div class="msg ok" id="ok"></div>
+
+    <button type="button" class="btn" id="btnActivate">Activer mon espace Nomos</button>
+    <a href="mon-abonnement.html" class="back">Gérer mon abonnement</a>
+  </div>
+
+  <div id="noAccessView" style="display:none;">
+    <h1>Abonnement requis</h1>
+    <p class="sub">Vous devez avoir un abonnement actif pour configurer votre établissement.</p>
+    <a href="tarifs.html" class="btn" style="text-decoration:none;display:flex;align-items:center;justify-content:center">Voir les formules</a>
+    <a href="connexion.html" class="back">Me connecter avec un autre compte</a>
+  </div>
+
+  <div id="noAuthView" style="display:none;">
+    <h1>Connectez-vous</h1>
+    <p class="sub">Connectez-vous à votre compte pour terminer l'activation.</p>
+    <a href="connexion.html" class="btn" style="text-decoration:none;display:flex;align-items:center;justify-content:center">Se connecter</a>
+  </div>
+
+</div>
+
+<script type="module">
+  import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+  const SUPABASE_URL = 'https://kiknaxuzpovvivkjqzss.supabase.co';
+  const SUPABASE_ANON = 'sb_publishable_hH7xvXyplV50Ob28-T1qBw_4jivVaN9';
+  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON);
+
+  const PLAN_LABELS = { essentiel: 'Nomos Essentiel', pro: 'Nomos Pro', business: 'Nomos Business' };
+  // Stripe ne débloque QUE Traça. L'Audit est payé par virement hors Stripe
+  // et activé manuellement par l'administrateur sur demande du client.
+  const PLAN_TO_CODETYPE = { essentiel: 'traca', pro: 'traca', business: 'traca' };
+
+  const loading = document.getElementById('loading');
+  const formView = document.getElementById('formView');
+  const noAccessView = document.getElementById('noAccessView');
+  const noAuthView = document.getElementById('noAuthView');
+  const userInfo = document.getElementById('userInfo');
+  const err = document.getElementById('err');
+  const ok = document.getElementById('ok');
+  const btn = document.getElementById('btnActivate');
+
+  let CURRENT_USER = null;
+  let CURRENT_SUB = null;
+
+  function uuidLight() {
+    // ID court et unique, préfixé hp- pour ne jamais entrer en collision
+    // avec les etab_id BLU BLU existants (base Supabase partagée).
+    return 'hp-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+  }
+
+  function showErr(msg) {
+    err.textContent = msg;
+    err.style.display = 'block';
+    ok.style.display = 'none';
+  }
+
+  // Attend que la sub soit prête en DB (le webhook Stripe met 1-3s à écrire
+  // après checkout.session.completed). On ping my-subscription jusqu'à 10 fois
+  // avec 1,5s entre chaque essai, soit ~15s max. Pendant ce temps, on garde
+  // la vue "Vérification…" visible.
+  async function fetchSubWithRetry(accessToken, attempts = 10, delayMs = 1500) {
+    for (let i = 0; i < attempts; i++) {
+      try {
+        const res = await fetch(SUPABASE_URL + '/functions/v1/my-subscription', {
+          headers: { 'Authorization': 'Bearer ' + accessToken, 'apikey': SUPABASE_ANON }
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const sub = data && data.subscription;
+          if (sub && (sub.status === 'active' || sub.status === 'trialing' || sub.status === 'past_due')) {
+            return sub;
+          }
+        }
+      } catch(e){}
+      if (i < attempts - 1) {
+        loading.textContent = 'Préparation de votre espace… (' + (i + 2) + '/' + attempts + ')';
+        await new Promise(r => setTimeout(r, delayMs));
+      }
+    }
+    return null;
+  }
+
+  (async () => {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session || !session.access_token) {
+      loading.style.display = 'none';
+      noAuthView.style.display = 'block';
+      return;
+    }
+    CURRENT_USER = session.user;
+
+    const sub = await fetchSubWithRetry(session.access_token);
+    if (!sub) {
+      loading.style.display = 'none';
+      noAccessView.style.display = 'block';
+      return;
+    }
+    CURRENT_SUB = sub;
+
+    const planLabel = PLAN_LABELS[CURRENT_SUB.plan_key] || 'Nomos';
+    userInfo.innerHTML = (CURRENT_USER.email || '') +
+      '<span class="plan-chip">' + planLabel + '</span>';
+
+    loading.style.display = 'none';
+    formView.style.display = 'block';
+  })();
+
+  btn.addEventListener('click', async () => {
+    err.style.display = 'none';
+    ok.style.display = 'none';
+
+    const etabNom = document.getElementById('etabNom').value.trim();
+    const secteur = document.getElementById('secteur').value;
+    const siret = document.getElementById('siret').value.trim();
+    const adresse = document.getElementById('adresse').value.trim();
+
+    if (!etabNom) {
+      showErr('Indiquez le nom de votre établissement.');
+      return;
+    }
+    if (siret && !/^\d{14}$/.test(siret)) {
+      showErr('Le SIRET doit comporter exactement 14 chiffres (ou laissez vide).');
+      return;
+    }
+
+    btn.disabled = true; btn.textContent = 'Activation…';
+
+    try {
+      const etabId = uuidLight();
+      const codeType = PLAN_TO_CODETYPE[CURRENT_SUB.plan_key] || 'traca';
+
+      const etab = {
+        id: etabId,
+        nom: etabNom,
+        secteur: secteur,
+        siret: siret || '',
+        adresse: adresse || ''
+      };
+
+      const sessionObj = {
+        etabId: etabId,
+        etabNom: etabNom,
+        secteur: secteur,
+        siret: siret || '',
+        adresse: adresse || '',
+        loginAt: Date.now(),
+        pwdOk: true,
+        codeType: codeType,
+        code: 'hp-' + CURRENT_SUB.id.slice(-10),
+        hygienePlus: true,
+        stripeSubId: CURRENT_SUB.id,
+        planKey: CURRENT_SUB.plan_key,
+        userEmail: CURRENT_USER.email || ''
+      };
+
+      const payload = JSON.stringify(sessionObj);
+      try { localStorage.setItem('haccp_session_v10', payload); } catch(e){}
+      try { sessionStorage.setItem('haccp_session_v10', payload); } catch(e){}
+      try { localStorage.setItem('haccp_etab', JSON.stringify(etab)); } catch(e){}
+      try { localStorage.setItem('haccp_etab_id', etabId); } catch(e){}
+      try { localStorage.removeItem('haccp_deconnecte'); } catch(e){}
+      try { localStorage.setItem('hp_onboarded', '1'); } catch(e){}
+
+      ok.textContent = 'Espace activé. Redirection…';
+      ok.style.display = 'block';
+
+      setTimeout(() => {
+        window.location.href = 'portail.html';
+      }, 600);
+    } catch(e) {
+      btn.disabled = false; btn.textContent = 'Activer mon espace Nomos';
+      showErr('Erreur : ' + e.message);
+    }
+  });
+</script>
+</body>
+</html>

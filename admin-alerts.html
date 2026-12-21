@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://kiknaxuzpovvivkjqzss.supabase.co wss://kiknaxuzpovvivkjqzss.supabase.co; object-src 'none'; base-uri 'self'">
+<title>Nomos — Admin : alertes</title>
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>
+  body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: #f7f8fa; color: #111827; min-height: 100vh; padding: 20px; }
+  .wrap { max-width: 920px; margin: 0 auto; }
+  header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+  h1 { font-size: 1.5rem; margin: 0; }
+  .user-line { color: #6b7280; font-size: 0.88rem; }
+  .filters { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
+  .filters button { background: #fff; border: 1px solid #e5e7eb; border-radius: 999px; padding: 6px 14px; cursor: pointer; font-size: 0.88rem; font-family: inherit; }
+  .filters button.active { background: #0a7b63; color: #fff; border-color: #0a7b63; }
+  .filters .count { color: #6b7280; font-size: 0.85rem; }
+
+  .alerts { display: flex; flex-direction: column; gap: 10px; }
+  .alert { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 14px 16px; display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; align-items: start; }
+  .alert.critical { border-left: 4px solid #dc2626; }
+  .alert.warning { border-left: 4px solid #f59e0b; }
+  .alert.info { border-left: 4px solid #0a7b63; }
+  .alert.ack { opacity: 0.55; }
+  .alert .meta { grid-column: 1 / -1; display: flex; gap: 12px; color: #6b7280; font-size: 0.82rem; flex-wrap: wrap; }
+  .alert .msg { font-size: 0.95rem; line-height: 1.4; }
+  .alert .msg strong { display: block; margin-bottom: 2px; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .alert.critical .msg strong { color: #991b1b; }
+  .alert.warning .msg strong { color: #92400e; }
+  .alert.info .msg strong { color: #065f46; }
+  .alert .actions { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+  .alert button.ack { background: #ecfdf5; color: #065f46; border: 1px solid #bbf7d0; padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; cursor: pointer; font-family: inherit; font-weight: 600; }
+  .alert button.ack:hover { background: #bbf7d0; }
+  .alert button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  .empty { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 30px 20px; text-align: center; color: #6b7280; }
+  .loader { text-align: center; color: #6b7280; padding: 30px 0; }
+  .msg-err { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; padding: 14px; border-radius: 10px; margin-bottom: 14px; }
+  .back { display: inline-block; margin-top: 20px; color: #6b7280; text-decoration: none; font-size: 0.88rem; }
+  .back:hover { color: #0a7b63; }
+
+  .audit-box { background: #fff; border: 1px solid #e5e7eb; border-left: 4px solid #083a36; border-radius: 12px; padding: 14px 16px; margin-bottom: 18px; }
+  .audit-h { margin: 0 0 4px; font-size: 1rem; color: #083a36; }
+  .audit-help { margin: 0 0 10px; color: #6b7280; font-size: 0.85rem; line-height: 1.4; }
+  .audit-form { display: flex; gap: 8px; flex-wrap: wrap; }
+  .audit-form input { flex: 1; min-width: 220px; padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 0.92rem; font-family: inherit; }
+  .audit-form button { background: #083a36; color: #fff; border: 0; border-radius: 8px; padding: 8px 16px; font-weight: 600; font-size: 0.9rem; cursor: pointer; font-family: inherit; }
+  .audit-form button:disabled { opacity: 0.6; cursor: not-allowed; }
+  .audit-result { margin-top: 10px; font-size: 0.88rem; min-height: 1em; }
+  .audit-result.ok { color: #065f46; }
+  .audit-result.ko { color: #991b1b; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Alertes admin</h1>
+      <div class="user-line" id="userLine"></div>
+    </div>
+    <a href="portail.html" style="color:#0a7b63;text-decoration:none;font-size:0.9rem;">← Retour au portail</a>
+  </header>
+
+  <div id="errBox" class="msg-err" style="display:none;"></div>
+  <div class="loader" id="loading">Chargement…</div>
+
+  <div id="main" style="display:none;">
+    <section class="audit-box">
+      <h2 class="audit-h">Audit HACCP — activation manuelle</h2>
+      <p class="audit-help">Après réception du virement, bascule l'Audit pour l'email du client. Même bouton pour le désactiver.</p>
+      <form id="auditForm" class="audit-form" autocomplete="off">
+        <input type="email" id="auditEmail" placeholder="client@exemple.fr" required>
+        <button type="submit">Activer / Désactiver Audit</button>
+      </form>
+      <div id="auditResult" class="audit-result"></div>
+    </section>
+
+    <div class="filters">
+      <button type="button" class="active" data-filter="open">À traiter</button>
+      <button type="button" data-filter="all">Toutes (100 dernières)</button>
+      <span class="count" id="count"></span>
+    </div>
+    <div id="alerts" class="alerts"></div>
+    <div id="empty" class="empty" style="display:none;">Aucune alerte à traiter. 🎉</div>
+  </div>
+</div>
+
+<script type="module">
+  import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+  const SUPABASE_URL = 'https://kiknaxuzpovvivkjqzss.supabase.co';
+  const SUPABASE_ANON = 'sb_publishable_hH7xvXyplV50Ob28-T1qBw_4jivVaN9';
+  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON);
+
+  const SEVERITY_LABELS = { critical: 'Critique', warning: 'À surveiller', info: 'Info' };
+  const KIND_LABELS = {
+    payment_failed: 'Paiement échoué',
+    subscription_canceled: 'Résiliation',
+    dispute_created: 'Litige Stripe',
+    charge_refunded: 'Remboursement',
+    early_fraud_warning: 'Alerte fraude Radar',
+    audit_request: 'Demande d\'audit',
+    audit_activated: 'Audit activé',
+    audit_deactivated: 'Audit désactivé',
+    orphan_subscription: 'Abonnement orphelin'
+  };
+
+  const loading = document.getElementById('loading');
+  const main = document.getElementById('main');
+  const alertsEl = document.getElementById('alerts');
+  const emptyEl = document.getElementById('empty');
+  const countEl = document.getElementById('count');
+  const errBox = document.getElementById('errBox');
+  const userLine = document.getElementById('userLine');
+
+  let currentFilter = 'open';
+  let currentToken = null;
+
+  function showErr(msg) {
+    errBox.textContent = msg; errBox.style.display = 'block';
+    loading.style.display = 'none';
+  }
+
+  function fmtDate(iso) {
+    try {
+      const d = new Date(iso);
+      return d.toLocaleString('fr-FR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+    } catch(e) { return iso; }
+  }
+
+  async function load() {
+    alertsEl.innerHTML = '';
+    emptyEl.style.display = 'none';
+    const q = currentFilter === 'open' ? '' : '?open=0';
+    const res = await fetch(SUPABASE_URL + '/functions/v1/admin-alerts' + q, {
+      headers: { 'Authorization': 'Bearer ' + currentToken, 'apikey': SUPABASE_ANON }
+    });
+    if (res.status === 403) { showErr('Accès refusé. Votre email n\'est pas dans la liste des administrateurs (ADMIN_EMAILS à configurer dans Supabase).'); return; }
+    if (!res.ok) { showErr('Erreur serveur (' + res.status + ').'); return; }
+    const data = await res.json();
+    const alerts = data.alerts || [];
+    countEl.textContent = alerts.length + ' alerte' + (alerts.length !== 1 ? 's' : '');
+    if (alerts.length === 0) { emptyEl.style.display = 'block'; return; }
+    for (const a of alerts) renderAlert(a);
+  }
+
+  function renderAlert(a) {
+    const el = document.createElement('div');
+    el.className = 'alert ' + (a.severity || 'info') + (a.acknowledged_at ? ' ack' : '');
+    const kindLabel = KIND_LABELS[a.kind] || a.kind;
+    const sevLabel = SEVERITY_LABELS[a.severity] || a.severity;
+
+    const msgEl = document.createElement('div');
+    msgEl.className = 'msg';
+    const strong = document.createElement('strong');
+    strong.textContent = sevLabel + ' — ' + kindLabel;
+    const span = document.createElement('div');
+    span.textContent = a.message;
+    msgEl.appendChild(strong); msgEl.appendChild(span);
+
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+    if (!a.acknowledged_at) {
+      const btn = document.createElement('button');
+      btn.className = 'ack';
+      btn.textContent = 'Marquer traité';
+      btn.addEventListener('click', async () => {
+        btn.disabled = true; btn.textContent = '…';
+        const res = await fetch(SUPABASE_URL + '/functions/v1/admin-alerts?id=' + encodeURIComponent(a.id), {
+          method: 'PATCH',
+          headers: { 'Authorization': 'Bearer ' + currentToken, 'apikey': SUPABASE_ANON }
+        });
+        if (res.ok) { load(); } else { btn.disabled = false; btn.textContent = 'Erreur, réessayer'; }
+      });
+      actions.appendChild(btn);
+    } else {
+      const span = document.createElement('div');
+      span.style.color = '#6b7280';
+      span.style.fontSize = '0.82rem';
+      span.textContent = 'Traité ' + fmtDate(a.acknowledged_at);
+      actions.appendChild(span);
+    }
+
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+    if (a.email) meta.appendChild(makeMeta('Client', a.email));
+    if (a.stripe_customer_id) meta.appendChild(makeMeta('Customer', a.stripe_customer_id));
+    if (a.stripe_object_id) meta.appendChild(makeMeta('Objet', a.stripe_object_id));
+    meta.appendChild(makeMeta('Reçu', fmtDate(a.created_at)));
+
+    el.appendChild(msgEl);
+    el.appendChild(actions);
+    el.appendChild(meta);
+    alertsEl.appendChild(el);
+  }
+
+  function makeMeta(label, value) {
+    const span = document.createElement('span');
+    span.innerHTML = '<strong style="color:#374151;font-weight:600">' + label + ' :</strong> ';
+    span.appendChild(document.createTextNode(value));
+    return span;
+  }
+
+  // Toggle Audit activation (Option A)
+  const auditForm = document.getElementById('auditForm');
+  const auditEmail = document.getElementById('auditEmail');
+  const auditResult = document.getElementById('auditResult');
+  auditForm.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const email = (auditEmail.value || '').trim().toLowerCase();
+    if (!email) return;
+    auditResult.className = 'audit-result';
+    auditResult.textContent = 'Envoi…';
+    const btn = auditForm.querySelector('button');
+    btn.disabled = true;
+    try {
+      const res = await fetch(SUPABASE_URL + '/functions/v1/admin-alerts?toggle_audit=' + encodeURIComponent(email), {
+        method: 'PATCH',
+        headers: { 'Authorization': 'Bearer ' + currentToken, 'apikey': SUPABASE_ANON }
+      });
+      const j = await res.json().catch(() => null);
+      if (!res.ok) {
+        auditResult.className = 'audit-result ko';
+        auditResult.textContent = 'Erreur : ' + ((j && j.error) || res.status);
+      } else {
+        auditResult.className = 'audit-result ok';
+        auditResult.textContent = j.audit_active
+          ? 'Audit ACTIVÉ pour ' + j.email
+          : 'Audit DÉSACTIVÉ pour ' + j.email;
+        load();
+      }
+    } catch (e) {
+      auditResult.className = 'audit-result ko';
+      auditResult.textContent = 'Réseau indisponible.';
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  // Filters
+  document.querySelectorAll('.filters button').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('.filters button').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      currentFilter = b.dataset.filter;
+      load();
+    });
+  });
+
+  (async () => {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session || !session.access_token) {
+      showErr('Vous devez être connectée pour accéder à cette page. ');
+      errBox.innerHTML += '<a href="connexion.html?next=admin-alerts.html" style="color:#991b1b;text-decoration:underline;">Se connecter</a>';
+      return;
+    }
+    currentToken = session.access_token;
+    userLine.textContent = 'Connectée en tant que ' + (session.user.email || '—');
+    loading.style.display = 'none';
+    main.style.display = 'block';
+    load();
+  })();
+</script>
+</body>
+</html>

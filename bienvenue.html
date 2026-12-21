@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://kiknaxuzpovvivkjqzss.supabase.co wss://kiknaxuzpovvivkjqzss.supabase.co; object-src 'none'; base-uri 'self'">
+<title>Nomos — Bienvenue</title>
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>
+  body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: #f7f8fa; color: #111827; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .box { background: #fff; border-radius: 16px; padding: 40px 28px; max-width: 460px; width: 100%; box-sizing: border-box; box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
+  h1 { font-size: 1.5rem; margin: 0 0 8px; }
+  p.sub { color: #4b5563; margin: 0 0 20px; line-height: 1.5; font-size: 0.95rem; }
+  .user-email { background: #f0fdf4; border: 1px solid #bbf7d0; color: #065f46; padding: 10px 14px; border-radius: 8px; font-size: 0.9rem; margin-bottom: 18px; word-break: break-all; }
+  label { display: block; font-weight: 600; margin: 14px 0 6px; font-size: 0.95rem; }
+  .input-wrap { position: relative; }
+  input { width: 100%; padding: 12px 42px 12px 14px; border: 1px solid #e5e7eb; border-radius: 10px; font-size: 1rem; box-sizing: border-box; font-family: inherit; }
+  input:focus { outline: 2px solid #0a7b63; outline-offset: -1px; border-color: #0a7b63; }
+  input.mismatch { border-color: #dc2626; }
+  .toggle-pwd { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: transparent; border: 0; width: 32px; height: 32px; margin: 0; padding: 0; cursor: pointer; color: #6b7280; }
+  .toggle-pwd:hover { color: #111827; background: transparent; }
+  .toggle-pwd svg { width: 20px; height: 20px; display: block; margin: 0 auto; }
+  button.primary { width: 100%; background: #0a7b63; color: #fff; border: 0; padding: 14px; border-radius: 10px; font-weight: 600; font-size: 1rem; margin-top: 18px; cursor: pointer; font-family: inherit; }
+  button.primary:hover { background: #075a48; }
+  button:disabled { opacity: 0.6; cursor: not-allowed; }
+  .rules { font-size: 0.82rem; color: #6b7280; margin-top: 6px; line-height: 1.5; }
+  .rules li { list-style: none; padding-left: 18px; position: relative; }
+  .rules li::before { content: '○'; position: absolute; left: 0; color: #9ca3af; }
+  .rules li.ok::before { content: '✓'; color: #0a7b63; }
+  .rules li.ok { color: #065f46; }
+  .msg { padding: 10px 12px; border-radius: 8px; margin-top: 12px; font-size: 0.88rem; display: none; }
+  .msg.err { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+  .msg.ok { background: #ecfdf5; color: #065f46; border: 1px solid #bbf7d0; }
+  .loader { text-align: center; color: #6b7280; padding: 20px 0; }
+  .expired-view { text-align: center; }
+  .expired-view svg { width: 48px; height: 48px; color: #9ca3af; margin-bottom: 12px; }
+  .expired-view .actions { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+  .expired-view a.btn { display: block; text-decoration: none; padding: 12px; border-radius: 10px; font-weight: 600; font-size: 0.95rem; }
+  .expired-view a.btn.primary { background: #0a7b63; color: #fff; }
+  .expired-view a.btn.ghost { background: transparent; color: #0a7b63; border: 1px solid #0a7b63; }
+  .foot { font-size: 0.8rem; color: #6b7280; margin-top: 18px; text-align: center; }
+  .foot a { color: #0a7b63; text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="loader" id="loading">Vérification de votre lien d'activation…</div>
+
+  <div id="form" style="display: none;">
+    <h1>Bienvenue sur Nomos</h1>
+    <p class="sub">Dernière étape : choisissez un mot de passe pour sécuriser votre espace.</p>
+    <div class="user-email" id="userEmail"></div>
+
+    <label for="pwd">Mot de passe</label>
+    <div class="input-wrap">
+      <input type="password" id="pwd" minlength="8" autocomplete="new-password" required>
+      <button type="button" class="toggle-pwd" id="togglePwd" aria-label="Afficher le mot de passe">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+    </div>
+    <ul class="rules" id="rules">
+      <li id="rLen">Au moins 8 caractères</li>
+      <li id="rCase">Une minuscule et une majuscule</li>
+      <li id="rNum">Au moins un chiffre</li>
+    </ul>
+
+    <label for="pwd2">Confirmer le mot de passe</label>
+    <div class="input-wrap">
+      <input type="password" id="pwd2" minlength="8" autocomplete="new-password" required>
+    </div>
+    <p class="rules" id="matchHint" style="display:none;color:#dc2626">Les deux mots de passe ne correspondent pas.</p>
+
+    <div class="msg err" id="err"></div>
+    <div class="msg ok" id="ok"></div>
+
+    <button type="button" class="primary" id="submit">Activer mon compte</button>
+
+    <p class="foot">Déjà activé&nbsp;? <a href="portail.html">Accéder au portail</a></p>
+  </div>
+
+  <div id="expired" class="expired-view" style="display: none;">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    <h1>Lien expiré</h1>
+    <p class="sub" id="expiredReason">Ce lien d'activation n'est plus valide. Les liens Supabase expirent au bout d'une heure.</p>
+    <div class="actions">
+      <a href="connexion.html" class="btn primary">J'ai déjà un mot de passe</a>
+      <a href="connexion.html#forgot" class="btn ghost">Recevoir un nouveau lien</a>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+  const SUPABASE_URL = 'https://kiknaxuzpovvivkjqzss.supabase.co';
+  const SUPABASE_ANON = 'sb_publishable_hH7xvXyplV50Ob28-T1qBw_4jivVaN9';
+  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON);
+
+  const loading = document.getElementById('loading');
+  const form = document.getElementById('form');
+  const expired = document.getElementById('expired');
+  const expiredReason = document.getElementById('expiredReason');
+  const err = document.getElementById('err');
+  const ok = document.getElementById('ok');
+  const btn = document.getElementById('submit');
+  const pwd = document.getElementById('pwd');
+  const pwd2 = document.getElementById('pwd2');
+  const userEmail = document.getElementById('userEmail');
+
+  function showExpired(reason) {
+    loading.style.display = 'none';
+    form.style.display = 'none';
+    if (reason) expiredReason.textContent = reason;
+    expired.style.display = 'block';
+  }
+
+  // 1) Supabase peut mettre une erreur directement dans le fragment #error=...
+  //    (ex. otp_expired, access_denied). Dans ce cas, pas la peine d'attendre.
+  const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+  const hashError = hashParams.get('error') || hashParams.get('error_code');
+  if (hashError) {
+    const desc = hashParams.get('error_description') || '';
+    if (/expired/i.test(hashError) || /expired/i.test(desc)) {
+      showExpired('Ce lien a expiré (durée de validité : 1 heure).');
+    } else {
+      showExpired('Lien invalide : ' + (desc || hashError) + '.');
+    }
+  } else {
+    // 2) Vérifie la session (le hash #access_token est capté par detectSessionInUrl).
+    (async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session || !session.user) { showExpired(); return; }
+      userEmail.textContent = session.user.email || '';
+      loading.style.display = 'none';
+      form.style.display = 'block';
+      pwd.focus();
+    })();
+  }
+
+  // Password strength live
+  function checkRules() {
+    const v = pwd.value;
+    const rLen = v.length >= 8;
+    const rCase = /[a-z]/.test(v) && /[A-Z]/.test(v);
+    const rNum = /\d/.test(v);
+    document.getElementById('rLen').classList.toggle('ok', rLen);
+    document.getElementById('rCase').classList.toggle('ok', rCase);
+    document.getElementById('rNum').classList.toggle('ok', rNum);
+    return rLen;
+  }
+  function checkMatch() {
+    const match = pwd.value === pwd2.value;
+    document.getElementById('matchHint').style.display = (pwd2.value && !match) ? 'block' : 'none';
+    pwd2.classList.toggle('mismatch', !!pwd2.value && !match);
+  }
+  pwd.addEventListener('input', () => { checkRules(); checkMatch(); });
+  pwd2.addEventListener('input', checkMatch);
+
+  // Toggle visibilite mot de passe
+  document.getElementById('togglePwd').addEventListener('click', () => {
+    const t = pwd.type === 'password' ? 'text' : 'password';
+    pwd.type = t; pwd2.type = t;
+  });
+
+  // Enter valide
+  pwd2.addEventListener('keydown', (e) => { if (e.key === 'Enter') btn.click(); });
+
+  btn.addEventListener('click', async () => {
+    err.style.display = 'none'; ok.style.display = 'none';
+    const p1 = pwd.value, p2 = pwd2.value;
+
+    if (p1.length < 8) { err.textContent = 'Mot de passe trop court (8 caractères minimum).'; err.style.display = 'block'; return; }
+    if (p1 !== p2) { err.textContent = 'Les deux mots de passe ne correspondent pas.'; err.style.display = 'block'; return; }
+
+    btn.disabled = true; btn.textContent = 'Activation…';
+    const { error: updErr } = await supabase.auth.updateUser({ password: p1 });
+    if (updErr) {
+      btn.disabled = false; btn.textContent = 'Activer mon compte';
+      let msg = updErr.message || 'Erreur inconnue';
+      if (/weak|password.*short/i.test(msg)) msg = 'Mot de passe trop faible. Essayez une combinaison plus longue avec chiffres et lettres mélangées.';
+      else if (/jwt|expired|invalid/i.test(msg)) { showExpired('Votre session d\'activation a expiré pendant la saisie.'); return; }
+      err.textContent = msg; err.style.display = 'block';
+      return;
+    }
+    ok.textContent = 'Compte activé. Redirection…'; ok.style.display = 'block';
+    // Pour un nouveau client Hygiène+, on envoie d'abord sur la page d'onboarding
+    // pour collecter les infos établissement et poser haccp_session_v10.
+    // Si l'onboarding a déjà été fait, onboarding.html fera lui-même la bascule.
+    let dest = 'onboarding.html';
+    try { if (localStorage.getItem('hp_onboarded') === '1') dest = 'portail.html'; } catch(e){}
+    setTimeout(() => { window.location.href = dest; }, 1200);
+  });
+</script>
+</body>
+</html>

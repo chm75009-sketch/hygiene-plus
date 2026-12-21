@@ -168,6 +168,18 @@
   .n-foot-sep{color:var(--lv-line-strong)}
   .n-foot-hours{font-size:12px;color:var(--lv-fg-3);margin-top:6px}
 
+  /* Lien abonnement (discret) */
+  .n-sub-link{
+    flex-shrink:0;display:flex;justify-content:center;gap:16px;
+    margin:10px 0 6px;font-size:.78rem;
+  }
+  .n-sub-link a{
+    color:var(--n-ink-3);text-decoration:none;display:inline-flex;align-items:center;gap:5px;
+    padding:6px 10px;border-radius:8px;transition:all .2s;
+  }
+  .n-sub-link a:hover{color:var(--n-teal);background:var(--n-teal-soft)}
+  .n-sub-link svg{width:13px;height:13px}
+
   /* No-auth */
   .n-noauth{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;padding:30px;text-align:center}
   .n-noauth svg{width:48px;height:48px;color:var(--lv-fg-3);opacity:.6;margin-bottom:12px}
@@ -238,6 +250,16 @@
       <span id="noteDecouverteTxt"></span>
     </div>
 
+    <nav class="n-sub-link" id="hpSubLinks" style="display:none">
+      <a href="tarifs.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 0 0-2 2c0 1.1.9 2 2 2h4v-4h-4z"/></svg>
+        Tarifs
+      </a>
+      <a href="mon-abonnement.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Mon abonnement
+      </a>
+    </nav>
     <div class="n-signature">
       <p class="n-signature-line">Ensemble pour une alimentation <span class="accent">plus sûre</span>.</p>
       <div class="n-signature-mark">La signature Nomos</div>
@@ -259,7 +281,35 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
     <h2>Session expirée</h2>
     <p>Reconnectez-vous pour accéder à votre espace.</p>
-    <a href="haccp.html">Retour à la connexion</a>
+    <a href="connexion.html">Me connecter avec email + mot de passe</a>
+    <p style="font-size:.8rem;margin-top:14px;color:var(--n-ink-3)">
+      <a href="haccp.html" style="color:var(--n-ink-3);text-decoration:none">Connexion par code établissement</a>
+    </p>
+  </div>
+
+  <div id="newSubView" class="n-noauth" style="display:none">
+    <div id="pastDueBanner" style="display:none;width:100%;max-width:420px;background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;padding:12px 14px;border-radius:12px;margin-bottom:16px;text-align:left;line-height:1.5;font-size:.9rem">
+      <strong style="display:block;margin-bottom:4px;font-size:.98rem">Paiement en retard</strong>
+      Votre dernier prélèvement a échoué. Mettez à jour votre carte, sinon votre accès sera suspendu.
+      <a href="mon-abonnement.html" style="display:inline-block;margin-top:8px;padding:8px 14px;background:#991b1b;color:#fff;border-radius:999px;text-decoration:none;font-weight:700;font-size:.82rem">Mettre à jour maintenant</a>
+    </div>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+    <h2>Abonnement actif</h2>
+    <p id="newSubText">Votre formule est bien enregistrée. Dernière étape : finaliser la mise en service de votre établissement.</p>
+    <a href="onboarding.html" id="newSubCta">Activer mon établissement</a>
+    <p style="font-size:.8rem;margin-top:14px;color:var(--n-ink-3)">
+      <a href="mon-abonnement.html" style="color:var(--n-teal);text-decoration:none">Gérer mon abonnement</a>
+    </p>
+  </div>
+
+  <div id="subExpiredView" class="n-noauth" style="display:none">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    <h2>Accès suspendu</h2>
+    <p id="subExpiredText">Votre abonnement n'est plus actif. Souscrivez à nouveau pour retrouver vos outils Nomos.</p>
+    <a href="tarifs.html">Voir les formules</a>
+    <p style="font-size:.8rem;margin-top:14px;color:var(--n-ink-3)">
+      <a href="mon-abonnement.html" style="color:var(--n-teal);text-decoration:none">Détails de mon compte</a>
+    </p>
   </div>
 
 </main>
@@ -279,62 +329,11 @@
     try { var fb = localStorage.getItem('haccp_session_fallback'); if (fb) return JSON.parse(fb); } catch(e){}
     return null;
   }
-  var sess = getSession();
-  if (!sess || sess.role === 'admin') {
-    if (sess && sess.role === 'admin') { window.location.href = 'audit/audit.html'; return; }
-    document.getElementById('noauthView').style.display = 'flex';
-    return;
-  }
-  var access = (window.NomosAccess && window.NomosAccess.getCodeAccess)
-    ? window.NomosAccess.getCodeAccess(sess)
-    : { traca:false, audit:true, docs:false, decouverte:false };
-
-  document.getElementById('authedView').style.display = 'flex';
-
-  var cardTraca = document.getElementById('cardTraca');
-  var badgeTraca = document.getElementById('badgeTraca');
-  var ctaTraca = document.getElementById('ctaTraca');
-  if (access.traca) {
-    cardTraca.classList.remove('locked');
-    if (access.decouverte) { badgeTraca.textContent = 'Découverte'; badgeTraca.className = 'n-card-badge n-badge-trial'; }
-    else { badgeTraca.textContent = 'Actif'; badgeTraca.className = 'n-card-badge'; }
-  } else {
-    cardTraca.classList.add('locked');
-    badgeTraca.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Non souscrit';
-    badgeTraca.className = 'n-card-badge n-badge-lock';
-    ctaTraca.innerHTML = 'Découvrir Traça <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
-  }
-
-  var cardAudit = document.getElementById('cardAudit');
-  var badgeAudit = document.getElementById('badgeAudit');
-  var ctaAudit = document.getElementById('ctaAudit');
-  if (access.audit || access.docs) {
-    cardAudit.classList.remove('locked');
-    badgeAudit.textContent = 'Actif';
-    badgeAudit.className = 'n-card-badge';
-  } else {
-    cardAudit.classList.add('locked');
-    badgeAudit.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Non souscrit';
-    badgeAudit.className = 'n-card-badge n-badge-lock';
-    ctaAudit.innerHTML = 'Découvrir Audit <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
-  }
-
-  if (access.decouverte && window.NomosAccess && window.NomosAccess.daysLeft) {
-    try {
-      var codes = JSON.parse(localStorage.getItem('haccp_codes') || '[]');
-      var current = codes.filter(function(c){ return c.code === sess.code; })[0];
-      if (current) {
-        var days = window.NomosAccess.daysLeft(current);
-        if (days !== null) {
-          document.getElementById('noteDecouverte').style.display = 'flex';
-          document.getElementById('noteDecouverteTxt').innerHTML = '<b>Accès découverte</b> — Il vous reste <b>' + days + ' jour' + (days > 1 ? 's' : '') + '</b> pour tester Traça.';
-        }
-      }
-    } catch(e){}
-  }
-
+  // pTap et pLogout sont utilisés par les onclick inline des cartes et du
+  // bouton de déconnexion : on les définit avant toute branche pour qu'ils
+  // soient disponibles quel que soit le chemin de rendu.
   window.pTap = function(ev, which) {
-    var card = (which === 'traca') ? cardTraca : cardAudit;
+    var card = (which === 'traca') ? document.getElementById('cardTraca') : document.getElementById('cardAudit');
     try {
       var rect = card.getBoundingClientRect();
       var size = Math.max(rect.width, rect.height);
@@ -361,12 +360,306 @@
       'haccp_offline_cred_v1','haccp_admin_ok','haccp_admin_k','_adm_pwd',
       'haccp_client_mode','haccp_multi_secteur','haccp_mode',
       'haccp_session_fallback'
+      // hp_onboarded N'EST PAS purge a la deconnexion : l'onboarding est fait
+      // une fois pour ce navigateur, on evite de le reproposer a chaque re-login.
+      // La purge complete (incluant hp_onboarded) se fait quand l'abonnement
+      // devient canceled/unpaid (voir clearHygienePlusSession).
     ];
     try { for (var i=0;i<SESSION_KEYS.length;i++) { sessionStorage.removeItem(SESSION_KEYS[i]); localStorage.removeItem(SESSION_KEYS[i]); } } catch(e){}
     try { for (var j=0;j<LS_KILL.length;j++) { localStorage.removeItem(LS_KILL[j]); sessionStorage.removeItem(LS_KILL[j]); } } catch(e){}
     try { localStorage.setItem('haccp_deconnecte','1'); } catch(e){}
+    // Déconnexion Supabase également (compte Hygiène+)
+    try {
+      import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm').then(function(mod){
+        var sb = mod.createClient('https://kiknaxuzpovvivkjqzss.supabase.co','sb_publishable_hH7xvXyplV50Ob28-T1qBw_4jivVaN9');
+        sb.auth.signOut().catch(function(){});
+      });
+    } catch(e){}
     window.location.href = 'accueil.html';
   };
+
+  var sess = getSession();
+  if (sess && sess.role === 'admin') { window.location.href = 'audit/audit.html'; return; }
+
+  if (!sess) {
+    // Pas de session legacy. Tente le pont Supabase : si l'user est connecte
+    // et a un abonnement actif, on affiche la vue "nouvel abonne".
+    tryBootstrapFromSupabase();
+    return;
+  }
+
+  // Garde-fou Hygiène+ : si la session vient de Stripe (hygienePlus=true),
+  // on vérifie le statut de l'abonnement Stripe et on coupe l'accès si
+  // nécessaire. Les comptes BLU BLU n'ont pas ce flag et sont intouchés.
+  if (sess.hygienePlus === true) {
+    verifyStripeAccess(sess);
+    return;
+  }
+  renderLegacyView(sess);
+
+  // ---- Garde-fou Stripe pour les sessions Hygiène+ posées par onboarding.
+  //      Vérifie à chaque chargement que la sub est bien active/trialing.
+  //      Si past_due : garde l'accès mais affiche un bandeau d'alerte.
+  //      Si canceled/unpaid/incomplete : nettoie la session et renvoie
+  //      vers subExpiredView. ----
+  function verifyStripeAccess(sess) {
+    var SUPABASE_URL = 'https://kiknaxuzpovvivkjqzss.supabase.co';
+    var SUPABASE_ANON = 'sb_publishable_hH7xvXyplV50Ob28-T1qBw_4jivVaN9';
+    import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm').then(function(mod){
+      var sb = mod.createClient(SUPABASE_URL, SUPABASE_ANON);
+      sb.auth.getSession().then(function(r){
+        var authSess = r && r.data && r.data.session;
+        if (!authSess || !authSess.access_token) {
+          // Session legacy mais plus connecté Supabase : on fait confiance
+          // au legacy pour ne pas bloquer en cas d'offline.
+          renderLegacyView(sess);
+          return;
+        }
+        fetch(SUPABASE_URL + '/functions/v1/my-subscription', {
+          headers: { 'Authorization': 'Bearer ' + authSess.access_token, 'apikey': SUPABASE_ANON }
+        })
+        .then(function(res){ return res.ok ? res.json() : null; })
+        .then(function(data){
+          var sub = data && data.subscription;
+          var auditActive = !!(data && data.audit_active);
+          if (!sub || sub.status === 'canceled' || sub.status === 'unpaid' || sub.status === 'incomplete' || sub.status === 'incomplete_expired') {
+            // Accès révoqué : on purge la session legacy
+            clearHygienePlusSession();
+            var msgMap = {
+              canceled: 'Votre abonnement a été résilié. Souscrivez à nouveau pour retrouver vos outils Nomos.',
+              unpaid: 'Votre abonnement est impayé et votre accès est coupé. Réglez la facture depuis Stripe ou souscrivez à nouveau.',
+              incomplete: 'Votre paiement n\'a pas été finalisé. Reprenez la souscription pour activer votre accès.',
+              incomplete_expired: 'La session de paiement a expiré. Souscrivez à nouveau pour activer votre accès.'
+            };
+            document.getElementById('subExpiredText').textContent = sub ? (msgMap[sub.status] || msgMap.canceled) : msgMap.canceled;
+            document.getElementById('subExpiredView').style.display = 'flex';
+            return;
+          }
+          // active / trialing / past_due → on rend le portail
+          // Si l'Audit a été activé côté admin (après virement), on bascule
+          // le codeType legacy en 'complet' pour débloquer la carte Audit.
+          // Sinon, on reste en 'traca' (Audit verrouillée).
+          var wantType = auditActive ? 'complet' : 'traca';
+          if (sess.codeType !== wantType) {
+            sess.codeType = wantType;
+            try {
+              localStorage.setItem('haccp_session_v10', JSON.stringify(sess));
+              sessionStorage.setItem('haccp_session_v10', JSON.stringify(sess));
+            } catch (e) {}
+          }
+          renderLegacyView(sess);
+          if (sub.status === 'past_due') {
+            // Bandeau non bloquant au-dessus des cartes
+            injectPastDueBanner();
+          }
+          if (!auditActive) {
+            injectAuditRequestPanel(authSess.access_token, SUPABASE_URL, SUPABASE_ANON);
+          }
+        })
+        .catch(function(){
+          // En cas d'erreur réseau, on fait confiance au legacy pour ne pas
+          // bloquer un client payant à cause d'un hoquet.
+          renderLegacyView(sess);
+        });
+      });
+    }).catch(function(){
+      renderLegacyView(sess);
+    });
+  }
+
+  function clearHygienePlusSession() {
+    var LS_KILL = [
+      'haccp_session_v10','haccp_session','haccp_etab','haccp_etab_id',
+      'haccp_last_code','hp_onboarded'
+    ];
+    try { for (var j=0;j<LS_KILL.length;j++) { localStorage.removeItem(LS_KILL[j]); sessionStorage.removeItem(LS_KILL[j]); } } catch(e){}
+  }
+
+  function injectPastDueBanner() {
+    var h = document.getElementById('authedView');
+    if (!h || document.getElementById('hpPastDue')) return;
+    var b = document.createElement('div');
+    b.id = 'hpPastDue';
+    b.style.cssText = 'background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;padding:12px 14px;border-radius:12px;margin:0 0 10px;font-size:.88rem;line-height:1.45';
+    b.innerHTML = '<strong style="display:block;margin-bottom:4px">Paiement en retard</strong>Mettez à jour votre carte dans Stripe pour éviter la suspension. <a href="mon-abonnement.html" style="color:#991b1b;font-weight:700;text-decoration:underline">Régulariser</a>';
+    h.insertBefore(b, h.firstChild);
+  }
+
+  // Panneau "Demander un audit" affiché quand la sub est active mais que
+  // l'Audit n'est pas encore activé côté admin (car facturé par virement).
+  function injectAuditRequestPanel(accessToken, supaUrl, supaAnon) {
+    var authed = document.getElementById('authedView');
+    if (!authed || document.getElementById('hpAuditRequest')) return;
+    var p = document.createElement('div');
+    p.id = 'hpAuditRequest';
+    p.style.cssText = 'background:#fdfbf6;border:1px solid #e9e4d6;border-radius:14px;padding:14px 16px;margin:12px 0 0;font-size:.9rem;line-height:1.5;color:#083a36';
+    p.innerHTML =
+      '<div style="font-weight:700;margin-bottom:6px;color:#051f1c">Souhaitez-vous ajouter l\'Audit\u00A0?</div>' +
+      '<div style="color:#4a4e4c;margin-bottom:10px">L\'Audit HACCP est facturé en plus par virement. Demandez un contact, nous revenons vers vous rapidement.</div>' +
+      '<button type="button" id="btnReqAudit" style="background:#083a36;color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:700;cursor:pointer;font-size:.86rem">Demander un contact pour l\'Audit</button>' +
+      '<div id="reqAuditState" style="margin-top:8px;font-size:.82rem;color:#4a4e4c"></div>';
+    var stack = authed.querySelector('.n-stack');
+    var subLink = authed.querySelector('nav.n-sub-link');
+    if (subLink && subLink.parentNode === authed) authed.insertBefore(p, subLink);
+    else if (stack && stack.parentNode === authed) authed.insertBefore(p, stack.nextSibling);
+    else authed.appendChild(p);
+
+    var btn = document.getElementById('btnReqAudit');
+    var state = document.getElementById('reqAuditState');
+    btn.addEventListener('click', function () {
+      btn.disabled = true;
+      state.textContent = 'Envoi de votre demande\u2026';
+      fetch(supaUrl + '/functions/v1/request-audit', {
+        method: 'POST',
+        headers: {
+          'Authorization': 'Bearer ' + accessToken,
+          'apikey': supaAnon,
+          'content-type': 'application/json'
+        },
+        body: '{}'
+      })
+      .then(function (r) { return r.json().catch(function(){ return null; }).then(function (j) { return { ok: r.ok, body: j }; }); })
+      .then(function (res) {
+        if (res.ok) {
+          var st = res.body && res.body.status;
+          state.style.color = '#0f766e';
+          if (st === 'already_requested') {
+            state.textContent = 'Une demande est déjà en cours de traitement.';
+            btn.textContent = 'Demande déjà envoyée';
+          } else if (st === 'already_active') {
+            state.textContent = 'Audit déjà actif sur votre compte.';
+            btn.textContent = 'Audit actif';
+          } else {
+            state.textContent = 'Demande reçue. Nous revenons vers vous par email.';
+            btn.textContent = 'Demande envoyée';
+          }
+        } else {
+          var err = (res.body && res.body.error) || 'Erreur';
+          state.style.color = '#991b1b';
+          state.textContent = 'Échec : ' + err + '. Réessayez dans un instant.';
+          btn.disabled = false;
+        }
+      })
+      .catch(function () {
+        state.style.color = '#991b1b';
+        state.textContent = 'Réseau indisponible. Réessayez.';
+        btn.disabled = false;
+      });
+    });
+  }
+
+  // Rendu "session legacy détectée" : reprend exactement ce que faisait le
+  // flux historique (cartes Traça/Audit + CTA d'ouverture).
+  function renderLegacyView(sess) {
+    var access = (window.NomosAccess && window.NomosAccess.getCodeAccess)
+      ? window.NomosAccess.getCodeAccess(sess)
+      : { traca:false, audit:true, docs:false, decouverte:false };
+
+    document.getElementById('authedView').style.display = 'flex';
+    // Liens Tarifs / Mon abonnement affiches uniquement pour les comptes Hygiene+
+    // (hygienePlus=true sur la session), pas sur les comptes BLU BLU legacy.
+    if (sess && sess.hygienePlus === true) {
+      var subLinks = document.getElementById('hpSubLinks');
+      if (subLinks) subLinks.style.display = '';
+    }
+
+    var cardTraca = document.getElementById('cardTraca');
+    var badgeTraca = document.getElementById('badgeTraca');
+    var ctaTraca = document.getElementById('ctaTraca');
+    if (access.traca) {
+      cardTraca.classList.remove('locked');
+      if (access.decouverte) { badgeTraca.textContent = 'Découverte'; badgeTraca.className = 'n-card-badge n-badge-trial'; }
+      else { badgeTraca.textContent = 'Actif'; badgeTraca.className = 'n-card-badge'; }
+    } else {
+      cardTraca.classList.add('locked');
+      badgeTraca.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Non souscrit';
+      badgeTraca.className = 'n-card-badge n-badge-lock';
+      ctaTraca.innerHTML = 'Découvrir Nomos Traça <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
+    }
+
+    var cardAudit = document.getElementById('cardAudit');
+    var badgeAudit = document.getElementById('badgeAudit');
+    var ctaAudit = document.getElementById('ctaAudit');
+    if (access.audit || access.docs) {
+      cardAudit.classList.remove('locked');
+      badgeAudit.textContent = 'Actif';
+      badgeAudit.className = 'n-card-badge';
+    } else {
+      cardAudit.classList.add('locked');
+      badgeAudit.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Non souscrit';
+      badgeAudit.className = 'n-card-badge n-badge-lock';
+      ctaAudit.innerHTML = 'Découvrir Nomos Audit <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
+    }
+
+    if (access.decouverte && window.NomosAccess && window.NomosAccess.daysLeft) {
+      try {
+        var codes = JSON.parse(localStorage.getItem('haccp_codes') || '[]');
+        var current = codes.filter(function(c){ return c.code === sess.code; })[0];
+        if (current) {
+          var days = window.NomosAccess.daysLeft(current);
+          if (days !== null) {
+            document.getElementById('noteDecouverte').style.display = 'flex';
+            document.getElementById('noteDecouverteTxt').innerHTML = '<b>Accès découverte</b> — Il vous reste <b>' + days + ' jour' + (days > 1 ? 's' : '') + '</b> pour tester Traça.';
+          }
+        }
+      } catch(e){}
+    }
+  }
+
+  // ---- Pont Supabase : si pas de session legacy mais user connecte via
+  //      Stripe Checkout + Supabase, affiche la vue "abonnement actif". ----
+  function tryBootstrapFromSupabase() {
+    var SUPABASE_URL = 'https://kiknaxuzpovvivkjqzss.supabase.co';
+    var SUPABASE_ANON = 'sb_publishable_hH7xvXyplV50Ob28-T1qBw_4jivVaN9';
+    import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm').then(function(mod){
+      var sb = mod.createClient(SUPABASE_URL, SUPABASE_ANON);
+      sb.auth.getSession().then(function(r){
+        var session = r && r.data && r.data.session;
+        if (!session || !session.access_token) {
+          document.getElementById('noauthView').style.display = 'flex';
+          return;
+        }
+        fetch(SUPABASE_URL + '/functions/v1/my-subscription', {
+          headers: {
+            'Authorization': 'Bearer ' + session.access_token,
+            'apikey': SUPABASE_ANON
+          }
+        })
+        .then(function(res){ return res.ok ? res.json() : null; })
+        .then(function(data){
+          var sub = data && data.subscription;
+          var labels = { essentiel:'Nomos Essentiel', pro:'Nomos Pro', business:'Nomos Business' };
+          var planLabel = sub ? (labels[sub.plan_key] || 'Nomos') : 'Nomos';
+          if (sub && (sub.status === 'active' || sub.status === 'trialing')) {
+            document.getElementById('newSubText').textContent =
+              'Votre formule ' + planLabel + ' est bien enregistrée. Dernière étape : finaliser la mise en service de votre établissement.';
+            document.getElementById('newSubView').style.display = 'flex';
+          } else if (sub && sub.status === 'past_due') {
+            document.getElementById('pastDueBanner').style.display = 'block';
+            document.getElementById('newSubText').textContent =
+              'Votre formule ' + planLabel + ' est encore active mais un paiement a échoué. Régularisez pour ne pas être suspendue.';
+            document.getElementById('newSubView').style.display = 'flex';
+          } else if (sub && (sub.status === 'canceled' || sub.status === 'unpaid' || sub.status === 'incomplete' || sub.status === 'incomplete_expired')) {
+            var msgMap = {
+              canceled: 'Votre abonnement a été résilié. Souscrivez à nouveau pour retrouver vos outils Nomos.',
+              unpaid: 'Votre abonnement est impayé et votre accès est coupé. Réglez la facture depuis Stripe ou souscrivez à nouveau.',
+              incomplete: 'Votre paiement n\'a pas été finalisé. Reprenez la souscription pour activer votre accès.',
+              incomplete_expired: 'La session de paiement a expiré. Souscrivez à nouveau pour activer votre accès.'
+            };
+            document.getElementById('subExpiredText').textContent = msgMap[sub.status] || msgMap.canceled;
+            document.getElementById('subExpiredView').style.display = 'flex';
+          } else {
+            document.getElementById('noauthView').style.display = 'flex';
+          }
+        })
+        .catch(function(){
+          document.getElementById('noauthView').style.display = 'flex';
+        });
+      });
+    }).catch(function(){
+      document.getElementById('noauthView').style.display = 'flex';
+    });
+  }
 })();
 </script>
 </body>
