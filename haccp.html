@@ -1220,24 +1220,40 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       const bacs = state.huiles || [];
       if (!bacs.length) return false;
       const huiles = bacs.map((b,i) => {
-        const t = parseFloat(b.temp)||0, p = parseFloat(b.tpm)||0;
-        const nc = t > 175 || p > 24;
-        return { num: String(i+1), type: 'Non renseigné', temp: String(t), tpm: String(p), nom: '', conformite: nc ? '✗ NC' : '✓ Conforme' };
+        const t = parseFloat(b.temp), p = parseFloat(b.tpm);
+        const hasT = !isNaN(t), hasP = !isNaN(p);
+        const tOk = hasT && t <= 175;
+        const pOk = hasP && p <= 24;
+        const nc = (hasT && !tOk) || (hasP && !pOk);
+        const nco = b.nc || {};
+        return {
+          num: String(i+1),
+          nom: b.nom || ('Bac n°'+(i+1)),
+          temp: hasT ? String(t) : '',
+          tpm: hasP ? String(p) : '',
+          conformite: nc ? '✗ NC' : (hasT && hasP ? '✓ Conforme' : '— Non relevé'),
+          nc: nc,
+          action: nco.action || '',
+          responsable: nco.resp || ''
+        };
       });
-      const sig = readPrenom() || 'Responsable';
+      const pren = state.huilesSig.prenom || readPrenom() || '';
+      const nom  = state.huilesSig.nom || '';
+      const sig = (pren + ' ' + nom).trim() || 'Responsable';
       const now = new Date();
       const payload = {
         code_client: String(etabId),
         module: 'Gestion Huiles de Friture',
         contenu: {
-          auto: false, source: 'cockpit',
-          pageId: 'page-huiles',
-          signe: sig, signataire: sig,
+          auto:false, source:'cockpit', pageId:'page-huiles',
+          signe:sig, signataire:sig,
+          signaturePrenom:pren, signatureNom:nom,
           timestamp: now.toLocaleString('fr-FR'),
           huiles,
-          statuts: huiles.map(h => ({ label:'Bac '+h.num, statut: h.conformite.startsWith('✓') ? 'Conforme' : 'NC', nc: !h.conformite.startsWith('✓') }))
+          observations: state.huilesObs || '',
+          statuts: huiles.map(h => ({ label:h.nom, statut: h.conformite.startsWith('✓') ? 'Conforme' : (h.nc?'Non conforme':'Non relevé'), nc: h.nc }))
         },
-        nc_detectee: huiles.some(h => !h.conformite.startsWith('✓')),
+        nc_detectee: huiles.some(h => h.nc),
         date_controle: now.toISOString()
       };
       const { error } = await supa.from('controles_haccp').insert([payload]);
@@ -1253,21 +1269,37 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       if (!supa || !etabId) return false;
       const lots = (state.etiq || []).filter(l => (l.produit||'').trim());
       if (!lots.length) return false;
-      const sig = readPrenom() || 'Responsable';
+      const pren = state.etiqSig.prenom || readPrenom() || '';
+      const nom  = state.etiqSig.nom || '';
+      const sig = (pren + ' ' + nom).trim() || 'Responsable';
       const now = new Date();
-      const statuts = lots.map(l => ({ label: l.produit + ' · DLC ' + (l.dlc||'—'), statut: 'Conforme', nc: false }));
+      const today = new Date(new Date().setHours(0,0,0,0));
+      const etiquettes = lots.map(l => {
+        const dlcExpiree = l.dlc && (new Date(l.dlc) < today);
+        return {
+          produit: l.produit||'',
+          prepare: l.prepare||'',
+          dlc: l.dlc||'',
+          lot: l.lot||'',
+          conservation: l.conservation||'',
+          allergenes: l.allergenes||'',
+          statut: dlcExpiree ? 'DLC dépassée' : 'Conforme',
+          nc: !!dlcExpiree
+        };
+      });
       const payload = {
         code_client: String(etabId),
         module: 'Étiquetage & DLC Internes',
         contenu: {
-          auto: false, source: 'cockpit',
-          pageId: 'page-etiquetage',
-          signe: sig, signataire: sig,
+          auto:false, source:'cockpit', pageId:'page-etiquetage',
+          signe:sig, signataire:sig,
+          signaturePrenom:pren, signatureNom:nom,
           timestamp: now.toLocaleString('fr-FR'),
-          etiquettes: lots.map(l => ({ produit:l.produit, prepare:l.prepare, dlc:l.dlc })),
-          statuts
+          etiquettes,
+          observations: state.etiqObs || '',
+          statuts: etiquettes.map(e => ({ label: e.produit + ' · DLC ' + (e.dlc||'—'), statut: e.statut, nc: e.nc }))
         },
-        nc_detectee: false,
+        nc_detectee: etiquettes.some(e => e.nc),
         date_controle: now.toISOString()
       };
       const { error } = await supa.from('controles_haccp').insert([payload]);
@@ -1283,21 +1315,30 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       if (!supa || !etabId) return false;
       const docs = state.docs || [];
       if (!docs.length) return false;
-      const sig = readPrenom() || 'Responsable';
+      const pren = (state.docsSig && state.docsSig.prenom) || readPrenom() || '';
+      const nom  = (state.docsSig && state.docsSig.nom) || '';
+      const sig = (pren + ' ' + nom).trim() || 'Responsable';
       const now = new Date();
-      const statuts = docs.map(d => ({ label: d.k, statut: d.fait ? 'Conforme' : 'NC', nc: !d.fait }));
-      const allOk = docs.every(d => d.fait);
+      const today = new Date(new Date().setHours(0,0,0,0));
+      const detail = docs.map(d => {
+        const dt = d.date ? new Date(d.date) : null;
+        const expiree = dt && dt < today;
+        const statut = !d.date ? (d.fait ? 'Vérifié (date non renseignée)' : 'À renseigner') : (expiree ? 'Expiré' : 'Valide');
+        return { label: d.k, date: d.date||'', cycle: d.cycle||'', verifie: !!d.fait, statut, nc: !!expiree };
+      });
       const payload = {
         code_client: String(etabId),
         module: 'Revue documents obligatoires',
         contenu: {
-          auto: false, source: 'cockpit',
-          pageId: 'page-documents',
-          signe: sig, signataire: sig,
+          auto:false, source:'cockpit', pageId:'page-documents',
+          signe:sig, signataire:sig,
+          signaturePrenom:pren, signatureNom:nom,
           timestamp: now.toLocaleString('fr-FR'),
-          statuts
+          documents: detail,
+          observations: state.docsObs || '',
+          statuts: detail.map(d => ({ label:d.label, statut:d.statut, nc:d.nc }))
         },
-        nc_detectee: !allOk,
+        nc_detectee: detail.some(d => d.nc),
         date_controle: now.toISOString()
       };
       const { error } = await supa.from('controles_haccp').insert([payload]);
@@ -2747,89 +2788,269 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     `;
   }
   function screenHuiles(){
-    const bacs = (state.huiles && state.huiles.length) ? state.huiles : [
-      { id:'h1', temp: 175, tpm: 15 },
-      { id:'h2', temp: 170, tpm: 18 }
-    ];
-    state.huiles = bacs;
-    const rows = bacs.map((b, i) => {
-      const t = parseFloat(b.temp) || 0;
-      const p = parseFloat(b.tpm) || 0;
-      const tOk = t <= 175, pOk = p <= 24;
-      const ok = tOk && pOk;
+    if (!state.huilesObs) state.huilesObs = '';
+    if (!state.huilesSig) state.huilesSig = { prenom:'', nom:'' };
+    if (!state.huilesSig.prenom) state.huilesSig.prenom = readPrenom() || '';
+    if (!Array.isArray(state.huiles)) state.huiles = [];
+    const bacs = state.huiles;
+
+    const row = (b, i) => {
+      const t = parseFloat(b.temp);
+      const p = parseFloat(b.tpm);
+      const hasT = !isNaN(t), hasP = !isNaN(p);
+      const tOk = hasT && t <= 175;
+      const pOk = hasP && p <= 24;
+      const ok = tOk && pOk && hasT && hasP;
+      const ko = (hasT && !tOk) || (hasP && !pOk);
+      const nc = b.nc || {};
+      const changer = hasP && p > 24;
       return `
         <div class="block" style="margin-bottom:12px">
-          <div class="block-h"><span class="block-ttl">Bac n°${i+1}</span><span class="conform ${ok?'ok':'ko'}">${ok?'Conforme':(p>24?'Changer l\'huile':'Hors seuil')}</span></div>
+          <div class="block-h">
+            <input type="text" value="${escH(b.nom||('Bac n°'+(i+1)))}" data-hb="${b.id}" data-hbk="nom"
+                   style="flex:1;border:none;background:transparent;font-weight:700;font-size:15px;padding:0">
+            <span class="conform ${ok?'ok':(ko?'ko':'')}" style="${(!hasT&&!hasP)?'opacity:.4':''}">${ok?'Conforme':(changer?'Changer l\'huile':(ko?'Hors seuil':'En attente'))}</span>
+            <button class="btn-ghost" data-hb-del="${b.id}" style="padding:6px 10px;font-weight:700;margin-left:8px">✕</button>
+          </div>
           <div class="field-row">
             <div class="field">
-              <label class="field-lbl">Température (°C)</label>
-              <input type="number" step="1" value="${t}" data-hb="${b.id}" data-hbk="temp">
+              <label class="field-lbl">T° huile (°C)</label>
+              <input type="number" step="1" value="${hasT?t:''}" data-hb="${b.id}" data-hbk="temp" placeholder="≤ 175">
             </div>
             <div class="field">
-              <label class="field-lbl">TPM (%)</label>
-              <input type="number" step="1" value="${p}" data-hb="${b.id}" data-hbk="tpm">
+              <label class="field-lbl">TPM / polaire (%)</label>
+              <input type="number" step="1" value="${hasP?p:''}" data-hb="${b.id}" data-hbk="tpm" placeholder="≤ 24">
             </div>
           </div>
-          <div style="margin-top:8px;font-family:var(--font-mono);font-size:11px;color:var(--ink-mute);letter-spacing:.04em">Seuils : T° ≤ 175 °C · TPM ≤ 24 %</div>
+          <div class="field-hint">Seuils réglementaires : T° ≤ 175 °C · composés polaires ≤ 24 %</div>
+          ${ko ? `
+            <div class="block block-flat" style="margin-top:10px;background:#fef2f2;border:1px solid #fecaca">
+              <div class="block-h"><span class="block-ttl" style="color:#b91c1c">Action corrective obligatoire</span></div>
+              <div class="field">
+                <label class="field-lbl">Action effectuée</label>
+                <select data-hb="${b.id}" data-hbk="ncAction">
+                  <option value="">— Sélectionner —</option>
+                  <option ${nc.action==='Huile changée immédiatement'?'selected':''}>Huile changée immédiatement</option>
+                  <option ${nc.action==='T° du bain réglée'?'selected':''}>T° du bain réglée</option>
+                  <option ${nc.action==='Friture mise à l\'arrêt'?'selected':''}>Friture mise à l'arrêt</option>
+                  <option ${nc.action==='Autre action (préciser)'?'selected':''}>Autre action (préciser)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="field-lbl">Responsable</label>
+                <input type="text" value="${escH(nc.resp||'')}" data-hb="${b.id}" data-hbk="ncResp" placeholder="Nom & prénom">
+              </div>
+            </div>
+          ` : ''}
         </div>
       `;
-    }).join('');
-    return sh("Module · Selon l'activité", 'Huiles de friture') + rows + `
-      <button class="btn-primary" data-valider="huiles">${ic.chk}Valider les ${bacs.length} bac${bacs.length>1?'s':''}</button>
+    };
+
+    return sh("Module · Selon l'activité", 'Huiles de friture') + `
+      <div class="field-hint" style="margin-bottom:12px">
+        Contrôler chaque bac : T° huile et taux de composés polaires (TPM).
+        Au-delà de 24 %, l'huile doit être changée.
+      </div>
+      <div class="block-h" style="margin:0 0 10px"><span class="block-ttl">Bacs de friture</span>
+        <button class="btn-ghost" id="btnHbAdd" style="padding:6px 12px">${ic.add}Ajouter un bac</button>
+      </div>
+      ${bacs.length ? bacs.map(row).join('') : `
+        <div class="block block-flat" style="padding:16px;text-align:center">
+          <div class="field-hint">Aucun bac encore. Ajoutez vos bacs de friture.</div>
+        </div>`}
+      <div class="block block-flat" style="margin-top:12px">
+        <div class="block-h"><span class="block-ttl">Observations</span></div>
+        <div class="field">
+          <textarea data-huiles-obs rows="3" placeholder="Remarques, qualité de l'huile, filtration…">${escH(state.huilesObs||'')}</textarea>
+        </div>
+      </div>
+      <div class="block block-flat" style="margin-top:12px">
+        <div class="block-h"><span class="block-ttl">Signature du responsable</span></div>
+        <div class="field-row">
+          <div class="field">
+            <label class="field-lbl">Prénom</label>
+            <input type="text" value="${escH(state.huilesSig.prenom||'')}" data-huiles-sig="prenom" placeholder="Prénom">
+          </div>
+          <div class="field">
+            <label class="field-lbl">Nom</label>
+            <input type="text" value="${escH(state.huilesSig.nom||'')}" data-huiles-sig="nom" placeholder="Nom de famille">
+          </div>
+        </div>
+      </div>
+      <button class="btn-primary" data-valider="huiles" style="margin-top:12px">${ic.chk}Valider les ${bacs.length} bac${bacs.length>1?'s':''}</button>
     `;
   }
 
   function screenEtiquetage(){
-    const lots = state.etiq && state.etiq.length ? state.etiq : [
-      { id:'e1', produit:'', dlc:'', prepare: new Date().toISOString().slice(0,10) }
-    ];
-    state.etiq = lots;
-    const rows = lots.map((l, i) => `
-      <div class="block" style="margin-bottom:12px">
-        <div class="block-h"><span class="block-ttl">Étiquette n°${i+1}</span></div>
-        <div class="field">
-          <label class="field-lbl">Produit interne</label>
-          <input type="text" placeholder="Soupe de légumes, mayonnaise maison…" value="${escH(l.produit)}" data-et="${l.id}" data-etk="produit">
+    if (!Array.isArray(state.etiq)) state.etiq = [];
+    if (!state.etiqObs) state.etiqObs = '';
+    if (!state.etiqSig) state.etiqSig = { prenom:'', nom:'' };
+    if (!state.etiqSig.prenom) state.etiqSig.prenom = readPrenom() || '';
+    const lots = state.etiq;
+
+    const row = (l, i) => {
+      const prep = l.prepare || new Date().toISOString().slice(0,10);
+      const dlc = l.dlc || '';
+      const alertDlc = dlc && (new Date(dlc) < new Date(new Date().setHours(0,0,0,0)));
+      return `
+        <div class="block" style="margin-bottom:10px">
+          <div class="block-h">
+            <input type="text" value="${escH(l.produit||'')}" data-et="${l.id}" data-etk="produit"
+                   placeholder="Produit interne (soupe, mayonnaise maison…)"
+                   style="flex:1;border:none;background:transparent;font-weight:700;font-size:15px;padding:0">
+            <span class="conform ${alertDlc?'ko':(dlc?'ok':'')}" style="${!dlc?'opacity:.4':''}">${alertDlc?'DLC dépassée':(dlc?'Valide':'En attente')}</span>
+            <button class="btn-ghost" data-et-del="${l.id}" style="padding:6px 10px;font-weight:700;margin-left:8px">✕</button>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label class="field-lbl">Date de préparation</label>
+              <input type="date" value="${escH(prep)}" data-et="${l.id}" data-etk="prepare">
+            </div>
+            <div class="field">
+              <label class="field-lbl">DLC / DLUO</label>
+              <input type="date" value="${escH(dlc)}" data-et="${l.id}" data-etk="dlc">
+            </div>
+            <div class="field">
+              <label class="field-lbl">N° de lot</label>
+              <input type="text" value="${escH(l.lot||'')}" data-et="${l.id}" data-etk="lot" placeholder="Interne">
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-lbl">Conservation</label>
+            <select data-et="${l.id}" data-etk="conservation">
+              <option value="">— Sélectionner —</option>
+              <option ${l.conservation==='Froid positif (0 à +4 °C)'?'selected':''}>Froid positif (0 à +4 °C)</option>
+              <option ${l.conservation==='Froid négatif (−18 °C)'?'selected':''}>Froid négatif (−18 °C)</option>
+              <option ${l.conservation==='Ambiant sec'?'selected':''}>Ambiant sec</option>
+              <option ${l.conservation==='Chaud (≥ 63 °C)'?'selected':''}>Chaud (≥ 63 °C)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-lbl">Allergènes présents</label>
+            <input type="text" value="${escH(l.allergenes||'')}" data-et="${l.id}" data-etk="allergenes" placeholder="Gluten, œufs, lait, fruits à coque…">
+          </div>
         </div>
+      `;
+    };
+
+    return sh("Module · Selon l'activité", 'Étiquetage interne & DLC') + `
+      <div class="field-hint" style="margin-bottom:12px">
+        Toute préparation interne doit porter une étiquette : produit, date de préparation,
+        DLC, lot et allergènes. L'alerte s'allume si la DLC est dépassée.
+      </div>
+      <div class="block-h" style="margin:0 0 10px"><span class="block-ttl">Étiquettes du jour</span>
+        <button class="btn-ghost" id="btnEtiqAdd" style="padding:6px 12px">${ic.add}Ajouter une étiquette</button>
+      </div>
+      ${lots.length ? lots.map(row).join('') : `
+        <div class="block block-flat" style="padding:16px;text-align:center">
+          <div class="field-hint">Aucune étiquette encore. Ajoutez vos préparations internes.</div>
+        </div>`}
+      <div class="block block-flat" style="margin-top:12px">
+        <div class="block-h"><span class="block-ttl">Observations</span></div>
+        <div class="field">
+          <textarea data-etiq-obs rows="3" placeholder="Pertes, retraits, remarques…">${escH(state.etiqObs||'')}</textarea>
+        </div>
+      </div>
+      <div class="block block-flat" style="margin-top:12px">
+        <div class="block-h"><span class="block-ttl">Signature du responsable</span></div>
         <div class="field-row">
           <div class="field">
-            <label class="field-lbl">Date de préparation</label>
-            <input type="date" value="${escH(l.prepare)}" data-et="${l.id}" data-etk="prepare">
+            <label class="field-lbl">Prénom</label>
+            <input type="text" value="${escH(state.etiqSig.prenom||'')}" data-etiq-sig="prenom" placeholder="Prénom">
           </div>
           <div class="field">
-            <label class="field-lbl">DLC</label>
-            <input type="date" value="${escH(l.dlc)}" data-et="${l.id}" data-etk="dlc">
+            <label class="field-lbl">Nom</label>
+            <input type="text" value="${escH(state.etiqSig.nom||'')}" data-etiq-sig="nom" placeholder="Nom de famille">
           </div>
         </div>
       </div>
-    `).join('');
-    return sh("Module · Selon l'activité", 'Étiquettes & DLC') + rows + `
-      <div style="display:flex;gap:10px;margin:10px 0">
-        <button class="btn-ghost" id="btnEtiqAdd">${ic.add}Ajouter une étiquette</button>
-      </div>
-      <button class="btn-primary" data-valider="etiq">${ic.chk}Valider les ${lots.length} étiquette${lots.length>1?'s':''}</button>
+      <button class="btn-primary" data-valider="etiq" style="margin-top:12px">${ic.chk}Valider les ${lots.length} étiquette${lots.length>1?'s':''}</button>
     `;
   }
 
   function screenDocuments(){
-    const docs = state.docs || [
-      { k:'DUER à jour',         fait:false },
-      { k:'PMS consulté',        fait:false },
-      { k:'Plan de nettoyage affiché', fait:false },
-      { k:'Formations HACCP valides', fait:false },
-      { k:'Analyses microbio OK', fait:false }
+    if (!state.docsObs) state.docsObs = '';
+    if (!state.docsSig) state.docsSig = { prenom:'', nom:'' };
+    if (!state.docsSig.prenom) state.docsSig.prenom = readPrenom() || '';
+    const docs = state.docs && state.docs.length ? state.docs : [
+      { k:'DUER à jour',                fait:false, date:'', cycle:'annuel' },
+      { k:'PMS (Plan Maîtrise Sanitaire)', fait:false, date:'', cycle:'annuel' },
+      { k:'Plan de nettoyage affiché',  fait:false, date:'', cycle:'annuel' },
+      { k:'Formations HACCP valides',   fait:false, date:'', cycle:'annuel' },
+      { k:'Analyses microbio',          fait:false, date:'', cycle:'semestriel' },
+      { k:'K-bis à jour',               fait:false, date:'', cycle:'annuel' },
+      { k:'Attestation d\'assurance',   fait:false, date:'', cycle:'annuel' },
+      { k:'Licence d\'exploitation',    fait:false, date:'', cycle:'annuel' },
+      { k:'Contrats maintenance (dératisation, hottes…)', fait:false, date:'', cycle:'annuel' }
     ];
     state.docs = docs;
-    return sh('Module · Pilotage', 'Documents à vérifier') + `
-      <div class="block block-flat">
-        ${docs.map((d,i) => `
-          <button class="check-row ${d.fait?'done':''}" data-doc="${i}">
-            <span class="check-box">${d.fait?ic.chk:''}</span>
-            <span class="check-lbl">${escH(d.k)}<div class="check-meta">Contrôle mensuel</div></span>
-          </button>
-        `).join('')}
+    const today = new Date(new Date().setHours(0,0,0,0));
+    const row = (d, i) => {
+      const dt = d.date ? new Date(d.date) : null;
+      const expiree = dt && dt < today;
+      const bientot = dt && !expiree && ((dt - today)/86400000 < 30);
+      const statut = !d.date ? 'À renseigner' : (expiree ? 'Expiré' : (bientot ? '< 30 j' : 'Valide'));
+      const cls = expiree ? 'ko' : (bientot ? '' : (d.date ? 'ok' : ''));
+      return `
+        <div class="block" style="margin-bottom:10px">
+          <div class="block-h">
+            <span class="block-ttl">${escH(d.k)}</span>
+            <span class="conform ${cls}" style="${!d.date?'opacity:.5':''}">${statut}</span>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label class="field-lbl">Dernière mise à jour / échéance</label>
+              <input type="date" value="${escH(d.date||'')}" data-doc-date="${i}">
+            </div>
+            <div class="field">
+              <label class="field-lbl">Cycle</label>
+              <select data-doc-cycle="${i}">
+                <option ${d.cycle==='mensuel'?'selected':''}>mensuel</option>
+                <option ${d.cycle==='trimestriel'?'selected':''}>trimestriel</option>
+                <option ${d.cycle==='semestriel'?'selected':''}>semestriel</option>
+                <option ${d.cycle==='annuel'?'selected':''}>annuel</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+            <button class="${d.fait?'btn-primary':'btn-ghost'}" data-doc="${i}" style="padding:8px 14px">${d.fait?ic.chk+' Vérifié':'Marquer vérifié'}</button>
+            <button class="btn-ghost" data-doc-del="${i}" style="padding:8px 10px;font-weight:700">✕</button>
+          </div>
+        </div>
+      `;
+    };
+    const nbOk = docs.filter(d => d.fait).length;
+    return sh('Module · Pilotage', 'Documents obligatoires') + `
+      <div class="field-hint" style="margin-bottom:12px">
+        Revue mensuelle des documents à présenter en inspection.
+        La pastille rouge s'allume si une échéance est dépassée.
       </div>
-      <button class="btn-primary" data-valider="docs">${ic.chk}Valider la revue documents</button>
+      <div class="block block-flat" style="margin-bottom:12px">
+        <div class="block-h"><span class="block-ttl">Progression · ${nbOk}/${docs.length} vérifiés</span>
+          <button class="btn-ghost" id="btnDocsAdd" style="padding:6px 12px">${ic.add}Ajouter un document</button>
+        </div>
+      </div>
+      ${docs.map(row).join('')}
+      <div class="block block-flat" style="margin-top:12px">
+        <div class="block-h"><span class="block-ttl">Observations</span></div>
+        <div class="field">
+          <textarea data-docs-obs rows="3" placeholder="Documents manquants, renouvellements en cours…">${escH(state.docsObs||'')}</textarea>
+        </div>
+      </div>
+      <div class="block block-flat" style="margin-top:12px">
+        <div class="block-h"><span class="block-ttl">Signature du responsable</span></div>
+        <div class="field-row">
+          <div class="field">
+            <label class="field-lbl">Prénom</label>
+            <input type="text" value="${escH(state.docsSig.prenom||'')}" data-docs-sig="prenom" placeholder="Prénom">
+          </div>
+          <div class="field">
+            <label class="field-lbl">Nom</label>
+            <input type="text" value="${escH(state.docsSig.nom||'')}" data-docs-sig="nom" placeholder="Nom de famille">
+          </div>
+        </div>
+      </div>
+      <button class="btn-primary" data-valider="docs" style="margin-top:12px">${ic.chk}Valider la revue documents</button>
     `;
   }
 
@@ -2985,7 +3206,27 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     if (net){ e.stopPropagation(); state.nettoyage[net.dataset.net] = !state.nettoyage[net.dataset.net]; render(); return; }
     const docBtn = e.target.closest('[data-doc]');
     if (docBtn){ e.stopPropagation(); const i = parseInt(docBtn.dataset.doc, 10); if (state.docs && state.docs[i]) state.docs[i].fait = !state.docs[i].fait; render(); return; }
-    if (e.target.closest('#btnEtiqAdd')){ e.stopPropagation(); (state.etiq = state.etiq || []).push({ id:'e'+Date.now(), produit:'', dlc:'', prepare: new Date().toISOString().slice(0,10) }); render(); return; }
+    if (e.target.closest('#btnEtiqAdd')){ e.stopPropagation(); (state.etiq = state.etiq || []).push({ id:'e'+Date.now(), produit:'', dlc:'', prepare: new Date().toISOString().slice(0,10), lot:'', conservation:'', allergenes:'' }); render(); return; }
+    const etDel = e.target.closest('[data-et-del]');
+    if (etDel){
+      e.stopPropagation();
+      const id = etDel.dataset.etDel;
+      state.etiq = (state.etiq||[]).filter(l => l.id !== id);
+      render(); return;
+    }
+    /* Documents : ajout / suppression. */
+    if (e.target.closest('#btnDocsAdd')){
+      e.stopPropagation();
+      const nom = window.prompt('Nom du document');
+      if (nom && nom.trim()){ (state.docs = state.docs || []).push({ k: nom.trim(), fait:false, date:'', cycle:'annuel' }); render(); }
+      return;
+    }
+    const dDel = e.target.closest('[data-doc-del]');
+    if (dDel){
+      e.stopPropagation();
+      state.docs.splice(parseInt(dDel.dataset.docDel, 10), 1);
+      render(); return;
+    }
     const encDel = e.target.closest('[data-enc-del]');
     if (encDel){
       e.stopPropagation();
@@ -3105,6 +3346,19 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       state.cuisson.plats.splice(parseInt(cPdel.dataset.cuisPlatDel, 10), 1);
       render(); return;
     }
+    /* Huiles : ajout / suppression de bac. */
+    if (e.target.closest('#btnHbAdd')){
+      e.stopPropagation();
+      (state.huiles = state.huiles || []).push({ id:'h'+Date.now(), nom:'', temp:'', tpm:'', nc:{} });
+      render(); return;
+    }
+    const hbDel = e.target.closest('[data-hb-del]');
+    if (hbDel){
+      e.stopPropagation();
+      const id = hbDel.dataset.hbDel;
+      state.huiles = (state.huiles||[]).filter(b => b.id !== id);
+      render(); return;
+    }
     if (e.target.closest('#btnCapSave')){
       e.stopPropagation();
       const inp = document.getElementById('cap-key');
@@ -3153,8 +3407,34 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     if (hb){
       const id = hb.dataset.hb, k = hb.dataset.hbk;
       const bac = (state.huiles || []).find(b => b.id === id);
-      if (bac) bac[k] = hb.type === 'number' ? parseFloat(hb.value) || 0 : hb.value;
+      if (bac){
+        if (k === 'ncAction' || k === 'ncResp'){
+          bac.nc = bac.nc || {};
+          bac.nc[k === 'ncAction' ? 'action' : 'resp'] = hb.value;
+        } else if (hb.type === 'number'){
+          bac[k] = hb.value === '' ? '' : (parseFloat(hb.value) || 0);
+          if (k === 'temp' || k === 'tpm') render();
+        } else {
+          bac[k] = hb.value;
+        }
+      }
     }
+    const hObs = e.target.closest('[data-huiles-obs]');
+    if (hObs){ state.huilesObs = hObs.value; }
+    const hSg = e.target.closest('[data-huiles-sig]');
+    if (hSg){ state.huilesSig[hSg.dataset.huilesSig] = hSg.value; }
+    const etObs = e.target.closest('[data-etiq-obs]');
+    if (etObs){ state.etiqObs = etObs.value; }
+    const etSg = e.target.closest('[data-etiq-sig]');
+    if (etSg){ state.etiqSig[etSg.dataset.etiqSig] = etSg.value; }
+    const dDate = e.target.closest('[data-doc-date]');
+    if (dDate){ const i = parseInt(dDate.dataset.docDate, 10); if (state.docs[i]){ state.docs[i].date = dDate.value; render(); } }
+    const dCycle = e.target.closest('[data-doc-cycle]');
+    if (dCycle){ const i = parseInt(dCycle.dataset.docCycle, 10); if (state.docs[i]) state.docs[i].cycle = dCycle.value; }
+    const dObs = e.target.closest('[data-docs-obs]');
+    if (dObs){ state.docsObs = dObs.value; }
+    const dSg = e.target.closest('[data-docs-sig]');
+    if (dSg){ state.docsSig[dSg.dataset.docsSig] = dSg.value; }
     const et = e.target.closest('[data-et]');
     if (et){
       const id = et.dataset.et, k = et.dataset.etk;
