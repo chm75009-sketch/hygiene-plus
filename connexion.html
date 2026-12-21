@@ -188,8 +188,12 @@
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) { errReset.textContent = 'Email invalide.'; errReset.style.display = 'block'; return; }
     btnReset.disabled = true; btnReset.textContent = 'Envoi…';
 
+    // Base URL du repertoire courant (tient compte du sous-chemin GitHub Pages /hygiene-plus/).
+    // window.location.origin seul renvoie juste l'host et casse la whitelist Supabase,
+    // qui bascule alors sur le fallback Site URL (http://localhost:3000).
+    const baseUrl = new URL('.', window.location.href).href;
     const { error } = await supabase.auth.resetPasswordForEmail(e, {
-      redirectTo: window.location.origin + '/bienvenue.html'
+      redirectTo: baseUrl + 'bienvenue.html'
     });
     btnReset.disabled = false; btnReset.textContent = 'Envoyer le lien';
     if (error) {
