@@ -628,6 +628,40 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   const scoreOk = () => Object.values(state.taches).filter(v => v).length;
   const scorePct = () => Math.round(scoreOk() * 100 / SCORE_TOTAL);
 
+  /* Contexte réel : établissement + prénom + salutation + date, depuis localStorage/Supabase. */
+  function readEtabNom(){
+    try {
+      const raw = localStorage.getItem('haccp_etab');
+      if (!raw) return '';
+      const parsed = JSON.parse(raw);
+      return (parsed && parsed.nom) ? parsed.nom : (typeof parsed === 'string' ? parsed : '');
+    } catch(e){ try { return localStorage.getItem('haccp_etab') || ''; } catch(_){ return ''; } }
+  }
+  function readPrenom(){
+    try {
+      const sess = JSON.parse(localStorage.getItem('haccp_session_v10') || '{}');
+      if (sess && sess.prenom) return sess.prenom;
+      const em = (sess && sess.userEmail) || '';
+      if (em) {
+        const base = em.split('@')[0].split(/[._-]/)[0];
+        return base ? base.charAt(0).toUpperCase() + base.slice(1).toLowerCase() : '';
+      }
+    } catch(e){}
+    return '';
+  }
+  function getGreet(){
+    const h = new Date().getHours();
+    return h < 6 ? 'Bonne nuit' : (h < 12 ? 'Bonjour' : (h < 18 ? 'Bon après-midi' : 'Bonsoir'));
+  }
+  function getDateFR(){
+    const JOURS = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+    const MOIS = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+    const d = new Date();
+    return { dn: JOURS[d.getDay()], dd: d.getDate(), dm: MOIS[d.getMonth()] };
+  }
+  /* Rafraîchit le prénom si l'app Supabase répond après le premier render. */
+  window.addEventListener('nomos:session', () => { try { render(); } catch(e){} });
+
   const ic = {
     thermo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></svg>',
     hand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M11 14h1v4"/><path d="M15.33 14 18 20H6l2.67-6"/><circle cx="12" cy="7" r="5"/></svg>',
@@ -788,17 +822,22 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     const nextGo = ({ 'temp': 'temperatures', 'hyg': 'hygiene', 'rec': 'receptions', 'net-ouv':'nettoyage', 'net-ferm':'nettoyage', 'cuis':'cuisson' })[nextModule] || 'temperatures';
     const restants = SCORE_TOTAL - ok;
 
+    const _prenom = readPrenom();
+    const _etabNom = readEtabNom();
+    const _greet = getGreet() + (_prenom ? ' ' + _prenom : '');
+    const _dt = getDateFR();
+    const _etabLine = _etabNom ? _etabNom + ',' : 'Votre établissement,';
     return `
       <div class="hero">
         <div class="hero-left">
-          <span class="eye">Bonsoir Alex</span>
-          <h1 class="hero-h">Votre établissement,<br><em>en un coup d'œil.</em></h1>
+          <span class="eye">${_greet}</span>
+          <h1 class="hero-h">${_etabLine}<br><em>en un coup d'œil.</em></h1>
           <p class="hero-sub">${restants} contrôle${restants > 1 ? 's' : ''} ${restants > 1 ? 'restent' : 'reste'} à faire aujourd'hui. Environ ${restants * 4} min de travail.</p>
         </div>
         <div class="hero-date">
-          <div class="dn">Dimanche</div>
-          <div class="dd">21</div>
-          <div class="dm">Décembre</div>
+          <div class="dn">${_dt.dn}</div>
+          <div class="dd">${_dt.dd}</div>
+          <div class="dm">${_dt.dm}</div>
         </div>
       </div>
 
@@ -1438,6 +1477,17 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
           if (r && r.data && r.data.session) {
             window.__NOMOS_SESSION_OK__ = true;
             try { localStorage.setItem("haccp_deconnecte","0"); } catch(e){}
+            try {
+              var u = r.data.session.user || {};
+              var meta = u.user_metadata || {};
+              var prenom = meta.first_name || meta.prenom || meta.given_name || "";
+              var sess = {};
+              try { sess = JSON.parse(localStorage.getItem("haccp_session_v10") || "{}"); } catch(_){}
+              if (prenom && !sess.prenom) sess.prenom = prenom;
+              if (u.email && !sess.userEmail) sess.userEmail = u.email;
+              try { localStorage.setItem("haccp_session_v10", JSON.stringify(sess)); } catch(_){}
+              try { window.dispatchEvent(new Event("nomos:session")); } catch(_){}
+            } catch(e){}
           }
         });
       } catch(e){}
