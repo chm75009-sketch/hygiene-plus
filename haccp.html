@@ -1664,33 +1664,75 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   }
 
   function screenAnalytics(){
+    const all = Array.isArray(state.controlesMois) ? state.controlesMois : [];
+    const nb = all.length;
+    const ncs = all.filter(r => r.nc_detectee).length;
+    const conformPct = nb ? Math.round((nb - ncs) / nb * 100) : 100;
+    /* T° frigo moyenne sur 30 j : contrôles Températures, moyenne des temp < 15 (positive froid). */
+    const temps = [];
+    all.filter(r => /températur/i.test(r.module || '')).forEach(r => {
+      const list = r.contenu && Array.isArray(r.contenu.temperatures) ? r.contenu.temperatures : [];
+      list.forEach(t => {
+        const v = parseFloat(String(t.temp || '').replace(',', '.'));
+        if (!isNaN(v) && v > -5 && v < 15) temps.push(v);
+      });
+    });
+    const tempMoy = temps.length ? (temps.reduce((a,b)=>a+b,0) / temps.length) : 0;
+    /* Streak : nb de jours consécutifs avec au moins un contrôle jusqu'à aujourd'hui. */
+    const days = new Set(all.map(r => r.date_controle.slice(0,10)));
+    let streak = 0;
+    const dCursor = new Date(); dCursor.setHours(0,0,0,0);
+    while (days.has(dCursor.toISOString().slice(0,10))) { streak++; dCursor.setDate(dCursor.getDate()-1); }
+    /* Classement par module (meilleur taux de conformité). */
+    const byMod = {};
+    all.forEach(r => {
+      const m = r.module || '—';
+      if (!byMod[m]) byMod[m] = { nb:0, nc:0 };
+      byMod[m].nb++;
+      if (r.nc_detectee) byMod[m].nc++;
+    });
+    const topMod = Object.entries(byMod).filter(([,v])=>v.nb>=2).sort((a,b) => (a[1].nc/a[1].nb) - (b[1].nc/b[1].nb))[0];
+    /* Référent hygiène = signataire le plus présent sur module Hygiène. */
+    const sigByHyg = {};
+    all.filter(r => /hygiène/i.test(r.module||'')).forEach(r => {
+      const s = (r.contenu && (r.contenu.signataire||r.contenu.signe)) || '';
+      if (s) sigByHyg[s] = (sigByHyg[s] || 0) + 1;
+    });
+    const refHyg = Object.entries(sigByHyg).sort((a,b) => b[1]-a[1])[0];
+    /* Courbe T° : jusqu'à 14 points les plus récents. */
+    const spark = (temps.length ? temps : [4]).slice(-14);
+    const sparkSeries = (() => {
+      if (!spark.length) return 'M0 42 L400 42';
+      const min = Math.min(...spark), max = Math.max(...spark);
+      const span = (max - min) || 1;
+      const step = 400 / Math.max(1, spark.length-1);
+      return spark.map((v,i) => (i===0?'M':'L') + (i*step).toFixed(1) + ' ' + (84 - 10 - ((v - min)/span)*54).toFixed(1)).join(' ');
+    })();
     return sh('Section', 'Analyse des contrôles') + `
       <div class="kpi-row">
-        ${kpiCard('Conformité 30 j', '94', '%', 'up', '+6', [85,88,86,90,91,92,94])}
-        ${kpiCard('T° frigo', '4.2', '°C', 'flat', 'Stable', [4.0,4.3,4.1,4.4,4.2,4.1,4.2])}
-        ${kpiCard('NC / mois', '1.2', '', 'dn', '−40 %', [3,2.5,2,1.8,1.5,1.3,1.2])}
-        ${kpiCard('Streak', '23', 'j', 'up', 'Record 47', [12,14,17,19,21,22,23])}
+        ${kpiCard('Conformité 30 j', String(conformPct), '%', conformPct >= 90 ? 'up':'flat', nb+' contrôles', [85,88,conformPct-4,conformPct-2,conformPct-1,conformPct,conformPct])}
+        ${kpiCard('T° moyenne', tempMoy.toFixed(1), '°C', 'flat', temps.length+' relevés', spark)}
+        ${kpiCard('NC / 30 j', String(ncs), '', ncs===0?'dn':'flat', ncs===0?'Aucune':'à suivre', [ncs,ncs,ncs,ncs,ncs,ncs,ncs])}
+        ${kpiCard('Streak', String(streak), 'j', streak>0?'up':'flat', streak>0?'consécutifs':'relancer', [0,0,0,0,streak,streak,streak])}
       </div>
       <div class="block">
         <div class="block-h">
-          <div><span class="microlabel">T° frigo cuisine · 30 jours</span><div style="margin-top:6px"><span class="num" style="font-size:28px;font-weight:700;color:var(--ink);letter-spacing:-.035em">4.2</span> <span class="num" style="font-size:13px;color:var(--ink-mute)">°C frigo</span></div></div>
-          <span style="background:var(--primary);color:#fff;padding:6px 11px;border-radius:5px;font-family:var(--font-mono);font-size:10.5px;font-weight:700;letter-spacing:.04em;display:inline-flex;align-items:center;gap:4px">${ic.arrU}Stable</span>
+          <div><span class="microlabel">T° enceintes · 30 jours</span><div style="margin-top:6px"><span class="num" style="font-size:28px;font-weight:700;color:var(--ink);letter-spacing:-.035em">${tempMoy.toFixed(1)}</span> <span class="num" style="font-size:13px;color:var(--ink-mute)">°C moyenne</span></div></div>
         </div>
         <svg viewBox="0 0 400 84" preserveAspectRatio="none" style="width:100%;height:84px;display:block">
           <defs>
             <linearGradient id="chF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--primary)" stop-opacity=".3"/><stop offset="1" stop-color="var(--primary)" stop-opacity="0"/></linearGradient>
           </defs>
           <line x1="0" y1="50" x2="400" y2="50" stroke="var(--line)" stroke-width="1" stroke-dasharray="2 4"/>
-          <path d="M0 52 L30 48 L60 50 L90 44 L120 48 L150 42 L180 46 L210 40 L240 44 L270 36 L300 42 L330 34 L360 38 L400 30 L400 84 L0 84 Z" fill="url(#chF)"/>
-          <path d="M0 52 L30 48 L60 50 L90 44 L120 48 L150 42 L180 46 L210 40 L240 44 L270 36 L300 42 L330 34 L360 38 L400 30" fill="none" stroke="var(--primary)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="400" cy="30" r="4" fill="#fff" stroke="var(--primary)" stroke-width="2"/>
+          <path d="${sparkSeries} L400 84 L0 84 Z" fill="url(#chF)"/>
+          <path d="${sparkSeries}" fill="none" stroke="var(--primary)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        <div style="display:flex;justify-content:space-between;margin-top:10px;font-family:var(--font-mono);font-size:10px;color:var(--ink-mute);letter-spacing:.08em;text-transform:uppercase"><span>22 nov.</span><span>29 nov.</span><span>6 déc.</span><span>13 déc.</span><span>21 déc.</span></div>
       </div>
       <div class="block">
         <div class="block-h"><span class="block-ttl">Points forts</span></div>
-        <div class="feed-row" style="padding:10px 0;border-bottom:1px solid var(--line-soft)"><div class="feed-ava ad">1</div><div class="feed-body"><div class="feed-txt"><b>Nettoyage</b> · 100 % conformité sur 30 j</div><div class="feed-time">Meilleur module de l'équipe</div></div></div>
-        <div class="feed-row" style="padding:10px 0;border-bottom:none"><div class="feed-ava ad">2</div><div class="feed-body"><div class="feed-txt"><b>Sarah</b> · 97 % contrôles signés à l'heure</div><div class="feed-time">Référente hygiène</div></div></div>
+        ${topMod ? `<div class="feed-row" style="padding:10px 0;border-bottom:1px solid var(--line-soft)"><div class="feed-ava ad">1</div><div class="feed-body"><div class="feed-txt"><b>${escH(topMod[0])}</b> · ${Math.round((1 - topMod[1].nc/topMod[1].nb)*100)} % conformité sur 30 j</div><div class="feed-time">Meilleur module</div></div></div>` : ''}
+        ${refHyg ? `<div class="feed-row" style="padding:10px 0;border-bottom:none"><div class="feed-ava ad">2</div><div class="feed-body"><div class="feed-txt"><b>${escH(refHyg[0])}</b> · ${refHyg[1]} contrôle${refHyg[1]>1?'s':''} hygiène</div><div class="feed-time">Référent hygiène</div></div></div>` : ''}
+        ${!topMod && !refHyg ? '<div class="feed-row" style="padding:10px 0"><div class="feed-body"><div class="feed-txt act">Pas encore assez de données pour dégager un classement.</div></div></div>' : ''}
       </div>
     `;
   }
@@ -1821,22 +1863,36 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   }
 
   function screenEquipe(){
-    const eq = [
-      { nom:'Alex Dubois', role:'Chef de cuisine', ini:'AD', cl:'ad', ch:'3 contrôles' },
-      { nom:'Sarah Nguyen', role:'Second', ini:'SN', cl:'sarah', ch:'4 contrôles' },
-      { nom:'Marc Perrin', role:'Commis', ini:'MP', cl:'marc', ch:'2 contrôles' },
-      { nom:'Léa Martin', role:'Service salle', ini:'LM', cl:'lea', ch:'1 contrôle' },
-      { nom:'Tom Richard', role:'Plonge', ini:'TR', cl:'tom', ch:'2 contrôles' }
+    const base = (Array.isArray(state.equipe) && state.equipe.length) ? state.equipe : [
+      { id:'alex', nom:'Alex Dubois', role:'Chef de cuisine', ini:'AD', cl:'ad' },
+      { id:'sarah', nom:'Sarah Nguyen', role:'Second', ini:'SN', cl:'sarah' },
+      { id:'marc', nom:'Marc Perrin', role:'Commis', ini:'MP', cl:'marc' },
+      { id:'lea', nom:'Léa Martin', role:'Service salle', ini:'LM', cl:'lea' },
+      { id:'tom', nom:'Tom Richard', role:'Plonge', ini:'TR', cl:'tom' }
     ];
+    /* Compte les contrôles de la semaine courante dont contenu.signataire/signe matche le prénom ou le nom du membre. */
+    const all = Array.isArray(state.controlesMois) ? state.controlesMois : [];
+    const sow = startOfWeek();
+    const semaine = all.filter(r => new Date(r.date_controle) >= sow);
+    const countFor = (nom) => {
+      const parts = String(nom).toLowerCase().split(/\s+/).filter(Boolean);
+      return semaine.filter(r => {
+        const s = String((r.contenu && (r.contenu.signataire||r.contenu.signe)) || '').toLowerCase();
+        return parts.some(p => p.length >= 3 && s.includes(p));
+      }).length;
+    };
     return sh('Pilotage', 'Mon équipe') + `
       <div class="team-grid">
-        ${eq.map(p => `
+        ${base.map(p => {
+          const n = countFor(p.nom);
+          const actif = n > 0 || (semaine.length === 0);
+          return `
           <div class="team-row">
             <div class="team-ava ${p.cl||''}">${p.ini}</div>
-            <div class="team-body"><div class="team-name">${p.nom}</div><div class="team-role">${p.role} · ${p.ch} cette sem.</div></div>
-            <span class="team-chip">Actif</span>
+            <div class="team-body"><div class="team-name">${escH(p.nom)}</div><div class="team-role">${escH(p.role||'—')} · ${n} contrôle${n>1?'s':''} cette sem.</div></div>
+            <span class="team-chip">${actif?'Actif':'Inactif'}</span>
           </div>
-        `).join('')}
+        `;}).join('')}
       </div>
       <button class="btn-primary" style="margin-top:16px">${ic.add}Ajouter un membre</button>
     `;
@@ -1855,19 +1911,32 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   }
 
   function screenSettings(){
+    let etabNom = readEtabNom() || 'Mon établissement';
+    let etabSiret = '', etabSecteur = '';
+    try {
+      const raw = JSON.parse(localStorage.getItem('haccp_etab') || '{}');
+      if (raw && raw.siret) etabSiret = raw.siret;
+      if (raw && raw.secteur) etabSecteur = raw.secteur;
+    } catch(_){}
+    const email = (() => {
+      try { return (JSON.parse(localStorage.getItem('haccp_session_v10') || '{}').userEmail) || ''; } catch(_){ return ''; }
+    })();
+    const nbEquipe = (Array.isArray(state.equipe) && state.equipe.length) || 0;
+    const nbEnceintes = (Array.isArray(state.enceintes) && state.enceintes.length) || 0;
+    const etabSub = etabSiret ? etabNom + ' · SIRET ' + etabSiret : (etabSecteur ? etabNom + ' · ' + etabSecteur : etabNom);
     return sh('Système', 'Réglages') + `
       <div class="set-grp">
-        ${setRow(ic.brief, 'Établissement', 'Restaurant Test · SIRET 123 456 789')}
-        ${setRow(ic.users, 'Mon équipe', '5 membres · gestion des rôles', 'equipe')}
-        ${setRow(ic.thermo, 'Enceintes & capteurs', '3 enceintes · UbiBot connecté')}
-        ${setRow(ic.file, 'Documents obligatoires', '12/12 à jour')}
+        ${setRow(ic.brief, 'Établissement', escH(etabSub))}
+        ${setRow(ic.users, 'Mon équipe', nbEquipe ? nbEquipe + ' membre' + (nbEquipe>1?'s':'') + ' · gestion des rôles' : 'Aucun membre enregistré', 'equipe')}
+        ${setRow(ic.thermo, 'Enceintes & capteurs', nbEnceintes ? nbEnceintes + ' enceinte' + (nbEnceintes>1?'s':'') + ' configurée' + (nbEnceintes>1?'s':'') : 'Aucune enceinte configurée')}
+        ${setRow(ic.file, 'Mon abonnement', email ? 'Compte ' + escH(email) : 'Gestion facturation')}
       </div>
       <div class="set-grp">
         ${setRow(ic.bell, 'Notifications', 'Rappels · alertes dérive')}
         ${setRow(ic.cog, 'Préférences', 'Secteur · fuseau · langue')}
         ${setRow(ic.shield, 'Sécurité', 'Changer mot de passe · PIN')}
       </div>
-      <button class="btn-ghost" style="margin-top:16px;width:fit-content" data-go="home">${ic.arrL}Retour au cockpit</button>
+      <button class="btn-ghost" style="margin-top:16px;width:fit-content" id="btnLogout">${ic.arrL}Se déconnecter</button>
     `;
   }
   function setRow(icon, ttl, sub, goto){
@@ -1909,6 +1978,16 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
     if (e.target.closest('#burger')){ state.sheetOpen = true; render(); return; }
     if (e.target.closest('#sheet-x') || (e.target.id === 'sheet' && state.sheetOpen)){ state.sheetOpen = false; render(); return; }
+    if (e.target.closest('#btnLogout')){
+      e.stopPropagation();
+      try {
+        const supa = window.__NOMOS_SUPABASE__;
+        if (supa) supa.auth.signOut().catch(()=>{});
+      } catch(_){}
+      try { localStorage.setItem('haccp_deconnecte','1'); } catch(_){}
+      location.href = 'connexion.html';
+      return;
+    }
 
     if (toggle){
       e.stopPropagation();
