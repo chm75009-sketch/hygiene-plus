@@ -733,6 +733,23 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
           });
         }
       } catch(_){}
+      /* Équipe réelle depuis __equipe_registre__. */
+      try {
+        const eq = await supa
+          .from('controles_haccp')
+          .select('contenu')
+          .eq('code_client', String(etabId))
+          .eq('module', '__equipe_registre__')
+          .order('date_controle', { ascending: false })
+          .limit(1);
+        if (eq && eq.data && eq.data[0] && Array.isArray(eq.data[0].contenu && eq.data[0].contenu.equipe)) {
+          state.equipe = eq.data[0].contenu.equipe.map(m => {
+            const nom = ((m.prenom||'') + ' ' + (m.nom||'')).trim();
+            const ini = nom.split(/\s+/).map(w=>w[0]).filter(Boolean).slice(0,2).join('').toUpperCase() || '?';
+            return { id: m.id || ('m'+Math.random().toString(36).slice(2,8)), nom, role: m.role || '—', ini, cl: feedAvaFor(nom).cls };
+          });
+        }
+      } catch(_){}
       /* Feed d'activité : les 4 derniers contrôles, tous modules confondus, 7 derniers jours. */
       try {
         const startFeed = new Date(Date.now() - 7*24*3600*1000).toISOString();
@@ -824,6 +841,75 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       if (error) { console.warn('saveTemperatures', error); return false; }
       return true;
     } catch(e){ console.warn('saveTemperatures ex', e); return false; }
+  }
+
+  async function saveHygiene(){
+    try {
+      const supa = window.__NOMOS_SUPABASE__;
+      const etabId = localStorage.getItem('haccp_etab_id');
+      if (!supa || !etabId) return false;
+      const eq = (Array.isArray(state.equipe) && state.equipe.length) ? state.equipe : [];
+      const allChecked = eq.length ? eq.every(p => state.hygieneEq[p.id]) : true;
+      const statuts = [
+        { label:'Tenue vestimentaire (veste, coiffe, chaussures)', statut:'Conforme', nc:false },
+        { label:'Absence de bijoux, montres, vernis', statut:'Conforme', nc:false },
+        { label:'Blessures couvertes (pansement bleu + gant)', statut:'Conforme', nc:false },
+        { label:'Lavage des mains aux points critiques', statut:'Conforme', nc:false },
+        { label:'Émargement équipe complet', statut: allChecked ? 'Conforme' : 'NC', nc: !allChecked }
+      ];
+      const sig = readPrenom() || 'Responsable';
+      const now = new Date();
+      const payload = {
+        code_client: String(etabId),
+        module: 'Hygiène du Personnel',
+        contenu: {
+          auto: false, source: 'cockpit',
+          pageId: 'page-hygiene',
+          signe: sig, signataire: sig,
+          timestamp: now.toLocaleString('fr-FR'),
+          statuts: statuts,
+          equipe_signee: eq.filter(p => state.hygieneEq[p.id]).map(p => p.nom),
+          equipe_totale: eq.length
+        },
+        nc_detectee: !allChecked,
+        date_controle: now.toISOString()
+      };
+      const { error } = await supa.from('controles_haccp').insert([payload]);
+      if (error) { console.warn('saveHygiene', error); return false; }
+      return true;
+    } catch(e){ console.warn('saveHygiene ex', e); return false; }
+  }
+
+  async function saveNettoyage(slot){
+    try {
+      const supa = window.__NOMOS_SUPABASE__;
+      const etabId = localStorage.getItem('haccp_etab_id');
+      if (!supa || !etabId) return false;
+      const soir = slot === 'net-ferm';
+      const zones = Object.keys(state.nettoyage);
+      const statuts = zones.map(z => {
+        const ok = !!state.nettoyage[z];
+        return { label: z, statut: ok ? 'Conforme' : 'NC', nc: !ok };
+      });
+      const sig = readPrenom() || 'Responsable';
+      const now = new Date();
+      const payload = {
+        code_client: String(etabId),
+        module: soir ? 'Nettoyage & Désinfection — Fermeture' : 'Nettoyage — Ouverture',
+        contenu: {
+          auto: false, source: 'cockpit',
+          pageId: soir ? 'page-fermeture' : 'page-ouverture',
+          signe: sig, signataire: sig,
+          timestamp: now.toLocaleString('fr-FR'),
+          statuts: statuts
+        },
+        nc_detectee: statuts.some(s => s.nc),
+        date_controle: now.toISOString()
+      };
+      const { error } = await supa.from('controles_haccp').insert([payload]);
+      if (error) { console.warn('saveNettoyage', error); return false; }
+      return true;
+    } catch(e){ console.warn('saveNettoyage ex', e); return false; }
   }
 
   const ic = {
@@ -1282,39 +1368,55 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   }
 
   function screenHygiene(){
-    const eq = [
+    const eq = (Array.isArray(state.equipe) && state.equipe.length) ? state.equipe : [
       { id:'alex', nom:'Alex Dubois', role:'Chef', ini:'AD', cl:'ad' },
       { id:'sarah', nom:'Sarah Nguyen', role:'Second', ini:'SN', cl:'sarah' },
       { id:'marc', nom:'Marc Perrin', role:'Commis', ini:'MP', cl:'marc' },
       { id:'lea', nom:'Léa Martin', role:'Salle', ini:'LM', cl:'lea' },
       { id:'tom', nom:'Tom Richard', role:'Plonge', ini:'TR', cl:'tom' }
     ];
+    eq.forEach(p => { if (!(p.id in state.hygieneEq)) state.hygieneEq[p.id] = false; });
     return sh('Module · Quotidien', "Hygiène de l'équipe") + `
       <div class="block block-flat">
         ${eq.map(p => `
           <button class="check-row ${state.hygieneEq[p.id]?'done':''}" data-hyg="${p.id}">
             <span class="check-box">${state.hygieneEq[p.id]?ic.chk:''}</span>
             <span class="check-ava ${p.cl||''}">${p.ini}</span>
-            <span class="check-lbl">${p.nom}<div class="check-meta">${p.role} · tenue · mains · santé</div></span>
+            <span class="check-lbl">${escH(p.nom)}<div class="check-meta">${escH(p.role||'—')} · tenue · mains · santé</div></span>
           </button>
         `).join('')}
       </div>
-      <button class="btn-primary" data-valider="hyg">${ic.chk}Valider les 5 vérifications</button>
+      <button class="btn-primary" data-valider="hyg">${ic.chk}Valider les ${eq.length} vérifications</button>
     `;
   }
 
   function screenNettoyage(){
-    const zones = [
-      { id:'cuis-plan', nom:'Plan de travail cuisine', meta:'Dégraissage + désinfection' },
-      { id:'cuis-sol', nom:'Sol cuisine', meta:'Balayage humide + autolaveuse' },
-      { id:'frigo-ext', nom:'Extérieur des enceintes', meta:'Poignées · joints · témoins' },
-      { id:'plonge', nom:'Zone plonge', meta:'Bacs + égouttoirs' },
-      { id:'poubelle', nom:'Local poubelles', meta:'Containers + sol' },
-      { id:'salle-tables', nom:'Tables salle', meta:'Nappage changé' }
-    ];
+    const soir = new Date().getHours() >= 14;
+    const zones = soir
+      ? [
+          { id:'cuis-plan', nom:'Plans de travail cuisine', meta:'Dégraissage + désinfection' },
+          { id:'cuis-sol',  nom:'Sol cuisine', meta:'Balayage humide + autolaveuse' },
+          { id:'hottes',    nom:'Hottes & filtres', meta:'Dégraissage soir' },
+          { id:'plonge',    nom:'Plonge & éviers', meta:'Bacs + égouttoirs' },
+          { id:'froid',     nom:'Intérieur chambres froides', meta:'Joints + étagères' },
+          { id:'ustensiles',nom:'Ustensiles & planches', meta:'Trempage + désinfection' },
+          { id:'vestiaires',nom:'Vestiaires & sanitaires', meta:'Fin de service' },
+          { id:'poubelle',  nom:'Local poubelles', meta:'Containers + sol' }
+        ]
+      : [
+          { id:'cuis-plan',   nom:'Plans de travail cuisine', meta:'Dégraissage + désinfection' },
+          { id:'cuis-sol',    nom:'Sol cuisine', meta:'Balayage humide + autolaveuse' },
+          { id:'hottes',      nom:'Hottes & filtres', meta:'Vérification propreté' },
+          { id:'plonge',      nom:'Plonge & éviers', meta:'Bacs + égouttoirs' },
+          { id:'froid',       nom:'Intérieur chambres froides', meta:'Contrôle visuel' },
+          { id:'refrig',      nom:'Réfrigérateurs', meta:'Extérieur + joints' },
+          { id:'ustensiles',  nom:'Ustensiles & planches à découper', meta:'Avant service' },
+          { id:'vestiaires',  nom:'Vestiaires & sanitaires', meta:'Avant ouverture' }
+        ];
+    zones.forEach(z => { if (!(z.id in state.nettoyage)) state.nettoyage[z.id] = false; });
     const done = zones.filter(z => state.nettoyage[z.id]).length;
     const pct = Math.round(done / zones.length * 100);
-    return sh('Module · Quotidien', 'Nettoyage du matin') + `
+    return sh('Module · Quotidien', soir ? 'Nettoyage du soir' : 'Nettoyage du matin') + `
       <div class="block">
         <div class="block-h"><span class="block-ttl">Progression</span><span class="score-pct">${done}/${zones.length} zones</span></div>
         <div class="pack-bar" style="background:var(--surface-sunk)"><div class="pack-bar-fill" style="width:${pct}%"></div></div>
@@ -1327,7 +1429,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
           </button>
         `).join('')}
       </div>
-      <button class="btn-primary" data-valider="net-ouv">${ic.chk}Valider le nettoyage</button>
+      <button class="btn-primary" data-valider="${soir?'net-ferm':'net-ouv'}">${ic.chk}Valider le nettoyage</button>
     `;
   }
 
@@ -1622,8 +1724,10 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       const slot = valider.dataset.valider;
       state.taches[slot] = true;
       state.pack = Math.min(100, state.pack + 7);
-      if (slot === 'temp') {
-        saveTemperatures().then(ok => {
+      const savers = { 'temp': saveTemperatures, 'hyg': saveHygiene, 'net-ouv': () => saveNettoyage('net-ouv'), 'net-ferm': () => saveNettoyage('net-ferm') };
+      const fn = savers[slot];
+      if (fn) {
+        fn().then(ok => {
           toast(ok ? 'Relevé enregistré · signé Nomos' : 'Enregistré en local (hors ligne)');
           setTimeout(() => go('home'), 650);
         });
