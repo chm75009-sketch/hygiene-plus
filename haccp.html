@@ -1475,20 +1475,28 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         <button class="tab">Pilotage</button>
       </div>
 
-      <div class="group-head"><span class="group-dot"></span><span class="group-ttl">Chaque jour</span><span class="group-sub">· obligatoires</span></div>
-      <div class="tasks">
-        ${tache('temp', 'Température des enceintes', '3 enceintes', 'UbiBot connecté', ic.thermo, 'temperatures')}
-        ${tache('hyg', "Hygiène de l'équipe", '5 personnes', 'Tenue · mains · santé', ic.hand, 'hygiene')}
-        ${tache('net-ouv', 'Nettoyage du matin', 'Validé 08:42', 'Sarah · 6/6 zones', ic.spray, 'nettoyage')}
-      </div>
+      ${(() => {
+        const nbEnc = (Array.isArray(state.enceintes) && state.enceintes.length) || 0;
+        const nbEq  = (Array.isArray(state.equipe) && state.equipe.length) || 0;
+        const soir = new Date().getHours() >= 14;
+        const metaEnc = nbEnc ? nbEnc + ' enceinte' + (nbEnc>1?'s':'') : 'À configurer';
+        const metaEq  = nbEq  ? nbEq  + ' personne' + (nbEq>1?'s':'')  : 'Tenue · mains · santé';
+        return `
+        <div class="group-head"><span class="group-dot"></span><span class="group-ttl">Chaque jour</span><span class="group-sub">· obligatoires</span></div>
+        <div class="tasks">
+          ${tache('temp', 'Température des enceintes', metaEnc, 'Seuils réglementaires', ic.thermo, 'temperatures')}
+          ${tache('hyg', "Hygiène de l'équipe", metaEq, 'Tenue · mains · santé', ic.hand, 'hygiene')}
+          ${tache(soir ? 'net-ferm' : 'net-ouv', soir ? 'Nettoyage du soir' : 'Nettoyage du matin', soir ? 'Fin de service' : 'Avant ouverture', '8 zones à cocher', ic.spray, 'nettoyage')}
+        </div>
 
-      <div class="group-head"><span class="group-dot gold"></span><span class="group-ttl">Selon l'activité</span><span class="group-sub">· si concerné</span></div>
-      <div class="tasks">
-        ${tache('rec', "Réception d'une livraison", 'Fournisseur', 'BL · photo · T° véhicule', ic.package, 'receptions')}
-        ${tache('cuis', "Cuisson d'un plat", 'Sonde à cœur', '≥ 63 °C obligatoire', ic.flame, 'cuisson')}
-        ${tache('huiles', 'Huiles de friture', 'Test polaire', 'Changement si > 24 %', ic.droplet, 'temperatures')}
-        ${tache('etiq', 'Étiquettes & DLC', 'Internes', 'Création + traçabilité', ic.tag, 'temperatures')}
-      </div>
+        <div class="group-head"><span class="group-dot gold"></span><span class="group-ttl">Selon l'activité</span><span class="group-sub">· si concerné</span></div>
+        <div class="tasks">
+          ${tache('rec', "Réception d'une livraison", 'Fournisseur · BL', 'T° véhicule ≤ 4 °C', ic.package, 'receptions')}
+          ${tache('cuis', "Cuisson d'un plat", 'Sonde à cœur', '≥ 63 °C obligatoire', ic.flame, 'cuisson')}
+          ${tache('huiles', 'Huiles de friture', 'T° + TPM', 'Changement si TPM > 24 %', ic.droplet, 'huiles')}
+          ${tache('etiq', 'Étiquettes & DLC', 'Produits internes', 'Création + traçabilité', ic.tag, 'etiquetage')}
+        </div>`;
+      })()}
 
       <div class="heat-card">
         <div class="heat-top">
