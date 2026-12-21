@@ -2095,25 +2095,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         <button class="btn-ghost" id="btnEncAdd">${ic.add} Ajouter une enceinte</button>
         <button class="btn-ghost" id="btnEncSave">${ic.chk} Enregistrer mes enceintes</button>
       </div>
-      <div class="block block-flat" style="margin-top:12px">
-        <div class="block-h"><span class="block-ttl">Observations</span></div>
-        <div class="field">
-          <textarea data-temp-obs rows="3" placeholder="Anomalies constatées, actions globales, remarques…">${escH(state.tempObs||'')}</textarea>
-        </div>
-      </div>
-      <div class="block block-flat" style="margin-top:12px">
-        <div class="block-h"><span class="block-ttl">Signature du responsable</span></div>
-        <div class="field-row">
-          <div class="field">
-            <label class="field-lbl">Prénom</label>
-            <input type="text" value="${escH(state.tempSig.prenom||'')}" data-temp-sig="prenom" placeholder="Prénom">
-          </div>
-          <div class="field">
-            <label class="field-lbl">Nom</label>
-            <input type="text" value="${escH(state.tempSig.nom||'')}" data-temp-sig="nom" placeholder="Nom de famille">
-          </div>
-        </div>
-      </div>
+      ${sigBlock('tempObs','tempSig')}
       <button class="btn-primary" data-valider="temp" style="margin-top:12px">${ic.chk}Valider & enregistrer</button>
     `;
   }
@@ -2219,25 +2201,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         <div class="block block-flat" style="padding:16px;text-align:center">
           <div class="field-hint">Aucun produit encore. Ajoutez vos lignes de livraison.</div>
         </div>`}
-      <div class="block block-flat" style="margin-top:12px">
-        <div class="block-h"><span class="block-ttl">Observations</span></div>
-        <div class="field">
-          <textarea data-rec-obs rows="3" placeholder="Remarques globales sur la livraison…">${escH(r.obs||'')}</textarea>
-        </div>
-      </div>
-      <div class="block block-flat" style="margin-top:12px">
-        <div class="block-h"><span class="block-ttl">Signature du responsable</span></div>
-        <div class="field-row">
-          <div class="field">
-            <label class="field-lbl">Prénom</label>
-            <input type="text" value="${escH(r.sig.prenom||'')}" data-rec-sig="prenom" placeholder="Prénom">
-          </div>
-          <div class="field">
-            <label class="field-lbl">Nom</label>
-            <input type="text" value="${escH(r.sig.nom||'')}" data-rec-sig="nom" placeholder="Nom de famille">
-          </div>
-        </div>
-      </div>
+      ${sigBlock('reception.obs','reception.sig')}
       <button class="btn-primary" data-valider="rec" style="margin-top:12px">${ic.chk}Valider la réception</button>
     `;
   }
@@ -2382,25 +2346,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
       ${emarg}
 
-      <div class="block block-flat" style="margin-top:12px">
-        <div class="block-h"><span class="block-ttl">Observations</span></div>
-        <div class="field">
-          <textarea data-hyg-obs rows="3" placeholder="Anomalies, actions entreprises, remarques…">${escH(state.hygObs||'')}</textarea>
-        </div>
-      </div>
-      <div class="block block-flat" style="margin-top:12px">
-        <div class="block-h"><span class="block-ttl">Signature du responsable</span></div>
-        <div class="field-row">
-          <div class="field">
-            <label class="field-lbl">Prénom</label>
-            <input type="text" value="${escH(state.hygSig.prenom||'')}" data-hyg-sig="prenom" placeholder="Prénom">
-          </div>
-          <div class="field">
-            <label class="field-lbl">Nom</label>
-            <input type="text" value="${escH(state.hygSig.nom||'')}" data-hyg-sig="nom" placeholder="Nom de famille">
-          </div>
-        </div>
-      </div>
+      ${sigBlock('hygObs','hygSig')}
       <button class="btn-primary" data-valider="hyg" style="margin-top:12px">${ic.chk}Valider & enregistrer</button>
     `;
   }
@@ -2485,25 +2431,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         <div class="field-hint" style="margin-top:10px">${escH(now)}</div>
       </div>
       ${zones.map(row).join('')}
-      <div class="block block-flat" style="margin-top:12px">
-        <div class="block-h"><span class="block-ttl">Observations</span></div>
-        <div class="field">
-          <textarea data-net-obs rows="3" placeholder="Zones particulières, actions globales, remarques…">${escH(state.netObs||'')}</textarea>
-        </div>
-      </div>
-      <div class="block block-flat" style="margin-top:12px">
-        <div class="block-h"><span class="block-ttl">Signature du responsable</span></div>
-        <div class="field-row">
-          <div class="field">
-            <label class="field-lbl">Prénom</label>
-            <input type="text" value="${escH(state.netSig.prenom||'')}" data-net-sig="prenom" placeholder="Prénom">
-          </div>
-          <div class="field">
-            <label class="field-lbl">Nom</label>
-            <input type="text" value="${escH(state.netSig.nom||'')}" data-net-sig="nom" placeholder="Nom de famille">
-          </div>
-        </div>
-      </div>
+      ${sigBlock('netObs','netSig')}
       <button class="btn-primary" data-valider="${soir?'net-ferm':'net-ouv'}" style="margin-top:12px">${ic.chk}Valider le nettoyage</button>
     `;
   }
@@ -2577,25 +2505,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         <div class="block block-flat" style="padding:16px;text-align:center">
           <div class="field-hint">Ajoutez votre premier plat pour tracer la cuisson.</div>
         </div>`}
-      <div class="block block-flat" style="margin-top:12px">
-        <div class="block-h"><span class="block-ttl">Observations</span></div>
-        <div class="field">
-          <textarea data-cuis-obs rows="3" placeholder="Remarques globales…">${escH(c.obs||'')}</textarea>
-        </div>
-      </div>
-      <div class="block block-flat" style="margin-top:12px">
-        <div class="block-h"><span class="block-ttl">Signature du responsable</span></div>
-        <div class="field-row">
-          <div class="field">
-            <label class="field-lbl">Prénom</label>
-            <input type="text" value="${escH(c.sig.prenom||'')}" data-cuis-sig="prenom" placeholder="Prénom">
-          </div>
-          <div class="field">
-            <label class="field-lbl">Nom</label>
-            <input type="text" value="${escH(c.sig.nom||'')}" data-cuis-sig="nom" placeholder="Nom de famille">
-          </div>
-        </div>
-      </div>
+      ${sigBlock('cuisson.obs','cuisson.sig')}
       <button class="btn-primary" data-valider="cuis" style="margin-top:12px">${ic.chk}Valider les cuissons</button>
     `;
   }
@@ -3061,25 +2971,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         <div class="block block-flat" style="padding:16px;text-align:center">
           <div class="field-hint">Aucun bac encore. Ajoutez vos bacs de friture.</div>
         </div>`}
-      <div class="block block-flat" style="margin-top:12px">
-        <div class="block-h"><span class="block-ttl">Observations</span></div>
-        <div class="field">
-          <textarea data-huiles-obs rows="3" placeholder="Remarques, qualité de l'huile, filtration…">${escH(state.huilesObs||'')}</textarea>
-        </div>
-      </div>
-      <div class="block block-flat" style="margin-top:12px">
-        <div class="block-h"><span class="block-ttl">Signature du responsable</span></div>
-        <div class="field-row">
-          <div class="field">
-            <label class="field-lbl">Prénom</label>
-            <input type="text" value="${escH(state.huilesSig.prenom||'')}" data-huiles-sig="prenom" placeholder="Prénom">
-          </div>
-          <div class="field">
-            <label class="field-lbl">Nom</label>
-            <input type="text" value="${escH(state.huilesSig.nom||'')}" data-huiles-sig="nom" placeholder="Nom de famille">
-          </div>
-        </div>
-      </div>
+      ${sigBlock('huilesObs','huilesSig')}
       <button class="btn-primary" data-valider="huiles" style="margin-top:12px">${ic.chk}Valider les ${bacs.length} bac${bacs.length>1?'s':''}</button>
     `;
   }
@@ -3148,25 +3040,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         <div class="block block-flat" style="padding:16px;text-align:center">
           <div class="field-hint">Aucune étiquette encore. Ajoutez vos préparations internes.</div>
         </div>`}
-      <div class="block block-flat" style="margin-top:12px">
-        <div class="block-h"><span class="block-ttl">Observations</span></div>
-        <div class="field">
-          <textarea data-etiq-obs rows="3" placeholder="Pertes, retraits, remarques…">${escH(state.etiqObs||'')}</textarea>
-        </div>
-      </div>
-      <div class="block block-flat" style="margin-top:12px">
-        <div class="block-h"><span class="block-ttl">Signature du responsable</span></div>
-        <div class="field-row">
-          <div class="field">
-            <label class="field-lbl">Prénom</label>
-            <input type="text" value="${escH(state.etiqSig.prenom||'')}" data-etiq-sig="prenom" placeholder="Prénom">
-          </div>
-          <div class="field">
-            <label class="field-lbl">Nom</label>
-            <input type="text" value="${escH(state.etiqSig.nom||'')}" data-etiq-sig="nom" placeholder="Nom de famille">
-          </div>
-        </div>
-      </div>
+      ${sigBlock('etiqObs','etiqSig')}
       <button class="btn-primary" data-valider="etiq" style="margin-top:12px">${ic.chk}Valider les ${lots.length} étiquette${lots.length>1?'s':''}</button>
     `;
   }
@@ -3234,53 +3108,111 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         </div>
       </div>
       ${docs.map(row).join('')}
-      <div class="block block-flat" style="margin-top:12px">
-        <div class="block-h"><span class="block-ttl">Observations</span></div>
-        <div class="field">
-          <textarea data-docs-obs rows="3" placeholder="Documents manquants, renouvellements en cours…">${escH(state.docsObs||'')}</textarea>
-        </div>
-      </div>
-      <div class="block block-flat" style="margin-top:12px">
-        <div class="block-h"><span class="block-ttl">Signature du responsable</span></div>
-        <div class="field-row">
-          <div class="field">
-            <label class="field-lbl">Prénom</label>
-            <input type="text" value="${escH(state.docsSig.prenom||'')}" data-docs-sig="prenom" placeholder="Prénom">
-          </div>
-          <div class="field">
-            <label class="field-lbl">Nom</label>
-            <input type="text" value="${escH(state.docsSig.nom||'')}" data-docs-sig="nom" placeholder="Nom de famille">
-          </div>
-        </div>
-      </div>
+      ${sigBlock('docsObs','docsSig')}
       <button class="btn-primary" data-valider="docs" style="margin-top:12px">${ic.chk}Valider la revue documents</button>
     `;
   }
 
-  /* Un helper générique : bloc signature + obs commun à ces modules. */
-  function sigBlock(state_, keyObs, keySig){
-    if (!state_[keySig].prenom) state_[keySig].prenom = readPrenom() || '';
+  /* Petits helpers : accès à state via chemin "a.b.c". */
+  function stGet(path){
+    return String(path).split('.').reduce((o,k) => (o==null ? o : o[k]), state);
+  }
+  function stSet(path, value){
+    const parts = String(path).split('.');
+    let obj = state;
+    for (let i=0; i<parts.length-1; i++){
+      if (obj[parts[i]] == null || typeof obj[parts[i]] !== 'object') obj[parts[i]] = {};
+      obj = obj[parts[i]];
+    }
+    obj[parts[parts.length-1]] = value;
+  }
+
+  /* Helper : bloc signature + obs. Prénom/nom + signature manuscrite au doigt.
+     obsPath/sigPath pointent vers l'état (ex "tempObs", "reception.sig"). */
+  function sigBlock(obsPath, sigPath){
+    /* Compat : sigBlock(state_, 'obs','sig') des anciens appels. */
+    if (typeof obsPath !== 'string'){
+      /* Trouver le chemin complet dans state : on cherche un module dont state_[?] === obsPath. */
+      let modName = null;
+      for (const k of Object.keys(state)){ if (state[k] === obsPath){ modName = k; break; } }
+      if (modName){ return sigBlock(modName+'.obs', modName+'.sig'); }
+      return '';
+    }
+    const sig = stGet(sigPath) || {};
+    if (!sig.prenom){ sig.prenom = readPrenom() || ''; stSet(sigPath, sig); }
+    const hasImg = !!sig.image;
     return `
       <div class="block block-flat" style="margin-top:12px">
         <div class="block-h"><span class="block-ttl">Observations</span></div>
         <div class="field">
-          <textarea data-g-obs="${keyObs}" rows="3" placeholder="Remarques…">${escH(state_[keyObs]||'')}</textarea>
+          <textarea data-g-obs="${obsPath}" rows="3" placeholder="Remarques…">${escH(stGet(obsPath)||'')}</textarea>
         </div>
       </div>
       <div class="block block-flat" style="margin-top:12px">
-        <div class="block-h"><span class="block-ttl">Signature du responsable</span></div>
-        <div class="field-row">
+        <div class="block-h"><span class="block-ttl">Signature du responsable</span>
+          <button class="btn-ghost" data-g-sig-clear="${sigPath}" style="padding:4px 10px">Effacer</button>
+        </div>
+        <div class="field-hint" style="margin-bottom:6px">Tracez votre signature avec le doigt ou la souris.</div>
+        <div style="border:1px dashed var(--line);border-radius:12px;background:#fafafa;overflow:hidden">
+          <canvas data-g-sig-canvas="${sigPath}" style="display:block;width:100%;height:140px;touch-action:none"></canvas>
+        </div>
+        <div class="field-hint" style="margin-top:6px;${hasImg?'color:var(--primary)':''}">${hasImg?(ic.chk+' Signature enregistrée'):'Signature obligatoire pour valider.'}</div>
+        <div class="field-row" style="margin-top:10px">
           <div class="field">
             <label class="field-lbl">Prénom</label>
-            <input type="text" value="${escH(state_[keySig].prenom||'')}" data-g-sig="${keySig}.prenom" placeholder="Prénom">
+            <input type="text" value="${escH(sig.prenom||'')}" data-g-sig="${sigPath}.prenom" placeholder="Prénom">
           </div>
           <div class="field">
             <label class="field-lbl">Nom</label>
-            <input type="text" value="${escH(state_[keySig].nom||'')}" data-g-sig="${keySig}.nom" placeholder="Nom de famille">
+            <input type="text" value="${escH(sig.nom||'')}" data-g-sig="${sigPath}.nom" placeholder="Nom de famille">
           </div>
         </div>
       </div>
     `;
+  }
+
+  /* Attache un canvas de signature : dessin au doigt/souris, sauvegarde base64. */
+  function attachSigCanvas(canvas){
+    if (!canvas || canvas.__attached) return;
+    const sigPath = canvas.dataset.gSigCanvas;
+    if (!sigPath) return;
+    canvas.__attached = true;
+    const ctx = canvas.getContext('2d');
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(1, Math.round(rect.width||340));
+    const h = 140;
+    canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr);
+    ctx.scale(dpr, dpr);
+    ctx.strokeStyle = '#111'; ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const sig = stGet(sigPath);
+    if (sig && sig.image){
+      const img = new Image();
+      img.onload = () => { try { ctx.drawImage(img, 0, 0, w, h); } catch(_){} };
+      img.src = sig.image;
+    }
+    let drawing = false;
+    const pos = (e) => {
+      const r = canvas.getBoundingClientRect();
+      const s = e.touches ? e.touches[0] : e;
+      return { x: s.clientX - r.left, y: s.clientY - r.top };
+    };
+    const start = (e) => { e.preventDefault(); drawing = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
+    const move  = (e) => { if (!drawing) return; e.preventDefault(); const p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); };
+    const stop  = (e) => {
+      if (!drawing) return;
+      e.preventDefault(); drawing = false;
+      try {
+        const cur = stGet(sigPath) || {};
+        cur.image = canvas.toDataURL('image/png');
+        stSet(sigPath, cur);
+      } catch(_){}
+    };
+    canvas.addEventListener('mousedown', start); canvas.addEventListener('mousemove', move);
+    canvas.addEventListener('mouseup', stop);   canvas.addEventListener('mouseleave', stop);
+    canvas.addEventListener('touchstart', start, { passive:false });
+    canvas.addEventListener('touchmove',  move,  { passive:false });
+    canvas.addEventListener('touchend',   stop,  { passive:false });
   }
 
   function screenRefroid(){
@@ -3973,7 +3905,42 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     const ttlEl = document.getElementById('topbar-ttl'); if (ttlEl) ttlEl.textContent = t;
     try { document.title = 'Nomos Traça — ' + t; } catch(_){}
     document.getElementById('sheet').classList.toggle('open', state.sheetOpen);
+    /* Attache les canvas de signature de l'écran courant (après injection HTML). */
+    try { document.querySelectorAll('[data-g-sig-canvas]').forEach(attachSigCanvas); } catch(_){}
+    /* Sauvegarde brouillon des champs modifiés. */
+    try { saveBrouillon(); } catch(_){}
   }
+
+  /* Brouillons automatiques : persiste l'état des modules dans localStorage,
+     restauration au démarrage. Permet de reprendre une saisie interrompue. */
+  const BROUILLON_KEY = 'hp_brouillon_v1';
+  const BROUILLON_MODS = ['tempNC','tempObs','tempSig','hygR','hygGastroAction','hygEvinces','hygObs','hygSig',
+    'netStatut','netNC','netObs','netSig','reception','cuisson','huiles','huilesObs','huilesSig',
+    'etiq','etiqObs','etiqSig','docs','docsObs','docsSig','refroid','pertes','dechets','nuisibles',
+    'platTemoin','liaison','convives','microbio','affichage','audits','allergenes','temps'];
+  let _brouillonTimer = null;
+  function saveBrouillon(){
+    clearTimeout(_brouillonTimer);
+    _brouillonTimer = setTimeout(() => {
+      try {
+        const snap = {};
+        BROUILLON_MODS.forEach(k => { if (state[k] !== undefined) snap[k] = state[k]; });
+        snap._t = Date.now();
+        localStorage.setItem(BROUILLON_KEY, JSON.stringify(snap));
+      } catch(_){}
+    }, 500);
+  }
+  function restoreBrouillon(){
+    try {
+      const raw = localStorage.getItem(BROUILLON_KEY);
+      if (!raw) return;
+      const snap = JSON.parse(raw);
+      /* Expire après 24h. */
+      if (!snap || !snap._t || (Date.now() - snap._t) > 86400000) return;
+      BROUILLON_MODS.forEach(k => { if (snap[k] !== undefined) state[k] = snap[k]; });
+    } catch(_){}
+  }
+  function clearBrouillon(){ try { localStorage.removeItem(BROUILLON_KEY); } catch(_){} }
 
   document.addEventListener('click', e => {
     const goBtn = e.target.closest('[data-go]');
@@ -4121,6 +4088,14 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       e.stopPropagation();
       const parts = afSet.dataset.afSet.split('.');
       state.affichage.items[parts[0]] = parts[1];
+      render(); return;
+    }
+    /* Signature : bouton Effacer. */
+    const sigClr = e.target.closest('[data-g-sig-clear]');
+    if (sigClr){
+      e.stopPropagation();
+      const sig = stGet(sigClr.dataset.gSigClear);
+      if (sig){ delete sig.image; }
       render(); return;
     }
     /* Matrice allergènes : toggle d'un allergène sur un plat. */
@@ -4310,10 +4285,6 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       if (state.cuisson.plats[i]) state.cuisson.plats[i][k] = cPlat.value;
       if (k === 'temp') render();
     }
-    const cObs = e.target.closest('[data-cuis-obs]');
-    if (cObs){ state.cuisson.obs = cObs.value; }
-    const cSig = e.target.closest('[data-cuis-sig]');
-    if (cSig){ state.cuisson.sig[cSig.dataset.cuisSig] = cSig.value; }
     const hb = e.target.closest('[data-hb]');
     if (hb){
       const id = hb.dataset.hb, k = hb.dataset.hbk;
@@ -4330,34 +4301,15 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         }
       }
     }
-    const hObs = e.target.closest('[data-huiles-obs]');
-    if (hObs){ state.huilesObs = hObs.value; }
-    const hSg = e.target.closest('[data-huiles-sig]');
-    if (hSg){ state.huilesSig[hSg.dataset.huilesSig] = hSg.value; }
-    const etObs = e.target.closest('[data-etiq-obs]');
-    if (etObs){ state.etiqObs = etObs.value; }
-    const etSg = e.target.closest('[data-etiq-sig]');
-    if (etSg){ state.etiqSig[etSg.dataset.etiqSig] = etSg.value; }
     const dDate = e.target.closest('[data-doc-date]');
     if (dDate){ const i = parseInt(dDate.dataset.docDate, 10); if (state.docs[i]){ state.docs[i].date = dDate.value; render(); } }
     const dCycle = e.target.closest('[data-doc-cycle]');
     if (dCycle){ const i = parseInt(dCycle.dataset.docCycle, 10); if (state.docs[i]) state.docs[i].cycle = dCycle.value; }
-    const dObs = e.target.closest('[data-docs-obs]');
-    if (dObs){ state.docsObs = dObs.value; }
-    const dSg = e.target.closest('[data-docs-sig]');
-    if (dSg){ state.docsSig[dSg.dataset.docsSig] = dSg.value; }
-    /* Signature + observations génériques. Comme un seul écran est visible
-       à la fois, on propage sur tous les modules concernés (idempotent). */
-    const GEN_MODS = ['refroid','pertes','dechets','nuisibles','platTemoin','liaison','convives','microbio','affichage','audits','allergenes'];
+    /* Signature + observations génériques via chemin dans state. */
     const gObs = e.target.closest('[data-g-obs]');
-    if (gObs){
-      GEN_MODS.forEach(m => { if (state[m]) state[m].obs = gObs.value; });
-    }
+    if (gObs){ stSet(gObs.dataset.gObs, gObs.value); }
     const gSg = e.target.closest('[data-g-sig]');
-    if (gSg){
-      const parts = gSg.dataset.gSig.split('.');
-      GEN_MODS.forEach(m => { if (state[m] && state[m][parts[0]]) state[m][parts[0]][parts[1]] = gSg.value; });
-    }
+    if (gSg){ stSet(gSg.dataset.gSig, gSg.value); }
     /* Refroidissement rapide. */
     const refL = e.target.closest('[data-ref-lot]');
     if (refL){
@@ -4445,10 +4397,6 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     if (nAct){ const id = nAct.dataset.ncAction; state.tempNC[id] = state.tempNC[id] || {}; state.tempNC[id].action = nAct.value; }
     const nRes = e.target.closest('[data-nc-resp]');
     if (nRes){ const id = nRes.dataset.ncResp; state.tempNC[id] = state.tempNC[id] || {}; state.tempNC[id].resp = nRes.value; }
-    const tObs = e.target.closest('[data-temp-obs]');
-    if (tObs){ state.tempObs = tObs.value; }
-    const tSig = e.target.closest('[data-temp-sig]');
-    if (tSig){ state.tempSig[tSig.dataset.tempSig] = tSig.value; }
     /* Hygiène : action gastro, salariés évincés, obs, signature. */
     const gas = e.target.closest('[data-gastro]');
     if (gas){ state.hygGastroAction[gas.dataset.gastro] = gas.value; }
@@ -4458,10 +4406,6 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       const i = parseInt(parts[0], 10);
       if (state.hygEvinces[i]) state.hygEvinces[i][parts[1]] = ev.value;
     }
-    const hyObs = e.target.closest('[data-hyg-obs]');
-    if (hyObs){ state.hygObs = hyObs.value; }
-    const hSig = e.target.closest('[data-hyg-sig]');
-    if (hSig){ state.hygSig[hSig.dataset.hygSig] = hSig.value; }
     /* Nettoyage : NC (produit, action, resp), obs, sig. */
     const nNc = e.target.closest('[data-net-nc]');
     if (nNc){
@@ -4470,10 +4414,6 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       state.netNC[id] = state.netNC[id] || {};
       state.netNC[id][k] = nNc.value;
     }
-    const nObs = e.target.closest('[data-net-obs]');
-    if (nObs){ state.netObs = nObs.value; }
-    const nSig = e.target.closest('[data-net-sig]');
-    if (nSig){ state.netSig[nSig.dataset.netSig] = nSig.value; }
     /* Réception : champs produit, obs, sig. */
     const rProd = e.target.closest('[data-rec-prod]');
     if (rProd){
@@ -4482,12 +4422,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       const list = state.reception.produits || [];
       if (list[i]) list[i][k] = (rProd.type === 'number' && rProd.value !== '') ? parseFloat(rProd.value) : rProd.value;
     }
-    const rObs = e.target.closest('[data-rec-obs]');
-    if (rObs){ state.reception.obs = rObs.value; }
-    const rSig = e.target.closest('[data-rec-sig]');
-    if (rSig){ state.reception.sig[rSig.dataset.recSig] = rSig.value; }
   });
 
+  try { restoreBrouillon(); } catch(_){}
   render();
 })();
 </script>
