@@ -28,7 +28,7 @@ Deno.serve(async (req) => {
     if (body && typeof body.return_url === 'string') bodyReturnUrl = body.return_url
   } catch (_) { /* no body */ }
 
-  const origin = req.headers.get('origin') ?? Deno.env.get('SITE_URL') ?? 'https://chm75009-sketch.github.io/hygiene-plus'
+  const origin = (Deno.env.get('SITE_URL') ?? req.headers.get('origin') ?? 'https://chm75009-sketch.github.io/hygiene-plus').replace(/\/+$/, '')
   const returnUrl = bodyReturnUrl ?? `${origin}/mon-abonnement.html`
 
   // Choix de la Portal Configuration selon l'engagement de la derniere sub active.

@@ -38,7 +38,10 @@ Deno.serve(async (req) => {
   if (planErr) return withCors(errorResponse('db_error', 500))
   if (!plan || !plan.active) return withCors(errorResponse('plan_not_found', 404))
 
-  const origin = req.headers.get('origin') ?? Deno.env.get('SITE_URL') ?? 'https://chm75009-sketch.github.io/hygiene-plus'
+  // SITE_URL en priorite : sur GitHub Pages sous un sous-chemin (/hygiene-plus),
+  // le header `origin` ne contient que le host (sans le sous-chemin) et les
+  // redirects Stripe tombent sur une 404. SITE_URL contient l'URL complete.
+  const origin = (Deno.env.get('SITE_URL') ?? req.headers.get('origin') ?? 'https://chm75009-sketch.github.io/hygiene-plus').replace(/\/+$/, '')
   const taxRate = Deno.env.get('STRIPE_TAX_RATE_FR')
 
   // Mode authentifié : récupérer / créer le customer Stripe rattaché à cet user.
