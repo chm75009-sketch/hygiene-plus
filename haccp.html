@@ -750,6 +750,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   }
   function readPrenom(){
     try {
+      /* L'intervenant du jour (défini dans Équipe) a priorité. */
+      if (state && state.intervenant && state.intervenant.prenom) return state.intervenant.prenom;
       const sess = JSON.parse(localStorage.getItem('haccp_session_v10') || '{}');
       if (sess && sess.prenom) return sess.prenom;
       const em = (sess && sess.userEmail) || '';
@@ -758,6 +760,10 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         return base ? base.charAt(0).toUpperCase() + base.slice(1).toLowerCase() : '';
       }
     } catch(e){}
+    return '';
+  }
+  function readNom(){
+    try { if (state && state.intervenant && state.intervenant.nom) return state.intervenant.nom; } catch(_){}
     return '';
   }
   function getGreet(){
@@ -1370,7 +1376,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
   function _buildSig(state_, key){
     const pren = (state_[key] && state_[key].prenom) || readPrenom() || '';
-    const nom  = (state_[key] && state_[key].nom) || '';
+    const nom  = (state_[key] && state_[key].nom) || readNom() || '';
     return { pren, nom, sig: (pren + ' ' + nom).trim() || 'Responsable' };
   }
   async function _insert(payload){
@@ -1934,6 +1940,46 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         ${kpiCard('Contrôles', String(_all.length), '/ 30 j', 'up', 'période', [1,2,3,4,5,6,_all.length].slice(-7))}
         ${kpiCard('NC ouvertes', String(_ncOuv), '', _ncOuv===0?'dn':'flat', _ncOuv===0?'à jour':'à suivre', [_ncOuv,_ncOuv,_ncOuv,_ncOuv,_ncOuv,_ncOuv,_ncOuv])}
       </div>
+
+      ${(() => {
+        /* Baromètre visuel de la semaine : barre de couverture par module clé. */
+        const BARO_MODS = [
+          { slot:'temp',    k:'T° enceintes',    go:'temperatures', target:7 },
+          { slot:'hyg',     k:'Hygiène équipe',  go:'hygiene',      target:7 },
+          { slot:'net-ouv', k:'Nettoyage',       go:'nettoyage',    target:7 },
+          { slot:'rec',     k:'Réception',       go:'receptions',   target:0 },
+          { slot:'cuis',    k:'Cuisson',         go:'cuisson',      target:0 },
+          { slot:'huiles',  k:'Huiles friture',  go:'huiles',       target:0 },
+          { slot:'docs',    k:'Documents',       go:'documents',    target:1 }
+        ];
+        const countSlot = (s) => _sem.filter(r => moduleToSlot(r.module) === s).length;
+        return `
+          <div class="block" style="margin-top:14px">
+            <div class="block-h">
+              <span class="block-ttl">Baromètre · couverture semaine</span>
+              <span class="field-hint" style="margin:0">${_sem.length} relevé${_sem.length>1?'s':''}</span>
+            </div>
+            ${BARO_MODS.map(m => {
+              const n = countSlot(m.slot);
+              const pctM = m.target > 0 ? Math.min(100, Math.round(n / m.target * 100)) : (n > 0 ? 100 : 0);
+              const ncM = _sem.some(r => moduleToSlot(r.module) === m.slot && r.nc_detectee);
+              const lbl = m.target > 0 ? n + '/' + m.target + ' jours' : (n > 0 ? n + ' relevé' + (n>1?'s':'') : 'À faire');
+              const barCl = ncM ? '#b91c1c' : (pctM >= 100 ? 'var(--primary)' : (pctM >= 50 ? 'var(--primary)' : 'var(--ink-mute)'));
+              return `
+                <div data-go="${m.go}" style="padding:10px 0;cursor:pointer;border-bottom:1px solid var(--line-soft)">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                    <span style="font-weight:600;font-size:13px">${escH(m.k)}</span>
+                    <span class="conform ${ncM?'ko':(pctM>=100?'ok':'')}" style="${!n?'opacity:.4':''}">${escH(lbl)}</span>
+                  </div>
+                  <div style="height:5px;background:var(--surface-sunk);border-radius:3px;overflow:hidden">
+                    <div style="height:100%;width:${pctM}%;background:${barCl};transition:width .4s"></div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      })()}
 
       ${(() => {
         const caps = (Array.isArray(state.capteurs) && state.capteurs.length) ? state.capteurs : [];
@@ -3216,16 +3262,16 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
   function screenEquipe(){
     const base = (Array.isArray(state.equipe) && state.equipe.length) ? state.equipe : [];
+    const interv = state.intervenant || {};
     if (!base.length){
       return sh('Vue · Pilotage', "L'équipe") + `
         <div class="block block-flat" style="padding:20px;text-align:center">
           <div style="font-weight:700;margin-bottom:6px">Aucun membre enregistré</div>
-          <div class="field-hint" style="margin-bottom:12px">Ajoutez votre équipe depuis Paramètres pour la retrouver ici avec son activité.</div>
-          <button class="btn-ghost" data-go="settings">Ouvrir les paramètres</button>
+          <div class="field-hint" style="margin-bottom:12px">Ajoutez votre équipe pour la retrouver ici avec son activité et préremplir les signatures.</div>
+          <button class="btn-primary" id="btnEqAdd">${ic.add}Ajouter un membre</button>
         </div>
       `;
     }
-    /* Compte les contrôles de la semaine courante dont contenu.signataire/signe matche le prénom ou le nom du membre. */
     const all = Array.isArray(state.controlesMois) ? state.controlesMois : [];
     const sow = startOfWeek();
     const semaine = all.filter(r => new Date(r.date_controle) >= sow);
@@ -3236,20 +3282,59 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         return parts.some(p => p.length >= 3 && s.includes(p));
       }).length;
     };
+    const splitNom = (full) => {
+      const parts = String(full||'').trim().split(/\s+/);
+      return { prenom: parts[0]||'', nom: parts.slice(1).join(' ')||'' };
+    };
+    const intervId = base.findIndex(p => p.nom === (interv.prenom + (interv.nom?' '+interv.nom:'')).trim() ||
+                                            p.nom === interv.full);
     return sh('Pilotage', 'Mon équipe') + `
-      <div class="team-grid">
-        ${base.map(p => {
-          const n = countFor(p.nom);
-          const actif = n > 0 || (semaine.length === 0);
-          return `
-          <div class="team-row">
-            <div class="team-ava ${p.cl||''}">${p.ini}</div>
-            <div class="team-body"><div class="team-name">${escH(p.nom)}</div><div class="team-role">${escH(p.role||'—')} · ${n} contrôle${n>1?'s':''} cette sem.</div></div>
-            <span class="team-chip">${actif?'Actif':'Inactif'}</span>
+      <div class="block block-flat" style="margin-bottom:12px;background:var(--primary-soft);border:1px solid var(--primary-tint)">
+        <div class="block-h">
+          <span class="block-ttl" style="color:var(--primary-ink)">Intervenant du jour</span>
+          ${interv.prenom ? `<button class="btn-ghost" id="btnIntervClear" style="padding:6px 12px">Effacer</button>` : ''}
+        </div>
+        ${interv.prenom ? `
+          <div style="display:flex;align-items:center;gap:12px;margin-top:4px">
+            ${interv.photo
+              ? `<img src="${escH(interv.photo)}" alt="" style="width:44px;height:44px;border-radius:12px;object-fit:cover">`
+              : `<div style="width:44px;height:44px;border-radius:12px;background:var(--primary);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-family:var(--font-display)">${escH((interv.prenom.charAt(0)+(interv.nom?interv.nom.charAt(0):'')).toUpperCase())}</div>`}
+            <div style="flex:1">
+              <div style="font-weight:700;font-size:15px">${escH(interv.prenom)} ${escH(interv.nom||'')}</div>
+              <div class="field-hint" style="margin:0">Préremplit automatiquement toutes les signatures du jour.</div>
+            </div>
           </div>
-        `;}).join('')}
+        ` : `<div class="field-hint" style="margin-top:4px">Aucun intervenant défini. Sélectionnez un membre ci-dessous pour préremplir toutes les signatures.</div>`}
       </div>
-      <button class="btn-primary" style="margin-top:16px">${ic.add}Ajouter un membre</button>
+      <div class="block-h" style="margin:0 0 10px"><span class="block-ttl">Membres · ${base.length}</span>
+        <button class="btn-ghost" id="btnEqAdd" style="padding:6px 12px">${ic.add}Ajouter un membre</button>
+      </div>
+      ${base.map((p, i) => {
+        const n = countFor(p.nom);
+        const { prenom, nom } = splitNom(p.nom);
+        const isInterv = intervId === i;
+        return `
+          <div class="block" style="margin-bottom:10px;${isInterv?'border:1px solid var(--primary);background:var(--primary-soft)':''}">
+            <div style="display:flex;align-items:center;gap:12px">
+              ${p.photo
+                ? `<img src="${escH(p.photo)}" alt="" style="width:52px;height:52px;border-radius:14px;object-fit:cover;flex:none">`
+                : `<div class="team-ava ${p.cl||''}" style="width:52px;height:52px;border-radius:14px;flex:none">${escH(p.ini||'')}</div>`}
+              <div style="flex:1;min-width:0">
+                <div style="font-weight:700;font-size:15px">${escH(p.nom)}</div>
+                <div class="field-hint" style="margin:0">${escH(p.role||'—')} · ${n} contrôle${n>1?'s':''} cette sem.</div>
+              </div>
+              <label class="btn-ghost" style="padding:6px 10px;cursor:pointer;font-size:12px">
+                ${p.photo?'Modifier photo':'Ajouter photo'}
+                <input type="file" accept="image/*" data-eq-photo="${i}" style="display:none">
+              </label>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
+              <button class="${isInterv?'btn-primary':'btn-ghost'}" data-eq-interv="${i}" style="padding:8px 14px;flex:1">${isInterv?ic.chk+'Intervenant du jour':'Définir comme intervenant'}</button>
+              <button class="btn-ghost" data-eq-del="${i}" style="padding:8px 10px;font-weight:700">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('')}
     `;
   }
 
@@ -3501,6 +3586,22 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         <div class="block block-flat" style="padding:16px;text-align:center">
           <div class="field-hint">Aucune étiquette encore. Ajoutez vos préparations internes.</div>
         </div>`}
+
+      ${lots.length ? `
+        <div class="block" style="margin-top:12px">
+          <div class="block-h"><span class="block-ttl">Imprimer la planche d'étiquettes</span></div>
+          <div class="field-hint" style="margin-bottom:10px">Choisissez le format de votre support. Le navigateur ouvre la boîte d'impression : imprimante papier ou rouleau Brother/Dymo.</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px">
+            <button class="btn-ghost" data-etiq-print="a4-21" style="padding:10px 12px;justify-content:flex-start">A4 · 21 étiquettes 63,5 × 38,1 mm</button>
+            <button class="btn-ghost" data-etiq-print="a4-14" style="padding:10px 12px;justify-content:flex-start">A4 · 14 étiquettes 99 × 38,1 mm</button>
+            <button class="btn-ghost" data-etiq-print="a4-24" style="padding:10px 12px;justify-content:flex-start">A4 · 24 étiquettes 70 × 37 mm</button>
+            <button class="btn-ghost" data-etiq-print="a4-65" style="padding:10px 12px;justify-content:flex-start">A4 · 65 étiquettes 38 × 21 mm</button>
+            <button class="btn-ghost" data-etiq-print="rouleau-brother" style="padding:10px 12px;justify-content:flex-start">Rouleau Brother DK · 62 × 29 mm</button>
+            <button class="btn-ghost" data-etiq-print="rouleau-dymo" style="padding:10px 12px;justify-content:flex-start">Rouleau Dymo · 89 × 36 mm</button>
+          </div>
+        </div>
+      ` : ''}
+
       ${sigBlock('etiqObs','etiqSig')}
       <button class="btn-primary" data-valider="etiq" style="margin-top:12px">${ic.chk}Valider les ${lots.length} étiquette${lots.length>1?'s':''}</button>
     `;
@@ -3628,6 +3729,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     }
     const sig = stGet(sigPath) || {};
     if (!sig.prenom){ sig.prenom = readPrenom() || ''; stSet(sigPath, sig); }
+    if (!sig.nom){ const n = readNom(); if (n){ sig.nom = n; stSet(sigPath, sig); } }
     const hasImg = !!sig.image;
     return `
       <div class="block block-flat" style="margin-top:12px">
@@ -4627,7 +4729,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     'netStatut','netNC','netObs','netSig','netPhotos','reception','cuisson','huiles','huilesObs','huilesSig',
     'etiq','etiqObs','etiqSig','docs','docsObs','docsSig','refroid','pertes','dechets','nuisibles',
     'platTemoin','liaison','convives','microbio','affichage','audits','allergenes','temps',
-    'ncManuelles','tiac'];
+    'ncManuelles','tiac','intervenant','equipe'];
   let _brouillonTimer = null;
   function saveBrouillon(){
     clearTimeout(_brouillonTimer);
@@ -4804,6 +4906,93 @@ ${items.length ? sections : '<p>Aucun contrôle enregistré sur cette période.<
     toast('Registre NC exporté en CSV');
   }
 
+  /* Impression planche d'étiquettes : formats A4 pré-découpés + rouleaux
+     Brother DK / Dymo. Reprend tous les lots état.etiq avec produit, DLC,
+     lot, conservation et allergènes. */
+  function imprimerPlancheEtiquettes(format){
+    const lots = Array.isArray(state.etiq) ? state.etiq : [];
+    if (!lots.length){ toast('Aucune étiquette à imprimer'); return; }
+    const esc = (s) => String(s==null?'':s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+    const fmtDate = (d) => { try { return new Date(d).toLocaleDateString('fr-FR'); } catch(_){ return d||''; } };
+    const etabNom = readEtabNom() || '';
+    /* Dimensions en mm par format. */
+    const F = {
+      'a4-21':          { page:'A4', w:63.5, h:38.1, cols:3, rows:7,  mTop:15.1, mLeft:7.2,  gX:2.5, gY:0 },
+      'a4-14':          { page:'A4', w:99,   h:38.1, cols:2, rows:7,  mTop:15.1, mLeft:4.65, gX:3,   gY:0 },
+      'a4-24':          { page:'A4', w:70,   h:37,   cols:3, rows:8,  mTop:4.5,  mLeft:0,    gX:0,   gY:0 },
+      'a4-65':          { page:'A4', w:38,   h:21.2, cols:5, rows:13, mTop:10.9, mLeft:4.9,  gX:2.5, gY:0 },
+      'rouleau-brother':{ page:'62mm 29mm', w:62, h:29, cols:1, rows:1, mTop:0, mLeft:0, gX:0, gY:0 },
+      'rouleau-dymo':   { page:'89mm 36mm', w:89, h:36, cols:1, rows:1, mTop:0, mLeft:0, gX:0, gY:0 }
+    };
+    const f = F[format] || F['a4-21'];
+    const perPage = f.cols * f.rows;
+    const parPage = Math.max(1, perPage);
+    const pages = [];
+    lots.forEach((l) => {
+      const n = f.page.startsWith('A4') ? 1 : 1; /* Une étiquette par lot sur rouleau ; sur A4 on peut répéter. */
+      for (let k = 0; k < n; k++){
+        const pageIdx = Math.floor((pages.flat().length) / parPage);
+        if (!pages[pageIdx]) pages[pageIdx] = [];
+        pages[pageIdx].push(l);
+      }
+    });
+    const renderEtq = (l) => `
+      <div class="etq">
+        <div class="etq-nom">${esc(l.produit||'Produit interne')}</div>
+        <div class="etq-meta">Prép. ${esc(fmtDate(l.prepare))}${l.lot?' · lot '+esc(l.lot):''}</div>
+        <div class="etq-dlc"><strong>DLC :</strong> ${esc(fmtDate(l.dlc))}</div>
+        <div class="etq-cons">${esc(l.conservation||'')}</div>
+        ${l.allergenes ? `<div class="etq-aller"><strong>Allergènes :</strong> ${esc(l.allergenes)}</div>` : ''}
+        ${etabNom ? `<div class="etq-etab">${esc(etabNom)}</div>` : ''}
+      </div>
+    `;
+    const planche = pages.map(p => `
+      <div class="planche">
+        ${p.map(renderEtq).join('')}
+      </div>
+    `).join('');
+    const html = `<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><title>Planche d'étiquettes · ${esc(format)}</title>
+<style>
+  @page { size: ${f.page}; margin: ${f.mTop}mm ${f.mLeft}mm; }
+  html,body{margin:0;padding:0;background:#fff;color:#000;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+  .planche{
+    display:grid;
+    grid-template-columns:repeat(${f.cols}, ${f.w}mm);
+    grid-auto-rows:${f.h}mm;
+    column-gap:${f.gX}mm;
+    row-gap:${f.gY}mm;
+    page-break-after:always;
+  }
+  .etq{
+    width:${f.w}mm;height:${f.h}mm;
+    padding:1.5mm 2mm;
+    box-sizing:border-box;
+    border:0.4px solid #d0d0d0;
+    display:flex;flex-direction:column;justify-content:space-between;
+    overflow:hidden;
+    font-size:9pt;line-height:1.25;
+  }
+  .etq-nom{font-weight:700;font-size:11pt;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .etq-meta{font-size:8pt;color:#555}
+  .etq-dlc{font-size:10pt;font-weight:600;color:#b91c1c}
+  .etq-cons{font-size:8pt;color:#333;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .etq-aller{font-size:8pt;color:#111}
+  .etq-etab{font-size:7pt;color:#777;margin-top:1mm;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ctrl{padding:16px;background:#f5f7f6;font-size:12px}
+  .ctrl button{padding:10px 18px;background:#0d1b14;color:#fff;border:none;border-radius:8px;cursor:pointer}
+  @media print{.ctrl{display:none}}
+</style></head><body>
+<div class="ctrl">${lots.length} étiquette${lots.length>1?'s':''} · format ${esc(format)}
+  <button onclick="window.print()" style="margin-left:12px">Imprimer</button></div>
+${planche}
+</body></html>`;
+    const w = window.open('', '_blank');
+    if (!w){ toast('Veuillez autoriser les pop-ups pour imprimer.'); return; }
+    w.document.open(); w.document.write(html); w.document.close();
+    setTimeout(() => { try { w.print(); } catch(_){} }, 500);
+  }
+
   /* PDF relevé unitaire : ouvre une fenêtre d'impression avec le détail
      d'un seul contrôle (toutes clés du contenu jsonb affichées). */
   function genererPdfReleve(r){
@@ -4921,6 +5110,12 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
       const all = Array.isArray(state.controlesMois) ? state.controlesMois : [];
       const r = all.find(x => String(x.id||x.date_controle) === key);
       if (r) genererPdfReleve(r);
+      return;
+    }
+    const etiqPrint = e.target.closest('[data-etiq-print]');
+    if (etiqPrint){
+      e.stopPropagation();
+      imprimerPlancheEtiquettes(etiqPrint.dataset.etiqPrint);
       return;
     }
     if (e.target.closest('#burger')){ state.sheetOpen = true; render(); return; }
@@ -5340,6 +5535,47 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
       if (state.ncManuelles[i]){ state.ncManuelles[i].statut = s; render(); }
       return;
     }
+    /* Équipe : ajouter un membre, définir intervenant, supprimer. */
+    if (e.target.closest('#btnEqAdd')){
+      e.stopPropagation();
+      const nom = window.prompt('Nom & prénom du membre');
+      if (nom && nom.trim()){
+        const role = window.prompt('Rôle (chef, serveur, plonge…)') || '';
+        const parts = nom.trim().split(/\s+/);
+        const ini = ((parts[0]||'').charAt(0) + (parts[1]||'').charAt(0)).toUpperCase() || '??';
+        const cls = ['','','v3','v4','v5'][(state.equipe||[]).length % 5];
+        (state.equipe = state.equipe || []).push({ id:'m'+Date.now(), nom:nom.trim(), role:role.trim(), ini, cl:cls, photo:'' });
+        render();
+      }
+      return;
+    }
+    const eqDel = e.target.closest('[data-eq-del]');
+    if (eqDel){
+      e.stopPropagation();
+      if (confirm('Retirer ce membre de l\'équipe ?')){
+        state.equipe.splice(parseInt(eqDel.dataset.eqDel, 10), 1);
+        render();
+      }
+      return;
+    }
+    const eqInt = e.target.closest('[data-eq-interv]');
+    if (eqInt){
+      e.stopPropagation();
+      const i = parseInt(eqInt.dataset.eqInterv, 10);
+      const m = state.equipe[i];
+      if (m){
+        const parts = String(m.nom||'').trim().split(/\s+/);
+        state.intervenant = { prenom: parts[0]||'', nom: parts.slice(1).join(' ')||'', photo: m.photo||'', full: m.nom };
+        toast('Intervenant du jour défini · signatures préremplies');
+        render();
+      }
+      return;
+    }
+    if (e.target.closest('#btnIntervClear')){
+      e.stopPropagation();
+      state.intervenant = null;
+      render(); return;
+    }
     /* TIAC : activer/désactiver + boutons ternaires. */
     const tiacSet = e.target.closest('[data-tiac-set]');
     if (tiacSet){
@@ -5381,6 +5617,35 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
       const file = cfAdd.files && cfAdd.files[0];
       if (file) coffreAdd(cle, file);
       cfAdd.value = '';
+      return;
+    }
+    /* Équipe : upload photo membre (compressée 256px jpeg). */
+    const eqPh = e.target.closest('[data-eq-photo]');
+    if (eqPh){
+      const i = parseInt(eqPh.dataset.eqPhoto, 10);
+      const file = eqPh.files && eqPh.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const MAX = 256;
+          let w = img.width, h = img.height;
+          if (w > MAX || h > MAX){ const r = Math.min(MAX/w, MAX/h); w = Math.round(w*r); h = Math.round(h*r); }
+          const c = document.createElement('canvas'); c.width = w; c.height = h;
+          c.getContext('2d').drawImage(img, 0, 0, w, h);
+          const b64 = c.toDataURL('image/jpeg', 0.82);
+          if (state.equipe[i]){
+            state.equipe[i].photo = b64;
+            /* Si c'est l'intervenant du jour, mettre à jour sa photo. */
+            if (state.intervenant && state.intervenant.full === state.equipe[i].nom) state.intervenant.photo = b64;
+            render();
+          }
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+      eqPh.value = '';
       return;
     }
   });
