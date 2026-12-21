@@ -1937,15 +1937,80 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   }
 
   function screenDossier(){
+    if (!state.dossierUnlocked) {
+      const hasPin = !!localStorage.getItem('nomos_dossier_pin');
+      return sh('Pilotage', 'Dossier administratif') + `
+        <div class="block" style="text-align:center;padding:48px 24px">
+          <div style="width:68px;height:68px;border-radius:18px;background:var(--primary-soft);color:var(--primary);display:inline-flex;align-items:center;justify-content:center;margin:0 auto 20px;border:1px solid var(--primary-tint)">${ic.lock}</div>
+          <h3 style="font-size:26px;font-weight:700;letter-spacing:-.035em;margin-bottom:10px;color:var(--ink);font-family:var(--font-display)">Accès <em style="font-style:normal;color:var(--ink-mute);font-weight:500">verrouillé.</em></h3>
+          <p style="font-size:14px;color:var(--ink-soft);max-width:26rem;margin:0 auto 24px;line-height:1.55">${hasPin ? 'Entrez votre PIN à 4 chiffres pour accéder aux documents obligatoires : DUER, PMS, formations, assurance, SIRET.' : 'Première ouverture : définissez un PIN à 4 chiffres pour verrouiller votre dossier administratif.'}</p>
+          <button class="btn-primary" id="btnDossierPin" style="max-width:260px;margin:0 auto">${hasPin ? 'Entrer mon PIN' : 'Définir mon PIN'}</button>
+        </div>
+      `;
+    }
+    const docs = [
+      { k:'DUER', s:'Document unique d\'évaluation des risques', ok:true },
+      { k:'PMS', s:'Plan de maîtrise sanitaire', ok:true },
+      { k:'Formation HACCP', s:'Attestation chef de cuisine', ok:true },
+      { k:'K-bis', s:'Extrait < 3 mois', ok:false },
+      { k:'Assurance RC Pro', s:'Attestation en cours', ok:true },
+      { k:'SIRET', s:'Déclaration INSEE', ok:true },
+      { k:'Licence d\'exploitation', s:'Débit de boissons', ok:false }
+    ];
+    const nbOk = docs.filter(d => d.ok).length;
     return sh('Pilotage', 'Dossier administratif') + `
-      <div class="block" style="text-align:center;padding:48px 24px">
-        <div style="width:68px;height:68px;border-radius:18px;background:var(--primary-soft);color:var(--primary);display:inline-flex;align-items:center;justify-content:center;margin:0 auto 20px;border:1px solid var(--primary-tint)">${ic.lock}</div>
-        <h3 style="font-size:26px;font-weight:700;letter-spacing:-.035em;margin-bottom:10px;color:var(--ink);font-family:var(--font-display)">Accès <em style="font-style:normal;color:var(--ink-mute);font-weight:500">verrouillé.</em></h3>
-        <p style="font-size:14px;color:var(--ink-soft);max-width:26rem;margin:0 auto 24px;line-height:1.55">Entrez votre PIN à 6 chiffres pour accéder au dossier administratif : associés, déclarations, formations, DUER, plan de maîtrise sanitaire.</p>
-        <div class="num" style="letter-spacing:.5em;font-size:26px;color:var(--ink-mute);margin-bottom:24px;font-weight:700">• • • • • •</div>
-        <button class="btn-primary" style="max-width:260px;margin:0 auto">Entrer mon PIN</button>
+      <div class="block">
+        <div class="block-h"><span class="block-ttl">Documents obligatoires</span><span class="score-pct">${nbOk}/${docs.length} à jour</span></div>
+        <div class="pack-bar" style="background:var(--surface-sunk)"><div class="pack-bar-fill" style="width:${Math.round(nbOk/docs.length*100)}%"></div></div>
+      </div>
+      <div class="block block-flat">
+        ${docs.map(d => `
+          <div class="stepper-row">
+            <div class="stepper-row-ico" style="background:${d.ok?'var(--primary)':'var(--crit-soft)'};color:${d.ok?'#fff':'var(--crit)'};border-color:${d.ok?'var(--primary)':'var(--crit)'}">${d.ok?ic.chk:ic.warn}</div>
+            <div class="stepper-lbl"><div class="stepper-name">${d.k}</div><div class="stepper-seuil">${d.s}</div></div>
+            <span class="conform ${d.ok?'ok':'ko'}">${d.ok?'À jour':'Manquant'}</span>
+          </div>
+        `).join('')}
+      </div>
+      <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+        <button class="btn-primary" id="btnDossierLock">${ic.lock}Reverrouiller</button>
+        <button class="btn-ghost" id="btnDossierChangePin">${ic.cog}Changer le PIN</button>
       </div>
     `;
+  }
+  async function _hash(str){
+    try {
+      const data = new TextEncoder().encode(str);
+      const buf = await crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+    } catch(e){ return String(str); }
+  }
+  async function dossierTryUnlock(){
+    const hasPin = !!localStorage.getItem('nomos_dossier_pin');
+    if (!hasPin) {
+      const p1 = prompt('Choisissez un PIN à 4 chiffres pour verrouiller votre dossier administratif :');
+      if (p1 === null) return;
+      const clean = String(p1).replace(/\D/g,'');
+      if (clean.length !== 4) { toast('Le PIN doit comporter 4 chiffres'); return; }
+      const p2 = prompt('Confirmez le PIN :');
+      if (p2 === null) return;
+      if (String(p2).replace(/\D/g,'') !== clean) { toast('Les deux PIN ne correspondent pas'); return; }
+      const h = await _hash(clean);
+      try { localStorage.setItem('nomos_dossier_pin', h); } catch(_){}
+      state.dossierUnlocked = true;
+      render();
+      toast('PIN enregistré · dossier débloqué');
+      return;
+    }
+    const pin = prompt('Entrez votre PIN à 4 chiffres :');
+    if (pin === null) return;
+    const h = await _hash(String(pin).replace(/\D/g,''));
+    if (h === localStorage.getItem('nomos_dossier_pin')) {
+      state.dossierUnlocked = true;
+      render();
+    } else {
+      toast('PIN incorrect');
+    }
   }
 
   function screenSettings(){
@@ -2016,6 +2081,16 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
     if (e.target.closest('#burger')){ state.sheetOpen = true; render(); return; }
     if (e.target.closest('#sheet-x') || (e.target.id === 'sheet' && state.sheetOpen)){ state.sheetOpen = false; render(); return; }
+    if (e.target.closest('#btnDossierPin')){ e.stopPropagation(); dossierTryUnlock(); return; }
+    if (e.target.closest('#btnDossierLock')){ e.stopPropagation(); state.dossierUnlocked = false; render(); return; }
+    if (e.target.closest('#btnDossierChangePin')){
+      e.stopPropagation();
+      try { localStorage.removeItem('nomos_dossier_pin'); } catch(_){}
+      state.dossierUnlocked = false;
+      render();
+      dossierTryUnlock();
+      return;
+    }
     if (e.target.closest('#btnLogout')){
       e.stopPropagation();
       try {
