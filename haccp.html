@@ -1763,6 +1763,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       ]},
       { groupe: 'Système', items: [
         { to: 'faq', label: 'FAQ réglementaire', icon: ic.file },
+        { to: 'mentions', label: 'Mentions légales', icon: ic.shield },
         { to: 'settings', label: 'Réglages', icon: ic.cog }
       ]}
     ];
@@ -1775,7 +1776,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   ];
 
   function renderNav(){
-    const topMap = { home:'home', modules:'modules', history:'history', reports:'reports', analytics:'analytics', inspecteur:'inspecteur', faq:'faq', nc:'nc', equipe:'equipe', dossier:'dossier', settings:'settings' };
+    const topMap = { home:'home', modules:'modules', history:'history', reports:'reports', analytics:'analytics', inspecteur:'inspecteur', faq:'faq', mentions:'mentions', nc:'nc', equipe:'equipe', dossier:'dossier', settings:'settings' };
     const activeTop = topMap[state.ecran] || (['temperatures','hygiene','nettoyage','receptions','cuisson','pack'].includes(state.ecran) ? 'modules' : 'home');
     return navData().map(section => `
       <div class="side-group">
@@ -2255,7 +2256,10 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
           <div class="field-row" style="align-items:flex-end">
             <div class="field" style="flex:1">
               <label class="field-lbl">Température relevée (°C)</label>
-              <input type="number" step="0.1" value="${hasVal?v:''}" data-temp-in="${e.id}" placeholder="—">
+              <div style="display:flex;gap:6px">
+                <input type="number" step="0.1" value="${hasVal?v:''}" data-temp-in="${e.id}" placeholder="—" style="flex:1">
+                <button class="btn-ghost" data-voice-temp="${e.id}" title="Dicter la température" style="padding:8px 10px">🎤</button>
+              </div>
             </div>
             <div style="flex:0 0 auto;padding-bottom:10px">
               <span class="conform ${ok?'ok':(ko?'ko':'')}" style="${!hasVal?'opacity:.4':''}">${ok?'Conforme':(ko?'Hors seuil · NC':'En attente')}</span>
@@ -5315,6 +5319,40 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
     </button>`;
   }
 
+  /* Reconnaissance vocale : dicter une valeur numérique dans un input.
+     Utilise la Web Speech API (SpeechRecognition, Chrome/Safari). */
+  function dicterTemperature(encId){
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR){ toast('Reconnaissance vocale non supportée par ce navigateur'); return; }
+    const reco = new SR();
+    reco.lang = 'fr-FR';
+    reco.interimResults = false;
+    reco.maxAlternatives = 1;
+    toast('Parlez : « quatre degrés », « moins dix-huit »…');
+    reco.onresult = (ev) => {
+      const txt = ev.results[0][0].transcript.toLowerCase();
+      /* Convertit "moins trois", "quatre virgule cinq", "zéro" en nombre. */
+      let v = parseFloat(txt.replace(',', '.').match(/-?\d+(?:\.\d+)?/)?.[0] || 'NaN');
+      if (isNaN(v)){
+        /* Dico lettres → chiffres pour les cas basiques. */
+        const DICT = { zero:0, zéro:0, un:1, une:1, deux:2, trois:3, quatre:4, cinq:5, six:6, sept:7, huit:8, neuf:9, dix:10, onze:11, douze:12, treize:13, quatorze:14, quinze:15, seize:16, dixhuit:18, vingt:20 };
+        const mots = txt.replace(/[^a-zéè]/g,' ').split(/\s+/).filter(Boolean);
+        const neg = mots.includes('moins');
+        const base = mots.find(m => DICT[m] !== undefined);
+        if (base !== undefined) v = (neg ? -1 : 1) * DICT[base];
+      }
+      if (!isNaN(v)){
+        state.temps[encId] = v;
+        render();
+        toast(v + ' °C enregistré');
+      } else {
+        toast('Impossible de reconnaître la valeur : ' + txt);
+      }
+    };
+    reco.onerror = () => toast('Erreur de reconnaissance vocale');
+    try { reco.start(); } catch(_){ toast('Microphone déjà en écoute'); }
+  }
+
   /* Scan EAN par la caméra via BarcodeDetector natif (Chrome Android, Safari iOS 17+).
      Fallback : ouverture d'un prompt de saisie manuelle si l'API n'existe pas. */
   async function scanEAN(prodIdx){
@@ -5401,6 +5439,35 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
     { c:'Audits', q:'Quelle fréquence pour un audit interne HACCP ?', a:'Au minimum annuel, recommandé semestriel. Un audit documenté avec plan d\'action correctif.', src:'HACCP Codex Alimentarius' },
     { c:'Affichage', q:'Quels affichages obligatoires en salle ?', a:'Menu et prix TTC, origine des viandes, allergènes (ou mention de disponibilité), interdiction de fumer, tarif service, note DDPP si notée.', src:'Décret 2014-1489' }
   ];
+
+  function screenMentions(){
+    const etabNom = readEtabNom() || 'Mon établissement';
+    return sh('Système', 'Mentions légales & RGPD') + `
+      <div class="block">
+        <div class="block-h"><span class="block-ttl">Éditeur</span></div>
+        <div class="field-hint" style="color:var(--ink)">Hygiène+ est édité par l'opérateur du présent service. Les relevés que vous saisissez sont stockés dans votre base Supabase (projet dédié à votre compte, RLS par établissement) et sur votre appareil pour les brouillons.</div>
+      </div>
+      <div class="block">
+        <div class="block-h"><span class="block-ttl">Données personnelles (RGPD)</span></div>
+        <div class="field-hint" style="color:var(--ink);margin-bottom:8px">Les données collectées (nom et prénom de l'équipe, signatures manuscrites, photos, relevés de T°, NC, signaux d'affichage, etc.) le sont pour l'unique finalité de la tenue réglementaire du Plan de Maîtrise Sanitaire (HACCP).</div>
+        <div class="field-hint" style="color:var(--ink);margin-bottom:8px">Base légale : exécution d'une obligation réglementaire (Règlement 852/2004, arrêté 21/12/2009, règlement INCO 1169/2011).</div>
+        <div class="field-hint" style="color:var(--ink);margin-bottom:8px">Durée de conservation : 3 ans glissants pour les relevés, 5 ans pour les documents formation et les contrats 3D.</div>
+        <div class="field-hint" style="color:var(--ink)">Vous disposez d'un droit d'accès, de rectification, d'effacement et de portabilité (articles 15 à 20 du RGPD). Pour exercer ces droits, contactez l'exploitant de votre établissement.</div>
+      </div>
+      <div class="block">
+        <div class="block-h"><span class="block-ttl">Cookies & traceurs</span></div>
+        <div class="field-hint" style="color:var(--ink)">Aucun cookie publicitaire ni traceur tiers. Un localStorage technique conserve votre session, vos brouillons et vos préférences sur votre appareil. Un IndexedDB héberge votre coffre-fort documents local.</div>
+      </div>
+      <div class="block">
+        <div class="block-h"><span class="block-ttl">Hébergement</span></div>
+        <div class="field-hint" style="color:var(--ink)">Supabase (base PostgreSQL managée, Union européenne) pour les relevés, l'authentification et les paiements. GitHub Pages pour la distribution de l'application.</div>
+      </div>
+      <div class="block">
+        <div class="block-h"><span class="block-ttl">Limitation de responsabilité</span></div>
+        <div class="field-hint" style="color:var(--ink)">Hygiène+ est un outil d'aide à la tenue du PMS. Le respect de la réglementation sanitaire et la responsabilité juridique associée (information client, déclaration TIAC, affichage obligatoire, sécurité alimentaire) restent de la pleine responsabilité de l'exploitant de ${escH(etabNom)}.</div>
+      </div>
+    `;
+  }
 
   function screenFAQ(){
     if (!state._faqQ) state._faqQ = '';
@@ -5501,7 +5568,7 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
     history: screenHistory, analytics: screenAnalytics,
     reports: screenReports, pack: screenPack,
     nc: screenNC, equipe: screenEquipe, dossier: screenDossier, settings: screenSettings,
-    capteurs: screenCapteurs, inspecteur: screenInspecteur, faq: screenFAQ,
+    capteurs: screenCapteurs, inspecteur: screenInspecteur, faq: screenFAQ, mentions: screenMentions,
     refroid: screenRefroid, pertes: screenPertes, dechets: screenDechets, nuisibles: screenNuisibles,
     platTemoin: screenPlatTemoin, liaison: screenLiaison, convives: screenConvives,
     microbio: screenMicrobio, affichage: screenAffichage, audits: screenAudits, allergenes: screenAllergenes
@@ -6033,6 +6100,12 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
     if (eanBtn){
       e.stopPropagation();
       scanEAN(parseInt(eanBtn.dataset.eanScan, 10));
+      return;
+    }
+    const vcTemp = e.target.closest('[data-voice-temp]');
+    if (vcTemp){
+      e.stopPropagation();
+      dicterTemperature(vcTemp.dataset.voiceTemp);
       return;
     }
     if (e.target.closest('#btnDashPrint')){ e.stopPropagation(); exporterTableauBord(); return; }
