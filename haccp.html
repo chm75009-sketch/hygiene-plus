@@ -620,8 +620,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     temps: { 'f1': 4, 'f2': 6, 'f3': -18 },
     hygieneEq: { 'alex': false, 'sarah': false, 'marc': false, 'lea': false, 'tom': false },
     nettoyage: { 'cuis-plan': false, 'cuis-sol': false, 'frigo-ext': false, 'plonge': false, 'poubelle': false, 'salle-tables': false },
-    reception: { fournisseur: '', bl: '', temp: 4 },
-    cuisson: { plat: '', temp: 68, duree: 12 },
+    reception: { fournisseur:'', bl:'', temp:4, heure:'', veh:{ hygiene:'', tempRespect:'', emballages:'' }, produits:[], obs:'', sig:{prenom:'',nom:''} },
+    cuisson: { plats:[], obs:'', sig:{prenom:'',nom:''} },
     pack: 42,
     sheetOpen: false,
     /* Températures : état enrichi (causes NC, actions, obs, signature). */
@@ -646,6 +646,21 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     netSig: { prenom:'', nom:'' }
   };
 
+  const CAUSES_NC_REC = [
+    'Rupture de la chaîne du froid',
+    'DLC/DLUO dépassée',
+    'Emballage endommagé',
+    'Étiquetage non conforme',
+    'Produit non commandé',
+    'Autre cause (préciser)'
+  ];
+  const ACTIONS_NC_REC = [
+    'Livraison refusée',
+    'Produit mis en isolement + fournisseur prévenu',
+    'Produit détruit',
+    'Produit accepté avec réserves (traçabilité renforcée)',
+    'Autre action (préciser)'
+  ];
   const PRODUITS_NETTOYAGE = [
     'Détergent dégraissant alimentaire',
     'Désinfectant bactéricide (contact alimentaire)',
@@ -1106,16 +1121,32 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       const r = state.reception || {};
       const temp = parseFloat(r.temp) || 0;
       const tempOk = temp <= 4;
-      const sig = readPrenom() || 'Responsable';
+      const pren = (r.sig && r.sig.prenom) || readPrenom() || '';
+      const nom  = (r.sig && r.sig.nom) || '';
+      const sig = (pren + ' ' + nom).trim() || 'Responsable';
       const now = new Date();
-      const heure = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+      const heure = r.heure || (String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0'));
+      const vehStatuts = [
+        { label:'T° véhicule ≤ 4 °C',           statut: tempOk ? 'Conforme' : 'Non conforme', nc: !tempOk },
+        { label:'Hygiène des compartiments',    statut: r.veh.hygiene==='ok'?'Conforme':(r.veh.hygiene==='bad'?'Non conforme':'Non renseigné'), nc: r.veh.hygiene==='bad' },
+        { label:'T° de transport respectées',   statut: r.veh.tempRespect==='ok'?'Conforme':(r.veh.tempRespect==='bad'?'Non conforme':'Non renseigné'), nc: r.veh.tempRespect==='bad' },
+        { label:'Emballages intacts & propres', statut: r.veh.emballages==='ok'?'Conforme':(r.veh.emballages==='bad'?'Non conforme':'Non renseigné'), nc: r.veh.emballages==='bad' }
+      ];
+      const produits = (r.produits || []).map(p => ({
+        nom: p.nom || '', qty: p.qty || '',
+        temp: p.temp!=null ? String(p.temp) : '',
+        dlc: p.dlc || '', lot: p.lot || '',
+        statut: p.statut==='ok'?'Conforme':(p.statut==='bad'?'Non conforme':'Non renseigné'),
+        nc: p.statut==='bad',
+        cause: p.cause || '', action: p.action || ''
+      }));
       const payload = {
         code_client: String(etabId),
         module: 'Réception & Traçabilité',
         contenu: {
-          auto: false, source: 'cockpit',
-          pageId: 'page-reception',
-          signe: sig, signataire: sig,
+          auto:false, source:'cockpit', pageId:'page-reception',
+          signe:sig, signataire:sig,
+          signaturePrenom:pren, signatureNom:nom,
           timestamp: now.toLocaleString('fr-FR'),
           champs: [
             { label:'Fournisseur', valeur: r.fournisseur || '' },
@@ -1123,11 +1154,11 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
             { label:'T° véhicule (°C)', valeur: String(temp) },
             { label:'Heure d\'arrivée', valeur: heure }
           ],
-          statuts: [
-            { label:'T° véhicule respectée', statut: tempOk ? 'Conforme' : 'NC', nc: !tempOk }
-          ]
+          statuts: vehStatuts,
+          produits: produits,
+          observations: r.obs || ''
         },
-        nc_detectee: !tempOk,
+        nc_detectee: vehStatuts.some(s => s.nc) || produits.some(p => p.nc),
         date_controle: now.toISOString()
       };
       const { error } = await supa.from('controles_haccp').insert([payload]);
@@ -1142,30 +1173,37 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       const etabId = localStorage.getItem('haccp_etab_id');
       if (!supa || !etabId) return false;
       const c = state.cuisson || {};
-      const temp = parseFloat(c.temp) || 0;
-      const duree = parseFloat(c.duree) || 0;
-      const ok = temp >= 63;
-      const sig = readPrenom() || 'Responsable';
+      const plats = (c.plats || []).map(p => {
+        const t = parseFloat(p.temp);
+        const hasT = !isNaN(t);
+        const ok = hasT && t >= 63;
+        return {
+          plat: p.plat || '',
+          temp: hasT ? t.toFixed(1) : '',
+          duree: p.duree || '',
+          heure: p.heure || '',
+          statut: ok ? 'Conforme' : (hasT ? 'Hors seuil' : 'Non relevé'),
+          nc: hasT && !ok,
+          action: p.action || '',
+          responsable: p.resp || ''
+        };
+      });
+      const pren = (c.sig && c.sig.prenom) || readPrenom() || '';
+      const nom  = (c.sig && c.sig.nom) || '';
+      const sig = (pren + ' ' + nom).trim() || 'Responsable';
       const now = new Date();
       const payload = {
         code_client: String(etabId),
-        module: 'Refroidissement Rapide',
+        module: 'Cuisson des plats',
         contenu: {
-          auto: false, source: 'cockpit',
-          pageId: 'page-cuisson',
-          signe: sig, signataire: sig,
+          auto:false, source:'cockpit', pageId:'page-cuisson',
+          signe:sig, signataire:sig,
+          signaturePrenom:pren, signatureNom:nom,
           timestamp: now.toLocaleString('fr-FR'),
-          champs: [
-            { label:'Plat', valeur: c.plat || '' },
-            { label:'T° à cœur', valeur: temp + ' °C' },
-            { label:'Durée (min)', valeur: String(duree) },
-            { label:'Seuil réglementaire', valeur: '≥ 63 °C' }
-          ],
-          statuts: [
-            { label:'T° à cœur ≥ 63 °C', statut: ok ? 'Conforme' : 'NC', nc: !ok }
-          ]
+          plats: plats,
+          observations: c.obs || ''
         },
-        nc_detectee: !ok,
+        nc_detectee: plats.some(p => p.nc),
         date_controle: now.toISOString()
       };
       const { error } = await supa.from('controles_haccp').insert([payload]);
@@ -1837,38 +1875,126 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   }
 
   function screenReceptions(){
+    const r = state.reception;
+    if (!r.sig.prenom) r.sig.prenom = readPrenom() || '';
+    if (!Array.isArray(r.produits)) r.produits = [];
+
+    const vehChk = (key, lbl) => {
+      const v = r.veh[key] || '';
+      return `
+        <div class="field" style="margin-bottom:10px">
+          <div class="field-lbl" style="margin-bottom:6px">${escH(lbl)}</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="${v==='ok'?'btn-primary':'btn-ghost'}" data-rec-veh="${key}.ok" style="padding:8px 14px">Conforme</button>
+            <button class="${v==='bad'?'btn-primary':'btn-ghost'}" data-rec-veh="${key}.bad" style="padding:8px 14px;${v==='bad'?'background:#b91c1c':''}">Non conforme</button>
+          </div>
+        </div>
+      `;
+    };
+
+    const produitRow = (p, i) => {
+      const causeOpts = CAUSES_NC_REC.map(c => `<option ${p.cause===c?'selected':''}>${escH(c)}</option>`).join('');
+      const actionOpts = ACTIONS_NC_REC.map(a => `<option ${p.action===a?'selected':''}>${escH(a)}</option>`).join('');
+      return `
+        <div class="block" style="margin-bottom:10px">
+          <div class="block-h">
+            <input type="text" value="${escH(p.nom||'')}" data-rec-prod="${i}.nom" placeholder="Nom du produit"
+                   style="flex:1;border:none;background:transparent;font-weight:700;font-size:15px;padding:0">
+            <button class="btn-ghost" data-rec-prod-del="${i}" style="padding:6px 10px;font-weight:700">✕</button>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label class="field-lbl">Quantité</label>
+              <input type="text" value="${escH(p.qty||'')}" data-rec-prod="${i}.qty" placeholder="Ex : 12 kg">
+            </div>
+            <div class="field">
+              <label class="field-lbl">T° produit (°C)</label>
+              <input type="number" step="0.1" value="${p.temp!=null?p.temp:''}" data-rec-prod="${i}.temp" placeholder="—">
+            </div>
+            <div class="field">
+              <label class="field-lbl">DLC/DLUO</label>
+              <input type="date" value="${escH(p.dlc||'')}" data-rec-prod="${i}.dlc">
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-lbl">N° de lot</label>
+            <input type="text" value="${escH(p.lot||'')}" data-rec-prod="${i}.lot" placeholder="Lot fournisseur">
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+            <button class="${p.statut==='ok'?'btn-primary':'btn-ghost'}" data-rec-prod-set="${i}.ok" style="padding:8px 14px">Conforme</button>
+            <button class="${p.statut==='bad'?'btn-primary':'btn-ghost'}" data-rec-prod-set="${i}.bad" style="padding:8px 14px;${p.statut==='bad'?'background:#b91c1c':''}">Non conforme</button>
+          </div>
+          ${p.statut==='bad' ? `
+            <div class="block block-flat" style="margin-top:10px;background:#fef2f2;border:1px solid #fecaca">
+              <div class="block-h"><span class="block-ttl" style="color:#b91c1c">Action corrective obligatoire</span></div>
+              <div class="field">
+                <label class="field-lbl">Cause</label>
+                <select data-rec-prod="${i}.cause"><option value="">— Sélectionner —</option>${causeOpts}</select>
+              </div>
+              <div class="field">
+                <label class="field-lbl">Action corrective</label>
+                <select data-rec-prod="${i}.action"><option value="">— Sélectionner —</option>${actionOpts}</select>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    };
+
     return sh("Module · Selon l'activité", 'Réception & traçabilité') + `
       <div class="block">
         <div class="field">
           <label class="field-lbl">Fournisseur</label>
-          <input type="text" placeholder="Metro, Pomona, Transgourmet…" value="${escH(state.reception.fournisseur)}" data-rec="fournisseur">
+          <input type="text" placeholder="Metro, Pomona, Transgourmet…" value="${escH(r.fournisseur||'')}" data-rec="fournisseur">
         </div>
         <div class="field-row">
           <div class="field">
             <label class="field-lbl">N° bon de livraison</label>
-            <input type="text" placeholder="BL-2026-..." value="${escH(state.reception.bl)}" data-rec="bl">
+            <input type="text" placeholder="BL-2026-…" value="${escH(r.bl||'')}" data-rec="bl">
           </div>
           <div class="field">
-            <label class="field-lbl">T° véhicule</label>
-            <input type="number" step="0.5" value="${state.reception.temp}" data-rec="temp">
+            <label class="field-lbl">T° véhicule (°C)</label>
+            <input type="number" step="0.5" value="${r.temp}" data-rec="temp">
           </div>
           <div class="field">
             <label class="field-lbl">Heure arrivée</label>
-            <input type="time" value="14:20">
+            <input type="time" value="${escH(r.heure||'')}" data-rec="heure">
           </div>
         </div>
+      </div>
+      <div class="block">
+        <div class="block-h"><span class="block-ttl">Contrôle véhicule & livreur</span></div>
+        ${vehChk('hygiene','Hygiène des compartiments')}
+        ${vehChk('tempRespect','Températures de transport respectées')}
+        ${vehChk('emballages','Emballages intacts & propres')}
+      </div>
+      <div class="block-h" style="margin:12px 0 6px"><span class="block-ttl">Produits reçus</span>
+        <button class="btn-ghost" id="btnRecProdAdd" style="padding:6px 12px">${ic.add}Ajouter un produit</button>
+      </div>
+      ${r.produits.length ? r.produits.map(produitRow).join('') : `
+        <div class="block block-flat" style="padding:16px;text-align:center">
+          <div class="field-hint">Aucun produit encore. Ajoutez vos lignes de livraison.</div>
+        </div>`}
+      <div class="block block-flat" style="margin-top:12px">
+        <div class="block-h"><span class="block-ttl">Observations</span></div>
         <div class="field">
-          <label class="field-lbl">Photo du BL</label>
-          <button class="btn-ghost" style="width:fit-content">${ic.camera}Prendre la photo</button>
+          <textarea data-rec-obs rows="3" placeholder="Remarques globales sur la livraison…">${escH(r.obs||'')}</textarea>
         </div>
       </div>
-      <div class="block block-flat">
-        <div style="padding:16px 22px;border-bottom:1px solid var(--line-soft);background:var(--surface-soft)"><span class="microlabel">Contrôle véhicule</span></div>
-        <button class="check-row done"><span class="check-box">${ic.chk}</span><span class="check-lbl">Hygiène des compartiments<div class="check-meta">OK</div></span></button>
-        <button class="check-row done"><span class="check-box">${ic.chk}</span><span class="check-lbl">Températures transport respectées<div class="check-meta">OK</div></span></button>
-        <button class="check-row"><span class="check-box"></span><span class="check-lbl">Emballages intacts<div class="check-meta">Contrôle visuel</div></span></button>
+      <div class="block block-flat" style="margin-top:12px">
+        <div class="block-h"><span class="block-ttl">Signature du responsable</span></div>
+        <div class="field-row">
+          <div class="field">
+            <label class="field-lbl">Prénom</label>
+            <input type="text" value="${escH(r.sig.prenom||'')}" data-rec-sig="prenom" placeholder="Prénom">
+          </div>
+          <div class="field">
+            <label class="field-lbl">Nom</label>
+            <input type="text" value="${escH(r.sig.nom||'')}" data-rec-sig="nom" placeholder="Nom de famille">
+          </div>
+        </div>
       </div>
-      <button class="btn-primary" data-valider="rec">${ic.chk}Valider la réception</button>
+      <button class="btn-primary" data-valider="rec" style="margin-top:12px">${ic.chk}Valider la réception</button>
     `;
   }
 
@@ -2139,33 +2265,94 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   }
 
   function screenCuisson(){
-    const t = parseFloat(state.cuisson.temp) || 0;
-    const ok = t >= 63;
-    return sh("Module · Selon l'activité", "Cuisson d'un plat") + `
-      <div class="block">
+    const c = state.cuisson;
+    if (!c.sig.prenom) c.sig.prenom = readPrenom() || '';
+    if (!Array.isArray(c.plats)) c.plats = [];
+
+    const platRow = (p, i) => {
+      const t = parseFloat(p.temp);
+      const hasT = !isNaN(t);
+      const ok = hasT && t >= 63;
+      const ko = hasT && !ok;
+      return `
+        <div class="block" style="margin-bottom:10px">
+          <div class="block-h">
+            <input type="text" value="${escH(p.plat||'')}" data-cuis-plat="${i}.plat" placeholder="Nom du plat (Blanquette, risotto…)"
+                   style="flex:1;border:none;background:transparent;font-weight:700;font-size:15px;padding:0">
+            <button class="btn-ghost" data-cuis-plat-del="${i}" style="padding:6px 10px;font-weight:700">✕</button>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label class="field-lbl">T° à cœur (°C)</label>
+              <input type="number" step="0.1" value="${hasT?t:''}" data-cuis-plat="${i}.temp" placeholder="≥ 63">
+            </div>
+            <div class="field">
+              <label class="field-lbl">Durée (min)</label>
+              <input type="number" value="${p.duree||''}" data-cuis-plat="${i}.duree">
+            </div>
+            <div class="field">
+              <label class="field-lbl">Heure</label>
+              <input type="time" value="${escH(p.heure||'')}" data-cuis-plat="${i}.heure">
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <span class="conform ${ok?'ok':(ko?'ko':'')}" style="${!hasT?'opacity:.4':''}">${ok?'Conforme · ≥ 63 °C':(ko?'Hors seuil · < 63 °C · NC':'En attente')}</span>
+          </div>
+          ${ko ? `
+            <div class="block block-flat" style="margin-top:10px;background:#fef2f2;border:1px solid #fecaca">
+              <div class="block-h"><span class="block-ttl" style="color:#b91c1c">Action corrective obligatoire</span></div>
+              <div class="field">
+                <label class="field-lbl">Action effectuée</label>
+                <select data-cuis-plat="${i}.action">
+                  <option value="">— Sélectionner —</option>
+                  <option ${p.action==='Cuisson prolongée jusqu\'à atteinte de 63 °C'?'selected':''}>Cuisson prolongée jusqu'à atteinte de 63 °C</option>
+                  <option ${p.action==='Plat jeté (non consommable)'?'selected':''}>Plat jeté (non consommable)</option>
+                  <option ${p.action==='Produit mis en cellule de refroidissement'?'selected':''}>Produit mis en cellule de refroidissement</option>
+                  <option ${p.action==='Autre action (préciser)'?'selected':''}>Autre action (préciser)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="field-lbl">Responsable</label>
+                <input type="text" value="${escH(p.resp||'')}" data-cuis-plat="${i}.resp" placeholder="Nom & prénom">
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    };
+
+    return sh("Module · Selon l'activité", "Cuisson des plats") + `
+      <div class="field-hint" style="margin-bottom:12px">
+        Toute cuisson doit atteindre <strong>63 °C à cœur</strong> au minimum.
+        En cas de rupture, l'action corrective doit être tracée.
+      </div>
+      <div class="block-h" style="margin:0 0 10px"><span class="block-ttl">Plats cuisinés aujourd'hui</span>
+        <button class="btn-ghost" id="btnCuisAdd" style="padding:6px 12px">${ic.add}Ajouter un plat</button>
+      </div>
+      ${c.plats.length ? c.plats.map(platRow).join('') : `
+        <div class="block block-flat" style="padding:16px;text-align:center">
+          <div class="field-hint">Ajoutez votre premier plat pour tracer la cuisson.</div>
+        </div>`}
+      <div class="block block-flat" style="margin-top:12px">
+        <div class="block-h"><span class="block-ttl">Observations</span></div>
         <div class="field">
-          <label class="field-lbl">Plat</label>
-          <input type="text" placeholder="Blanquette de veau, risotto…" value="${escH(state.cuisson.plat)}" data-cuis="plat">
-        </div>
-        <div class="field-row">
-          <div class="field">
-            <label class="field-lbl">T° à cœur</label>
-            <input type="number" value="${state.cuisson.temp}" step="0.5" data-cuis="temp">
-          </div>
-          <div class="field">
-            <label class="field-lbl">Durée (min)</label>
-            <input type="number" value="${state.cuisson.duree}" data-cuis="duree">
-          </div>
-          <div class="field">
-            <label class="field-lbl">Seuil réglementaire</label>
-            <input type="text" value="≥ 63 °C" disabled style="background:var(--surface-soft);color:var(--ink-mute)">
-          </div>
-        </div>
-        <div style="display:flex;align-items:center;gap:10px;background:${ok?'var(--primary-soft)':'var(--crit-soft)'};border-radius:12px;padding:14px 16px;color:${ok?'var(--primary-ink)':'var(--crit-ink)'};font-family:var(--font-display);font-weight:700;font-size:13.5px;letter-spacing:-.02em;border:1px solid ${ok?'var(--primary-tint)':'var(--crit)'}">
-          ${ok?ic.chk:ic.warn}<span>${ok?'Conforme · '+t+' °C ≥ 63 °C':'Hors seuil · '+t+' °C < 63 °C'}</span>
+          <textarea data-cuis-obs rows="3" placeholder="Remarques globales…">${escH(c.obs||'')}</textarea>
         </div>
       </div>
-      <button class="btn-primary" data-valider="cuis">${ic.chk}Valider la cuisson</button>
+      <div class="block block-flat" style="margin-top:12px">
+        <div class="block-h"><span class="block-ttl">Signature du responsable</span></div>
+        <div class="field-row">
+          <div class="field">
+            <label class="field-lbl">Prénom</label>
+            <input type="text" value="${escH(c.sig.prenom||'')}" data-cuis-sig="prenom" placeholder="Prénom">
+          </div>
+          <div class="field">
+            <label class="field-lbl">Nom</label>
+            <input type="text" value="${escH(c.sig.nom||'')}" data-cuis-sig="nom" placeholder="Nom de famille">
+          </div>
+        </div>
+      </div>
+      <button class="btn-primary" data-valider="cuis" style="margin-top:12px">${ic.chk}Valider les cuissons</button>
     `;
   }
 
@@ -2876,6 +3063,48 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       zs.forEach(id => { state.netStatut[id] = 'ok'; delete state.netNC[id]; });
       render(); return;
     }
+    /* Réception : contrôle véhicule, produits (add/del/statut). */
+    const rVeh = e.target.closest('[data-rec-veh]');
+    if (rVeh){
+      e.stopPropagation();
+      const parts = rVeh.dataset.recVeh.split('.');
+      state.reception.veh[parts[0]] = parts[1];
+      render(); return;
+    }
+    if (e.target.closest('#btnRecProdAdd')){
+      e.stopPropagation();
+      (state.reception.produits = state.reception.produits || []).push({ nom:'', qty:'', temp:null, dlc:'', lot:'', statut:'', cause:'', action:'' });
+      render(); return;
+    }
+    const rPdel = e.target.closest('[data-rec-prod-del]');
+    if (rPdel){
+      e.stopPropagation();
+      state.reception.produits.splice(parseInt(rPdel.dataset.recProdDel, 10), 1);
+      render(); return;
+    }
+    const rPset = e.target.closest('[data-rec-prod-set]');
+    if (rPset){
+      e.stopPropagation();
+      const parts = rPset.dataset.recProdSet.split('.');
+      const i = parseInt(parts[0], 10);
+      if (state.reception.produits[i]){
+        state.reception.produits[i].statut = parts[1];
+        if (parts[1] === 'ok'){ state.reception.produits[i].cause = ''; state.reception.produits[i].action = ''; }
+      }
+      render(); return;
+    }
+    /* Cuisson : ajout/suppression de plats. */
+    if (e.target.closest('#btnCuisAdd')){
+      e.stopPropagation();
+      (state.cuisson.plats = state.cuisson.plats || []).push({ plat:'', temp:'', duree:'', heure:'', action:'', resp:'' });
+      render(); return;
+    }
+    const cPdel = e.target.closest('[data-cuis-plat-del]');
+    if (cPdel){
+      e.stopPropagation();
+      state.cuisson.plats.splice(parseInt(cPdel.dataset.cuisPlatDel, 10), 1);
+      render(); return;
+    }
     if (e.target.closest('#btnCapSave')){
       e.stopPropagation();
       const inp = document.getElementById('cap-key');
@@ -2909,8 +3138,17 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   document.addEventListener('input', e => {
     const rec = e.target.closest('[data-rec]');
     if (rec){ state.reception[rec.dataset.rec] = rec.type === 'number' ? parseFloat(rec.value) || 0 : rec.value; }
-    const cuis = e.target.closest('[data-cuis]');
-    if (cuis){ state.cuisson[cuis.dataset.cuis] = cuis.type === 'number' ? parseFloat(cuis.value) || 0 : cuis.value; }
+    const cPlat = e.target.closest('[data-cuis-plat]');
+    if (cPlat){
+      const parts = cPlat.dataset.cuisPlat.split('.');
+      const i = parseInt(parts[0], 10), k = parts[1];
+      if (state.cuisson.plats[i]) state.cuisson.plats[i][k] = cPlat.value;
+      if (k === 'temp') render();
+    }
+    const cObs = e.target.closest('[data-cuis-obs]');
+    if (cObs){ state.cuisson.obs = cObs.value; }
+    const cSig = e.target.closest('[data-cuis-sig]');
+    if (cSig){ state.cuisson.sig[cSig.dataset.cuisSig] = cSig.value; }
     const hb = e.target.closest('[data-hb]');
     if (hb){
       const id = hb.dataset.hb, k = hb.dataset.hbk;
@@ -2986,6 +3224,18 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     if (nObs){ state.netObs = nObs.value; }
     const nSig = e.target.closest('[data-net-sig]');
     if (nSig){ state.netSig[nSig.dataset.netSig] = nSig.value; }
+    /* Réception : champs produit, obs, sig. */
+    const rProd = e.target.closest('[data-rec-prod]');
+    if (rProd){
+      const parts = rProd.dataset.recProd.split('.');
+      const i = parseInt(parts[0], 10), k = parts[1];
+      const list = state.reception.produits || [];
+      if (list[i]) list[i][k] = (rProd.type === 'number' && rProd.value !== '') ? parseFloat(rProd.value) : rProd.value;
+    }
+    const rObs = e.target.closest('[data-rec-obs]');
+    if (rObs){ state.reception.obs = rObs.value; }
+    const rSig = e.target.closest('[data-rec-sig]');
+    if (rSig){ state.reception.sig[rSig.dataset.recSig] = rSig.value; }
   });
 
   render();
