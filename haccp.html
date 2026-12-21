@@ -627,7 +627,18 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     /* Températures : état enrichi (causes NC, actions, obs, signature). */
     tempNC: {},            /* enc.id -> { cause, action, resp } */
     tempObs: '',
-    tempSig: { prenom:'', nom:'' }
+    tempSig: { prenom:'', nom:'' },
+    /* Hygiène du Personnel : contrôle réglementaire complet. */
+    hygR: {
+      tenue:   { veste:'', coiffe:'', chaussures:'', tablier:'' },
+      bijoux:  { bagues:'', montre:'', vernis:'', ongles:'' },
+      sante:   { blessures:'', gastro:false },
+      mains:   { arrivee:'', wc:'', dechets:'', allergenes:'', viande:'', technique:'' }
+    },
+    hygGastroAction: { action:'', detail:'', resp:'', heure:'' },
+    hygEvinces: [],        /* [{ nom, poste }] */
+    hygObs: '',
+    hygSig: { prenom:'', nom:'' }
   };
 
   /* Catalogue des types d'enceintes réglementaires (source : script.js legacy). */
@@ -967,29 +978,51 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       const etabId = localStorage.getItem('haccp_etab_id');
       if (!supa || !etabId) return false;
       const eq = (Array.isArray(state.equipe) && state.equipe.length) ? state.equipe : [];
-      const allChecked = eq.length ? eq.every(p => state.hygieneEq[p.id]) : true;
-      const statuts = [
-        { label:'Tenue vestimentaire (veste, coiffe, chaussures)', statut:'Conforme', nc:false },
-        { label:'Absence de bijoux, montres, vernis', statut:'Conforme', nc:false },
-        { label:'Blessures couvertes (pansement bleu + gant)', statut:'Conforme', nc:false },
-        { label:'Lavage des mains aux points critiques', statut:'Conforme', nc:false },
-        { label:'Émargement équipe complet', statut: allChecked ? 'Conforme' : 'NC', nc: !allChecked }
-      ];
-      const sig = readPrenom() || 'Responsable';
+      const allEmarge = eq.length ? eq.every(p => state.hygieneEq[p.id]) : true;
+      const LABELS = {
+        tenue: { veste:'Veste / tablier propre', coiffe:'Coiffe / charlotte', chaussures:'Chaussures de sécurité', tablier:'Tablier imperméable (si applicable)' },
+        bijoux:{ bagues:'Absence de bagues/bracelets', montre:'Absence de montre', vernis:'Absence de vernis/faux ongles', ongles:'Ongles courts et propres' },
+        sante: { blessures:'Blessures couvertes (pansement bleu + gant)' },
+        mains: { arrivee:'Lavage à l\'arrivée', wc:'Après WC', dechets:'Après déchets', allergenes:'Après allergènes', viande:'Après viande crue', technique:'Technique conforme' }
+      };
+      const statuts = [];
+      Object.keys(LABELS).forEach(g => {
+        Object.keys(LABELS[g]).forEach(k => {
+          const v = (state.hygR[g] || {})[k] || '';
+          statuts.push({
+            categorie: g,
+            label: LABELS[g][k],
+            statut: v === 'ok' ? 'Conforme' : (v === 'bad' ? 'Non conforme' : (v === 'na' ? 'N/A' : 'Non renseigné')),
+            nc: v === 'bad'
+          });
+        });
+      });
+      const gastro = !!state.hygR.sante.gastro;
+      if (gastro){
+        statuts.push({ categorie:'sante', label:'Maladie gastro-intestinale déclarée', statut:'Cas déclaré — Éviction', nc:true });
+      }
+      statuts.push({ categorie:'emargement', label:'Émargement équipe', statut: allEmarge ? 'Complet' : 'Partiel', nc: !allEmarge && eq.length > 0 });
+      const pren = state.hygSig.prenom || readPrenom() || '';
+      const nom  = state.hygSig.nom || '';
+      const sig = (pren + ' ' + nom).trim() || 'Responsable';
       const now = new Date();
       const payload = {
         code_client: String(etabId),
         module: 'Hygiène du Personnel',
         contenu: {
-          auto: false, source: 'cockpit',
-          pageId: 'page-hygiene',
-          signe: sig, signataire: sig,
+          auto:false, source:'cockpit', pageId:'page-hygiene',
+          signe:sig, signataire:sig,
+          signaturePrenom: pren, signatureNom: nom,
           timestamp: now.toLocaleString('fr-FR'),
           statuts: statuts,
+          gastro: gastro,
+          action_gastro: gastro ? state.hygGastroAction : null,
+          salaries_evinces: gastro ? (state.hygEvinces || []) : [],
           equipe_signee: eq.filter(p => state.hygieneEq[p.id]).map(p => p.nom),
-          equipe_totale: eq.length
+          equipe_totale: eq.length,
+          observations: state.hygObs || ''
         },
-        nc_detectee: !allChecked,
+        nc_detectee: statuts.some(s => s.nc),
         date_controle: now.toISOString()
       };
       const { error } = await supa.from('controles_haccp').insert([payload]);
@@ -1805,28 +1838,165 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   }
 
   function screenHygiene(){
+    if (!state.hygSig.prenom) state.hygSig.prenom = readPrenom() || '';
     const eq = (Array.isArray(state.equipe) && state.equipe.length) ? state.equipe : [];
-    if (!eq.length){
-      return sh('Module · Quotidien', "Hygiène de l'équipe") + `
-        <div class="block block-flat" style="padding:20px;text-align:center">
-          <div style="font-weight:700;margin-bottom:6px">Aucun membre d'équipe enregistré</div>
-          <div class="field-hint" style="margin-bottom:12px">Ajoutez votre équipe depuis Paramètres pour contrôler l'hygiène quotidienne.</div>
-          <button class="btn-ghost" data-go="settings">Ouvrir les paramètres</button>
+    eq.forEach(p => { if (!(p.id in state.hygieneEq)) state.hygieneEq[p.id] = false; });
+
+    /* Un contrôle réglementaire : libellé + 2 boutons (Conforme/Non conforme). */
+    const chk = (grp, key, lbl, okLbl, koLbl) => {
+      const v = (state.hygR[grp] || {})[key] || '';
+      const okCls = v === 'ok' ? 'btn-primary' : 'btn-ghost';
+      const koCls = v === 'bad' ? 'btn-primary' : 'btn-ghost';
+      const naCls = v === 'na' ? 'btn-primary' : 'btn-ghost';
+      return `
+        <div class="field" style="margin-bottom:12px">
+          <div class="field-lbl" style="margin-bottom:6px">${escH(lbl)}</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="${okCls}" data-hyg-set="${grp}.${key}.ok" style="padding:8px 14px">${okLbl||'Conforme'}</button>
+            <button class="${koCls}" data-hyg-set="${grp}.${key}.bad" style="padding:8px 14px;${v==='bad'?'background:#b91c1c':''}">${koLbl||'Non conforme'}</button>
+            ${grp==='tenue' && key==='tablier' ? `<button class="${naCls}" data-hyg-set="${grp}.${key}.na" style="padding:8px 14px">N/A</button>` : ''}
+          </div>
         </div>
       `;
-    }
-    eq.forEach(p => { if (!(p.id in state.hygieneEq)) state.hygieneEq[p.id] = false; });
-    return sh('Module · Quotidien', "Hygiène de l'équipe") + `
+    };
+
+    const gastro = state.hygR.sante.gastro;
+    const gastroZone = gastro ? `
+      <div class="block block-flat" style="background:#fef2f2;border:1px solid #fecaca;margin-top:10px">
+        <div class="block-h"><span class="block-ttl" style="color:#b91c1c">NC auto — Salarié évincé, action corrective obligatoire</span></div>
+        <div class="field">
+          <label class="field-lbl">Action effectuée</label>
+          <select data-gastro="action">
+            <option value="">— Sélectionner —</option>
+            <option ${state.hygGastroAction.action==='Salarié évincé du poste de travail'?'selected':''}>Salarié évincé du poste de travail</option>
+            <option ${state.hygGastroAction.action==='Salarié repositionné sur poste sans contact alimentaire'?'selected':''}>Salarié repositionné sur poste sans contact alimentaire</option>
+            <option ${state.hygGastroAction.action==='Déclaration médecin du travail effectuée'?'selected':''}>Déclaration médecin du travail effectuée</option>
+            <option ${state.hygGastroAction.action==='Autre action'?'selected':''}>Autre action (préciser)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-lbl">Précisions</label>
+          <input type="text" value="${escH(state.hygGastroAction.detail||'')}" data-gastro="detail" placeholder="Décrire l'action corrective…">
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label class="field-lbl">Responsable</label>
+            <input type="text" value="${escH(state.hygGastroAction.resp||'')}" data-gastro="resp" placeholder="Nom & prénom">
+          </div>
+          <div class="field">
+            <label class="field-lbl">Heure</label>
+            <input type="time" value="${escH(state.hygGastroAction.heure||'')}" data-gastro="heure">
+          </div>
+        </div>
+        <div class="field" style="margin-top:8px">
+          <label class="field-lbl">Salariés concernés</label>
+          ${(state.hygEvinces||[]).map((s, i) => `
+            <div class="field-row" style="margin-bottom:6px">
+              <input type="text" value="${escH(s.nom||'')}" data-evince="${i}.nom" placeholder="Nom & prénom">
+              <input type="text" value="${escH(s.poste||'')}" data-evince="${i}.poste" placeholder="Poste">
+              <button class="btn-ghost" data-evince-del="${i}" style="padding:8px 10px;font-weight:700">✕</button>
+            </div>
+          `).join('')}
+          <button class="btn-ghost" id="btnEvinceAdd" style="margin-top:6px">${ic.add}Ajouter un salarié</button>
+        </div>
+      </div>
+    ` : '';
+
+    /* Émargement de l'équipe (optionnel, sous les contrôles). */
+    const emarg = eq.length ? `
       <div class="block block-flat">
+        <div class="block-h"><span class="block-ttl">Émargement de l'équipe</span>
+          <span class="field-hint">Chaque personne présente ce jour</span>
+        </div>
         ${eq.map(p => `
           <button class="check-row ${state.hygieneEq[p.id]?'done':''}" data-hyg="${p.id}">
             <span class="check-box">${state.hygieneEq[p.id]?ic.chk:''}</span>
             <span class="check-ava ${p.cl||''}">${p.ini}</span>
-            <span class="check-lbl">${escH(p.nom)}<div class="check-meta">${escH(p.role||'—')} · tenue · mains · santé</div></span>
+            <span class="check-lbl">${escH(p.nom)}<div class="check-meta">${escH(p.role||'—')}</div></span>
           </button>
         `).join('')}
       </div>
-      <button class="btn-primary" data-valider="hyg">${ic.chk}Valider les ${eq.length} vérifications</button>
+    ` : '';
+
+    const now = new Date().toLocaleString('fr-FR', { dateStyle:'full', timeStyle:'short' });
+    return sh('Module · Quotidien', "Hygiène du Personnel") + `
+      <div class="field-hint" style="margin-bottom:12px">
+        Vérifier chaque jour la tenue, l'hygiène et l'état de santé de chaque membre de l'équipe avant toute manipulation de denrées.
+      </div>
+      <div class="block block-flat" style="margin-bottom:12px">
+        <div class="block-h"><span class="block-ttl">Horodatage automatique</span>
+          <button class="btn-ghost" id="btnHygAllOk" style="padding:6px 12px">${ic.chk}Tout conforme</button>
+        </div>
+        <div class="field-hint">${escH(now)}</div>
+      </div>
+
+      <div class="block" style="margin-bottom:12px">
+        <div class="block-h"><span class="block-ttl">Tenue vestimentaire</span></div>
+        ${chk('tenue','veste','Veste / tablier propre (changement quotidien obligatoire)')}
+        ${chk('tenue','coiffe','Coiffe / charlotte (cheveux entièrement couverts)')}
+        ${chk('tenue','chaussures','Chaussures de sécurité antidérapantes dédiées cuisine')}
+        ${chk('tenue','tablier','Tablier imperméable (zone humide si applicable)')}
+      </div>
+
+      <div class="block" style="margin-bottom:12px;background:#fef2f2;border:1px solid #fecaca">
+        <div class="block-h"><span class="block-ttl" style="color:#b91c1c">Bijoux & accessoires — Interdits en cuisine</span></div>
+        <div class="field-hint" style="color:#b91c1c;margin-bottom:10px">
+          Bagues, bracelets, montres, vernis et faux ongles interdits lors de la manipulation de denrées.
+        </div>
+        ${chk('bijoux','bagues','Absence de bagues et bracelets','Respecté','Non respecté → NC')}
+        ${chk('bijoux','montre','Absence de montre','Respecté','Non respecté → NC')}
+        ${chk('bijoux','vernis','Absence de vernis à ongles / faux ongles','Respecté','Non respecté → NC')}
+        ${chk('bijoux','ongles','Ongles courts et propres','Conforme','Non conforme → NC')}
+      </div>
+
+      <div class="block" style="margin-bottom:12px">
+        <div class="block-h"><span class="block-ttl">Blessures & état de santé</span></div>
+        ${chk('sante','blessures','Blessures couvertes (pansement bleu détectable + gant)','Aucune / couverte','Non couverte → NC')}
+        <div class="field">
+          <div class="field-lbl" style="margin-bottom:6px">Déclaration maladie gastro-intestinale</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="${!gastro?'btn-primary':'btn-ghost'}" id="btnGastroNone" style="padding:8px 14px">Aucun cas</button>
+            <button class="${gastro?'btn-primary':'btn-ghost'}" id="btnGastroCas" style="padding:8px 14px;${gastro?'background:#b91c1c':''}">Cas déclaré — Éviction obligatoire</button>
+          </div>
+        </div>
+        ${gastroZone}
+      </div>
+
+      <div class="block" style="margin-bottom:12px">
+        <div class="block-h"><span class="block-ttl">Hygiène des mains — Points critiques</span></div>
+        <div class="field-hint" style="color:#0f766e;margin-bottom:10px">
+          Technique conforme : 30 s minimum, savon bactéricide, essuie-mains à usage unique.
+        </div>
+        ${chk('mains','arrivee','Lavage à l\'arrivée en cuisine','Effectué','Non effectué')}
+        ${chk('mains','wc','Après passage aux WC','Respecté','Non respecté')}
+        ${chk('mains','dechets','Après manipulation de déchets','Respecté','Non respecté')}
+        ${chk('mains','allergenes','Après contact avec allergènes','Respecté','Non respecté')}
+        ${chk('mains','viande','Après manipulation de viande crue','Respecté','Non respecté')}
+        ${chk('mains','technique','Technique conforme (30 s, savon bactéricide, essuie-mains UU)')}
+      </div>
+
+      ${emarg}
+
+      <div class="block block-flat" style="margin-top:12px">
+        <div class="block-h"><span class="block-ttl">Observations</span></div>
+        <div class="field">
+          <textarea data-hyg-obs rows="3" placeholder="Anomalies, actions entreprises, remarques…">${escH(state.hygObs||'')}</textarea>
+        </div>
+      </div>
+      <div class="block block-flat" style="margin-top:12px">
+        <div class="block-h"><span class="block-ttl">Signature du responsable</span></div>
+        <div class="field-row">
+          <div class="field">
+            <label class="field-lbl">Prénom</label>
+            <input type="text" value="${escH(state.hygSig.prenom||'')}" data-hyg-sig="prenom" placeholder="Prénom">
+          </div>
+          <div class="field">
+            <label class="field-lbl">Nom</label>
+            <input type="text" value="${escH(state.hygSig.nom||'')}" data-hyg-sig="nom" placeholder="Nom de famille">
+          </div>
+        </div>
+      </div>
+      <button class="btn-primary" data-valider="hyg" style="margin-top:12px">${ic.chk}Valider & enregistrer</button>
     `;
   }
 
@@ -2565,6 +2735,34 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       });
       render(); return;
     }
+    /* Hygiène : boutons Conforme / Non conforme / N/A par ligne. */
+    const hygSet = e.target.closest('[data-hyg-set]');
+    if (hygSet){
+      e.stopPropagation();
+      const parts = hygSet.dataset.hygSet.split('.');
+      const grp = parts[0], key = parts[1], val = parts[2];
+      state.hygR[grp] = state.hygR[grp] || {};
+      state.hygR[grp][key] = val;
+      render(); return;
+    }
+    if (e.target.closest('#btnGastroNone')){ e.stopPropagation(); state.hygR.sante.gastro = false; state.hygGastroAction = { action:'', detail:'', resp:'', heure:'' }; state.hygEvinces = []; render(); return; }
+    if (e.target.closest('#btnGastroCas')){ e.stopPropagation(); state.hygR.sante.gastro = true; render(); return; }
+    if (e.target.closest('#btnEvinceAdd')){ e.stopPropagation(); (state.hygEvinces = state.hygEvinces || []).push({ nom:'', poste:'' }); render(); return; }
+    const evDel = e.target.closest('[data-evince-del]');
+    if (evDel){ e.stopPropagation(); const i = parseInt(evDel.dataset.evinceDel, 10); state.hygEvinces.splice(i, 1); render(); return; }
+    if (e.target.closest('#btnHygAllOk')){
+      e.stopPropagation();
+      ['tenue','bijoux','sante','mains'].forEach(g => {
+        Object.keys(state.hygR[g] || {}).forEach(k => {
+          if (k === 'gastro') return;
+          state.hygR[g][k] = 'ok';
+        });
+      });
+      state.hygR.sante.gastro = false;
+      state.hygGastroAction = { action:'', detail:'', resp:'', heure:'' };
+      state.hygEvinces = [];
+      render(); return;
+    }
     if (e.target.closest('#btnCapSave')){
       e.stopPropagation();
       const inp = document.getElementById('cap-key');
@@ -2650,6 +2848,19 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     if (tObs){ state.tempObs = tObs.value; }
     const tSig = e.target.closest('[data-temp-sig]');
     if (tSig){ state.tempSig[tSig.dataset.tempSig] = tSig.value; }
+    /* Hygiène : action gastro, salariés évincés, obs, signature. */
+    const gas = e.target.closest('[data-gastro]');
+    if (gas){ state.hygGastroAction[gas.dataset.gastro] = gas.value; }
+    const ev = e.target.closest('[data-evince]');
+    if (ev){
+      const parts = ev.dataset.evince.split('.');
+      const i = parseInt(parts[0], 10);
+      if (state.hygEvinces[i]) state.hygEvinces[i][parts[1]] = ev.value;
+    }
+    const hObs = e.target.closest('[data-hyg-obs]');
+    if (hObs){ state.hygObs = hObs.value; }
+    const hSig = e.target.closest('[data-hyg-sig]');
+    if (hSig){ state.hygSig[hSig.dataset.hygSig] = hSig.value; }
   });
 
   render();
