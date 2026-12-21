@@ -616,6 +616,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 (function(){
   const state = {
     ecran: 'home',
+    modeDetaille: (function(){ try { return localStorage.getItem('hp_mode_detaille') === '1'; } catch(_){ return false; } })(),
     taches: { 'temp': false, 'hyg': false, 'net-ouv': true, 'rec': false, 'cuis': false, 'huiles': false, 'etiq': false, 'net-ferm': false, 'docs': false },
     temps: { 'f1': 4, 'f2': 6, 'f3': -18 },
     hygieneEq: { 'alex': false, 'sarah': false, 'marc': false, 'lea': false, 'tom': false },
@@ -2417,15 +2418,17 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
               </select>
             </div>
           </div>
-          <div class="field">
-            <label class="field-lbl">Mentions INCO cochées sur l'étiquette</label>
-            <div style="display:flex;gap:6px;flex-wrap:wrap">
-              ${[['denom','Dénomination'],['liste','Liste d\'ingrédients'],['aller','Allergènes mis en évidence'],['quant','Quantité nette'],['dlc','DLC/DDM'],['origine','Origine'],['lotEt','N° lot étiquette'],['cond','Conditions conservation']].map(([k, l]) => {
-                const on = !!(p.inco && p.inco[k]);
-                return `<button class="${on?'btn-primary':'btn-ghost'}" data-rec-inco="${i}.${k}" style="padding:6px 10px;font-size:12px">${on?ic.chk:''}${escH(l)}</button>`;
-              }).join('')}
+          ${state.modeDetaille ? `
+            <div class="field">
+              <label class="field-lbl">Mentions INCO cochées sur l'étiquette <span class="field-hint" style="display:inline">· facultatif</span></label>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                ${[['denom','Dénomination'],['liste','Liste d\'ingrédients'],['aller','Allergènes mis en évidence'],['quant','Quantité nette'],['dlc','DLC/DDM'],['origine','Origine'],['lotEt','N° lot étiquette'],['cond','Conditions conservation']].map(([k, l]) => {
+                  const on = !!(p.inco && p.inco[k]);
+                  return `<button class="${on?'btn-primary':'btn-ghost'}" data-rec-inco="${i}.${k}" style="padding:6px 10px;font-size:12px">${on?ic.chk:''}${escH(l)}</button>`;
+                }).join('')}
+              </div>
             </div>
-          </div>
+          ` : ''}
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
             <button class="${p.statut==='ok'?'btn-primary':'btn-ghost'}" data-rec-prod-set="${i}.ok" style="padding:8px 14px">Conforme</button>
             <button class="${p.statut==='bad'?'btn-primary':'btn-ghost'}" data-rec-prod-set="${i}.bad" style="padding:8px 14px;${p.statut==='bad'?'background:#b91c1c':''}">Non conforme</button>
@@ -2473,16 +2476,24 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       <div class="block">
         <div class="block-h">
           <span class="block-ttl">Compartiments camion · T° relevées</span>
-          <button class="btn-ghost" id="btnRecCompAdd" style="padding:6px 12px">${ic.add}Ajouter un compartiment</button>
+          ${state.modeDetaille ? `<button class="btn-ghost" id="btnRecCompAdd" style="padding:6px 12px">${ic.add}Ajouter un compartiment</button>` : ''}
         </div>
-        <div class="field-hint" style="margin-bottom:8px">Camion mono ou multi-compartiments : ajoutez un compartiment par zone (positif, négatif, chaud, sec) et notez la T° affichée.</div>
-        ${r.compartiments.length ? r.compartiments.map(compartRow).join('') : `
-          <div class="field-row">
-            <div class="field">
-              <label class="field-lbl">T° véhicule (°C) · compartiment unique</label>
-              <input type="number" step="0.5" value="${r.temp}" data-rec="temp">
-            </div>
-          </div>`}
+        ${state.modeDetaille
+          ? `<div class="field-hint" style="margin-bottom:8px">Camion mono ou multi-compartiments : ajoutez un compartiment par zone (positif, négatif, chaud, sec) et notez la T° affichée.</div>
+             ${r.compartiments.length ? r.compartiments.map(compartRow).join('') : `
+               <div class="field-row">
+                 <div class="field">
+                   <label class="field-lbl">T° véhicule (°C) · compartiment unique</label>
+                   <input type="number" step="0.5" value="${r.temp}" data-rec="temp">
+                 </div>
+               </div>`}`
+          : `<div class="field-row">
+               <div class="field">
+                 <label class="field-lbl">T° véhicule (°C)</label>
+                 <input type="number" step="0.5" value="${r.temp}" data-rec="temp">
+                 <div class="field-hint">Activez le Mode détaillé pour relever plusieurs compartiments.</div>
+               </div>
+             </div>`}
       </div>
       <div class="block-h" style="margin:12px 0 6px"><span class="block-ttl">Produits reçus</span>
         <button class="btn-ghost" id="btnRecProdAdd" style="padding:6px 12px">${ic.add}Ajouter un produit</button>
@@ -3493,6 +3504,16 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         ${setRow(ic.bell, 'Notifications', 'Rappels · alertes dérive')}
         ${setRow(ic.cog, 'Préférences', 'Secteur · fuseau · langue')}
         ${setRow(ic.shield, 'Sécurité', 'Changer mot de passe · PIN')}
+      </div>
+      <div class="set-grp">
+        <button class="set-row" id="btnToggleDetaille" style="width:100%">
+          <span class="set-ico">${ic.cog}</span>
+          <span class="set-body">
+            <div class="set-ttl">Mode détaillé</div>
+            <div class="set-sub">${state.modeDetaille ? 'Activé : tous les champs facultatifs affichés' : 'Désactivé : seuls les champs essentiels affichés'}</div>
+          </span>
+          <span class="conform ${state.modeDetaille?'ok':''}" style="${state.modeDetaille?'':'opacity:.5'}">${state.modeDetaille?'Activé':'Désactivé'}</span>
+        </button>
       </div>
       <button class="btn-ghost" style="margin-top:16px;width:fit-content" id="btnLogout">${ic.arrL}Se déconnecter</button>
     `;
@@ -5829,6 +5850,14 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
     if (e.target.closest('#btnCapSync')){
       e.stopPropagation();
       pullSondesCloud();
+      return;
+    }
+    if (e.target.closest('#btnToggleDetaille')){
+      e.stopPropagation();
+      state.modeDetaille = !state.modeDetaille;
+      try { localStorage.setItem('hp_mode_detaille', state.modeDetaille ? '1' : '0'); } catch(_){}
+      toast(state.modeDetaille ? 'Mode détaillé activé' : 'Mode détaillé désactivé');
+      render();
       return;
     }
     if (valider){
