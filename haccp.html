@@ -1077,25 +1077,32 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M7 16V9"/><path d="M11 16v-4"/><path d="M15 16V7"/><path d="M19 16V11"/></svg>'
   };
 
-  const NAV = [
-    { groupe: 'Pilotage', items: [
-      { to: 'home', label: 'Cockpit', icon: ic.gauge, count: '2', countCrit: true },
-      { to: 'modules', label: 'Modules', icon: ic.grid, count: '9' }
-    ]},
-    { groupe: 'Données', items: [
-      { to: 'history', label: 'Historique', icon: ic.clock },
-      { to: 'reports', label: 'Rapports', icon: ic.file },
-      { to: 'analytics', label: 'Analyse', icon: ic.chart }
-    ]},
-    { groupe: 'Établissement', items: [
-      { to: 'nc', label: 'Non-conformités', icon: ic.warn, count: '1', countCrit: true },
-      { to: 'equipe', label: 'Mon équipe', icon: ic.users, count: '5' },
-      { to: 'dossier', label: 'Dossier admin', icon: ic.lock }
-    ]},
-    { groupe: 'Système', items: [
-      { to: 'settings', label: 'Réglages', icon: ic.cog }
-    ]}
-  ];
+  function navData(){
+    const restants = SCORE_TOTAL - scoreOk();
+    const nbEq = (Array.isArray(state.equipe) && state.equipe.length) || 5;
+    const all = Array.isArray(state.controlesMois) ? state.controlesMois : [];
+    const d7 = new Date(); d7.setHours(0,0,0,0); d7.setDate(d7.getDate()-6);
+    const ncOuv = all.filter(r => r.nc_detectee && new Date(r.date_controle) >= d7).length;
+    return [
+      { groupe: 'Pilotage', items: [
+        { to: 'home', label: 'Cockpit', icon: ic.gauge, count: restants > 0 ? String(restants) : '', countCrit: restants > 0 },
+        { to: 'modules', label: 'Modules', icon: ic.grid, count: '9' }
+      ]},
+      { groupe: 'Données', items: [
+        { to: 'history', label: 'Historique', icon: ic.clock },
+        { to: 'reports', label: 'Rapports', icon: ic.file },
+        { to: 'analytics', label: 'Analyse', icon: ic.chart }
+      ]},
+      { groupe: 'Établissement', items: [
+        { to: 'nc', label: 'Non-conformités', icon: ic.warn, count: ncOuv > 0 ? String(ncOuv) : '', countCrit: ncOuv > 0 },
+        { to: 'equipe', label: 'Mon équipe', icon: ic.users, count: String(nbEq) },
+        { to: 'dossier', label: 'Dossier admin', icon: ic.lock }
+      ]},
+      { groupe: 'Système', items: [
+        { to: 'settings', label: 'Réglages', icon: ic.cog }
+      ]}
+    ];
+  }
   const TABS = [
     { to: 'home', label: 'Cockpit', icon: ic.gauge },
     { to: 'modules', label: 'Modules', icon: ic.grid },
@@ -1106,7 +1113,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   function renderNav(){
     const topMap = { home:'home', modules:'modules', history:'history', reports:'reports', analytics:'analytics', nc:'nc', equipe:'equipe', dossier:'dossier', settings:'settings' };
     const activeTop = topMap[state.ecran] || (['temperatures','hygiene','nettoyage','receptions','cuisson','pack'].includes(state.ecran) ? 'modules' : 'home');
-    return NAV.map(section => `
+    return navData().map(section => `
       <div class="side-group">
         <p class="microlabel side-group-h">${section.groupe}</p>
         ${section.items.map(it => `
@@ -1232,6 +1239,23 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     const _greet = getGreet() + (_prenom ? ' ' + _prenom : '');
     const _dt = getDateFR();
     const _etabLine = _etabNom ? _etabNom + ',' : 'Votre établissement,';
+    /* KPI cockpit calculés depuis state.controlesMois. */
+    const _all = Array.isArray(state.controlesMois) ? state.controlesMois : [];
+    const _d7 = new Date(); _d7.setHours(0,0,0,0); _d7.setDate(_d7.getDate()-6);
+    const _sem = _all.filter(r => new Date(r.date_controle) >= _d7);
+    const _ncSem = _sem.filter(r => r.nc_detectee).length;
+    const _conf7 = _sem.length ? Math.round((_sem.length - _ncSem) / _sem.length * 100) : 100;
+    const _temps = [];
+    _all.filter(r => /températur/i.test(r.module||'')).forEach(r => {
+      const list = r.contenu && Array.isArray(r.contenu.temperatures) ? r.contenu.temperatures : [];
+      list.forEach(t => { const v = parseFloat(String(t.temp||'').replace(',','.')); if (!isNaN(v) && v > -5 && v < 15) _temps.push(v); });
+    });
+    const _tMoy = _temps.length ? (_temps.reduce((a,b)=>a+b,0)/_temps.length).toFixed(1) : '—';
+    const _ncOuv = _all.filter(r => r.nc_detectee && new Date(r.date_controle) >= _d7).length;
+    const _days = new Set(_all.map(r => r.date_controle.slice(0,10)));
+    let _streak = 0; const _cur = new Date(); _cur.setHours(0,0,0,0);
+    while (_days.has(_cur.toISOString().slice(0,10))) { _streak++; _cur.setDate(_cur.getDate()-1); }
+    const _streakLbl = _streak > 0 ? _streak + ' jour' + (_streak>1?'s':'') : 'Reprendre aujourd\'hui';
     return `
       <div class="hero">
         <div class="hero-left">
@@ -1270,9 +1294,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
           <div class="score-foot">
             <div class="streak">
               <span class="streak-flame">${ic.flamesm}</span>
-              <span class="streak-txt"><b>23 jours</b> consécutifs conformes</span>
+              <span class="streak-txt"><b>${_streakLbl}</b>${_streak>0?' consécutifs conformes':''}</span>
             </div>
-            <span class="microlabel">Record 47 j</span>
+            <span class="microlabel">${_all.length} contrôles · 30 j</span>
           </div>
         </div>
 
@@ -1290,10 +1314,10 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       </div>
 
       <div class="kpi-row">
-        ${kpiCard('Conformité 7 j', '96', '%', 'up', '+4', [60,72,68,78,82,88,96])}
-        ${kpiCard('T° frigo', '4.2', '°C', 'flat', 'Stable', [4.1,4.3,4.2,4.0,4.4,4.1,4.2])}
-        ${kpiCard('Contrôles', '47', '/ mois', 'up', '+8', [5,6,4,7,8,9,8])}
-        ${kpiCard('NC ouvertes', '1', '', 'dn', '−2', [3,3,2,2,1,1,1])}
+        ${kpiCard('Conformité 7 j', String(_conf7), '%', _conf7>=90?'up':'flat', _sem.length+' relevés', [Math.max(0,_conf7-10),Math.max(0,_conf7-8),Math.max(0,_conf7-6),Math.max(0,_conf7-4),Math.max(0,_conf7-2),_conf7,_conf7])}
+        ${kpiCard('T° moyenne', _tMoy, '°C', 'flat', _temps.length+' pts', _temps.length? _temps.slice(-7) : [4,4,4,4,4,4,4])}
+        ${kpiCard('Contrôles', String(_all.length), '/ 30 j', 'up', 'période', [1,2,3,4,5,6,_all.length].slice(-7))}
+        ${kpiCard('NC ouvertes', String(_ncOuv), '', _ncOuv===0?'dn':'flat', _ncOuv===0?'à jour':'à suivre', [_ncOuv,_ncOuv,_ncOuv,_ncOuv,_ncOuv,_ncOuv,_ncOuv])}
       </div>
 
       <div class="sensors">
