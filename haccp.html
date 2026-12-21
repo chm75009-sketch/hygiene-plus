@@ -648,8 +648,20 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     refroid:   { lots:[], obs:'', sig:{prenom:'',nom:''} },
     pertes:    { lignes:[], obs:'', sig:{prenom:'',nom:''} },
     dechets:   { lignes:[], contrats:{ enlevement:'', dsd:'', stockage:'' }, obs:'', sig:{prenom:'',nom:''} },
-    nuisibles: { items:{ visite:'', appats:'', traces:'', ouvertures:'', stockage:'' }, derniereVisite:'', prochaineVisite:'', prestataire:'', obs:'', sig:{prenom:'',nom:''} }
+    nuisibles: { items:{ visite:'', appats:'', traces:'', ouvertures:'', stockage:'' }, derniereVisite:'', prochaineVisite:'', prestataire:'', obs:'', sig:{prenom:'',nom:''} },
+    platTemoin:  { lots:[], obs:'', sig:{prenom:'',nom:''} },
+    liaison:     { lignes:[], obs:'', sig:{prenom:'',nom:''} },
+    convives:    { lignes:[], obs:'', sig:{prenom:'',nom:''} },
+    microbio:    { analyses:[], prestataire:'', obs:'', sig:{prenom:'',nom:''} },
+    affichage:   { items:{ menus:'', allergenes:'', origine:'', tarifs:'', numInspec:'', interdictions:'', consignes:'' }, obs:'', sig:{prenom:'',nom:''} },
+    audits:      { lignes:[], obs:'', sig:{prenom:'',nom:''} },
+    allergenes:  { produits:[], obs:'', sig:{prenom:'',nom:''} }
   };
+
+  const LISTE_ALLERGENES = [
+    'Gluten','Crustacés','Œufs','Poissons','Arachides','Soja','Lait','Fruits à coque',
+    'Céleri','Moutarde','Sésame','Sulfites','Lupin','Mollusques'
+  ];
 
   const CAUSES_NC_REC = [
     'Rupture de la chaîne du froid',
@@ -1427,6 +1439,106 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     } catch(e){ return false; }
   }
 
+  async function savePlatTemoin(){
+    try {
+      const p = state.platTemoin;
+      const { pren, nom, sig } = _buildSig(p, 'sig');
+      const now = new Date();
+      return await _insert({
+        module: 'Plats Témoins',
+        contenu: { auto:false, source:'cockpit', pageId:'page-plat-temoin', signe:sig, signataire:sig, signaturePrenom:pren, signatureNom:nom, timestamp:now.toLocaleString('fr-FR'), lots:p.lots||[], observations:p.obs||'' },
+        nc_detectee: false, date_controle: now.toISOString()
+      });
+    } catch(e){ return false; }
+  }
+  async function saveLiaison(){
+    try {
+      const l = state.liaison;
+      const { pren, nom, sig } = _buildSig(l, 'sig');
+      const lignes = (l.lignes||[]).map(x => {
+        const tSortie = parseFloat(x.tSortie); const tArrivee = parseFloat(x.tArrivee);
+        const hasS = !isNaN(tSortie), hasA = !isNaN(tArrivee);
+        const typeChaude = (x.type || 'chaude') === 'chaude';
+        const sOk = typeChaude ? (hasS && tSortie >= 63) : (hasS && tSortie <= 3);
+        const aOk = typeChaude ? (hasA && tArrivee >= 63) : (hasA && tArrivee <= 10);
+        return { plat:x.plat||'', type:x.type||'chaude', tSortie:hasS?String(tSortie):'', tArrivee:hasA?String(tArrivee):'', duree:x.duree||'', nc: (hasS && !sOk) || (hasA && !aOk) };
+      });
+      const now = new Date();
+      return await _insert({
+        module: 'Liaison chaude/froide',
+        contenu: { auto:false, source:'cockpit', pageId:'page-liaison-thermique', signe:sig, signataire:sig, signaturePrenom:pren, signatureNom:nom, timestamp:now.toLocaleString('fr-FR'), lignes, observations:l.obs||'' },
+        nc_detectee: lignes.some(x => x.nc), date_controle: now.toISOString()
+      });
+    } catch(e){ return false; }
+  }
+  async function saveConvives(){
+    try {
+      const c = state.convives;
+      const { pren, nom, sig } = _buildSig(c, 'sig');
+      const total = (c.lignes||[]).reduce((s,j) => s + (parseInt(j.nb)||0), 0);
+      const now = new Date();
+      return await _insert({
+        module: 'Registre des Convives',
+        contenu: { auto:false, source:'cockpit', pageId:'page-registre-convives', signe:sig, signataire:sig, signaturePrenom:pren, signatureNom:nom, timestamp:now.toLocaleString('fr-FR'), lignes:c.lignes||[], total_convives:total, observations:c.obs||'' },
+        nc_detectee: false, date_controle: now.toISOString()
+      });
+    } catch(e){ return false; }
+  }
+  async function saveMicrobio(){
+    try {
+      const m = state.microbio;
+      const { pren, nom, sig } = _buildSig(m, 'sig');
+      const analyses = (m.analyses||[]).map(a => ({ produit:a.produit||'', datePrelev:a.datePrelev||'', dateRetour:a.dateRetour||'', num:a.num||'', resultat:a.resultat||'', action:a.action||'', nc: a.resultat==='Non satisfaisant' }));
+      const now = new Date();
+      return await _insert({
+        module: 'Analyses Microbiologiques',
+        contenu: { auto:false, source:'cockpit', pageId:'page-analyses-micro', signe:sig, signataire:sig, signaturePrenom:pren, signatureNom:nom, timestamp:now.toLocaleString('fr-FR'), prestataire:m.prestataire||'', analyses, observations:m.obs||'' },
+        nc_detectee: analyses.some(a => a.nc), date_controle: now.toISOString()
+      });
+    } catch(e){ return false; }
+  }
+  async function saveAffichage(){
+    try {
+      const a = state.affichage;
+      const { pren, nom, sig } = _buildSig(a, 'sig');
+      const LBL = { menus:'Menus & prix TTC', allergenes:'Information allergènes', origine:'Origine viandes', tarifs:'Tarifs service/couvert', numInspec:'Note inspection DDPP', interdictions:'Interdiction fumer/vapoter', consignes:'Consignes hygiène personnel' };
+      const statuts = Object.keys(LBL).map(k => {
+        const v = a.items[k] || '';
+        return { label: LBL[k], statut: v==='ok'?'Affiché':(v==='bad'?'Manquant':(v==='na'?'N/A':'Non renseigné')), nc: v==='bad' };
+      });
+      const now = new Date();
+      return await _insert({
+        module: 'Affichage Réglementaire',
+        contenu: { auto:false, source:'cockpit', pageId:'page-affichage', signe:sig, signataire:sig, signaturePrenom:pren, signatureNom:nom, timestamp:now.toLocaleString('fr-FR'), statuts, observations:a.obs||'' },
+        nc_detectee: statuts.some(s => s.nc), date_controle: now.toISOString()
+      });
+    } catch(e){ return false; }
+  }
+  async function saveAudits(){
+    try {
+      const au = state.audits;
+      const { pren, nom, sig } = _buildSig(au, 'sig');
+      const now = new Date();
+      return await _insert({
+        module: 'Audits Internes',
+        contenu: { auto:false, source:'cockpit', pageId:'page-audits', signe:sig, signataire:sig, signaturePrenom:pren, signatureNom:nom, timestamp:now.toLocaleString('fr-FR'), lignes:au.lignes||[], observations:au.obs||'' },
+        nc_detectee: false, date_controle: now.toISOString()
+      });
+    } catch(e){ return false; }
+  }
+  async function saveAllergenes(){
+    try {
+      const al = state.allergenes;
+      const { pren, nom, sig } = _buildSig(al, 'sig');
+      const now = new Date();
+      return await _insert({
+        module: 'Matrice Allergènes',
+        contenu: { auto:false, source:'cockpit', pageId:'page-allergenes', signe:sig, signataire:sig, signaturePrenom:pren, signatureNom:nom, timestamp:now.toLocaleString('fr-FR'), produits:al.produits||[], observations:al.obs||'' },
+        nc_detectee: false, date_controle: now.toISOString()
+      });
+    } catch(e){ return false; }
+  }
+
   const ic = {
     thermo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></svg>',
     hand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M11 14h1v4"/><path d="M15.33 14 18 20H6l2.67-6"/><circle cx="12" cy="7" r="5"/></svg>',
@@ -1855,9 +1967,16 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       { k:'huiles',       slot:'huiles',  n:'Huiles friture', s:'T° + TPM', i:ic.droplet, g:'act' },
       { k:'etiquetage',   slot:'etiq',    n:'Étiquettes & DLC', s:'Internes + DLC', i:ic.tag, g:'act' },
       { k:'refroid',      slot:null,      n:'Refroidissement', s:'63 °C → ≤ 10 °C en 2 h', i:ic.thermo, g:'act' },
+      { k:'platTemoin',   slot:null,      n:'Plats témoins', s:'≥ 100 g · 5 jours à +3 °C', i:ic.flame, g:'act' },
+      { k:'liaison',      slot:null,      n:'Liaison chaude/froide', s:'T° sortie & consommation', i:ic.flame, g:'act' },
+      { k:'convives',     slot:null,      n:'Registre convives', s:'Menus + allergènes', i:ic.users, g:'pil' },
       { k:'pertes',       slot:null,      n:'Pertes & invendus', s:'Registre quotidien', i:ic.warn, g:'pil' },
-      { k:'dechets',      slot:null,      n:'Déchets & biodéchets', s:'Tri + collecteurs agréés', i:ic.trash||ic.file, g:'pil' },
+      { k:'dechets',      slot:null,      n:'Déchets & biodéchets', s:'Tri + collecteurs agréés', i:ic.file, g:'pil' },
       { k:'nuisibles',    slot:null,      n:'Nuisibles', s:'Contrat 3D + contrôles', i:ic.shield, g:'pil' },
+      { k:'microbio',     slot:null,      n:'Analyses microbio', s:'Semestriel · prestataire', i:ic.file, g:'pil' },
+      { k:'allergenes',   slot:null,      n:'Matrice allergènes', s:'INCO · 14 allergènes', i:ic.warn, g:'pil' },
+      { k:'affichage',    slot:null,      n:'Affichage réglementaire', s:'Menus · allergènes · origines', i:ic.file, g:'pil' },
+      { k:'audits',       slot:null,      n:'Audits internes', s:'Auto-évaluations + écarts', i:ic.shield, g:'pil' },
       { k:'documents',    slot:'docs',    n:'Documents', s:'DUER · PMS · formations', i:ic.file, g:'pil' },
       { k:'nc',           slot:null,      n:'Non-conformités', s:(state.ncJour>0?state.ncJour+' NC aujourd\'hui':'Suivi + actions'), i:ic.warn, g:'pil' }
     ];
@@ -3408,6 +3527,346 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     `;
   }
 
+  function screenPlatTemoin(){
+    const p = state.platTemoin; if (!Array.isArray(p.lots)) p.lots = [];
+    const row = (l, i) => {
+      const prep = l.prepare || new Date().toISOString().slice(0,10);
+      const dlc5 = new Date(prep); dlc5.setDate(dlc5.getDate() + 5);
+      const dlcAuto = dlc5.toISOString().slice(0,10);
+      return `
+        <div class="block" style="margin-bottom:10px">
+          <div class="block-h">
+            <input type="text" value="${escH(l.plat||'')}" data-pt-lot="${i}.plat" placeholder="Nom du plat"
+                   style="flex:1;border:none;background:transparent;font-weight:700;font-size:15px;padding:0">
+            <button class="btn-ghost" data-pt-lot-del="${i}" style="padding:6px 10px;font-weight:700">✕</button>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label class="field-lbl">Date de préparation</label>
+              <input type="date" value="${escH(prep)}" data-pt-lot="${i}.prepare">
+            </div>
+            <div class="field">
+              <label class="field-lbl">Quantité prélevée</label>
+              <input type="text" value="${escH(l.qty||'')}" data-pt-lot="${i}.qty" placeholder="≥ 100 g">
+            </div>
+            <div class="field">
+              <label class="field-lbl">À conserver jusqu'au</label>
+              <input type="date" value="${escH(l.conservation||dlcAuto)}" data-pt-lot="${i}.conservation">
+            </div>
+          </div>
+          <div class="field-hint">Conservation : 5 jours à +3 °C. Prélever ≥ 100 g par plat servi.</div>
+        </div>
+      `;
+    };
+    return sh('Module · Restauration collective', 'Plats témoins') + `
+      <div class="field-hint" style="margin-bottom:12px">
+        Obligatoire en restauration collective : conserver un échantillon
+        de ≥ 100 g par plat servi, à +3 °C, pendant 5 jours.
+      </div>
+      <div class="block-h" style="margin:0 0 10px"><span class="block-ttl">Plats témoins du jour</span>
+        <button class="btn-ghost" id="btnPtAdd" style="padding:6px 12px">${ic.add}Ajouter un plat témoin</button>
+      </div>
+      ${p.lots.length ? p.lots.map(row).join('') : `
+        <div class="block block-flat" style="padding:16px;text-align:center">
+          <div class="field-hint">Aucun plat témoin encore. Ajoutez vos prélèvements.</div>
+        </div>`}
+      ${sigBlock(p, 'obs', 'sig')}
+      <button class="btn-primary" data-valider="platTemoin" style="margin-top:12px">${ic.chk}Valider les plats témoins</button>
+    `;
+  }
+
+  function screenLiaison(){
+    const l = state.liaison; if (!Array.isArray(l.lignes)) l.lignes = [];
+    const row = (x, i) => {
+      const tSortie = parseFloat(x.tSortie);
+      const tArrivee = parseFloat(x.tArrivee);
+      const hasS = !isNaN(tSortie), hasA = !isNaN(tArrivee);
+      const typeChaude = (x.type || 'chaude') === 'chaude';
+      const sOk = typeChaude ? (hasS && tSortie >= 63) : (hasS && tSortie <= 3);
+      const aOk = typeChaude ? (hasA && tArrivee >= 63) : (hasA && tArrivee <= 10);
+      const nc = (hasS && !sOk) || (hasA && !aOk);
+      return `
+        <div class="block" style="margin-bottom:10px">
+          <div class="block-h">
+            <input type="text" value="${escH(x.plat||'')}" data-li-lgn="${i}.plat" placeholder="Nom du plat"
+                   style="flex:1;border:none;background:transparent;font-weight:700;font-size:15px;padding:0">
+            <button class="btn-ghost" data-li-lgn-del="${i}" style="padding:6px 10px;font-weight:700">✕</button>
+          </div>
+          <div class="field">
+            <label class="field-lbl">Type de liaison</label>
+            <select data-li-lgn="${i}.type">
+              <option value="chaude" ${x.type==='chaude'?'selected':''}>Chaude (≥ 63 °C)</option>
+              <option value="froide" ${x.type==='froide'?'selected':''}>Froide (≤ 3 °C sortie · ≤ 10 °C service)</option>
+            </select>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label class="field-lbl">T° sortie cuisson (°C)</label>
+              <input type="number" step="0.1" value="${hasS?tSortie:''}" data-li-lgn="${i}.tSortie" placeholder="${typeChaude?'≥ 63':'≤ 3'}">
+            </div>
+            <div class="field">
+              <label class="field-lbl">T° arrivée consommation (°C)</label>
+              <input type="number" step="0.1" value="${hasA?tArrivee:''}" data-li-lgn="${i}.tArrivee" placeholder="${typeChaude?'≥ 63':'≤ 10'}">
+            </div>
+            <div class="field">
+              <label class="field-lbl">Durée transport (min)</label>
+              <input type="number" value="${x.duree||''}" data-li-lgn="${i}.duree">
+            </div>
+          </div>
+          <span class="conform ${nc?'ko':(hasS&&hasA?'ok':'')}" style="${(!hasS&&!hasA)?'opacity:.4':''}">${nc?'Hors seuil · NC':(hasS&&hasA?'Conforme':'En attente')}</span>
+        </div>
+      `;
+    };
+    return sh('Module · Restauration collective', 'Liaison chaude / froide') + `
+      <div class="field-hint" style="margin-bottom:12px">
+        Toute liaison chaude doit rester ≥ 63 °C jusqu'au service.
+        Liaison froide : ≤ 3 °C en sortie de cuisson, ≤ 10 °C en service.
+      </div>
+      <div class="block-h" style="margin:0 0 10px"><span class="block-ttl">Lignes de liaison du jour</span>
+        <button class="btn-ghost" id="btnLiAdd" style="padding:6px 12px">${ic.add}Ajouter une ligne</button>
+      </div>
+      ${l.lignes.length ? l.lignes.map(row).join('') : `
+        <div class="block block-flat" style="padding:16px;text-align:center">
+          <div class="field-hint">Aucune liaison enregistrée.</div>
+        </div>`}
+      ${sigBlock(l, 'obs', 'sig')}
+      <button class="btn-primary" data-valider="liaison" style="margin-top:12px">${ic.chk}Valider les liaisons</button>
+    `;
+  }
+
+  function screenConvives(){
+    const c = state.convives; if (!Array.isArray(c.lignes)) c.lignes = [];
+    const row = (j, i) => `
+      <div class="block" style="margin-bottom:10px">
+        <div class="block-h">
+          <input type="date" value="${escH(j.date||new Date().toISOString().slice(0,10))}" data-cv-lgn="${i}.date"
+                 style="flex:0 0 auto;border:none;background:transparent;font-weight:700;font-size:15px;padding:0">
+          <input type="number" value="${j.nb||''}" data-cv-lgn="${i}.nb" placeholder="N° convives"
+                 style="flex:0 0 120px;margin-left:12px">
+          <button class="btn-ghost" data-cv-lgn-del="${i}" style="padding:6px 10px;font-weight:700;margin-left:8px">✕</button>
+        </div>
+        <div class="field">
+          <label class="field-lbl">Menu du jour</label>
+          <textarea data-cv-lgn="${i}.menu" rows="2" placeholder="Entrée · plat · dessert…">${escH(j.menu||'')}</textarea>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label class="field-lbl">Allergènes signalés</label>
+            <input type="text" value="${escH(j.allergenes||'')}" data-cv-lgn="${i}.allergenes" placeholder="Oui : lait, gluten, arachide…">
+          </div>
+          <div class="field">
+            <label class="field-lbl">Remarques service</label>
+            <input type="text" value="${escH(j.remarques||'')}" data-cv-lgn="${i}.remarques">
+          </div>
+        </div>
+      </div>
+    `;
+    const total = c.lignes.reduce((s, j) => s + (parseInt(j.nb)||0), 0);
+    return sh('Module · Restauration collective', 'Registre des convives') + `
+      <div class="field-hint" style="margin-bottom:12px">
+        Tracer chaque jour le nombre de convives servis, le menu et les allergènes signalés.
+      </div>
+      <div class="block block-flat" style="margin-bottom:12px">
+        <div class="block-h"><span class="block-ttl">Cumul : ${total} convive${total>1?'s':''}</span>
+          <button class="btn-ghost" id="btnCvAdd" style="padding:6px 12px">${ic.add}Ajouter une journée</button>
+        </div>
+      </div>
+      ${c.lignes.length ? c.lignes.map(row).join('') : `
+        <div class="block block-flat" style="padding:16px;text-align:center">
+          <div class="field-hint">Aucune journée encore. Ajoutez vos services.</div>
+        </div>`}
+      ${sigBlock(c, 'obs', 'sig')}
+      <button class="btn-primary" data-valider="convives" style="margin-top:12px">${ic.chk}Valider le registre</button>
+    `;
+  }
+
+  function screenMicrobio(){
+    const m = state.microbio; if (!Array.isArray(m.analyses)) m.analyses = [];
+    const row = (a, i) => `
+      <div class="block" style="margin-bottom:10px">
+        <div class="block-h">
+          <input type="text" value="${escH(a.produit||'')}" data-mi-lgn="${i}.produit" placeholder="Produit / préparation analysé"
+                 style="flex:1;border:none;background:transparent;font-weight:700;font-size:15px;padding:0">
+          <button class="btn-ghost" data-mi-lgn-del="${i}" style="padding:6px 10px;font-weight:700">✕</button>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label class="field-lbl">Date prélèvement</label>
+            <input type="date" value="${escH(a.datePrelev||'')}" data-mi-lgn="${i}.datePrelev">
+          </div>
+          <div class="field">
+            <label class="field-lbl">Date réception résultat</label>
+            <input type="date" value="${escH(a.dateRetour||'')}" data-mi-lgn="${i}.dateRetour">
+          </div>
+          <div class="field">
+            <label class="field-lbl">Numéro rapport</label>
+            <input type="text" value="${escH(a.num||'')}" data-mi-lgn="${i}.num">
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-lbl">Résultat</label>
+          <select data-mi-lgn="${i}.resultat">
+            <option value="">— Sélectionner —</option>
+            <option ${a.resultat==='Satisfaisant'?'selected':''}>Satisfaisant</option>
+            <option ${a.resultat==='Acceptable'?'selected':''}>Acceptable</option>
+            <option ${a.resultat==='Non satisfaisant'?'selected':''}>Non satisfaisant</option>
+          </select>
+        </div>
+        ${a.resultat==='Non satisfaisant' ? `
+          <div class="block block-flat" style="margin-top:10px;background:#fef2f2;border:1px solid #fecaca">
+            <div class="block-h"><span class="block-ttl" style="color:#b91c1c">Action corrective</span></div>
+            <div class="field">
+              <label class="field-lbl">Décision & action</label>
+              <textarea data-mi-lgn="${i}.action" rows="2" placeholder="Rappel produit, nettoyage renforcé, formation équipe…">${escH(a.action||'')}</textarea>
+            </div>
+          </div>
+        ` : ''}
+      </div>
+    `;
+    return sh('Module · Pilotage', 'Analyses microbiologiques') + `
+      <div class="field-hint" style="margin-bottom:12px">
+        Analyses semestrielles obligatoires sur préparations sensibles et surfaces critiques.
+      </div>
+      <div class="block">
+        <div class="block-h"><span class="block-ttl">Laboratoire prestataire</span></div>
+        <div class="field">
+          <label class="field-lbl">Nom du laboratoire</label>
+          <input type="text" value="${escH(m.prestataire||'')}" data-mi-presta placeholder="Eurofins, Carso, Silliker…">
+        </div>
+      </div>
+      <div class="block-h" style="margin:12px 0 10px"><span class="block-ttl">Analyses enregistrées</span>
+        <button class="btn-ghost" id="btnMiAdd" style="padding:6px 12px">${ic.add}Ajouter une analyse</button>
+      </div>
+      ${m.analyses.length ? m.analyses.map(row).join('') : `
+        <div class="block block-flat" style="padding:16px;text-align:center">
+          <div class="field-hint">Aucune analyse enregistrée.</div>
+        </div>`}
+      ${sigBlock(m, 'obs', 'sig')}
+      <button class="btn-primary" data-valider="microbio" style="margin-top:12px">${ic.chk}Valider les analyses</button>
+    `;
+  }
+
+  function screenAffichage(){
+    const a = state.affichage;
+    const chk = (key, lbl, hint) => {
+      const v = a.items[key] || '';
+      return `
+        <div class="field" style="margin-bottom:10px">
+          <div class="field-lbl" style="margin-bottom:6px">${escH(lbl)}</div>
+          ${hint?`<div class="field-hint" style="margin-bottom:6px">${escH(hint)}</div>`:''}
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="${v==='ok'?'btn-primary':'btn-ghost'}" data-af-set="${key}.ok" style="padding:8px 14px">Affiché</button>
+            <button class="${v==='bad'?'btn-primary':'btn-ghost'}" data-af-set="${key}.bad" style="padding:8px 14px;${v==='bad'?'background:#b91c1c':''}">Manquant → NC</button>
+            <button class="${v==='na'?'btn-primary':'btn-ghost'}" data-af-set="${key}.na" style="padding:8px 14px">N/A</button>
+          </div>
+        </div>
+      `;
+    };
+    return sh('Module · Pilotage', 'Affichage réglementaire') + `
+      <div class="field-hint" style="margin-bottom:12px">
+        Documents obligatoirement affichés dans l'établissement (en salle ou côté préparation).
+      </div>
+      <div class="block">
+        ${chk('menus',         'Menus & prix (TTC)',           'Carte visible depuis l\'extérieur')}
+        ${chk('allergenes',    'Information allergènes',       'Liste des 14 allergènes présents dans les plats')}
+        ${chk('origine',       'Origine des viandes',          'Bovine, porcine, volaille, ovine — visible pour le client')}
+        ${chk('tarifs',        'Tarifs service / couvert',     'Si applicable (bar, terrasse…)')}
+        ${chk('numInspec',     'Note d\'inspection DDPP',      'Obligatoire depuis 2023 si notée')}
+        ${chk('interdictions', 'Interdiction de fumer / vapoter','Pictogrammes visibles')}
+        ${chk('consignes',     'Consignes hygiène du personnel','Lavage mains, tenue — zone cuisine')}
+      </div>
+      ${sigBlock(a, 'obs', 'sig')}
+      <button class="btn-primary" data-valider="affichage" style="margin-top:12px">${ic.chk}Valider l'affichage</button>
+    `;
+  }
+
+  function screenAudits(){
+    const au = state.audits; if (!Array.isArray(au.lignes)) au.lignes = [];
+    const row = (x, i) => `
+      <div class="block" style="margin-bottom:10px">
+        <div class="block-h">
+          <input type="text" value="${escH(x.titre||'')}" data-au-lgn="${i}.titre" placeholder="Intitulé de l'audit"
+                 style="flex:1;border:none;background:transparent;font-weight:700;font-size:15px;padding:0">
+          <button class="btn-ghost" data-au-lgn-del="${i}" style="padding:6px 10px;font-weight:700">✕</button>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label class="field-lbl">Date</label>
+            <input type="date" value="${escH(x.date||'')}" data-au-lgn="${i}.date">
+          </div>
+          <div class="field">
+            <label class="field-lbl">Auditeur</label>
+            <input type="text" value="${escH(x.auditeur||'')}" data-au-lgn="${i}.auditeur" placeholder="Interne ou cabinet">
+          </div>
+          <div class="field">
+            <label class="field-lbl">Score / 100</label>
+            <input type="number" min="0" max="100" value="${x.score||''}" data-au-lgn="${i}.score">
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-lbl">Écarts constatés</label>
+          <textarea data-au-lgn="${i}.ecarts" rows="2" placeholder="Points à améliorer…">${escH(x.ecarts||'')}</textarea>
+        </div>
+        <div class="field">
+          <label class="field-lbl">Plan d'action</label>
+          <textarea data-au-lgn="${i}.plan" rows="2" placeholder="Actions correctives + échéances…">${escH(x.plan||'')}</textarea>
+        </div>
+      </div>
+    `;
+    return sh('Module · Pilotage', 'Audits internes') + `
+      <div class="field-hint" style="margin-bottom:12px">
+        Audits HACCP internes réguliers : auto-évaluation, score, écarts et plan d'action.
+      </div>
+      <div class="block-h" style="margin:0 0 10px"><span class="block-ttl">Audits enregistrés</span>
+        <button class="btn-ghost" id="btnAuAdd" style="padding:6px 12px">${ic.add}Ajouter un audit</button>
+      </div>
+      ${au.lignes.length ? au.lignes.map(row).join('') : `
+        <div class="block block-flat" style="padding:16px;text-align:center">
+          <div class="field-hint">Aucun audit encore.</div>
+        </div>`}
+      ${sigBlock(au, 'obs', 'sig')}
+      <button class="btn-primary" data-valider="audits" style="margin-top:12px">${ic.chk}Valider les audits</button>
+    `;
+  }
+
+  function screenAllergenes(){
+    const al = state.allergenes; if (!Array.isArray(al.produits)) al.produits = [];
+    const row = (p, i) => {
+      const cells = LISTE_ALLERGENES.map(a => {
+        const set = Array.isArray(p.aller) ? p.aller : [];
+        const on = set.indexOf(a) !== -1;
+        return `<button class="${on?'btn-primary':'btn-ghost'}" data-al-tog="${i}.${a}" style="padding:4px 10px;font-size:11px">${escH(a)}</button>`;
+      }).join('');
+      return `
+        <div class="block" style="margin-bottom:10px">
+          <div class="block-h">
+            <input type="text" value="${escH(p.plat||'')}" data-al-lgn="${i}.plat" placeholder="Plat ou produit"
+                   style="flex:1;border:none;background:transparent;font-weight:700;font-size:15px;padding:0">
+            <button class="btn-ghost" data-al-lgn-del="${i}" style="padding:6px 10px;font-weight:700">✕</button>
+          </div>
+          <div class="field">
+            <label class="field-lbl">Allergènes présents (cliquer pour activer)</label>
+            <div style="display:flex;gap:4px;flex-wrap:wrap">${cells}</div>
+          </div>
+        </div>
+      `;
+    };
+    return sh('Module · Pilotage', 'Matrice allergènes') + `
+      <div class="field-hint" style="margin-bottom:12px">
+        Déclaration INCO : indiquer pour chaque plat les allergènes parmi les 14 obligatoires.
+      </div>
+      <div class="block-h" style="margin:0 0 10px"><span class="block-ttl">Plats & allergènes</span>
+        <button class="btn-ghost" id="btnAlAdd" style="padding:6px 12px">${ic.add}Ajouter un plat</button>
+      </div>
+      ${al.produits.length ? al.produits.map(row).join('') : `
+        <div class="block block-flat" style="padding:16px;text-align:center">
+          <div class="field-hint">Aucun plat encore. Ajoutez votre carte.</div>
+        </div>`}
+      ${sigBlock(al, 'obs', 'sig')}
+      <button class="btn-primary" data-valider="allergenes" style="margin-top:12px">${ic.chk}Valider la matrice</button>
+    `;
+  }
+
   function screenCapteurs(){
     const caps = (Array.isArray(state.capteurs) && state.capteurs.length) ? state.capteurs : [];
     const vide = `
@@ -3462,7 +3921,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     reports: screenReports, pack: screenPack,
     nc: screenNC, equipe: screenEquipe, dossier: screenDossier, settings: screenSettings,
     capteurs: screenCapteurs,
-    refroid: screenRefroid, pertes: screenPertes, dechets: screenDechets, nuisibles: screenNuisibles
+    refroid: screenRefroid, pertes: screenPertes, dechets: screenDechets, nuisibles: screenNuisibles,
+    platTemoin: screenPlatTemoin, liaison: screenLiaison, convives: screenConvives,
+    microbio: screenMicrobio, affichage: screenAffichage, audits: screenAudits, allergenes: screenAllergenes
   };
 
   function render(){
@@ -3504,7 +3965,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       history:'Historique', analytics:'Analyse', reports:'Rapports', pack:'Pack DDPP',
       nc:'Non-conformités', equipe:'Mon équipe', dossier:'Dossier admin', settings:'Réglages',
       capteurs:'Capteurs connectés',
-      refroid:'Refroidissement rapide', pertes:'Pertes & invendus', dechets:'Déchets & biodéchets', nuisibles:'Suivi des nuisibles'
+      refroid:'Refroidissement rapide', pertes:'Pertes & invendus', dechets:'Déchets & biodéchets', nuisibles:'Suivi des nuisibles',
+      platTemoin:'Plats témoins', liaison:'Liaison chaude / froide', convives:'Registre des convives',
+      microbio:'Analyses microbiologiques', affichage:'Affichage réglementaire', audits:'Audits internes', allergenes:'Matrice allergènes'
     };
     const t = TITRES[state.ecran] || 'Cockpit';
     const ttlEl = document.getElementById('topbar-ttl'); if (ttlEl) ttlEl.textContent = t;
@@ -3625,6 +4088,54 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       e.stopPropagation();
       const parts = nuiSet.dataset.nuiSet.split('.');
       state.nuisibles.items[parts[0]] = parts[1];
+      render(); return;
+    }
+    /* Plats témoins · liaison · convives · microbio · audits · allergènes :
+       boutons Add / Del + affichage réglementaire + toggle allergène. */
+    const addBtns = {
+      btnPtAdd:   () => (state.platTemoin.lots       = state.platTemoin.lots       || []).push({ plat:'', prepare:new Date().toISOString().slice(0,10), qty:'', conservation:'' }),
+      btnLiAdd:   () => (state.liaison.lignes        = state.liaison.lignes        || []).push({ plat:'', type:'chaude', tSortie:'', tArrivee:'', duree:'' }),
+      btnCvAdd:   () => (state.convives.lignes       = state.convives.lignes       || []).push({ date:new Date().toISOString().slice(0,10), nb:'', menu:'', allergenes:'', remarques:'' }),
+      btnMiAdd:   () => (state.microbio.analyses     = state.microbio.analyses     || []).push({ produit:'', datePrelev:'', dateRetour:'', num:'', resultat:'', action:'' }),
+      btnAuAdd:   () => (state.audits.lignes         = state.audits.lignes         || []).push({ titre:'', date:new Date().toISOString().slice(0,10), auditeur:'', score:'', ecarts:'', plan:'' }),
+      btnAlAdd:   () => (state.allergenes.produits   = state.allergenes.produits   || []).push({ plat:'', aller:[] })
+    };
+    for (const id in addBtns){
+      if (e.target.closest('#'+id)){ e.stopPropagation(); addBtns[id](); render(); return; }
+    }
+    const delMap = {
+      'pt-lot-del':   { mod:'platTemoin', list:'lots' },
+      'li-lgn-del':   { mod:'liaison',    list:'lignes' },
+      'cv-lgn-del':   { mod:'convives',   list:'lignes' },
+      'mi-lgn-del':   { mod:'microbio',   list:'analyses' },
+      'au-lgn-del':   { mod:'audits',     list:'lignes' },
+      'al-lgn-del':   { mod:'allergenes', list:'produits' }
+    };
+    for (const k in delMap){
+      const el = e.target.closest('[data-'+k+']');
+      if (el){ e.stopPropagation(); const i = parseInt(el.dataset[k.replace(/-([a-z])/g, (_,c) => c.toUpperCase())], 10); state[delMap[k].mod][delMap[k].list].splice(i, 1); render(); return; }
+    }
+    /* Affichage réglementaire : boutons Affiché / Manquant / N/A. */
+    const afSet = e.target.closest('[data-af-set]');
+    if (afSet){
+      e.stopPropagation();
+      const parts = afSet.dataset.afSet.split('.');
+      state.affichage.items[parts[0]] = parts[1];
+      render(); return;
+    }
+    /* Matrice allergènes : toggle d'un allergène sur un plat. */
+    const alTog = e.target.closest('[data-al-tog]');
+    if (alTog){
+      e.stopPropagation();
+      const parts = alTog.dataset.alTog.split('.');
+      const i = parseInt(parts[0], 10);
+      const alg = parts.slice(1).join('.');
+      const prod = state.allergenes.produits[i];
+      if (prod){
+        prod.aller = Array.isArray(prod.aller) ? prod.aller : [];
+        const idx = prod.aller.indexOf(alg);
+        if (idx === -1) prod.aller.push(alg); else prod.aller.splice(idx, 1);
+      }
       render(); return;
     }
     const encDel = e.target.closest('[data-enc-del]');
@@ -3773,7 +4284,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       const slot = valider.dataset.valider;
       state.taches[slot] = true;
       state.pack = Math.min(100, state.pack + 7);
-      const savers = { 'temp': saveTemperatures, 'hyg': saveHygiene, 'net-ouv': () => saveNettoyage('net-ouv'), 'net-ferm': () => saveNettoyage('net-ferm'), 'rec': saveReception, 'cuis': saveCuisson, 'huiles': saveHuiles, 'etiq': saveEtiquetage, 'docs': saveDocuments, 'refroid': saveRefroid, 'pertes': savePertes, 'dechets': saveDechets, 'nuisibles': saveNuisibles };
+      const savers = { 'temp': saveTemperatures, 'hyg': saveHygiene, 'net-ouv': () => saveNettoyage('net-ouv'), 'net-ferm': () => saveNettoyage('net-ferm'), 'rec': saveReception, 'cuis': saveCuisson, 'huiles': saveHuiles, 'etiq': saveEtiquetage, 'docs': saveDocuments, 'refroid': saveRefroid, 'pertes': savePertes, 'dechets': saveDechets, 'nuisibles': saveNuisibles, 'platTemoin': savePlatTemoin, 'liaison': saveLiaison, 'convives': saveConvives, 'microbio': saveMicrobio, 'affichage': saveAffichage, 'audits': saveAudits, 'allergenes': saveAllergenes };
       const fn = savers[slot];
       if (fn) {
         fn().then(ok => {
@@ -3835,20 +4346,17 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     if (dObs){ state.docsObs = dObs.value; }
     const dSg = e.target.closest('[data-docs-sig]');
     if (dSg){ state.docsSig[dSg.dataset.docsSig] = dSg.value; }
-    /* Signature + observations génériques (refroid/pertes/dechets/nuisibles). */
+    /* Signature + observations génériques. Comme un seul écran est visible
+       à la fois, on propage sur tous les modules concernés (idempotent). */
+    const GEN_MODS = ['refroid','pertes','dechets','nuisibles','platTemoin','liaison','convives','microbio','affichage','audits','allergenes'];
     const gObs = e.target.closest('[data-g-obs]');
     if (gObs){
-      const key = gObs.dataset.gObs;
-      /* Les 4 modules stockent obs dans state.<mod>.obs. */
-      const mods = { obs:['refroid','pertes','dechets','nuisibles'] };
-      mods.obs.forEach(m => { if (gObs.closest('button[data-valider="'+m+'"]')===null && key==='obs' && state[m]) state[m].obs = gObs.value; });
-      /* Fallback : écrit sur tous (idempotent, un seul écran est visible à la fois). */
-      ['refroid','pertes','dechets','nuisibles'].forEach(m => { if (state[m]) state[m].obs = gObs.value; });
+      GEN_MODS.forEach(m => { if (state[m]) state[m].obs = gObs.value; });
     }
     const gSg = e.target.closest('[data-g-sig]');
     if (gSg){
       const parts = gSg.dataset.gSig.split('.');
-      ['refroid','pertes','dechets','nuisibles'].forEach(m => { if (state[m] && state[m][parts[0]]) state[m][parts[0]][parts[1]] = gSg.value; });
+      GEN_MODS.forEach(m => { if (state[m] && state[m][parts[0]]) state[m][parts[0]][parts[1]] = gSg.value; });
     }
     /* Refroidissement rapide. */
     const refL = e.target.closest('[data-ref-lot]');
@@ -3878,6 +4386,25 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     /* Nuisibles : prestataire + dates + obs (sig gérés par data-g-sig). */
     const nui = e.target.closest('[data-nui]');
     if (nui){ state.nuisibles[nui.dataset.nui] = nui.value; }
+    /* Plats témoins · liaison · convives · microbio · audits · allergènes : lignes. */
+    const idxUpdate = (mod, listKey, parts) => {
+      const [i, k] = [parseInt(parts[0], 10), parts[1]];
+      if (state[mod] && state[mod][listKey] && state[mod][listKey][i]) state[mod][listKey][i][k] = (event.target.type === 'number' && event.target.value !== '') ? parseFloat(event.target.value) : event.target.value;
+    };
+    const ptLot = e.target.closest('[data-pt-lot]');
+    if (ptLot){ idxUpdate('platTemoin','lots', ptLot.dataset.ptLot.split('.')); }
+    const liL = e.target.closest('[data-li-lgn]');
+    if (liL){ idxUpdate('liaison','lignes', liL.dataset.liLgn.split('.')); if (liL.dataset.liLgn.endsWith('.type') || liL.dataset.liLgn.endsWith('.tSortie') || liL.dataset.liLgn.endsWith('.tArrivee')) render(); }
+    const cvL = e.target.closest('[data-cv-lgn]');
+    if (cvL){ idxUpdate('convives','lignes', cvL.dataset.cvLgn.split('.')); if (cvL.dataset.cvLgn.endsWith('.nb')) render(); }
+    const miL = e.target.closest('[data-mi-lgn]');
+    if (miL){ idxUpdate('microbio','analyses', miL.dataset.miLgn.split('.')); if (miL.dataset.miLgn.endsWith('.resultat')) render(); }
+    const miP = e.target.closest('[data-mi-presta]');
+    if (miP){ state.microbio.prestataire = miP.value; }
+    const auL = e.target.closest('[data-au-lgn]');
+    if (auL){ idxUpdate('audits','lignes', auL.dataset.auLgn.split('.')); }
+    const alL = e.target.closest('[data-al-lgn]');
+    if (alL){ idxUpdate('allergenes','produits', alL.dataset.alLgn.split('.')); }
     const et = e.target.closest('[data-et]');
     if (et){
       const id = et.dataset.et, k = et.dataset.etk;
