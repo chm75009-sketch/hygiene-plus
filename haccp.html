@@ -667,6 +667,53 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     'Céleri','Moutarde','Sésame','Sulfites','Lupin','Mollusques'
   ];
 
+  /* Base ingrédients courants restauration → allergènes INCO déclenchés.
+     Clé = lowercase sans accent. Match par inclusion : 'farine de blé' matche 'blé'. */
+  const INGREDIENTS_INCO = {
+    'ble':['Gluten'], 'farine':['Gluten'], 'pain':['Gluten'], 'semoule':['Gluten'], 'pates':['Gluten'],
+    'orge':['Gluten'], 'seigle':['Gluten'], 'epeautre':['Gluten'], 'avoine':['Gluten'], 'kamut':['Gluten'],
+    'chapelure':['Gluten'], 'biscuit':['Gluten'], 'biere':['Gluten','Sulfites'], 'sauce soja':['Gluten','Soja'],
+    'crevette':['Crustacés'], 'gambas':['Crustacés'], 'homard':['Crustacés'], 'langoustine':['Crustacés'],
+    'crabe':['Crustacés'], 'tourteau':['Crustacés'], 'ecrevisse':['Crustacés'],
+    'oeuf':['Œufs'], 'jaune':['Œufs'], 'blanc d':['Œufs'], 'meringue':['Œufs'], 'mayonnaise':['Œufs','Moutarde'],
+    'aioli':['Œufs'], 'carbonara':['Œufs','Lait','Gluten'],
+    'poisson':['Poissons'], 'saumon':['Poissons'], 'thon':['Poissons'], 'cabillaud':['Poissons'],
+    'bar':['Poissons'], 'dorade':['Poissons'], 'anchois':['Poissons'], 'sardine':['Poissons'],
+    'maquereau':['Poissons'], 'truite':['Poissons'], 'merlu':['Poissons'], 'colin':['Poissons'],
+    'surimi':['Poissons','Crustacés','Œufs'],
+    'arachide':['Arachides'], 'cacahuete':['Arachides'], 'huile d arachide':['Arachides'],
+    'soja':['Soja'], 'edamame':['Soja'], 'tofu':['Soja'], 'tempeh':['Soja'], 'miso':['Soja'],
+    'lait':['Lait'], 'beurre':['Lait'], 'creme':['Lait'], 'fromage':['Lait'], 'yaourt':['Lait'],
+    'mozzarella':['Lait'], 'parmesan':['Lait'], 'chevre':['Lait'], 'camembert':['Lait'], 'brie':['Lait'],
+    'gruyere':['Lait'], 'emmental':['Lait'], 'mascarpone':['Lait'], 'ricotta':['Lait'],
+    'noix':['Fruits à coque'], 'noisette':['Fruits à coque'], 'amande':['Fruits à coque'],
+    'pistache':['Fruits à coque'], 'noix de cajou':['Fruits à coque'], 'noix du bresil':['Fruits à coque'],
+    'noix de pecan':['Fruits à coque'], 'noix de macadamia':['Fruits à coque'], 'pignon':['Fruits à coque'],
+    'celeri':['Céleri'], 'celeri rave':['Céleri'], 'branche de celeri':['Céleri'],
+    'moutarde':['Moutarde'], 'graine de moutarde':['Moutarde'],
+    'sesame':['Sésame'], 'graine de sesame':['Sésame'], 'tahini':['Sésame'], 'houmous':['Sésame'],
+    'vin':['Sulfites'], 'vin blanc':['Sulfites'], 'vin rouge':['Sulfites'], 'vinaigre balsamique':['Sulfites'],
+    'fruit sec':['Sulfites'], 'cidre':['Sulfites'],
+    'lupin':['Lupin'], 'farine de lupin':['Lupin'],
+    'moule':['Mollusques'], 'huitre':['Mollusques'], 'palourde':['Mollusques'], 'coquille saint':['Mollusques'],
+    'calamar':['Mollusques'], 'seiche':['Mollusques'], 'poulpe':['Mollusques'], 'bulot':['Mollusques'],
+    'bigorneau':['Mollusques'], 'escargot':['Mollusques']
+  };
+  function normalizeIng(s){
+    return String(s||'').toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+      .replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
+  }
+  function detectAllergenes(ingredientsTxt){
+    const n = normalizeIng(ingredientsTxt);
+    if (!n) return [];
+    const trouves = new Set();
+    Object.keys(INGREDIENTS_INCO).forEach(k => {
+      if (n.indexOf(k) !== -1) INGREDIENTS_INCO[k].forEach(a => trouves.add(a));
+    });
+    return Array.from(trouves);
+  }
+
   const CAUSES_NC_REC = [
     'Rupture de la chaîne du froid',
     'DLC/DLUO dépassée',
@@ -4602,6 +4649,14 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
             <button class="btn-ghost" data-al-lgn-del="${i}" style="padding:6px 10px;font-weight:700">✕</button>
           </div>
           <div class="field">
+            <label class="field-lbl">Liste des ingrédients (détection automatique)</label>
+            <textarea data-al-ingr="${i}" rows="2" placeholder="Exemple : farine de blé, œufs, beurre, lait, noisettes" style="min-height:52px">${escH(p.ingredients||'')}</textarea>
+            <div style="display:flex;gap:8px;margin-top:6px">
+              <button class="btn-ghost" data-al-detect="${i}" style="padding:6px 12px;font-size:12px">${ic.bolt}Détecter les allergènes</button>
+              <span class="field-hint" style="margin:0;align-self:center">Base d'environ 70 ingrédients courants.</span>
+            </div>
+          </div>
+          <div class="field">
             <label class="field-lbl">Allergènes présents (cliquer pour activer)</label>
             <div style="display:flex;gap:4px;flex-wrap:wrap">${cells}</div>
           </div>
@@ -5504,6 +5559,22 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
       }
       render(); return;
     }
+    /* Matrice allergènes : détection automatique depuis liste d'ingrédients. */
+    const alDet = e.target.closest('[data-al-detect]');
+    if (alDet){
+      e.stopPropagation();
+      const i = parseInt(alDet.dataset.alDetect, 10);
+      const prod = state.allergenes.produits[i];
+      if (prod){
+        const trouves = detectAllergenes(prod.ingredients || '');
+        if (!trouves.length){ toast('Aucun allergène détecté. Vérifiez la liste ou cochez manuellement.'); return; }
+        prod.aller = Array.isArray(prod.aller) ? prod.aller : [];
+        trouves.forEach(a => { if (prod.aller.indexOf(a) === -1) prod.aller.push(a); });
+        render();
+        toast(trouves.length + ' allergène(s) détecté(s) : ' + trouves.join(', '));
+      }
+      return;
+    }
     const encDel = e.target.closest('[data-enc-del]');
     if (encDel){
       e.stopPropagation();
@@ -6019,6 +6090,11 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
     }
     const alL = e.target.closest('[data-al-lgn]');
     if (alL){ idxUpdate('allergenes','produits', alL.dataset.alLgn.split('.')); }
+    const alI = e.target.closest('[data-al-ingr]');
+    if (alI){
+      const i = parseInt(alI.dataset.alIngr, 10);
+      if (state.allergenes.produits[i]) state.allergenes.produits[i].ingredients = alI.value;
+    }
     const et = e.target.closest('[data-et]');
     if (et){
       const id = et.dataset.et, k = et.dataset.etk;
