@@ -620,6 +620,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     hygieneEq: { 'alex': false, 'sarah': false, 'marc': false, 'lea': false, 'tom': false },
     nettoyage: { 'cuis-plan': false, 'cuis-sol': false, 'frigo-ext': false, 'plonge': false, 'poubelle': false, 'salle-tables': false },
     reception: { fournisseur: '', bl: '', temp: 4 },
+    cuisson: { plat: '', temp: 68, duree: 12 },
     pack: 42,
     sheetOpen: false
   };
@@ -748,6 +749,27 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
             const ini = nom.split(/\s+/).map(w=>w[0]).filter(Boolean).slice(0,2).join('').toUpperCase() || '?';
             return { id: m.id || ('m'+Math.random().toString(36).slice(2,8)), nom, role: m.role || '—', ini, cl: feedAvaFor(nom).cls };
           });
+        }
+      } catch(_){}
+      /* Heatmap 30 jours : contrôles conformes/NC par jour sur la fenêtre 30 jours. */
+      try {
+        const start30 = new Date(); start30.setHours(0,0,0,0); start30.setDate(start30.getDate() - 29);
+        const h = await supa
+          .from('controles_haccp')
+          .select('date_controle, nc_detectee')
+          .eq('code_client', String(etabId))
+          .gte('date_controle', start30.toISOString())
+          .limit(5000);
+        if (h && Array.isArray(h.data)) {
+          const byDay = {};
+          h.data.forEach(r => {
+            if (!r || !r.date_controle) return;
+            const d = r.date_controle.slice(0,10);
+            if (!byDay[d]) byDay[d] = { day: d, count: 0, nc: 0 };
+            byDay[d].count++;
+            if (r.nc_detectee) byDay[d].nc++;
+          });
+          state.heatmap30 = Object.values(byDay);
         }
       } catch(_){}
       /* Feed d'activité : les 4 derniers contrôles, tous modules confondus, 7 derniers jours. */
@@ -912,6 +934,82 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     } catch(e){ console.warn('saveNettoyage ex', e); return false; }
   }
 
+  async function saveReception(){
+    try {
+      const supa = window.__NOMOS_SUPABASE__;
+      const etabId = localStorage.getItem('haccp_etab_id');
+      if (!supa || !etabId) return false;
+      const r = state.reception || {};
+      const temp = parseFloat(r.temp) || 0;
+      const tempOk = temp <= 4;
+      const sig = readPrenom() || 'Responsable';
+      const now = new Date();
+      const heure = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+      const payload = {
+        code_client: String(etabId),
+        module: 'Réception & Traçabilité',
+        contenu: {
+          auto: false, source: 'cockpit',
+          pageId: 'page-reception',
+          signe: sig, signataire: sig,
+          timestamp: now.toLocaleString('fr-FR'),
+          champs: [
+            { label:'Fournisseur', valeur: r.fournisseur || '' },
+            { label:'N° Bon de Livraison', valeur: r.bl || '' },
+            { label:'T° véhicule (°C)', valeur: String(temp) },
+            { label:'Heure d\'arrivée', valeur: heure }
+          ],
+          statuts: [
+            { label:'T° véhicule respectée', statut: tempOk ? 'Conforme' : 'NC', nc: !tempOk }
+          ]
+        },
+        nc_detectee: !tempOk,
+        date_controle: now.toISOString()
+      };
+      const { error } = await supa.from('controles_haccp').insert([payload]);
+      if (error) { console.warn('saveReception', error); return false; }
+      return true;
+    } catch(e){ console.warn('saveReception ex', e); return false; }
+  }
+
+  async function saveCuisson(){
+    try {
+      const supa = window.__NOMOS_SUPABASE__;
+      const etabId = localStorage.getItem('haccp_etab_id');
+      if (!supa || !etabId) return false;
+      const c = state.cuisson || {};
+      const temp = parseFloat(c.temp) || 0;
+      const duree = parseFloat(c.duree) || 0;
+      const ok = temp >= 63;
+      const sig = readPrenom() || 'Responsable';
+      const now = new Date();
+      const payload = {
+        code_client: String(etabId),
+        module: 'Refroidissement Rapide',
+        contenu: {
+          auto: false, source: 'cockpit',
+          pageId: 'page-cuisson',
+          signe: sig, signataire: sig,
+          timestamp: now.toLocaleString('fr-FR'),
+          champs: [
+            { label:'Plat', valeur: c.plat || '' },
+            { label:'T° à cœur', valeur: temp + ' °C' },
+            { label:'Durée (min)', valeur: String(duree) },
+            { label:'Seuil réglementaire', valeur: '≥ 63 °C' }
+          ],
+          statuts: [
+            { label:'T° à cœur ≥ 63 °C', statut: ok ? 'Conforme' : 'NC', nc: !ok }
+          ]
+        },
+        nc_detectee: !ok,
+        date_controle: now.toISOString()
+      };
+      const { error } = await supa.from('controles_haccp').insert([payload]);
+      if (error) { console.warn('saveCuisson', error); return false; }
+      return true;
+    } catch(e){ console.warn('saveCuisson ex', e); return false; }
+  }
+
   const ic = {
     thermo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></svg>',
     hand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M11 14h1v4"/><path d="M15.33 14 18 20H6l2.67-6"/><circle cx="12" cy="7" r="5"/></svg>',
@@ -1046,11 +1144,37 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   }
 
   function buildHeat(){
-    const levels = [4,3,4,4,2,3,4,4,4,'crit',3,4,4,2,4,4,4,'warn',3,4,4,4,2,3,4,4,4,3,4,4];
-    return levels.map(l => {
-      const cls = typeof l === 'string' ? l : 'l' + l;
-      return `<div class="heat-cell ${cls}"></div>`;
-    }).join('');
+    const heat = state.heatmap30 || [];
+    const cells = [];
+    for (let i = 29; i >= 0; i--) {
+      const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() - i);
+      const entry = heat.find(h => h.day === d.toISOString().slice(0,10));
+      let cls = 'l0';
+      if (entry) {
+        if (entry.nc >= 2) cls = 'crit';
+        else if (entry.nc === 1) cls = 'warn';
+        else if (entry.count >= 5) cls = 'l4';
+        else if (entry.count >= 3) cls = 'l3';
+        else if (entry.count >= 2) cls = 'l2';
+        else if (entry.count >= 1) cls = 'l1';
+      }
+      const title = entry
+        ? `${d.toLocaleDateString('fr-FR')} · ${entry.count} contrôle${entry.count>1?'s':''}${entry.nc?' · '+entry.nc+' NC':''}`
+        : `${d.toLocaleDateString('fr-FR')} · aucun contrôle`;
+      cells.push(`<div class="heat-cell ${cls}" title="${title}"></div>`);
+    }
+    return cells.join('');
+  }
+  function heatFoot(){
+    const h = state.heatmap30 || [];
+    const conformes = h.filter(x => x.count>0 && x.nc===0).length;
+    const partiels = h.filter(x => x.nc===1).length;
+    const ncs = h.filter(x => x.nc>=2).length;
+    const manques = 30 - h.length;
+    const end = new Date(); end.setHours(0,0,0,0);
+    const start = new Date(end); start.setDate(start.getDate()-29);
+    const fmt = d => d.toLocaleDateString('fr-FR', { day:'numeric', month:'short' });
+    return { line1: `${conformes} jours conformes · ${partiels} partiels · ${ncs} NC · ${manques} sans relevé`, line2: `${fmt(start)} → ${fmt(end)}` };
   }
 
   function screenHome(){
@@ -1213,8 +1337,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         </div>
         <div class="heat-grid">${buildHeat()}</div>
         <div class="heat-foot">
-          <span>23 jours conformes · 5 partiels · 2 NC · 0 manqués</span>
-          <span>22 nov. → 21 déc.</span>
+          <span>${heatFoot().line1}</span>
+          <span>${heatFoot().line2}</span>
         </div>
       </div>
 
@@ -1434,28 +1558,30 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   }
 
   function screenCuisson(){
+    const t = parseFloat(state.cuisson.temp) || 0;
+    const ok = t >= 63;
     return sh("Module · Selon l'activité", "Cuisson d'un plat") + `
       <div class="block">
         <div class="field">
           <label class="field-lbl">Plat</label>
-          <input type="text" placeholder="Blanquette de veau, risotto…">
+          <input type="text" placeholder="Blanquette de veau, risotto…" value="${escH(state.cuisson.plat)}" data-cuis="plat">
         </div>
         <div class="field-row">
           <div class="field">
             <label class="field-lbl">T° à cœur</label>
-            <input type="number" value="68" step="0.5">
+            <input type="number" value="${state.cuisson.temp}" step="0.5" data-cuis="temp">
           </div>
           <div class="field">
             <label class="field-lbl">Durée (min)</label>
-            <input type="number" value="12">
+            <input type="number" value="${state.cuisson.duree}" data-cuis="duree">
           </div>
           <div class="field">
             <label class="field-lbl">Seuil réglementaire</label>
             <input type="text" value="≥ 63 °C" disabled style="background:var(--surface-soft);color:var(--ink-mute)">
           </div>
         </div>
-        <div style="display:flex;align-items:center;gap:10px;background:var(--primary-soft);border-radius:12px;padding:14px 16px;color:var(--primary-ink);font-family:var(--font-display);font-weight:700;font-size:13.5px;letter-spacing:-.02em;border:1px solid var(--primary-tint)">
-          ${ic.chk}<span>Conforme · 68 °C ≥ 63 °C</span>
+        <div style="display:flex;align-items:center;gap:10px;background:${ok?'var(--primary-soft)':'var(--crit-soft)'};border-radius:12px;padding:14px 16px;color:${ok?'var(--primary-ink)':'var(--crit-ink)'};font-family:var(--font-display);font-weight:700;font-size:13.5px;letter-spacing:-.02em;border:1px solid ${ok?'var(--primary-tint)':'var(--crit)'}">
+          ${ok?ic.chk:ic.warn}<span>${ok?'Conforme · '+t+' °C ≥ 63 °C':'Hors seuil · '+t+' °C < 63 °C'}</span>
         </div>
       </div>
       <button class="btn-primary" data-valider="cuis">${ic.chk}Valider la cuisson</button>
@@ -1724,7 +1850,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       const slot = valider.dataset.valider;
       state.taches[slot] = true;
       state.pack = Math.min(100, state.pack + 7);
-      const savers = { 'temp': saveTemperatures, 'hyg': saveHygiene, 'net-ouv': () => saveNettoyage('net-ouv'), 'net-ferm': () => saveNettoyage('net-ferm') };
+      const savers = { 'temp': saveTemperatures, 'hyg': saveHygiene, 'net-ouv': () => saveNettoyage('net-ouv'), 'net-ferm': () => saveNettoyage('net-ferm'), 'rec': saveReception, 'cuis': saveCuisson };
       const fn = savers[slot];
       if (fn) {
         fn().then(ok => {
@@ -1743,6 +1869,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   document.addEventListener('input', e => {
     const rec = e.target.closest('[data-rec]');
     if (rec){ state.reception[rec.dataset.rec] = rec.type === 'number' ? parseFloat(rec.value) || 0 : rec.value; }
+    const cuis = e.target.closest('[data-cuis]');
+    if (cuis){ state.cuisson[cuis.dataset.cuis] = cuis.type === 'number' ? parseFloat(cuis.value) || 0 : cuis.value; }
   });
 
   render();
