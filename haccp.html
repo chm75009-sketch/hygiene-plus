@@ -3793,7 +3793,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         <div class="block block-flat" style="padding:16px;text-align:center">
           <div class="field-hint">Aucun lot encore. Ajoutez vos refroidissements.</div>
         </div>`}
-      ${sigBlock(r, 'obs', 'sig')}
+      ${sigBlock('refroid.obs','refroid.sig')}
       <button class="btn-primary" data-valider="refroid" style="margin-top:12px">${ic.chk}Valider le refroidissement</button>
     `;
   }
@@ -3855,7 +3855,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         <div class="block block-flat" style="padding:16px;text-align:center">
           <div class="field-hint">Aucune perte enregistrée aujourd'hui.</div>
         </div>`}
-      ${sigBlock(p, 'obs', 'sig')}
+      ${sigBlock('pertes.obs','pertes.sig')}
       <button class="btn-primary" data-valider="pertes" style="margin-top:12px">${ic.chk}Valider le registre</button>
     `;
   }
@@ -3943,6 +3943,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
   function screenNuisibles(){
     const n = state.nuisibles;
+    if (!n.mode) n.mode = 'prestataire'; /* 'prestataire' ou 'diy' */
+    const fmtOctets = (x) => x > 1048576 ? (x/1048576).toFixed(1)+' Mo' : (x/1024).toFixed(0)+' Ko';
+    const fichiersNui = _coffreCache['nuisibles_docs'] || [];
     const chk = (key, lbl) => {
       const v = n.items[key] || '';
       return `
@@ -3957,25 +3960,71 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     };
     return sh('Module · Pilotage', 'Suivi des nuisibles') + `
       <div class="field-hint" style="margin-bottom:12px">
-        Un contrat annuel avec un prestataire agréé 3D est obligatoire. Les passages et contrôles internes se tracent ici.
+        Les passages et contrôles internes se tracent ici. Le prestataire 3D agréé est obligatoire pour la restauration commerciale.
       </div>
       <div class="block">
-        <div class="block-h"><span class="block-ttl">Contrat 3D</span></div>
-        <div class="field">
-          <label class="field-lbl">Prestataire (nom + société)</label>
-          <input type="text" value="${escH(n.prestataire||'')}" data-nui="prestataire" placeholder="Rentokil, ASPI, APIA…">
-        </div>
-        <div class="field-row">
-          <div class="field">
-            <label class="field-lbl">Dernière visite</label>
-            <input type="date" value="${escH(n.derniereVisite||'')}" data-nui="derniereVisite">
-          </div>
-          <div class="field">
-            <label class="field-lbl">Prochaine visite</label>
-            <input type="date" value="${escH(n.prochaineVisite||'')}" data-nui="prochaineVisite">
-          </div>
+        <div class="block-h"><span class="block-ttl">Mode de gestion</span></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="${n.mode==='prestataire'?'btn-primary':'btn-ghost'}" data-nui-mode="prestataire" style="padding:10px 14px">Prestataire 3D agréé</button>
+          <button class="${n.mode==='diy'?'btn-primary':'btn-ghost'}" data-nui-mode="diy" style="padding:10px 14px">Gestion interne (DIY)</button>
         </div>
       </div>
+      ${n.mode==='prestataire' ? `
+        <div class="block" style="margin-top:12px">
+          <div class="block-h"><span class="block-ttl">Contrat 3D</span></div>
+          <div class="field">
+            <label class="field-lbl">Prestataire (nom + société)</label>
+            <input type="text" value="${escH(n.prestataire||'')}" data-nui="prestataire" placeholder="Rentokil, ASPI, APIA…">
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label class="field-lbl">Dernière visite</label>
+              <input type="date" value="${escH(n.derniereVisite||'')}" data-nui="derniereVisite">
+            </div>
+            <div class="field">
+              <label class="field-lbl">Prochaine visite</label>
+              <input type="date" value="${escH(n.prochaineVisite||'')}" data-nui="prochaineVisite">
+            </div>
+          </div>
+          <div class="block block-flat" style="margin-top:10px;background:var(--surface-sunk)">
+            <div class="block-h">
+              <span class="block-ttl" style="font-size:12px">Documents prestataire · ${fichiersNui.length} pièce${fichiersNui.length>1?'s':''}</span>
+              <label class="btn-ghost" style="padding:6px 12px;cursor:pointer">
+                ${ic.add}Téléverser contrat ou rapport
+                <input type="file" accept="image/*,application/pdf" data-coffre-add="nuisibles_docs" style="display:none">
+              </label>
+            </div>
+            ${fichiersNui.length ? `
+              <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">
+                ${fichiersNui.map(f => `
+                  <div style="display:flex;align-items:center;gap:8px;padding:6px 10px;background:#fff;border-radius:8px;border:1px solid var(--line)">
+                    <span style="width:24px;height:24px;border-radius:5px;background:${/pdf/i.test(f.mime||'')?'#fef2f2':'#eff6ff'};color:${/pdf/i.test(f.mime||'')?'#b91c1c':'#1d4ed8'};display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;font-family:var(--font-mono)">${/pdf/i.test(f.mime||'')?'PDF':'IMG'}</span>
+                    <div style="flex:1;min-width:0">
+                      <div style="font-weight:600;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escH(f.nom||'')}</div>
+                      <div class="field-hint" style="margin:0;font-size:11px">${fmtOctets(f.taille||0)}</div>
+                    </div>
+                    <button class="btn-ghost" data-coffre-view="${f.id}" style="padding:4px 8px;font-size:11px">Voir</button>
+                    <button class="btn-ghost" data-coffre-del="${f.id}" style="padding:4px 8px;font-weight:700">✕</button>
+                  </div>
+                `).join('')}
+              </div>
+            ` : `<div class="field-hint" style="margin-top:6px;font-size:11px">Aucun document. Téléversez le contrat annuel 3D et les derniers rapports de visite.</div>`}
+          </div>
+        </div>
+      ` : `
+        <div class="block" style="margin-top:12px">
+          <div class="block-h"><span class="block-ttl">Gestion interne</span></div>
+          <div class="field-hint" style="margin-bottom:10px">Attention : en restauration commerciale, un contrat 3D agréé reste obligatoire. Ce mode convient à la restauration privée ou aux établissements qui gèrent eux-mêmes leurs appâts.</div>
+          <div class="field">
+            <label class="field-lbl">Produits / appâts utilisés</label>
+            <input type="text" value="${escH(n.produits||'')}" data-nui="produits" placeholder="Référence, matière active, agrément">
+          </div>
+          <div class="field">
+            <label class="field-lbl">Fréquence de contrôle</label>
+            <input type="text" value="${escH(n.frequence||'')}" data-nui="frequence" placeholder="Hebdomadaire, bimensuelle…">
+          </div>
+        </div>
+      `}
       <div class="block" style="margin-top:12px">
         <div class="block-h"><span class="block-ttl">Contrôle interne quotidien</span></div>
         ${chk('visite','Plan de pose des appâts respecté')}
@@ -4033,7 +4082,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         <div class="block block-flat" style="padding:16px;text-align:center">
           <div class="field-hint">Aucun plat témoin encore. Ajoutez vos prélèvements.</div>
         </div>`}
-      ${sigBlock(p, 'obs', 'sig')}
+      ${sigBlock('platTemoin.obs','platTemoin.sig')}
       <button class="btn-primary" data-valider="platTemoin" style="margin-top:12px">${ic.chk}Valider les plats témoins</button>
     `;
   }
@@ -4092,7 +4141,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         <div class="block block-flat" style="padding:16px;text-align:center">
           <div class="field-hint">Aucune liaison enregistrée.</div>
         </div>`}
-      ${sigBlock(l, 'obs', 'sig')}
+      ${sigBlock('liaison.obs','liaison.sig')}
       <button class="btn-primary" data-valider="liaison" style="margin-top:12px">${ic.chk}Valider les liaisons</button>
     `;
   }
@@ -4138,14 +4187,18 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         <div class="block block-flat" style="padding:16px;text-align:center">
           <div class="field-hint">Aucune journée encore. Ajoutez vos services.</div>
         </div>`}
-      ${sigBlock(c, 'obs', 'sig')}
+      ${sigBlock('convives.obs','convives.sig')}
       <button class="btn-primary" data-valider="convives" style="margin-top:12px">${ic.chk}Valider le registre</button>
     `;
   }
 
   function screenMicrobio(){
     const m = state.microbio; if (!Array.isArray(m.analyses)) m.analyses = [];
-    const row = (a, i) => `
+    const fmtOctets = (n) => n > 1048576 ? (n/1048576).toFixed(1)+' Mo' : (n/1024).toFixed(0)+' Ko';
+    const row = (a, i) => {
+      const cle = 'micro_'+i;
+      const fichiers = _coffreCache[cle] || [];
+      return `
       <div class="block" style="margin-bottom:10px">
         <div class="block-h">
           <input type="text" value="${escH(a.produit||'')}" data-mi-lgn="${i}.produit" placeholder="Produit / préparation analysé"
@@ -4184,8 +4237,32 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
             </div>
           </div>
         ` : ''}
+        <div class="block block-flat" style="margin-top:10px;background:var(--surface-sunk)">
+          <div class="block-h">
+            <span class="block-ttl" style="font-size:12px">Rapport laboratoire · ${fichiers.length} pièce${fichiers.length>1?'s':''}</span>
+            <label class="btn-ghost" style="padding:6px 12px;cursor:pointer">
+              ${ic.add}Téléverser
+              <input type="file" accept="image/*,application/pdf" data-coffre-add="${cle}" style="display:none">
+            </label>
+          </div>
+          ${fichiers.length ? `
+            <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">
+              ${fichiers.map(f => `
+                <div style="display:flex;align-items:center;gap:8px;padding:6px 10px;background:#fff;border-radius:8px;border:1px solid var(--line)">
+                  <span style="width:24px;height:24px;border-radius:5px;background:${/pdf/i.test(f.mime||'')?'#fef2f2':'#eff6ff'};color:${/pdf/i.test(f.mime||'')?'#b91c1c':'#1d4ed8'};display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;font-family:var(--font-mono)">${/pdf/i.test(f.mime||'')?'PDF':'IMG'}</span>
+                  <div style="flex:1;min-width:0">
+                    <div style="font-weight:600;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escH(f.nom||'')}</div>
+                    <div class="field-hint" style="margin:0;font-size:11px">${fmtOctets(f.taille||0)}</div>
+                  </div>
+                  <button class="btn-ghost" data-coffre-view="${f.id}" style="padding:4px 8px;font-size:11px">Voir</button>
+                  <button class="btn-ghost" data-coffre-del="${f.id}" style="padding:4px 8px;font-weight:700">✕</button>
+                </div>
+              `).join('')}
+            </div>
+          ` : `<div class="field-hint" style="margin-top:6px;font-size:11px">Aucun rapport joint. Téléversez le PDF du laboratoire pour le présenter en inspection.</div>`}
+        </div>
       </div>
-    `;
+    `;};
     return sh('Module · Pilotage', 'Analyses microbiologiques') + `
       <div class="field-hint" style="margin-bottom:12px">
         Analyses semestrielles obligatoires sur préparations sensibles et surfaces critiques.
@@ -4204,7 +4281,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         <div class="block block-flat" style="padding:16px;text-align:center">
           <div class="field-hint">Aucune analyse enregistrée.</div>
         </div>`}
-      ${sigBlock(m, 'obs', 'sig')}
+      ${sigBlock('microbio.obs','microbio.sig')}
       <button class="btn-primary" data-valider="microbio" style="margin-top:12px">${ic.chk}Valider les analyses</button>
     `;
   }
@@ -4238,56 +4315,147 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         ${chk('interdictions', 'Interdiction de fumer / vapoter','Pictogrammes visibles')}
         ${chk('consignes',     'Consignes hygiène du personnel','Lavage mains, tenue — zone cuisine')}
       </div>
-      ${sigBlock(a, 'obs', 'sig')}
+      ${sigBlock('affichage.obs','affichage.sig')}
       <button class="btn-primary" data-valider="affichage" style="margin-top:12px">${ic.chk}Valider l'affichage</button>
     `;
   }
 
+  /* Périmètres d'audit : grilles réglementaires par thème. */
+  const AUDIT_PERIMETRES = {
+    'complet':      { label:'Complet · tous les points HACCP', points:[
+      'Chaîne du froid respectée (réception → stockage → service)',
+      'Chaîne du chaud respectée (cuisson ≥ 63 °C, maintien)',
+      'Hygiène du personnel (tenue, mains, santé, formation)',
+      'Nettoyage et désinfection (zones, fréquence, traçabilité)',
+      'Lutte contre les nuisibles (contrat 3D, contrôles)',
+      'Documents obligatoires à jour (DUER, PMS, analyses)',
+      'Gestion des allergènes et information client',
+      'Traçabilité fournisseur → service (BL, lots, DLC)',
+      'Gestion des déchets et biodéchets',
+      'Affichage réglementaire en salle et cuisine'
+    ]},
+    'reception':    { label:'Réception & traçabilité', points:[
+      'Fournisseurs agréés et contrats à jour',
+      'Contrôles systématiques à réception (T°, DLC, intégrité)',
+      'Traçabilité fournisseur → service (numéros de lot)',
+      'Retrait/rappel : procédure testée',
+      'Mentions INCO vérifiées sur les étiquettes'
+    ]},
+    'temperatures': { label:'Températures & enceintes', points:[
+      'Relevés quotidiens par enceinte',
+      'Seuils réglementaires respectés (chaque type)',
+      'Thermomètres étalonnés',
+      'NC tracées avec cause et action corrective',
+      'Capteurs connectés : fonctionnement contrôlé'
+    ]},
+    'nettoyage':    { label:'Nettoyage & désinfection', points:[
+      'Plan de nettoyage affiché',
+      'Produits agréés contact alimentaire',
+      'Fiches de données de sécurité disponibles',
+      'Traçabilité des opérations (date, zone, responsable)',
+      'Résultats de contrôle (visuel, écouvillons)'
+    ]},
+    'documents':    { label:'Documents obligatoires', points:[
+      'DUER à jour',
+      'PMS complet (plan de maîtrise sanitaire)',
+      'Plan de nettoyage',
+      'Attestations de formation HACCP valides',
+      'Analyses microbiologiques < 6 mois',
+      'K-bis, assurance, licence à jour'
+    ]},
+    'affichage':    { label:'Affichages réglementaires', points:[
+      'Menus & prix (TTC)',
+      'Information allergènes',
+      'Origine des viandes',
+      'Interdiction de fumer / vapoter',
+      'Consignes hygiène en cuisine'
+    ]},
+    'nc':           { label:'Suivi des non-conformités', points:[
+      'Registre NC à jour',
+      'Chaque NC a une action corrective',
+      'Responsable et date de clôture renseignés',
+      'NC critiques suivies en priorité',
+      'Procédure TIAC connue et testée'
+    ]}
+  };
+
   function screenAudits(){
     const au = state.audits; if (!Array.isArray(au.lignes)) au.lignes = [];
-    const row = (x, i) => `
-      <div class="block" style="margin-bottom:10px">
-        <div class="block-h">
-          <input type="text" value="${escH(x.titre||'')}" data-au-lgn="${i}.titre" placeholder="Intitulé de l'audit"
-                 style="flex:1;border:none;background:transparent;font-weight:700;font-size:15px;padding:0">
-          <button class="btn-ghost" data-au-lgn-del="${i}" style="padding:6px 10px;font-weight:700">✕</button>
-        </div>
-        <div class="field-row">
-          <div class="field">
-            <label class="field-lbl">Date</label>
-            <input type="date" value="${escH(x.date||'')}" data-au-lgn="${i}.date">
+    const perimetreRow = (x, i) => {
+      const per = AUDIT_PERIMETRES[x.perimetre || 'complet'] || AUDIT_PERIMETRES.complet;
+      const points = Array.isArray(x.points) ? x.points : [];
+      const nbOk = points.filter(p => p === 'ok').length;
+      const nbKo = points.filter(p => p === 'bad').length;
+      const total = per.points.length;
+      const score = total ? Math.round(nbOk / total * 100) : '';
+      /* Auto-calcul du score si non saisi. */
+      if (x.score === '' || x.score == null) x.score = score;
+      return `
+        <div class="block" style="margin-bottom:10px">
+          <div class="block-h">
+            <input type="text" value="${escH(x.titre||'')}" data-au-lgn="${i}.titre" placeholder="Intitulé de l'audit"
+                   style="flex:1;border:none;background:transparent;font-weight:700;font-size:15px;padding:0">
+            <span class="conform ${nbKo?'ko':(nbOk===total && total?'ok':'')}" style="${!nbOk && !nbKo?'opacity:.4':''}">${total?nbOk+'/'+total:'À coter'}</span>
+            <button class="btn-ghost" data-au-lgn-del="${i}" style="padding:6px 10px;font-weight:700;margin-left:8px">✕</button>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label class="field-lbl">Périmètre</label>
+              <select data-au-lgn="${i}.perimetre">
+                ${Object.keys(AUDIT_PERIMETRES).map(k => `<option value="${k}" ${(x.perimetre||'complet')===k?'selected':''}>${escH(AUDIT_PERIMETRES[k].label)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-lbl">Date</label>
+              <input type="date" value="${escH(x.date||'')}" data-au-lgn="${i}.date">
+            </div>
+            <div class="field">
+              <label class="field-lbl">Auditeur</label>
+              <input type="text" value="${escH(x.auditeur||'')}" data-au-lgn="${i}.auditeur" placeholder="Interne ou cabinet">
+            </div>
+          </div>
+          <div class="block block-flat" style="margin-top:10px;background:var(--surface-sunk)">
+            <div class="block-h">
+              <span class="block-ttl" style="font-size:12px">Grille · ${escH(per.label)}</span>
+              <span class="field-hint" style="margin:0">${total} points</span>
+            </div>
+            ${per.points.map((p, j) => {
+              const v = points[j] || '';
+              return `
+                <div class="field" style="margin-bottom:8px">
+                  <div class="field-lbl" style="margin-bottom:6px;font-size:12px">${escH(p)}</div>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap">
+                    <button class="${v==='ok'?'btn-primary':'btn-ghost'}" data-au-pt="${i}.${j}.ok" style="padding:6px 12px;font-size:12px">Conforme</button>
+                    <button class="${v==='bad'?'btn-primary':'btn-ghost'}" data-au-pt="${i}.${j}.bad" style="padding:6px 12px;font-size:12px;${v==='bad'?'background:#b91c1c':''}">Écart</button>
+                    <button class="${v==='na'?'btn-primary':'btn-ghost'}" data-au-pt="${i}.${j}.na" style="padding:6px 12px;font-size:12px">N/A</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
           </div>
           <div class="field">
-            <label class="field-lbl">Auditeur</label>
-            <input type="text" value="${escH(x.auditeur||'')}" data-au-lgn="${i}.auditeur" placeholder="Interne ou cabinet">
+            <label class="field-lbl">Écarts constatés</label>
+            <textarea data-au-lgn="${i}.ecarts" rows="2" placeholder="Points à améliorer…">${escH(x.ecarts||'')}</textarea>
           </div>
           <div class="field">
-            <label class="field-lbl">Score / 100</label>
-            <input type="number" min="0" max="100" value="${x.score||''}" data-au-lgn="${i}.score">
+            <label class="field-lbl">Plan d'action</label>
+            <textarea data-au-lgn="${i}.plan" rows="2" placeholder="Actions correctives + échéances…">${escH(x.plan||'')}</textarea>
           </div>
         </div>
-        <div class="field">
-          <label class="field-lbl">Écarts constatés</label>
-          <textarea data-au-lgn="${i}.ecarts" rows="2" placeholder="Points à améliorer…">${escH(x.ecarts||'')}</textarea>
-        </div>
-        <div class="field">
-          <label class="field-lbl">Plan d'action</label>
-          <textarea data-au-lgn="${i}.plan" rows="2" placeholder="Actions correctives + échéances…">${escH(x.plan||'')}</textarea>
-        </div>
-      </div>
-    `;
+      `;
+    };
     return sh('Module · Pilotage', 'Audits internes') + `
       <div class="field-hint" style="margin-bottom:12px">
-        Audits HACCP internes réguliers : auto-évaluation, score, écarts et plan d'action.
+        Audits HACCP internes réguliers : choisissez un périmètre, cotez chaque point, consignez les écarts et le plan d'action.
       </div>
       <div class="block-h" style="margin:0 0 10px"><span class="block-ttl">Audits enregistrés</span>
         <button class="btn-ghost" id="btnAuAdd" style="padding:6px 12px">${ic.add}Ajouter un audit</button>
       </div>
-      ${au.lignes.length ? au.lignes.map(row).join('') : `
+      ${au.lignes.length ? au.lignes.map(perimetreRow).join('') : `
         <div class="block block-flat" style="padding:16px;text-align:center">
           <div class="field-hint">Aucun audit encore.</div>
         </div>`}
-      ${sigBlock(au, 'obs', 'sig')}
+      ${sigBlock('audits.obs','audits.sig')}
       <button class="btn-primary" data-valider="audits" style="margin-top:12px">${ic.chk}Valider les audits</button>
     `;
   }
@@ -4325,7 +4493,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         <div class="block block-flat" style="padding:16px;text-align:center">
           <div class="field-hint">Aucun plat encore. Ajoutez votre carte.</div>
         </div>`}
-      ${sigBlock(al, 'obs', 'sig')}
+      ${sigBlock('allergenes.obs','allergenes.sig')}
       <button class="btn-primary" data-valider="allergenes" style="margin-top:12px">${ic.chk}Valider la matrice</button>
     `;
   }
@@ -4438,11 +4606,10 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     document.getElementById('sheet').classList.toggle('open', state.sheetOpen);
     /* Attache les canvas de signature de l'écran courant (après injection HTML). */
     try { document.querySelectorAll('[data-g-sig-canvas]').forEach(attachSigCanvas); } catch(_){}
-    /* Rafraîchit le cache du coffre-fort uniquement sur l'écran Documents. */
-    if (state.ecran === 'documents'){
+    /* Rafraîchit le cache du coffre-fort pour les écrans qui montrent des pièces. */
+    if (state.ecran === 'documents' || state.ecran === 'microbio' || state.ecran === 'nuisibles'){
       try { _refreshCoffreCache().then(() => {
-        /* Re-render pour afficher les pièces chargées depuis IndexedDB. */
-        if (state.ecran === 'documents' && !state._coffreRenderOnce){
+        if (!state._coffreRenderOnce){
           state._coffreRenderOnce = true;
           render();
           state._coffreRenderOnce = false;
@@ -4855,12 +5022,18 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
       state.dechets.lignes.splice(parseInt(decDel.dataset.decLgnDel, 10), 1);
       render(); return;
     }
-    /* Nuisibles : boutons RAS / Présence. */
+    /* Nuisibles : boutons RAS / Présence + bascule Prestataire/DIY. */
     const nuiSet = e.target.closest('[data-nui-set]');
     if (nuiSet){
       e.stopPropagation();
       const parts = nuiSet.dataset.nuiSet.split('.');
       state.nuisibles.items[parts[0]] = parts[1];
+      render(); return;
+    }
+    const nuiMode = e.target.closest('[data-nui-mode]');
+    if (nuiMode){
+      e.stopPropagation();
+      state.nuisibles.mode = nuiMode.dataset.nuiMode;
       render(); return;
     }
     /* Plats témoins · liaison · convives · microbio · audits · allergènes :
@@ -4870,7 +5043,7 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
       btnLiAdd:   () => (state.liaison.lignes        = state.liaison.lignes        || []).push({ plat:'', type:'chaude', tSortie:'', tArrivee:'', duree:'' }),
       btnCvAdd:   () => (state.convives.lignes       = state.convives.lignes       || []).push({ date:new Date().toISOString().slice(0,10), nb:'', menu:'', allergenes:'', remarques:'' }),
       btnMiAdd:   () => (state.microbio.analyses     = state.microbio.analyses     || []).push({ produit:'', datePrelev:'', dateRetour:'', num:'', resultat:'', action:'' }),
-      btnAuAdd:   () => (state.audits.lignes         = state.audits.lignes         || []).push({ titre:'', date:new Date().toISOString().slice(0,10), auditeur:'', score:'', ecarts:'', plan:'' }),
+      btnAuAdd:   () => (state.audits.lignes         = state.audits.lignes         || []).push({ titre:'', date:new Date().toISOString().slice(0,10), auditeur:'', perimetre:'complet', points:[], score:'', ecarts:'', plan:'' }),
       btnAlAdd:   () => (state.allergenes.produits   = state.allergenes.produits   || []).push({ plat:'', aller:[] })
     };
     for (const id in addBtns){
@@ -4887,6 +5060,23 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
     for (const k in delMap){
       const el = e.target.closest('[data-'+k+']');
       if (el){ e.stopPropagation(); const i = parseInt(el.dataset[k.replace(/-([a-z])/g, (_,c) => c.toUpperCase())], 10); state[delMap[k].mod][delMap[k].list].splice(i, 1); render(); return; }
+    }
+    /* Audits : cotation d'un point de la grille (ok/bad/na). */
+    const auPt = e.target.closest('[data-au-pt]');
+    if (auPt){
+      e.stopPropagation();
+      const [i, j, v] = auPt.dataset.auPt.split('.');
+      const lgn = state.audits.lignes[i];
+      if (lgn){
+        if (!Array.isArray(lgn.points)) lgn.points = [];
+        lgn.points[j] = v;
+        /* Recalcule le score à chaque cotation. */
+        const per = AUDIT_PERIMETRES[lgn.perimetre || 'complet'] || AUDIT_PERIMETRES.complet;
+        const nbOk = lgn.points.filter(p => p === 'ok').length;
+        lgn.score = Math.round(nbOk / per.points.length * 100);
+        render();
+      }
+      return;
     }
     /* Affichage réglementaire : boutons Affiché / Manquant / N/A. */
     const afSet = e.target.closest('[data-af-set]');
@@ -5323,7 +5513,14 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
     const miP = e.target.closest('[data-mi-presta]');
     if (miP){ state.microbio.prestataire = miP.value; }
     const auL = e.target.closest('[data-au-lgn]');
-    if (auL){ idxUpdate('audits','lignes', auL.dataset.auLgn.split('.')); }
+    if (auL){
+      idxUpdate('audits','lignes', auL.dataset.auLgn.split('.'));
+      /* Reset des points cotés si on change de périmètre. */
+      if (auL.dataset.auLgn.endsWith('.perimetre')){
+        const i = parseInt(auL.dataset.auLgn.split('.')[0], 10);
+        if (state.audits.lignes[i]){ state.audits.lignes[i].points = []; state.audits.lignes[i].score = ''; render(); }
+      }
+    }
     const alL = e.target.closest('[data-al-lgn]');
     if (alL){ idxUpdate('allergenes','produits', alL.dataset.alLgn.split('.')); }
     const et = e.target.closest('[data-et]');
