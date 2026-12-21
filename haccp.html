@@ -751,16 +751,19 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
           });
         }
       } catch(_){}
-      /* Heatmap 30 jours : contrôles conformes/NC par jour sur la fenêtre 30 jours. */
+      /* Fenêtre 30 jours : tous les contrôles métier (hors mémos __xxx__) pour heatmap + historique + rapports + NC. */
       try {
         const start30 = new Date(); start30.setHours(0,0,0,0); start30.setDate(start30.getDate() - 29);
         const h = await supa
           .from('controles_haccp')
-          .select('date_controle, nc_detectee')
+          .select('module, date_controle, nc_detectee, contenu')
           .eq('code_client', String(etabId))
           .gte('date_controle', start30.toISOString())
-          .limit(5000);
+          .not('module', 'like', '__%')
+          .order('date_controle', { ascending: false })
+          .limit(2000);
         if (h && Array.isArray(h.data)) {
+          state.controlesMois = h.data;
           const byDay = {};
           h.data.forEach(r => {
             if (!r || !r.date_controle) return;
@@ -788,6 +791,34 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     } catch(e){}
   }
 
+  /* Icône selon le module : pour l'historique et les listes. */
+  function icForModule(mod){
+    const m = (mod || '').toLowerCase();
+    if (/températur/.test(m)) return ic.thermo;
+    if (/hygiène/.test(m)) return ic.hand;
+    if (/nettoyage/.test(m)) return ic.spray;
+    if (/réception|reception/.test(m)) return ic.package;
+    if (/refroidiss|cuisson/.test(m)) return ic.flame;
+    if (/huile/.test(m)) return ic.droplet;
+    if (/étiqu|etiqu/.test(m)) return ic.tag;
+    if (/document|pms|duer/.test(m)) return ic.file;
+    return ic.folder;
+  }
+  function jourLabel(dateIso){
+    const d = new Date(dateIso);
+    const today = new Date(); today.setHours(0,0,0,0);
+    const yest = new Date(today); yest.setDate(yest.getDate()-1);
+    const dKey = new Date(d); dKey.setHours(0,0,0,0);
+    if (dKey.getTime() === today.getTime()) return "Aujourd'hui · " + d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'short'});
+    if (dKey.getTime() === yest.getTime()) return 'Hier · ' + d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'short'});
+    return d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+  }
+  function startOfWeek(){
+    const d = new Date(); d.setHours(0,0,0,0);
+    const dow = (d.getDay() + 6) % 7; /* lundi = 0 */
+    d.setDate(d.getDate() - dow);
+    return d;
+  }
   function fmtAgoFR(iso){
     try {
       const t = new Date(iso).getTime();
@@ -1589,36 +1620,47 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   }
 
   function screenHistory(){
-    const items = [
-      { d:"Aujourd'hui · 08:42", t:'Nettoyage du matin', m:'Sarah', m2:'6/6 zones', i:ic.spray },
-      { d:"Aujourd'hui · 07:30", t:'Températures enceintes', m:'Marc', m2:'3 enceintes · conformes', i:ic.thermo },
-      { d:'Hier · 22:15', t:'Nettoyage de fermeture', m:'Tom', m2:'8/8 zones', i:ic.spray },
-      { d:'Hier · 14:20', t:'Réception Metro', m:'Alex', m2:'BL-2026-1182 · véhicule OK', i:ic.package },
-      { d:'Hier · 11:05', t:'Cuisson blanquette', m:'Alex', m2:'72 °C · 15 min', i:ic.flame }
-    ];
+    const all = Array.isArray(state.controlesMois) ? state.controlesMois : [];
+    const nbMois = all.length;
+    const sow = startOfWeek();
+    const nbSem = all.filter(r => new Date(r.date_controle) >= sow).length;
+    const signataires = new Set();
+    all.forEach(r => {
+      const s = r && r.contenu && (r.contenu.signataire || r.contenu.signe);
+      if (s) signataires.add(String(s).trim());
+    });
+    const d7 = new Date(); d7.setHours(0,0,0,0); d7.setDate(d7.getDate()-6);
+    const items7 = all.filter(r => new Date(r.date_controle) >= d7);
+    const groups = {};
+    items7.forEach(r => {
+      const key = r.date_controle.slice(0,10);
+      (groups[key] = groups[key] || []).push(r);
+    });
+    const dayKeys = Object.keys(groups).sort().reverse();
+    const timeRow = r => {
+      const sig = (r.contenu && (r.contenu.signataire || r.contenu.signe)) || '—';
+      const heure = new Date(r.date_controle).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+      const meta2 = r.nc_detectee ? 'NC détectée' : 'Conforme';
+      return `<div class="time-row">
+        <span class="time-ico">${icForModule(r.module)}</span>
+        <span class="time-body"><div class="time-name">${escH(r.module || 'Contrôle')} · ${heure}</div><div class="time-meta">${escH(sig)}<span class="dot"></span>${meta2}</div></span>
+      </div>`;
+    };
+    const body = dayKeys.length
+      ? dayKeys.map(k => `<div class="time-day">${jourLabel(k)}</div>${groups[k].map(timeRow).join('')}`).join('')
+      : `<div class="time-row"><span class="time-body"><div class="time-name">Aucun contrôle sur les 7 derniers jours</div><div class="time-meta">Les relevés apparaîtront ici.</div></span></div>`;
     return sh('Section', 'Historique') + `
       <div class="kpi-grid">
-        <div class="kpi"><div class="microlabel kpi-eye-m">Total mois</div><div class="kpi-num-m">47</div><div class="kpi-sub-m">contrôles</div></div>
-        <div class="kpi"><div class="microlabel kpi-eye-m">Cette sem.</div><div class="kpi-num-m">12</div><div class="kpi-sub-m">+2 vs n-1</div></div>
-        <div class="kpi"><div class="microlabel kpi-eye-m">Signataires</div><div class="kpi-num-m">5</div><div class="kpi-sub-m">membres actifs</div></div>
+        <div class="kpi"><div class="microlabel kpi-eye-m">30 derniers j.</div><div class="kpi-num-m">${nbMois}</div><div class="kpi-sub-m">contrôle${nbMois>1?'s':''}</div></div>
+        <div class="kpi"><div class="microlabel kpi-eye-m">Cette sem.</div><div class="kpi-num-m">${nbSem}</div><div class="kpi-sub-m">depuis lundi</div></div>
+        <div class="kpi"><div class="microlabel kpi-eye-m">Signataires</div><div class="kpi-num-m">${signataires.size}</div><div class="kpi-sub-m">membre${signataires.size>1?'s actifs':' actif'}</div></div>
       </div>
       <div class="tabs">
         <button class="tab active">7 jours</button>
         <button class="tab">30 jours</button>
-        <button class="tab">Tout</button>
       </div>
-      <div class="time-day">Aujourd'hui · dimanche 21 déc.</div>
-      ${items.slice(0,2).map(i => timeRow(i)).join('')}
-      <div class="time-day">Hier · samedi 20 déc.</div>
-      ${items.slice(2).map(i => timeRow(i)).join('')}
+      ${body}
     `;
-  }
-  function timeRow(i){
-    return `<div class="time-row">
-      <span class="time-ico">${i.i}</span>
-      <span class="time-body"><div class="time-name">${i.t}</div><div class="time-meta">${i.m}<span class="dot"></span>${i.m2}</div></span>
-      <button class="time-pdf">${ic.dl}PDF</button>
-    </div>`;
   }
 
   function screenAnalytics(){
@@ -1654,87 +1696,127 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   }
 
   function screenReports(){
+    const all = Array.isArray(state.controlesMois) ? state.controlesMois : [];
+    const sow = startOfWeek();
+    const semaine = all.filter(r => new Date(r.date_controle) >= sow);
+    const ATTENDUS = ['temp','hyg','net-ouv','rec','cuis','huiles','etiq','net-ferm','docs'];
+    const fait = new Set();
+    semaine.forEach(r => { const s = moduleToSlot(r.module); if (s) fait.add(s); });
+    const pct = Math.round(fait.size / ATTENDUS.length * 100);
+    const ncOpen = all.filter(r => r.nc_detectee).slice(0, 3);
+    const weekNo = (() => {
+      const d = new Date(); d.setHours(0,0,0,0);
+      const first = new Date(d.getFullYear(),0,1);
+      return Math.ceil(((d - first)/86400000 + first.getDay()+1)/7);
+    })();
     return sh('Section', 'Rapports & exports') + `
       <div class="pack-ink">
         <span class="microlabel">Pack DDPP · hebdomadaire</span>
-        <h3>Rapport <em>semaine 51.</em></h3>
+        <h3>Rapport <em>semaine ${weekNo}.</em></h3>
         <p>Toutes vos preuves de contrôle rassemblées dans un seul PDF, prêt à être remis à l'inspecteur DDPP.</p>
-        <div class="pack-bar"><div class="pack-bar-fill" style="width:${state.pack}%"></div></div>
-        <div class="pack-meta"><span>${state.pack} % · 19 pièces</span><span>Généré en 60 s</span></div>
+        <div class="pack-bar"><div class="pack-bar-fill" style="width:${pct}%"></div></div>
+        <div class="pack-meta"><span>${pct} % · ${semaine.length} relevé${semaine.length>1?'s':''}</span><span>${fait.size}/${ATTENDUS.length} modules</span></div>
       </div>
       <div class="pack-opts">
         <button class="pack-opt" data-go="pack">
           <span class="pack-opt-ico">${ic.shield}</span>
-          <span class="pack-opt-txt"><div class="pack-opt-ttl">Pack DDPP complet</div><div class="pack-opt-sub">PDF signé · 28 pages</div></span>
+          <span class="pack-opt-txt"><div class="pack-opt-ttl">Pack DDPP complet</div><div class="pack-opt-sub">Récap signé</div></span>
         </button>
         <button class="pack-opt">
           <span class="pack-opt-ico">${ic.xls}</span>
           <span class="pack-opt-txt"><div class="pack-opt-ttl">Excel températures</div><div class="pack-opt-sub">30 derniers jours</div></span>
         </button>
-        <button class="pack-opt">
-          <span class="pack-opt-ico">${ic.brief}</span>
-          <span class="pack-opt-txt"><div class="pack-opt-ttl">Export personnalisé</div><div class="pack-opt-sub">Cocher les modules</div></span>
+        <button class="pack-opt" data-go="nc">
+          <span class="pack-opt-ico">${ic.warn}</span>
+          <span class="pack-opt-txt"><div class="pack-opt-ttl">Non-conformités</div><div class="pack-opt-sub">${ncOpen.length} à suivre</div></span>
         </button>
       </div>
-      <div class="sect-head"><div class="sect-ttl">Non-conformités <em>en cours.</em></div><button class="sect-link" data-go="nc">Toutes${ic.arrR}</button></div>
-      <div class="nc-row">
-        <div class="nc-ico">${ic.warn}</div>
-        <div class="nc-body"><div class="nc-ttl">Frigo cuisine · 6 °C détecté</div><div class="nc-sub">Hier 14:20 · action corrective en cours</div></div>
-      </div>
+      <div class="sect-head"><div class="sect-ttl">Non-conformités <em>récentes.</em></div><button class="sect-link" data-go="nc">Toutes${ic.arrR}</button></div>
+      ${ncOpen.length ? ncOpen.map(r => `
+        <div class="nc-row">
+          <div class="nc-ico">${ic.warn}</div>
+          <div class="nc-body"><div class="nc-ttl">${escH(r.module || 'Contrôle')}</div><div class="nc-sub">${fmtAgoFR(r.date_controle)} · signataire ${escH((r.contenu && (r.contenu.signataire||r.contenu.signe)) || '—')}</div></div>
+        </div>
+      `).join('') : '<div class="nc-row"><div class="nc-body"><div class="nc-ttl">Aucune NC sur 30 jours</div><div class="nc-sub">Tous les relevés sont conformes.</div></div></div>'}
     `;
   }
 
   function screenPack(){
+    const all = Array.isArray(state.controlesMois) ? state.controlesMois : [];
+    const sow = startOfWeek();
+    const semaine = all.filter(r => new Date(r.date_controle) >= sow);
+    const count = slot => semaine.filter(r => moduleToSlot(r.module) === slot).length;
+    const ncIn = slot => semaine.some(r => moduleToSlot(r.module) === slot && r.nc_detectee);
     const mods = [
-      { k:'T° enceintes', v:'7/7 jours' },
-      { k:'Réceptions', v:'12 BL signés' },
-      { k:'Hygiène équipe', v:'7/7 jours' },
-      { k:'Nettoyages', v:'14 cycles' },
-      { k:'Cuissons', v:'38 relevés' },
-      { k:'Documents à jour', v:'12/12' }
+      { slot:'temp',    k:'T° enceintes',        min:1 },
+      { slot:'rec',     k:'Réceptions',          min:0 },
+      { slot:'hyg',     k:'Hygiène équipe',      min:1 },
+      { slot:'net-ouv', k:'Nettoyage ouverture', min:1 },
+      { slot:'net-ferm',k:'Nettoyage fermeture', min:1 },
+      { slot:'cuis',    k:'Cuissons / refroid.', min:0 },
+      { slot:'huiles',  k:'Huiles friture',      min:0 }
     ];
+    const done = mods.filter(m => count(m.slot) >= m.min || count(m.slot) > 0).length;
+    const pct = Math.round(done / mods.length * 100);
     return sh('Rapport', 'Pack DDPP complet') + `
       <div class="pack-ink">
-        <span class="microlabel">Prêt à présenter</span>
-        <h3>Votre semaine, <em>prouvée.</em></h3>
-        <p>Tous les relevés signés, horodatés, fournisseur par fournisseur. Rien à préparer, rien à chercher.</p>
-        <div class="pack-bar"><div class="pack-bar-fill" style="width:100%"></div></div>
-        <div class="pack-meta"><span>100 % · 28 pages</span><span>Signé · prêt à envoyer</span></div>
+        <span class="microlabel">${pct >= 90 ? 'Prêt à présenter' : 'En cours de constitution'}</span>
+        <h3>Votre semaine, <em>${pct >= 90 ? 'prouvée.' : 'en cours.'}</em></h3>
+        <p>Tous les relevés signés et horodatés sont rassemblés dans votre Pack. Il est prêt à être remis à l'inspecteur DDPP.</p>
+        <div class="pack-bar"><div class="pack-bar-fill" style="width:${pct}%"></div></div>
+        <div class="pack-meta"><span>${pct} % · ${semaine.length} pièce${semaine.length>1?'s':''}</span><span>${pct >= 90 ? 'Prêt à envoyer' : done+'/'+mods.length+' modules'}</span></div>
       </div>
       <div class="block block-flat">
-        ${mods.map(m => `
-          <div class="stepper-row">
-            <div class="stepper-row-ico" style="background:var(--primary);color:#fff;border-color:var(--primary)">${ic.chk}</div>
-            <div class="stepper-lbl"><div class="stepper-name">${m.k}</div><div class="stepper-seuil">${m.v}</div></div>
-            <span class="conform ok">Conforme</span>
-          </div>
-        `).join('')}
+        ${mods.map(m => {
+          const c = count(m.slot), nc = ncIn(m.slot), fait = c > 0;
+          return `
+            <div class="stepper-row">
+              <div class="stepper-row-ico" style="background:${fait?'var(--primary)':'var(--surface-sunk)'};color:${fait?'#fff':'var(--ink-mute)'};border-color:${fait?'var(--primary)':'var(--line)'}">${fait?ic.chk:ic.folder}</div>
+              <div class="stepper-lbl"><div class="stepper-name">${m.k}</div><div class="stepper-seuil">${c} relevé${c>1?'s':''} cette semaine</div></div>
+              <span class="conform ${nc?'ko':(fait?'ok':'ko')}">${nc?'NC à suivre':(fait?'Conforme':'Manquant')}</span>
+            </div>
+          `;
+        }).join('')}
       </div>
-      <button class="btn-primary">${ic.dl}Télécharger le Pack (PDF · 28 p)</button>
+      <button class="btn-primary">${ic.dl}Télécharger le Pack (PDF)</button>
     `;
   }
 
   function screenNC(){
+    const all = Array.isArray(state.controlesMois) ? state.controlesMois : [];
+    const ncs = all.filter(r => r.nc_detectee);
+    const d7 = new Date(); d7.setHours(0,0,0,0); d7.setDate(d7.getDate()-6);
+    const ouvertes = ncs.filter(r => new Date(r.date_controle) >= d7);
+    const cloturees = ncs.filter(r => new Date(r.date_controle) < d7);
     return sh('Pilotage', 'Non-conformités') + `
       <div class="kpi-grid" style="grid-template-columns:repeat(2,1fr)">
-        <div class="kpi"><div class="microlabel kpi-eye-m">Ouvertes</div><div class="kpi-num-m">1</div><div class="kpi-sub-m">à traiter</div></div>
-        <div class="kpi"><div class="microlabel kpi-eye-m">Clôturées</div><div class="kpi-num-m">14</div><div class="kpi-sub-m">ce mois</div></div>
+        <div class="kpi"><div class="microlabel kpi-eye-m">Ouvertes</div><div class="kpi-num-m">${ouvertes.length}</div><div class="kpi-sub-m">7 derniers jours</div></div>
+        <div class="kpi"><div class="microlabel kpi-eye-m">Clôturées</div><div class="kpi-num-m">${cloturees.length}</div><div class="kpi-sub-m">sur 30 jours</div></div>
       </div>
-      <div class="group-head"><span class="group-dot gold"></span><span class="group-ttl">À traiter</span></div>
-      <div class="nc-row">
-        <div class="nc-ico">${ic.warn}</div>
-        <div class="nc-body"><div class="nc-ttl">Frigo cuisine · 6 °C détecté</div><div class="nc-sub">Hier 14:20 · T° &gt; seuil 4 °C</div></div>
-        <button class="btn-ghost">Traiter</button>
-      </div>
-      <div class="group-head"><span class="group-dot"></span><span class="group-ttl">Clôturées récentes</span></div>
-      <div class="nc-row ok">
-        <div class="nc-ico">${ic.chk}</div>
-        <div class="nc-body"><div class="nc-ttl">Lave-vaisselle · T° rinçage 82 °C</div><div class="nc-sub">Clôturé 18/12 · maintenance</div></div>
-      </div>
-      <div class="nc-row ok">
-        <div class="nc-ico">${ic.chk}</div>
-        <div class="nc-body"><div class="nc-ttl">DLC poulet dépassée</div><div class="nc-sub">Clôturé 16/12 · retrait + info équipe</div></div>
-      </div>
+      ${ouvertes.length ? `
+        <div class="group-head"><span class="group-dot gold"></span><span class="group-ttl">À traiter</span></div>
+        ${ouvertes.map(r => `
+          <div class="nc-row">
+            <div class="nc-ico">${ic.warn}</div>
+            <div class="nc-body"><div class="nc-ttl">${escH(r.module || 'Contrôle')}</div><div class="nc-sub">${fmtAgoFR(r.date_controle)} · signataire ${escH((r.contenu && (r.contenu.signataire||r.contenu.signe)) || '—')}</div></div>
+          </div>
+        `).join('')}
+      ` : `
+        <div class="group-head"><span class="group-dot"></span><span class="group-ttl">À traiter</span></div>
+        <div class="nc-row ok">
+          <div class="nc-ico">${ic.chk}</div>
+          <div class="nc-body"><div class="nc-ttl">Aucune NC sur les 7 derniers jours</div><div class="nc-sub">Tous les relevés sont conformes.</div></div>
+        </div>
+      `}
+      ${cloturees.length ? `
+        <div class="group-head"><span class="group-dot"></span><span class="group-ttl">Historiques</span></div>
+        ${cloturees.slice(0,10).map(r => `
+          <div class="nc-row ok">
+            <div class="nc-ico">${ic.chk}</div>
+            <div class="nc-body"><div class="nc-ttl">${escH(r.module || 'Contrôle')}</div><div class="nc-sub">${fmtAgoFR(r.date_controle)}</div></div>
+          </div>
+        `).join('')}
+      ` : ''}
     `;
   }
 
