@@ -2201,6 +2201,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         <div class="block block-flat" style="padding:16px;text-align:center">
           <div class="field-hint">Aucun produit encore. Ajoutez vos lignes de livraison.</div>
         </div>`}
+      ${photoBlock('reception.photos', 'Photos bon de livraison / produits')}
       ${sigBlock('reception.obs','reception.sig')}
       <button class="btn-primary" data-valider="rec" style="margin-top:12px">${ic.chk}Valider la réception</button>
     `;
@@ -2431,6 +2432,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         <div class="field-hint" style="margin-top:10px">${escH(now)}</div>
       </div>
       ${zones.map(row).join('')}
+      ${photoBlock('netPhotos', 'Photos zones nettoyées')}
       ${sigBlock('netObs','netSig')}
       <button class="btn-primary" data-valider="${soir?'net-ferm':'net-ouv'}" style="margin-top:12px">${ic.chk}Valider le nettoyage</button>
     `;
@@ -2711,7 +2713,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
           `;
         }).join('')}
       </div>
-      <button class="btn-primary">${ic.dl}Télécharger le Pack (PDF)</button>
+      <button class="btn-primary" id="btnPackDDPP">${ic.dl}Télécharger le Pack (PDF)</button>
     `;
   }
 
@@ -3215,6 +3217,34 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     canvas.addEventListener('touchend',   stop,  { passive:false });
   }
 
+  /* Helper photos : path -> state.<path> doit être un tableau de base64.
+     Rend la grille de photos + bouton Prendre une photo. */
+  function photoBlock(path, label){
+    const arr = stGet(path);
+    const list = Array.isArray(arr) ? arr : [];
+    if (!Array.isArray(arr)) stSet(path, list);
+    return `
+      <div class="block block-flat" style="margin-top:12px">
+        <div class="block-h"><span class="block-ttl">${escH(label||'Photos')}</span>
+          <label class="btn-ghost" style="padding:6px 12px;cursor:pointer">
+            ${ic.add}Ajouter
+            <input type="file" accept="image/*" capture="environment" data-g-photo-add="${path}" style="display:none">
+          </label>
+        </div>
+        ${list.length ? `
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:8px">
+            ${list.map((img, i) => `
+              <div style="position:relative;border-radius:8px;overflow:hidden;background:#f5f7f6;aspect-ratio:1;border:1px solid var(--line)">
+                <img src="${escH(img)}" alt="" style="width:100%;height:100%;object-fit:cover">
+                <button class="btn-ghost" data-g-photo-del="${path}.${i}" style="position:absolute;top:4px;right:4px;padding:4px 8px;background:rgba(255,255,255,.9);font-weight:700;font-size:12px">✕</button>
+              </div>
+            `).join('')}
+          </div>
+        ` : `<div class="field-hint" style="margin-top:6px">Aucune photo. Les photos (BL, lot, nettoyage, nuisibles) servent de preuves visuelles en inspection.</div>`}
+      </div>
+    `;
+  }
+
   function screenRefroid(){
     const r = state.refroid; if (!Array.isArray(r.lots)) r.lots = [];
     const row = (l, i) => {
@@ -3454,7 +3484,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         ${chk('ouvertures','Ouvertures bouchées (siphon, portes)')}
         ${chk('stockage','Stockage des denrées surélevé et fermé')}
       </div>
-      ${sigBlock(n, 'obs', 'sig')}
+      ${photoBlock('nuisibles.photos', 'Photos (appâts, traces, scellés)')}
+      ${sigBlock('nuisibles.obs','nuisibles.sig')}
       <button class="btn-primary" data-valider="nuisibles" style="margin-top:12px">${ic.chk}Valider le contrôle nuisibles</button>
     `;
   }
@@ -3914,8 +3945,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   /* Brouillons automatiques : persiste l'état des modules dans localStorage,
      restauration au démarrage. Permet de reprendre une saisie interrompue. */
   const BROUILLON_KEY = 'hp_brouillon_v1';
-  const BROUILLON_MODS = ['tempNC','tempObs','tempSig','hygR','hygGastroAction','hygEvinces','hygObs','hygSig',
-    'netStatut','netNC','netObs','netSig','reception','cuisson','huiles','huilesObs','huilesSig',
+  const BROUILLON_MODS = ['tempNC','tempObs','tempSig','tempPhotos','hygR','hygGastroAction','hygEvinces','hygObs','hygSig',
+    'netStatut','netNC','netObs','netSig','netPhotos','reception','cuisson','huiles','huilesObs','huilesSig',
     'etiq','etiqObs','etiqSig','docs','docsObs','docsSig','refroid','pertes','dechets','nuisibles',
     'platTemoin','liaison','convives','microbio','affichage','audits','allergenes','temps'];
   let _brouillonTimer = null;
@@ -3942,6 +3973,81 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   }
   function clearBrouillon(){ try { localStorage.removeItem(BROUILLON_KEY); } catch(_){} }
 
+  /* Pack DDPP téléchargeable : ouvre une fenêtre d'impression regroupant tous
+     les contrôles signés de la semaine. L'utilisateur choisit "Enregistrer en
+     PDF" dans le dialogue d'impression du navigateur (iOS inclus). */
+  function genererPackDDPP(){
+    const all = Array.isArray(state.controlesMois) ? state.controlesMois : [];
+    const sow = startOfWeek();
+    const semaine = all.filter(r => new Date(r.date_controle) >= sow);
+    const etabNom = readEtabNom() || 'Mon établissement';
+    const prenom = readPrenom() || '';
+    const dateStr = new Date().toLocaleDateString('fr-FR', { day:'2-digit', month:'long', year:'numeric' });
+    const weekNo = (() => {
+      const d = new Date(); d.setHours(0,0,0,0);
+      const first = new Date(d.getFullYear(),0,1);
+      return Math.ceil(((d - first)/86400000 + first.getDay()+1)/7);
+    })();
+    const fmtDT = (iso) => {
+      try { return new Date(iso).toLocaleString('fr-FR', { day:'2-digit', month:'2-digit', year:'2-digit', hour:'2-digit', minute:'2-digit' }); } catch(_){ return iso || ''; }
+    };
+    const esc = (s) => String(s==null?'':s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+    const groupes = {};
+    semaine.forEach(r => { const m = r.module || 'Autre'; (groupes[m] = groupes[m] || []).push(r); });
+    const sections = Object.keys(groupes).sort().map(mod => `
+      <h2>${esc(mod)}</h2>
+      <table>
+        <thead><tr><th>Date</th><th>Signataire</th><th>Statut</th><th>Détails</th></tr></thead>
+        <tbody>
+          ${groupes[mod].map(r => {
+            const sig = (r.contenu && (r.contenu.signataire||r.contenu.signe)) || '—';
+            const statut = r.nc_detectee ? 'NC' : 'Conforme';
+            const details = (() => {
+              const c = r.contenu || {};
+              const bits = [];
+              if (c.temperatures) bits.push(Object.keys(c.temperatures).length + ' T°');
+              if (c.produits) bits.push(c.produits.length + ' produits');
+              if (c.plats) bits.push(c.plats.length + ' plats');
+              if (c.statuts) bits.push(Object.keys(c.statuts).length + ' zones');
+              if (c.obs) bits.push(esc(String(c.obs).slice(0,80)));
+              return bits.join(' · ');
+            })();
+            return `<tr><td>${esc(fmtDT(r.date_controle))}</td><td>${esc(sig)}</td><td class="${r.nc_detectee?'nc':'ok'}">${statut}</td><td>${details}</td></tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    `).join('');
+    const html = `<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><title>Pack DDPP — ${esc(etabNom)} — Semaine ${weekNo}</title>
+<style>
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#0d1b14;max-width:900px;margin:30px auto;padding:0 20px;line-height:1.5}
+  h1{font-size:28px;margin:0 0 4px}
+  h2{font-size:17px;margin:32px 0 8px;padding-bottom:4px;border-bottom:2px solid #0d1b14}
+  .hdr{padding:16px;background:#f5f7f6;border-radius:12px;margin-bottom:24px}
+  .hdr-meta{color:#4a5c53;font-size:13px;margin-top:4px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:8px 10px;text-align:left;border-bottom:1px solid #e5eae7}
+  th{background:#eef1ef;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+  .ok{color:#0d7a3a;font-weight:600}
+  .nc{color:#b32424;font-weight:600}
+  .footer{margin-top:40px;padding-top:16px;border-top:1px solid #e5eae7;font-size:11px;color:#7a8a82}
+  @media print{body{margin:0}.noprint{display:none}}
+</style></head><body>
+<div class="hdr">
+  <h1>Pack DDPP — Semaine ${weekNo}</h1>
+  <div class="hdr-meta">${esc(etabNom)} · Édité le ${dateStr}${prenom?' par '+esc(prenom):''}</div>
+  <div class="hdr-meta">${semaine.length} relevé${semaine.length>1?'s':''} · ${Object.keys(groupes).length} module${Object.keys(groupes).length>1?'s':''}</div>
+</div>
+${semaine.length ? sections : '<p>Aucun contrôle enregistré cette semaine.</p>'}
+<div class="footer">Nomos Traça — Preuves horodatées et signées. Document établi pour contrôle officiel DDPP / DDETSPP.</div>
+<button class="noprint" onclick="window.print()" style="margin-top:20px;padding:12px 20px;background:#0d1b14;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:14px">Imprimer / Enregistrer en PDF</button>
+</body></html>`;
+    const w = window.open('', '_blank');
+    if (!w){ toast('Veuillez autoriser les pop-ups pour générer le Pack.'); return; }
+    w.document.open(); w.document.write(html); w.document.close();
+    setTimeout(() => { try { w.print(); } catch(_){} }, 500);
+  }
+
   document.addEventListener('click', e => {
     const goBtn = e.target.closest('[data-go]');
     const toggle = e.target.closest('[data-toggle]');
@@ -3950,6 +4056,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     const net = e.target.closest('[data-net]');
     const valider = e.target.closest('[data-valider]');
 
+    if (e.target.closest('#btnPackDDPP')){ e.stopPropagation(); genererPackDDPP(); return; }
     if (e.target.closest('#burger')){ state.sheetOpen = true; render(); return; }
     if (e.target.closest('#sheet-x') || (e.target.id === 'sheet' && state.sheetOpen)){ state.sheetOpen = false; render(); return; }
     if (e.target.closest('#btnDossierPin')){ e.stopPropagation(); dossierTryUnlock(); return; }
@@ -4272,7 +4379,53 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       }
       return;
     }
+    /* Photos : suppression. */
+    const phDel = e.target.closest('[data-g-photo-del]');
+    if (phDel){
+      e.stopPropagation();
+      const parts = phDel.dataset.gPhotoDel.split('.');
+      const i = parseInt(parts.pop(), 10);
+      const path = parts.join('.');
+      const list = stGet(path);
+      if (Array.isArray(list)){ list.splice(i, 1); render(); }
+      return;
+    }
     if (goBtn){ e.stopPropagation(); go(goBtn.dataset.go); return; }
+  });
+
+  /* Photos : upload. Compresse en jpeg base64 pour tenir dans Supabase (contenu jsonb). */
+  document.addEventListener('change', e => {
+    const phAdd = e.target.closest('[data-g-photo-add]');
+    if (!phAdd) return;
+    const path = phAdd.dataset.gPhotoAdd;
+    const file = phAdd.files && phAdd.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        /* Compresse à max 1280px côté long, qualité 0.78. */
+        const MAX = 1280;
+        let w = img.width, h = img.height;
+        if (w > MAX || h > MAX){
+          const r = Math.min(MAX/w, MAX/h);
+          w = Math.round(w*r); h = Math.round(h*r);
+        }
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        const b64 = c.toDataURL('image/jpeg', 0.78);
+        const list = stGet(path);
+        const arr = Array.isArray(list) ? list : [];
+        arr.push(b64);
+        stSet(path, arr);
+        render();
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+    /* Reset input pour permettre de reprendre la même photo. */
+    phAdd.value = '';
   });
 
   document.addEventListener('input', e => {
