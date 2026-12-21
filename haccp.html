@@ -3878,7 +3878,6 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     /* Nuisibles : prestataire + dates + obs (sig gérés par data-g-sig). */
     const nui = e.target.closest('[data-nui]');
     if (nui){ state.nuisibles[nui.dataset.nui] = nui.value; }
-  });
     const et = e.target.closest('[data-et]');
     if (et){
       const id = et.dataset.et, k = et.dataset.etk;
@@ -3932,8 +3931,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       const i = parseInt(parts[0], 10);
       if (state.hygEvinces[i]) state.hygEvinces[i][parts[1]] = ev.value;
     }
-    const hObs = e.target.closest('[data-hyg-obs]');
-    if (hObs){ state.hygObs = hObs.value; }
+    const hyObs = e.target.closest('[data-hyg-obs]');
+    if (hyObs){ state.hygObs = hyObs.value; }
     const hSig = e.target.closest('[data-hyg-sig]');
     if (hSig){ state.hygSig[hSig.dataset.hygSig] = hSig.value; }
     /* Nettoyage : NC (produit, action, resp), obs, sig. */
