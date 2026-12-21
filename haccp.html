@@ -2411,6 +2411,12 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
               <label class="field-lbl">N° de lot</label>
               <input type="text" value="${escH(p.lot||'')}" data-rec-prod="${i}.lot" placeholder="Lot fournisseur">
             </div>
+            ${state.modeDetaille ? `
+              <div class="field">
+                <label class="field-lbl">Code-barres EAN</label>
+                <input type="text" inputmode="numeric" value="${escH(p.ean||'')}" data-rec-prod="${i}.ean" placeholder="Scan pistolet ou saisie">
+              </div>
+            ` : ''}
             <div class="field">
               <label class="field-lbl">Compartiment</label>
               <select data-rec-prod="${i}.compartiment">
@@ -3328,7 +3334,10 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
             </div>
           </div>
           ${sigBlock('tiac.obs','tiac.sig')}
-          <button class="btn-primary" data-valider="tiac" style="margin-top:12px;background:#b91c1c">${ic.chk}Enregistrer la déclaration TIAC</button>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+            <button class="btn-primary" data-valider="tiac" style="background:#b91c1c">${ic.chk}Enregistrer la déclaration TIAC</button>
+            <button class="btn-ghost" id="btnTiacPrint">${ic.file}Imprimer la fiche DDPP</button>
+          </div>
         ` : ''}
       </div>
 
@@ -4974,6 +4983,78 @@ ${ncList ? `<table>
     toast('Export Word généré');
   }
 
+  /* Impression fiche TIAC : à remettre à la DDPP / ARS sous 24 h. */
+  function imprimerFicheTIAC(){
+    const t = state.tiac || {};
+    if (!t.actif){ toast('Activez d\'abord la suspicion TIAC'); return; }
+    const etabNom = readEtabNom() || '';
+    const esc = (s) => String(s==null?'':s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+    const d = new Date().toLocaleDateString('fr-FR', { dateStyle:'full' });
+    const kv = (k, v) => `<tr><th style="width:38%">${esc(k)}</th><td>${esc(v||'—')}</td></tr>`;
+    const html = `<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><title>Fiche TIAC — ${esc(etabNom)}</title>
+<style>
+  @page { size: A4; margin: 15mm; }
+  html,body{margin:0;padding:0;background:#fff;color:#111;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+  .bandeau{background:#b91c1c;color:#fff;padding:14px 18px;margin-bottom:14px}
+  .bandeau h1{margin:0;font-size:18pt}
+  .bandeau .sub{font-size:10pt;opacity:.9;margin-top:2px}
+  h2{font-size:13pt;margin:18pt 0 6pt;border-bottom:1pt solid #d0d0d0;padding-bottom:3pt}
+  table{width:100%;border-collapse:collapse;font-size:10pt;margin-bottom:10pt}
+  th,td{border:0.6pt solid #d0d0d0;padding:6pt 10pt;vertical-align:top;text-align:left}
+  th{background:#fef2f2;color:#b91c1c;font-weight:700}
+  .big{font-size:11pt}
+  .ctrl{padding:16px;background:#f5f7f6;font-size:12px}
+  .ctrl button{padding:10px 18px;background:#0d1b14;color:#fff;border:none;border-radius:8px;cursor:pointer}
+  .obs{white-space:pre-wrap}
+  .sig{margin-top:18pt;display:flex;gap:40pt}
+  .sig .case{flex:1;border:0.6pt solid #d0d0d0;padding:10pt;min-height:60pt;font-size:9pt;color:#666}
+  @media print{.ctrl{display:none}}
+</style></head><body>
+<div class="ctrl">Fiche à remettre à la DDPP / ARS dans les 24 h suivant la déclaration
+  <button onclick="window.print()" style="margin-left:12px">Imprimer la fiche</button></div>
+
+<div class="bandeau">
+  <h1>Déclaration de Toxi-Infection Alimentaire Collective (TIAC)</h1>
+  <div class="sub">${esc(etabNom)} · Édition du ${esc(d)}</div>
+</div>
+
+<h2>Caractérisation</h2>
+<table>
+  ${kv('Nombre de personnes atteintes', t.nb)}
+  ${kv('Symptômes observés', t.symptomes)}
+  ${kv('Plats suspects ou repas incriminés', t.plats)}
+  ${kv('Heure estimée d\'apparition des symptômes', t.arsHeure)}
+</table>
+
+<h2>Déclarations obligatoires (sous 24 h)</h2>
+<table>
+  ${kv('ARS prévenue (0 800 13 00 00)', t.arsFait==='ok' ? 'Oui' : (t.arsFait==='bad' ? 'Non' : ''))}
+  ${kv('DDPP prévenue', t.ddppFait==='ok' ? 'Oui' : (t.ddppFait==='bad' ? 'Non' : ''))}
+  ${kv('Denrées suspectes bloquées / isolées', t.denreesBloq==='ok' ? 'Oui — chambre froide dédiée' : (t.denreesBloq==='bad' ? 'Non encore' : ''))}
+</table>
+
+<h2>Actions correctives</h2>
+<table>
+  ${kv('Plats retirés de la carte', t.actPlatsRetires)}
+  ${kv('Détails des actions', t.actDetail)}
+  ${kv('Responsable', t.actResp)}
+  ${kv('Heure de déclaration', t.actHeure)}
+</table>
+
+${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}</div>` : ''}
+
+<div class="sig">
+  <div class="case">Nom et signature du responsable<br><br><br>${esc((t.sig && ((t.sig.prenom||'') + ' ' + (t.sig.nom||''))) || '')}</div>
+  <div class="case">Cachet de l'établissement</div>
+</div>
+</body></html>`;
+    const w = window.open('', '_blank');
+    if (!w){ toast('Veuillez autoriser les pop-ups'); return; }
+    w.document.open(); w.document.write(html); w.document.close();
+    setTimeout(() => { try { w.print(); } catch(_){} }, 500);
+  }
+
   /* Impression matrice allergènes : tableau à afficher en salle ou donner au client. */
   function imprimerMatriceAllergenes(){
     const prod = (state.allergenes && state.allergenes.produits) || [];
@@ -5593,6 +5674,7 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
     if (e.target.closest('#btnTableauTemp')){ e.stopPropagation(); genererTableauTemp(); return; }
     if (e.target.closest('#btnTempCsv30')){ e.stopPropagation(); genererTableauTemp(); return; }
     if (e.target.closest('#btnAlPrint')){ e.stopPropagation(); imprimerMatriceAllergenes(); return; }
+    if (e.target.closest('#btnTiacPrint')){ e.stopPropagation(); imprimerFicheTIAC(); return; }
     if (e.target.closest('#btnDashPrint')){ e.stopPropagation(); exporterTableauBord(); return; }
     if (e.target.closest('#btnDashWord')){ e.stopPropagation(); exporterTableauBordWord(); return; }
     const histR = e.target.closest('[data-hist-range]');
