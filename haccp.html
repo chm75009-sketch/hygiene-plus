@@ -1957,7 +1957,10 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
           <div class="block" style="margin-top:14px">
             <div class="block-h">
               <span class="block-ttl">Baromètre · couverture semaine</span>
-              <span class="field-hint" style="margin:0">${_sem.length} relevé${_sem.length>1?'s':''}</span>
+              <span style="display:flex;gap:8px;align-items:center">
+                <span class="field-hint" style="margin:0">${_sem.length} relevé${_sem.length>1?'s':''}</span>
+                <button class="btn-ghost" id="btnDashPrint" title="Exporter le tableau de bord en PDF" style="padding:4px 10px;font-size:11px">${ic.file} PDF</button>
+              </span>
             </div>
             ${BARO_MODS.map(m => {
               const n = countSlot(m.slot);
@@ -2250,6 +2253,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0">
         <button class="btn-ghost" id="btnEncAdd">${ic.add} Ajouter une enceinte</button>
         <button class="btn-ghost" id="btnEncSave">${ic.chk} Enregistrer mes enceintes</button>
+        <button class="btn-ghost" id="btnTempCsv30">${ic.xls} Tableau Excel 30 jours</button>
       </div>
       ${sigBlock('tempObs','tempSig')}
       <button class="btn-primary" data-valider="temp" style="margin-top:12px">${ic.chk}Valider & enregistrer</button>
@@ -3532,14 +3536,16 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     const row = (l, i) => {
       const prep = l.prepare || new Date().toISOString().slice(0,10);
       const dlc = l.dlc || '';
+      const dlcPrim = l.dlcPrimaire || '';
       const alertDlc = dlc && (new Date(dlc) < new Date(new Date().setHours(0,0,0,0)));
+      const alertClamp = dlc && dlcPrim && (new Date(dlc) > new Date(dlcPrim));
       return `
         <div class="block" style="margin-bottom:10px">
           <div class="block-h">
             <input type="text" value="${escH(l.produit||'')}" data-et="${l.id}" data-etk="produit"
                    placeholder="Produit interne (soupe, mayonnaise maison…)"
                    style="flex:1;border:none;background:transparent;font-weight:700;font-size:15px;padding:0">
-            <span class="conform ${alertDlc?'ko':(dlc?'ok':'')}" style="${!dlc?'opacity:.4':''}">${alertDlc?'DLC dépassée':(dlc?'Valide':'En attente')}</span>
+            <span class="conform ${alertDlc||alertClamp?'ko':(dlc?'ok':'')}" style="${!dlc?'opacity:.4':''}">${alertDlc?'DLC dépassée':(alertClamp?'Au-delà fabricant':(dlc?'Valide':'En attente'))}</span>
             <button class="btn-ghost" data-et-del="${l.id}" style="padding:6px 10px;font-weight:700;margin-left:8px">✕</button>
           </div>
           <div class="field-row">
@@ -3548,8 +3554,14 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
               <input type="date" value="${escH(prep)}" data-et="${l.id}" data-etk="prepare">
             </div>
             <div class="field">
-              <label class="field-lbl">DLC / DLUO</label>
-              <input type="date" value="${escH(dlc)}" data-et="${l.id}" data-etk="dlc">
+              <label class="field-lbl">DLC fabricant (primaire)</label>
+              <input type="date" value="${escH(dlcPrim)}" data-et="${l.id}" data-etk="dlcPrimaire" placeholder="Celle du produit d'origine">
+              <div class="field-hint">Date imprimée sur l'emballage d'origine. La DLC interne sera plafonnée à cette date.</div>
+            </div>
+            <div class="field">
+              <label class="field-lbl">DLC interne / DLUO</label>
+              <input type="date" value="${escH(dlc)}" data-et="${l.id}" data-etk="dlc" ${dlcPrim?`max="${escH(dlcPrim)}"`:''}>
+              ${alertClamp?`<div class="field-hint" style="color:#b91c1c">DLC interne au-delà de la DLC fabricant (${escH(dlcPrim)}). Clamp au prochain changement.</div>`:''}
             </div>
             <div class="field">
               <label class="field-lbl">N° de lot</label>
@@ -4390,8 +4402,10 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
   function screenAffichage(){
     const a = state.affichage;
+    if (!a.photos) a.photos = {};
     const chk = (key, lbl, hint) => {
       const v = a.items[key] || '';
+      const ph = a.photos[key] || '';
       return `
         <div class="field" style="margin-bottom:10px">
           <div class="field-lbl" style="margin-bottom:6px">${escH(lbl)}</div>
@@ -4400,6 +4414,16 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
             <button class="${v==='ok'?'btn-primary':'btn-ghost'}" data-af-set="${key}.ok" style="padding:8px 14px">Affiché</button>
             <button class="${v==='bad'?'btn-primary':'btn-ghost'}" data-af-set="${key}.bad" style="padding:8px 14px;${v==='bad'?'background:#b91c1c':''}">Manquant → NC</button>
             <button class="${v==='na'?'btn-primary':'btn-ghost'}" data-af-set="${key}.na" style="padding:8px 14px">N/A</button>
+          </div>
+          <div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            ${ph
+              ? `<img src="${ph}" style="width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--line-soft)">
+                 <button class="btn-ghost" data-af-ph-del="${key}" style="padding:6px 10px;font-size:12px">Retirer la photo</button>`
+              : `<label class="btn-ghost" style="padding:6px 10px;font-size:12px;cursor:pointer">
+                   ${ic.camera}<span>Photo preuve</span>
+                   <input type="file" accept="image/*" capture="environment" data-af-ph-add="${key}" style="display:none">
+                 </label>`
+            }
           </div>
         </div>
       `;
@@ -4595,9 +4619,174 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         <div class="block block-flat" style="padding:16px;text-align:center">
           <div class="field-hint">Aucun plat encore. Ajoutez votre carte.</div>
         </div>`}
+      ${al.produits.length ? `
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0">
+          <button class="btn-ghost" id="btnAlPrint">${ic.file} Imprimer la matrice pour affichage client</button>
+        </div>
+      ` : ''}
       ${sigBlock('allergenes.obs','allergenes.sig')}
       <button class="btn-primary" data-valider="allergenes" style="margin-top:12px">${ic.chk}Valider la matrice</button>
     `;
+  }
+
+  /* Export PDF du tableau de bord : KPI 7 jours, baromètre couverture, dernières NC. */
+  function exporterTableauBord(){
+    const etabNom = readEtabNom() || '';
+    const esc = (s) => String(s==null?'':s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+    const d = new Date().toLocaleDateString('fr-FR', { dateStyle:'full' });
+    const all = Array.isArray(state.controlesMois) ? state.controlesMois : [];
+    const d7 = new Date(); d7.setHours(0,0,0,0); d7.setDate(d7.getDate()-6);
+    const sem = all.filter(r => new Date(r.date_controle) >= d7);
+    const ncSem = sem.filter(r => r.nc_detectee).length;
+    const confPct = sem.length ? Math.round((sem.length - ncSem) / sem.length * 100) : 100;
+    const nbEnc = (state.enceintes||[]).length;
+    const nbEq = (state.equipe||[]).length;
+    const temps = [];
+    all.filter(r => /températur/i.test(r.module||'')).forEach(r => {
+      const list = r.contenu && Array.isArray(r.contenu.temperatures) ? r.contenu.temperatures : [];
+      list.forEach(t => { const v = parseFloat(String(t.temp||'').replace(',','.')); if (!isNaN(v) && v > -5 && v < 15) temps.push(v); });
+    });
+    const tMoy = temps.length ? (temps.reduce((a,b)=>a+b,0)/temps.length).toFixed(1) : '—';
+    const BARO_MODS = [
+      { slot:'temp',    k:'Températures enceintes', target:7 },
+      { slot:'hyg',     k:'Hygiène équipe',         target:7 },
+      { slot:'net-ouv', k:'Nettoyage',              target:7 },
+      { slot:'rec',     k:'Réception livraisons',   target:0 },
+      { slot:'cuis',    k:'Cuisson',                target:0 },
+      { slot:'huiles',  k:'Huiles de friture',      target:0 },
+      { slot:'docs',    k:'Documents',              target:1 }
+    ];
+    const countSlot = (s) => sem.filter(r => moduleToSlot(r.module) === s).length;
+    const baroRows = BARO_MODS.map(m => {
+      const n = countSlot(m.slot);
+      const pctM = m.target > 0 ? Math.min(100, Math.round(n / m.target * 100)) : (n > 0 ? 100 : 0);
+      const ncM = sem.some(r => moduleToSlot(r.module) === m.slot && r.nc_detectee);
+      const lbl = m.target > 0 ? n + '/' + m.target + ' jours' : (n > 0 ? n + ' relevé' + (n>1?'s':'') : 'À faire');
+      const color = ncM ? '#b91c1c' : (pctM >= 100 ? '#0d9488' : (pctM >= 50 ? '#f59e0b' : '#9ca3af'));
+      return `<tr>
+        <td>${esc(m.k)}</td>
+        <td class="num">${esc(lbl)}</td>
+        <td><div class="bar"><div class="bar-f" style="width:${pctM}%;background:${color}"></div></div></td>
+        <td class="num" style="color:${color};font-weight:700">${pctM}%</td>
+        <td style="color:${ncM?'#b91c1c':'#0d9488'};font-weight:700">${ncM?'NC':'OK'}</td>
+      </tr>`;
+    }).join('');
+    const ncList = sem.filter(r => r.nc_detectee).slice(0, 10).map(r => {
+      const dt = new Date(r.date_controle).toLocaleString('fr-FR', { dateStyle:'short', timeStyle:'short' });
+      return `<tr>
+        <td>${esc(dt)}</td>
+        <td>${esc(r.module||'')}</td>
+        <td>${esc((r.contenu && (r.contenu.observations||r.contenu.cause)) || '')}</td>
+      </tr>`;
+    }).join('');
+    const html = `<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><title>Tableau de bord HACCP</title>
+<style>
+  @page { size: A4; margin: 14mm; }
+  html,body{margin:0;padding:0;background:#fff;color:#111;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+  h1{font-size:18pt;margin:0 0 4px}
+  .sub{font-size:10pt;color:#555;margin-bottom:14px}
+  h2{font-size:12pt;margin:14px 0 8px;border-bottom:1px solid #d0d0d0;padding-bottom:4px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+  .kpi{border:0.6pt solid #d0d0d0;border-radius:6px;padding:8px 10px}
+  .kpi-k{font-size:8pt;color:#666;text-transform:uppercase;letter-spacing:.05em}
+  .kpi-v{font-size:16pt;font-weight:700;color:#0d1b14}
+  .kpi-u{font-size:9pt;color:#555;margin-left:4px}
+  table{width:100%;border-collapse:collapse;font-size:9pt;margin-bottom:8px}
+  th,td{border:0.6pt solid #d0d0d0;padding:5px 7px;text-align:left;vertical-align:middle}
+  th{background:#f3f4f6;font-weight:700}
+  td.num{text-align:center;white-space:nowrap}
+  .bar{height:6px;background:#eef2f1;border-radius:3px;overflow:hidden;min-width:80px}
+  .bar-f{height:100%}
+  .footer{margin-top:14px;font-size:8pt;color:#666}
+  .ctrl{padding:16px;background:#f5f7f6;font-size:12px}
+  .ctrl button{padding:10px 18px;background:#0d1b14;color:#fff;border:none;border-radius:8px;cursor:pointer}
+  @media print{.ctrl{display:none}}
+</style></head><body>
+<div class="ctrl">Tableau de bord 7 derniers jours
+  <button onclick="window.print()" style="margin-left:12px">Imprimer en PDF</button></div>
+<h1>Tableau de bord HACCP · ${esc(etabNom)}</h1>
+<div class="sub">Édition du ${esc(d)} · 7 derniers jours</div>
+
+<div class="kpis">
+  <div class="kpi"><div class="kpi-k">Conformité 7 j</div><div><span class="kpi-v">${confPct}</span><span class="kpi-u">%</span></div></div>
+  <div class="kpi"><div class="kpi-k">T° moyenne froid</div><div><span class="kpi-v">${tMoy}</span><span class="kpi-u">°C</span></div></div>
+  <div class="kpi"><div class="kpi-k">NC ouvertes 7 j</div><div><span class="kpi-v">${ncSem}</span></div></div>
+  <div class="kpi"><div class="kpi-k">Contrôles 7 j</div><div><span class="kpi-v">${sem.length}</span></div></div>
+</div>
+<div class="kpis">
+  <div class="kpi"><div class="kpi-k">Enceintes configurées</div><div><span class="kpi-v">${nbEnc}</span></div></div>
+  <div class="kpi"><div class="kpi-k">Membres de l'équipe</div><div><span class="kpi-v">${nbEq}</span></div></div>
+  <div class="kpi"><div class="kpi-k">Contrôles 30 j</div><div><span class="kpi-v">${all.length}</span></div></div>
+  <div class="kpi"><div class="kpi-k">Édition</div><div style="font-size:9pt;color:#444;padding-top:4px">${esc(d)}</div></div>
+</div>
+
+<h2>Baromètre · couverture par module</h2>
+<table>
+  <thead><tr><th>Module</th><th class="num">Couverture</th><th>Progression</th><th class="num">%</th><th>État</th></tr></thead>
+  <tbody>${baroRows}</tbody>
+</table>
+
+${ncList ? `
+<h2>Non-conformités récentes</h2>
+<table>
+  <thead><tr><th>Date</th><th>Module</th><th>Observation / cause</th></tr></thead>
+  <tbody>${ncList}</tbody>
+</table>` : '<h2>Non-conformités récentes</h2><p style="font-size:10pt;color:#0d9488">Aucune NC sur les 7 derniers jours.</p>'}
+
+<div class="footer">Édité automatiquement par Hygiène+. Les données sont issues de controles_haccp (RLS par établissement).</div>
+</body></html>`;
+    const w = window.open('', '_blank');
+    if (!w){ toast('Veuillez autoriser les pop-ups pour exporter.'); return; }
+    w.document.open(); w.document.write(html); w.document.close();
+    setTimeout(() => { try { w.print(); } catch(_){} }, 500);
+  }
+
+  /* Impression matrice allergènes : tableau à afficher en salle ou donner au client. */
+  function imprimerMatriceAllergenes(){
+    const prod = (state.allergenes && state.allergenes.produits) || [];
+    if (!prod.length){ toast('Aucun plat dans la matrice'); return; }
+    const etabNom = readEtabNom() || '';
+    const esc = (s) => String(s==null?'':s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+    const d = new Date().toLocaleDateString('fr-FR');
+    const headRow = '<th class="plat">Plat</th>' + LISTE_ALLERGENES.map(a => `<th>${esc(a)}</th>`).join('');
+    const bodyRows = prod.filter(p => (p.plat||'').trim()).map(p => {
+      const set = Array.isArray(p.aller) ? p.aller : [];
+      const cells = LISTE_ALLERGENES.map(a => set.indexOf(a) !== -1 ? '<td class="y">•</td>' : '<td class="n"></td>').join('');
+      return `<tr><td class="plat"><strong>${esc(p.plat)}</strong></td>${cells}</tr>`;
+    }).join('');
+    const html = `<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><title>Matrice allergènes</title>
+<style>
+  @page { size: A4 landscape; margin: 12mm; }
+  html,body{margin:0;padding:0;background:#fff;color:#111;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+  h1{font-size:18pt;margin:0 0 4px}
+  .sub{font-size:10pt;color:#555;margin-bottom:12px}
+  table{width:100%;border-collapse:collapse;font-size:9pt}
+  th,td{border:0.6pt solid #888;padding:4px 6px;text-align:center;vertical-align:middle}
+  th{background:#f3f4f6;font-weight:700}
+  .plat{text-align:left;max-width:30mm}
+  td.y{background:#b91c1c;color:#fff;font-size:12pt;font-weight:900}
+  td.n{background:#fff}
+  .footer{margin-top:14px;font-size:8pt;color:#666}
+  .ctrl{padding:16px;background:#f5f7f6;font-size:12px}
+  .ctrl button{padding:10px 18px;background:#0d1b14;color:#fff;border:none;border-radius:8px;cursor:pointer}
+  @media print{.ctrl{display:none}}
+</style></head><body>
+<div class="ctrl">${prod.length} plat${prod.length>1?'s':''} · à afficher ou remettre au client
+  <button onclick="window.print()" style="margin-left:12px">Imprimer</button></div>
+<h1>Matrice allergènes · ${esc(etabNom)}</h1>
+<div class="sub">Édition du ${esc(d)} · Règlement INCO (n° 1169/2011)</div>
+<table>
+  <thead><tr>${headRow}</tr></thead>
+  <tbody>${bodyRows}</tbody>
+</table>
+<div class="footer">Un point rouge indique la présence d'un allergène. Toute modification de recette doit être tracée et la matrice mise à jour.</div>
+</body></html>`;
+    const w = window.open('', '_blank');
+    if (!w){ toast('Veuillez autoriser les pop-ups pour imprimer.'); return; }
+    w.document.open(); w.document.write(html); w.document.close();
+    setTimeout(() => { try { w.print(); } catch(_){} }, 500);
   }
 
   function screenCapteurs(){
@@ -5069,6 +5258,9 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
 
     if (e.target.closest('#btnPackDDPP')){ e.stopPropagation(); genererPackDDPP(); return; }
     if (e.target.closest('#btnTableauTemp')){ e.stopPropagation(); genererTableauTemp(); return; }
+    if (e.target.closest('#btnTempCsv30')){ e.stopPropagation(); genererTableauTemp(); return; }
+    if (e.target.closest('#btnAlPrint')){ e.stopPropagation(); imprimerMatriceAllergenes(); return; }
+    if (e.target.closest('#btnDashPrint')){ e.stopPropagation(); exporterTableauBord(); return; }
     if (e.target.closest('#btnExportNC')){ e.stopPropagation(); genererExportNC(); return; }
     const packPreset = e.target.closest('[data-pack-preset]');
     if (packPreset){
@@ -5279,6 +5471,14 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
       e.stopPropagation();
       const parts = afSet.dataset.afSet.split('.');
       state.affichage.items[parts[0]] = parts[1];
+      render(); return;
+    }
+    /* Affichage réglementaire : retirer photo preuve. */
+    const afPhDel = e.target.closest('[data-af-ph-del]');
+    if (afPhDel){
+      e.stopPropagation();
+      const k = afPhDel.dataset.afPhDel;
+      if (state.affichage.photos) delete state.affichage.photos[k];
       render(); return;
     }
     /* Signature : bouton Effacer. */
@@ -5653,36 +5853,67 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
   /* Photos : upload. Compresse en jpeg base64 pour tenir dans Supabase (contenu jsonb). */
   document.addEventListener('change', e => {
     const phAdd = e.target.closest('[data-g-photo-add]');
-    if (!phAdd) return;
-    const path = phAdd.dataset.gPhotoAdd;
-    const file = phAdd.files && phAdd.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const img = new Image();
-      img.onload = () => {
-        /* Compresse à max 1280px côté long, qualité 0.78. */
-        const MAX = 1280;
-        let w = img.width, h = img.height;
-        if (w > MAX || h > MAX){
-          const r = Math.min(MAX/w, MAX/h);
-          w = Math.round(w*r); h = Math.round(h*r);
-        }
-        const c = document.createElement('canvas');
-        c.width = w; c.height = h;
-        c.getContext('2d').drawImage(img, 0, 0, w, h);
-        const b64 = c.toDataURL('image/jpeg', 0.78);
-        const list = stGet(path);
-        const arr = Array.isArray(list) ? list : [];
-        arr.push(b64);
-        stSet(path, arr);
-        render();
+    if (phAdd){
+      const path = phAdd.dataset.gPhotoAdd;
+      const file = phAdd.files && phAdd.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          /* Compresse à max 1280px côté long, qualité 0.78. */
+          const MAX = 1280;
+          let w = img.width, h = img.height;
+          if (w > MAX || h > MAX){
+            const r = Math.min(MAX/w, MAX/h);
+            w = Math.round(w*r); h = Math.round(h*r);
+          }
+          const c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          c.getContext('2d').drawImage(img, 0, 0, w, h);
+          const b64 = c.toDataURL('image/jpeg', 0.78);
+          const list = stGet(path);
+          const arr = Array.isArray(list) ? list : [];
+          arr.push(b64);
+          stSet(path, arr);
+          render();
+        };
+        img.src = reader.result;
       };
-      img.src = reader.result;
-    };
-    reader.readAsDataURL(file);
-    /* Reset input pour permettre de reprendre la même photo. */
-    phAdd.value = '';
+      reader.readAsDataURL(file);
+      /* Reset input pour permettre de reprendre la même photo. */
+      phAdd.value = '';
+      return;
+    }
+    /* Affichage : photo preuve par item réglementaire. */
+    const afPh = e.target.closest('[data-af-ph-add]');
+    if (afPh){
+      const key = afPh.dataset.afPhAdd;
+      const file = afPh.files && afPh.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const MAX = 1024;
+          let w = img.width, h = img.height;
+          if (w > MAX || h > MAX){
+            const r = Math.min(MAX/w, MAX/h);
+            w = Math.round(w*r); h = Math.round(h*r);
+          }
+          const c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          c.getContext('2d').drawImage(img, 0, 0, w, h);
+          if (!state.affichage.photos) state.affichage.photos = {};
+          state.affichage.photos[key] = c.toDataURL('image/jpeg', 0.78);
+          render();
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+      afPh.value = '';
+      return;
+    }
   });
 
   document.addEventListener('input', e => {
@@ -5792,7 +6023,23 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
     if (et){
       const id = et.dataset.et, k = et.dataset.etk;
       const lot = (state.etiq || []).find(l => l.id === id);
-      if (lot) lot[k] = et.value;
+      if (lot){
+        lot[k] = et.value;
+        /* Clamp auto : DLC interne ne peut pas dépasser DLC fabricant. */
+        if (k === 'dlc' && lot.dlcPrimaire && lot.dlc && new Date(lot.dlc) > new Date(lot.dlcPrimaire)){
+          lot.dlc = lot.dlcPrimaire;
+          et.value = lot.dlcPrimaire;
+          render();
+          toast('DLC interne plafonnée à la DLC fabricant');
+          return;
+        }
+        if (k === 'dlcPrimaire' && lot.dlcPrimaire && lot.dlc && new Date(lot.dlc) > new Date(lot.dlcPrimaire)){
+          lot.dlc = lot.dlcPrimaire;
+          render();
+          toast('DLC interne ramenée à la nouvelle DLC fabricant');
+          return;
+        }
+      }
     }
     /* Températures enrichi : nom, type (seuil auto), seuil, T°, cause/action/resp NC, obs, signature. */
     const encNom = e.target.closest('[data-enc-nom]');
