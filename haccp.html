@@ -1423,8 +1423,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       </div>
 
       ${(() => {
-        const encs = (Array.isArray(state.enceintes) && state.enceintes.length) ? state.enceintes.slice(0,3) : null;
-        if (!encs) return '';
+        const caps = (Array.isArray(state.capteurs) && state.capteurs.length) ? state.capteurs : [];
+        if (!caps.length) return '';
+        const encs = caps.slice(0,3);
         const lastTempAt = (() => {
           const lastT = _all.find(r => /températur/i.test(r.module||''));
           return lastT ? fmtAgoFR(lastT.date_controle) : 'Pas encore relevé';
@@ -2138,12 +2139,14 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     })();
     const nbEquipe = (Array.isArray(state.equipe) && state.equipe.length) || 0;
     const nbEnceintes = (Array.isArray(state.enceintes) && state.enceintes.length) || 0;
+    const nbCapteurs = (Array.isArray(state.capteurs) && state.capteurs.length) || 0;
     const etabSub = etabSiret ? etabNom + ' · SIRET ' + etabSiret : (etabSecteur ? etabNom + ' · ' + etabSecteur : etabNom);
     return sh('Système', 'Réglages') + `
       <div class="set-grp">
         ${setRow(ic.brief, 'Établissement', escH(etabSub))}
         ${setRow(ic.users, 'Mon équipe', nbEquipe ? nbEquipe + ' membre' + (nbEquipe>1?'s':'') + ' · gestion des rôles' : 'Aucun membre enregistré', 'equipe')}
-        ${setRow(ic.thermo, 'Enceintes & capteurs', nbEnceintes ? nbEnceintes + ' enceinte' + (nbEnceintes>1?'s':'') + ' configurée' + (nbEnceintes>1?'s':'') : 'Aucune enceinte configurée')}
+        ${setRow(ic.thermo, 'Enceintes', nbEnceintes ? nbEnceintes + ' enceinte' + (nbEnceintes>1?'s':'') + ' configurée' + (nbEnceintes>1?'s':'') : 'Aucune enceinte configurée')}
+        ${setRow(ic.bolt, 'Capteurs connectés', nbCapteurs ? nbCapteurs + ' capteur' + (nbCapteurs>1?'s':'') + ' actif' + (nbCapteurs>1?'s':'') : 'Aucun capteur · brancher UbiBot', 'capteurs')}
         ${setRow(ic.file, 'Mon abonnement', email ? 'Compte ' + escH(email) : 'Gestion facturation')}
       </div>
       <div class="set-grp">
@@ -2241,6 +2244,43 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     `;
   }
 
+  function screenCapteurs(){
+    const caps = (Array.isArray(state.capteurs) && state.capteurs.length) ? state.capteurs : [];
+    const vide = `
+      <div class="block block-flat" style="padding:20px">
+        <div style="font-weight:700;margin-bottom:6px">Aucun capteur branché</div>
+        <div class="field-hint" style="margin-bottom:14px">
+          Connectez des sondes UbiBot (ou équivalent) pour remonter automatiquement les températures de vos enceintes. Tant qu'aucun capteur n'est branché, les relevés restent manuels.
+        </div>
+        <div class="field">
+          <label class="field-lbl">Clé API UbiBot</label>
+          <input type="text" id="cap-key" placeholder="Collez ici votre clé API UbiBot">
+          <div class="field-hint">Compte UbiBot → Menu utilisateur → "API Key".</div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+          <button class="btn-primary" id="btnCapSave">${ic.chk}Enregistrer la clé</button>
+          <a class="btn-ghost" href="https://www.ubibot.com" target="_blank" rel="noopener">${ic.arrR}En savoir plus</a>
+        </div>
+      </div>
+      <div class="field-hint" style="margin-top:12px">
+        Pas encore prêt ? Vous pouvez saisir les températures à la main dans le module "Températures des enceintes".
+      </div>
+    `;
+    const liste = `
+      <div class="block block-flat">
+        ${caps.map(c => `
+          <div class="set-row" style="cursor:default">
+            <span class="set-ico">${ic.bolt}</span>
+            <span class="set-body"><div class="set-ttl">${escH(c.nom||'Capteur')}</div><div class="set-sub">${escH(c.ref||c.id||'—')}</div></span>
+            <span class="conform ${c.online?'ok':'ko'}">${c.online?'Actif':'Hors ligne'}</span>
+          </div>
+        `).join('')}
+      </div>
+      <button class="btn-ghost" id="btnCapAdd" style="margin-top:12px">${ic.plus||ic.chk}Ajouter un capteur</button>
+    `;
+    return sh('Système', 'Capteurs connectés') + (caps.length ? liste : vide);
+  }
+
   function setRow(icon, ttl, sub, goto){
     return `<button class="set-row" ${goto?`data-go="${goto}"`:''}>
       <span class="set-ico">${icon}</span>
@@ -2256,7 +2296,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     huiles: screenHuiles, etiquetage: screenEtiquetage, documents: screenDocuments,
     history: screenHistory, analytics: screenAnalytics,
     reports: screenReports, pack: screenPack,
-    nc: screenNC, equipe: screenEquipe, dossier: screenDossier, settings: screenSettings
+    nc: screenNC, equipe: screenEquipe, dossier: screenDossier, settings: screenSettings,
+    capteurs: screenCapteurs
   };
 
   function render(){
@@ -2296,7 +2337,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       nettoyage:'Nettoyage', receptions:'Réceptions', cuisson:'Cuisson', huiles:'Huiles friture',
       etiquetage:'Étiquettes & DLC', documents:'Documents',
       history:'Historique', analytics:'Analyse', reports:'Rapports', pack:'Pack DDPP',
-      nc:'Non-conformités', equipe:'Mon équipe', dossier:'Dossier admin', settings:'Réglages'
+      nc:'Non-conformités', equipe:'Mon équipe', dossier:'Dossier admin', settings:'Réglages',
+      capteurs:'Capteurs connectés'
     };
     const t = TITRES[state.ecran] || 'Cockpit';
     const ttlEl = document.getElementById('topbar-ttl'); if (ttlEl) ttlEl.textContent = t;
@@ -2355,6 +2397,15 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     const docBtn = e.target.closest('[data-doc]');
     if (docBtn){ e.stopPropagation(); const i = parseInt(docBtn.dataset.doc, 10); if (state.docs && state.docs[i]) state.docs[i].fait = !state.docs[i].fait; render(); return; }
     if (e.target.closest('#btnEtiqAdd')){ e.stopPropagation(); (state.etiq = state.etiq || []).push({ id:'e'+Date.now(), produit:'', dlc:'', prepare: new Date().toISOString().slice(0,10) }); render(); return; }
+    if (e.target.closest('#btnCapSave')){
+      e.stopPropagation();
+      const inp = document.getElementById('cap-key');
+      const k = (inp && inp.value || '').trim();
+      if (!k){ toast('Clé API vide'); return; }
+      try { localStorage.setItem('nomos_ubibot_key', k); } catch(_){}
+      toast('Clé enregistrée · détection en cours');
+      return;
+    }
     if (valider){
       e.stopPropagation();
       const slot = valider.dataset.valider;
