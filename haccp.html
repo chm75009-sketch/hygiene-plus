@@ -617,6 +617,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   const state = {
     ecran: 'home',
     modeDetaille: (function(){ try { return localStorage.getItem('hp_mode_detaille') === '1'; } catch(_){ return false; } })(),
+    modeGuide:    (function(){ try { return localStorage.getItem('hp_mode_guide') === '1'; } catch(_){ return false; } })(),
     taches: { 'temp': false, 'hyg': false, 'net-ouv': true, 'rec': false, 'cuis': false, 'huiles': false, 'etiq': false, 'net-ferm': false, 'docs': false },
     temps: { 'f1': 4, 'f2': 6, 'f3': -18 },
     hygieneEq: { 'alex': false, 'sarah': false, 'marc': false, 'lea': false, 'tom': false },
@@ -2052,6 +2053,36 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       })()}
 
       ${(() => {
+        /* Rappels périodiques opérationnels (étalonnage, grand nettoyage, nuisibles, PMS...). */
+        const perios = perioStatus();
+        const aAfficher = perios.filter(p => p.status === 'retard' || p.status === 'bientot');
+        if (!aAfficher.length) return '';
+        return `
+          <div class="block" style="margin-top:14px">
+            <div class="block-h">
+              <span class="block-ttl">Rappels périodiques</span>
+              <span class="field-hint" style="margin:0">${aAfficher.length} à suivre</span>
+            </div>
+            ${aAfficher.map(p => {
+              const color = p.status === 'retard' ? '#b91c1c' : '#f59e0b';
+              const lbl = p.status === 'retard' ? 'En retard' : 'Bientôt';
+              const info = p.jours === null ? 'Jamais enregistré' : ('Dernier : il y a ' + p.jours + ' j · attendu tous les ' + p.per + ' j');
+              return `
+                <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line-soft)">
+                  <span style="width:8px;height:8px;border-radius:50%;background:${color};flex:0 0 auto"></span>
+                  <div style="flex:1;min-width:0">
+                    <div style="font-weight:600;font-size:13px">${escH(p.lbl)}</div>
+                    <div class="field-hint" style="margin:0;font-size:12px">${escH(info)}</div>
+                  </div>
+                  <span class="conform ${p.status==='retard'?'ko':''}" style="color:${color};border-color:${color}">${lbl}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      })()}
+
+      ${(() => {
         const caps = (Array.isArray(state.capteurs) && state.capteurs.length) ? state.capteurs : [];
         if (!caps.length) return '';
         const encs = caps.slice(0,3);
@@ -3227,6 +3258,16 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
           <div class="field">
             <label class="field-lbl">Action corrective mise en place</label>
             <textarea data-nc-m="${i}.action" rows="3" placeholder="Action effectuée ou prévue…">${escH(n.action||'')}</textarea>
+            ${(() => {
+              const sug = suggestionsActionsPoint(n.module || '');
+              if (!sug.length) return '';
+              return `
+                <div class="field-hint" style="margin-top:6px;margin-bottom:4px;color:#b91c1c;font-size:11px">Actions suggérées pour ce module (cliquez pour ajouter)</div>
+                <div style="display:flex;gap:4px;flex-wrap:wrap">
+                  ${sug.map(a => `<button class="btn-ghost" data-nc-sug="${i}.${escH(a).replace(/"/g,'&#34;')}" style="padding:4px 8px;font-size:11px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c">+ ${escH(a)}</button>`).join('')}
+                </div>
+              `;
+            })()}
           </div>
           <div class="field-row">
             <div class="field">
@@ -3577,6 +3618,14 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
             <div class="set-sub">${state.modeDetaille ? 'Activé : tous les champs facultatifs affichés' : 'Désactivé : seuls les champs essentiels affichés'}</div>
           </span>
           <span class="conform ${state.modeDetaille?'ok':''}" style="${state.modeDetaille?'':'opacity:.5'}">${state.modeDetaille?'Activé':'Désactivé'}</span>
+        </button>
+        <button class="set-row" id="${state.modeGuide?'btnModeExpert':'btnModeGuide'}" style="width:100%">
+          <span class="set-ico">${ic.grid}</span>
+          <span class="set-body">
+            <div class="set-ttl">Accueil guidé</div>
+            <div class="set-sub">${state.modeGuide ? 'Activé : home avec tuiles Que voulez-vous faire ?' : 'Désactivé : home cockpit complet (mode expert)'}</div>
+          </span>
+          <span class="conform ${state.modeGuide?'ok':''}" style="${state.modeGuide?'':'opacity:.5'}">${state.modeGuide?'Guidé':'Expert'}</span>
         </button>
       </div>
       <div class="set-grp">
@@ -5375,8 +5424,60 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
     try { reco.start(); } catch(_){ toast('Microphone déjà en écoute'); }
   }
 
+  /* Parse un code GS1 (DataMatrix / Code 128 avec Application Identifiers).
+     Supporte AI (10) numéro de lot, AI (17) DLC YYMMDD, AI (15) DLUO YYMMDD,
+     AI (01) GTIN, AI (30) quantité. Séparateur FNC1 = char ASCII 29 (0x1D).
+     Retourne { gtin, lot, dlc, dluo, qty } ou null si pas GS1. */
+  function _parseGS1(raw){
+    if (!raw) return null;
+    const s = String(raw);
+    /* Un code GS1 commence souvent par ']d2' ou ']C1' ou directement un AI. */
+    let data = s.replace(/^]d2/i, '').replace(/^]C1/i, '');
+    const FNC1 = String.fromCharCode(29);
+    /* Liste d'AI avec longueur fixe ou variable. */
+    const FIXED = { '00':18,'01':14,'02':14,'11':6,'12':6,'13':6,'15':6,'16':6,'17':6,'20':2,'310':7,'320':7,'410':13 };
+    const result = {};
+    let i = 0;
+    let found = false;
+    while (i < data.length){
+      /* Tente AI de 2 à 4 caractères. */
+      let ai = null, len = null;
+      for (let L = 2; L <= 4; L++){
+        const code = data.substr(i, L);
+        if (FIXED[code] !== undefined){ ai = code; len = FIXED[code]; break; }
+      }
+      if (ai === null){
+        /* AI longueur variable : essaie 10/21/30/37. */
+        const cand = data.substr(i, 2);
+        if (['10','21','30','37'].indexOf(cand) !== -1){
+          ai = cand;
+          const rest = data.slice(i + 2);
+          const sep = rest.indexOf(FNC1);
+          len = sep !== -1 ? sep : rest.length;
+        }
+      }
+      if (ai === null) break;
+      found = true;
+      const val = data.substr(i + ai.length, len);
+      i += ai.length + len;
+      if (data.charAt(i) === FNC1) i++;
+      const ymd = (v) => {
+        if (!/^\d{6}$/.test(v)) return v;
+        const yy = v.slice(0,2), mm = v.slice(2,4), dd = v.slice(4,6);
+        const year = parseInt(yy, 10) < 50 ? '20'+yy : '19'+yy;
+        return year + '-' + mm + '-' + dd;
+      };
+      if (ai === '01') result.gtin = val;
+      else if (ai === '10') result.lot = val;
+      else if (ai === '17') result.dlc = ymd(val);
+      else if (ai === '15') result.dluo = ymd(val);
+      else if (ai === '30' || ai === '37') result.qty = val;
+    }
+    return found ? result : null;
+  }
+
   /* Scan EAN par la caméra via BarcodeDetector natif (Chrome Android, Safari iOS 17+).
-     Fallback : ouverture d'un prompt de saisie manuelle si l'API n'existe pas. */
+     Détecte aussi les codes GS1 DataMatrix et pré-remplit lot + DLC du produit. */
   async function scanEAN(prodIdx){
     if (typeof BarcodeDetector === 'undefined'){
       const v = prompt('Saisie manuelle du code-barres :');
@@ -5392,7 +5493,7 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
       video.srcObject = stream;
       video.setAttribute('playsinline', '');
       await video.play();
-      const detector = new BarcodeDetector({ formats: ['ean_13','ean_8','code_128','code_39','upc_a','upc_e'] });
+      const detector = new BarcodeDetector({ formats: ['data_matrix','ean_13','ean_8','code_128','code_39','upc_a','upc_e'] });
       const overlay = document.createElement('div');
       overlay.style.cssText = 'position:fixed;inset:0;background:#000;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center';
       video.style.cssText = 'max-width:100%;max-height:70vh;border-radius:12px';
@@ -5417,11 +5518,21 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
           const codes = await detector.detect(video);
           if (codes && codes.length){
             const ean = codes[0].rawValue;
-            if (state.reception.produits[prodIdx]){
-              state.reception.produits[prodIdx].ean = ean;
+            const prod = state.reception.produits[prodIdx];
+            if (prod){
+              prod.ean = ean;
+              /* Tente le parsing GS1 : pré-remplit lot et DLC si présents. */
+              const gs1 = _parseGS1(ean);
+              const bits = ['Code-barres : ' + (gs1 && gs1.gtin ? gs1.gtin : ean)];
+              if (gs1){
+                if (gs1.lot){ prod.lot = gs1.lot; bits.push('lot ' + gs1.lot); }
+                if (gs1.dlc){ prod.dlc = gs1.dlc; bits.push('DLC ' + gs1.dlc); }
+                else if (gs1.dluo){ prod.dlc = gs1.dluo; bits.push('DLUO ' + gs1.dluo); }
+                if (gs1.qty) { prod.qty = gs1.qty; bits.push(gs1.qty + ' u'); }
+              }
               cleanup();
               render();
-              toast('Code-barres : ' + ean);
+              toast(bits.join(' · '));
               return;
             }
           }
@@ -5433,6 +5544,14 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
       const v = prompt('Caméra indisponible. Saisie manuelle du code-barres :');
       if (v && state.reception.produits[prodIdx]){
         state.reception.produits[prodIdx].ean = v.trim();
+        /* Parse GS1 si l'utilisateur a saisi un code complet. */
+        const gs1 = _parseGS1(v.trim());
+        if (gs1){
+          const prod = state.reception.produits[prodIdx];
+          if (gs1.lot) prod.lot = gs1.lot;
+          if (gs1.dlc) prod.dlc = gs1.dlc;
+          else if (gs1.dluo) prod.dlc = gs1.dluo;
+        }
         render();
       }
     }
@@ -5461,6 +5580,36 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
     { c:'Audits', q:'Quelle fréquence pour un audit interne HACCP ?', a:'Au minimum annuel, recommandé semestriel. Un audit documenté avec plan d\'action correctif.', src:'HACCP Codex Alimentarius' },
     { c:'Affichage', q:'Quels affichages obligatoires en salle ?', a:'Menu et prix TTC, origine des viandes, allergènes (ou mention de disponibilité), interdiction de fumer, tarif service, note DDPP si notée.', src:'Décret 2014-1489' }
   ];
+
+  /* Mode Guidé : parcours « Que voulez-vous faire ? » pour débutants.
+     4 tuiles grand format orientées action, en complément du tableau de bord. */
+  function screenGuide(){
+    const CARDS = [
+      { k:'livraison', lbl:'Je reçois une livraison',       sub:'BL, températures, photos',        go:'receptions', ic:ic.package, col:'#0d9488' },
+      { k:'temp',      lbl:'Je relève les températures',    sub:'Enceintes froid + congélateur',    go:'temperatures', ic:ic.thermo, col:'#2563eb' },
+      { k:'cuis',      lbl:'Je cuisine un plat',            sub:'Cuisson ≥ 63 °C + plat témoin',    go:'cuisson', ic:ic.flame, col:'#dc2626' },
+      { k:'net',       lbl:'Je nettoie une zone',           sub:'Ouverture / fermeture · check-list', go:'nettoyage', ic:ic.spray, col:'#7c3aed' },
+      { k:'hyg',       lbl:'J\'enregistre l\'équipe du jour', sub:'Lavage mains, tenue, santé',    go:'hygiene', ic:ic.hand, col:'#f59e0b' },
+      { k:'etiq',      lbl:'J\'étiquette une préparation',   sub:'DLC interne, lot, allergènes',    go:'etiquetage', ic:ic.tag, col:'#059669' },
+      { k:'nc',        lbl:'Je déclare une non-conformité',  sub:'TIAC, NC manuelle, suivi',       go:'nc', ic:ic.warn, col:'#b91c1c' },
+      { k:'pack',      lbl:'Je prépare mon dossier DDPP',    sub:'PDF signés 7 à 30 jours',        go:'pack', ic:ic.file, col:'#0d1b14' }
+    ];
+    return sh('Mode Guidé', 'Que voulez-vous faire ?') + `
+      <div class="field-hint" style="margin-bottom:14px">Choisissez l'action à réaliser maintenant. Le mode expert (cockpit complet) reste accessible en haut à droite.</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px">
+        ${CARDS.map(c => `
+          <button data-go="${c.go}" style="text-align:left;padding:18px 16px;background:#fff;border:1px solid var(--line);border-radius:14px;cursor:pointer;display:flex;flex-direction:column;gap:10px;transition:transform .15s">
+            <span style="width:40px;height:40px;border-radius:10px;background:${c.col}15;color:${c.col};display:flex;align-items:center;justify-content:center">${c.ic}</span>
+            <span style="font-weight:700;font-size:15px;color:var(--ink)">${c.lbl}</span>
+            <span class="field-hint" style="margin:0;font-size:12px">${c.sub}</span>
+          </button>
+        `).join('')}
+      </div>
+      <div style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn-ghost" id="btnModeExpert" style="padding:10px 14px">${ic.chart} Passer en mode expert</button>
+      </div>
+    `;
+  }
 
   function screenJournal(){
     const entries = journalRead().slice().reverse();
@@ -5642,7 +5791,7 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
     history: screenHistory, analytics: screenAnalytics,
     reports: screenReports, pack: screenPack,
     nc: screenNC, equipe: screenEquipe, dossier: screenDossier, settings: screenSettings,
-    capteurs: screenCapteurs, inspecteur: screenInspecteur, faq: screenFAQ, mentions: screenMentions, journal: screenJournal,
+    capteurs: screenCapteurs, inspecteur: screenInspecteur, faq: screenFAQ, mentions: screenMentions, journal: screenJournal, guide: screenGuide,
     refroid: screenRefroid, pertes: screenPertes, dechets: screenDechets, nuisibles: screenNuisibles,
     platTemoin: screenPlatTemoin, liaison: screenLiaison, convives: screenConvives,
     microbio: screenMicrobio, affichage: screenAffichage, audits: screenAudits, allergenes: screenAllergenes
@@ -5650,7 +5799,9 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
 
   function render(){
     const el = document.getElementById('screen');
-    el.innerHTML = (SCREENS[state.ecran] || screenHome)();
+    /* Mode Guidé : home remplacé par le parcours tuiles. */
+    const screenFn = (state.ecran === 'home' && state.modeGuide) ? screenGuide : (SCREENS[state.ecran] || screenHome);
+    el.innerHTML = screenFn();
     el.style.animation = 'none';
     el.offsetHeight;
     el.style.animation = '';
@@ -5852,6 +6003,30 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
       const jours = Math.floor((Date.now() - last) / 86400000);
       return jours >= 30;
     } catch(_){ return false; }
+  }
+
+  /* Rappels périodiques opérationnels : tâches récurrentes HACCP hors des modules
+     quotidiens. Chaque rappel a une périodicité (en jours) et une détection de son
+     dernier passage via les mots-clés dans state.controlesMois. */
+  const RAPPELS_PERIO = [
+    { k:'etalon',     lbl:'Étalonnage des thermomètres',  per:365, match:/étalonn/i },
+    { k:'grand_net',  lbl:'Grand nettoyage approfondi',    per:90,  match:/grand nettoyage|approfondi/i },
+    { k:'nuisibles',  lbl:'Passage prestataire 3D',        per:90,  match:/nuisibles|3D|dératisation|désinsectis/i },
+    { k:'pms',        lbl:'Revue annuelle du PMS',         per:365, match:/revue PMS|plan maîtrise|HACCP annuel/i },
+    { k:'audit',      lbl:'Audit interne',                 per:180, match:/audit/i },
+    { k:'micro',      lbl:'Analyses microbiologiques',     per:180, match:/micro|analyse laboratoire/i },
+    { k:'form',       lbl:'Formation hygiène équipe',      per:365, match:/formation/i },
+    { k:'refroi_test',lbl:'Test refroidissement cellule',  per:90,  match:/refroidissement|cellule/i }
+  ];
+  function perioStatus(){
+    const all = Array.isArray(state.controlesMois) ? state.controlesMois : [];
+    return RAPPELS_PERIO.map(r => {
+      const match = all.find(x => r.match.test((x.module||'') + ' ' + ((x.contenu && JSON.stringify(x.contenu)) || '')));
+      const lastT = match ? new Date(match.date_controle).getTime() : 0;
+      const jours = lastT ? Math.floor((Date.now() - lastT) / 86400000) : null;
+      const status = jours === null ? 'inconnu' : (jours > r.per ? 'retard' : (jours > r.per * 0.85 ? 'bientot' : 'ok'));
+      return { ...r, lastT, jours, status };
+    });
   }
 
 
@@ -6284,6 +6459,14 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
     if (e.target.closest('#btnAlPrint')){ e.stopPropagation(); imprimerMatriceAllergenes(); return; }
     if (e.target.closest('#btnTiacPrint')){ e.stopPropagation(); imprimerFicheTIAC(); return; }
     if (e.target.closest('#btnJournalExport')){ e.stopPropagation(); journalExportCSV(); return; }
+    if (e.target.closest('#btnModeExpert')){ e.stopPropagation();
+      state.modeGuide = false; try { localStorage.setItem('hp_mode_guide', '0'); } catch(_){}
+      toast('Mode expert activé'); render(); return;
+    }
+    if (e.target.closest('#btnModeGuide')){ e.stopPropagation();
+      state.modeGuide = true; try { localStorage.setItem('hp_mode_guide', '1'); } catch(_){}
+      toast('Mode guidé activé'); render(); return;
+    }
     if (e.target.closest('#btnJournalClear')){ e.stopPropagation();
       if (confirm('Effacer définitivement toutes les entrées du journal ?')){ journalClear(); render(); toast('Journal effacé'); }
       return;
@@ -6522,6 +6705,24 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
         const nbOk = lgn.points.filter(p => p === 'ok').length;
         lgn.score = Math.round(nbOk / per.points.length * 100);
         render();
+      }
+      return;
+    }
+    /* NC manuelles : ajout d'une suggestion d'action au champ Action. */
+    const ncSug = e.target.closest('[data-nc-sug]');
+    if (ncSug){
+      e.stopPropagation();
+      const raw = ncSug.dataset.ncSug;
+      const dotIdx = raw.indexOf('.');
+      const i = parseInt(raw.slice(0, dotIdx), 10);
+      const action = raw.slice(dotIdx + 1);
+      const nc = state.ncManuelles && state.ncManuelles[i];
+      if (nc){
+        const cur = (nc.action || '').trim();
+        const sep = cur ? '\n' : '';
+        if (cur.indexOf(action) === -1) nc.action = cur + sep + '- ' + action;
+        render();
+        toast('Action ajoutée');
       }
       return;
     }
