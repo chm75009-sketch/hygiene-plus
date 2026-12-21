@@ -658,6 +658,11 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     affichage:   { items:{ menus:'', allergenes:'', origine:'', tarifs:'', numInspec:'', interdictions:'', consignes:'' }, obs:'', sig:{prenom:'',nom:''} },
     audits:      { lignes:[], obs:'', sig:{prenom:'',nom:''} },
     allergenes:  { produits:[], obs:'', sig:{prenom:'',nom:''} },
+    /* Modules complementaires : fermeture quotidienne, formation personnel, etalonnage sondes, annuaire fournisseurs. */
+    fermeture:   { items:{}, obs:'', sig:{prenom:'',nom:''} },
+    formation:   { lignes:[], obs:'' },
+    etalonnage:  { sondes:[], obs:'', sig:{prenom:'',nom:''} },
+    fournisseurs:{ lignes:[] },
     /* NC manuelles + procédure TIAC (Toxi-Infection Alimentaire Collective). */
     ncManuelles: [],
     tiac: { actif:false, nb:'', symptomes:'', plats:'', arsHeure:'', arsFait:'', ddppFait:'', denreesBloq:'',
@@ -2235,6 +2240,10 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       { k:'affichage',    slot:null,      n:'Affichage réglementaire', s:'Menus · allergènes · origines', i:ic.file, g:'pil' },
       { k:'audits',       slot:null,      n:'Audits internes', s:'Auto-évaluations + écarts', i:ic.shield, g:'pil' },
       { k:'documents',    slot:'docs',    n:'Documents', s:'DUER · PMS · formations', i:ic.file, g:'pil' },
+      { k:'fermeture',    slot:'ferm',    n:'Contrôle de fermeture', s:'Check-list fin de service', i:ic.lock, g:'quot' },
+      { k:'formation',    slot:null,      n:'Formation personnel', s:'HACCP 14 h + validité', i:ic.users, g:'pil' },
+      { k:'etalonnage',   slot:null,      n:'Étalonnage sondes', s:'Glace 0 °C · ébullition 100 °C', i:ic.thermo, g:'pil' },
+      { k:'fournisseurs', slot:null,      n:'Fournisseurs', s:'Annuaire + agréments', i:ic.package, g:'pil' },
       { k:'nc',           slot:null,      n:'Non-conformités', s:(state.ncJour>0?state.ncJour+' NC aujourd\'hui':'Suivi + actions'), i:ic.warn, g:'pil' }
     ];
     const tile = (m, variant) => {
@@ -5257,6 +5266,238 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
     setTimeout(() => { try { w.print(); } catch(_){} }, 500);
   }
 
+  /* Controle de fermeture quotidien : check-list fin de service. */
+  const FERMETURE_POINTS = [
+    { k:'cuisine_propre',  l:'Cuisine propre et plans de travail desinfectes' },
+    { k:'frigos_fermes',   l:'Enceintes positives et negatives fermees' },
+    { k:'four_eteint',     l:'Fours, pianos et friteuses eteints' },
+    { k:'extraction_off',  l:'Hotte et extraction eteintes' },
+    { k:'gaz_coupe',       l:'Gaz coupe au robinet principal' },
+    { k:'poubelles',       l:'Poubelles videes et sacs sortis' },
+    { k:'sol_lave',        l:'Sols laves et desinfectes' },
+    { k:'sanitaires',      l:'Sanitaires nettoyes' },
+    { k:'alarme',          l:'Alarme enclenchee' },
+    { k:'cles',            l:'Cles recuperees, portes verrouillees' }
+  ];
+  function screenFermeture(){
+    const f = state.fermeture || (state.fermeture = { items:{}, obs:'', sig:{prenom:'',nom:''} });
+    if (!f.items) f.items = {};
+    const row = (p) => {
+      const v = f.items[p.k] || '';
+      return `
+        <div class="block" style="margin-bottom:8px;padding:12px">
+          <div style="font-weight:700;font-size:13.5px;margin-bottom:6px">${escH(p.l)}</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="${v==='ok'?'btn-primary':'btn-ghost'}" data-ferm-set="${p.k}.ok" style="padding:7px 14px">Fait</button>
+            <button class="${v==='ko'?'btn-primary':'btn-ghost'}" data-ferm-set="${p.k}.ko" style="padding:7px 14px;${v==='ko'?'background:#b91c1c':''}">Non fait &rarr; NC</button>
+            <button class="${v==='na'?'btn-primary':'btn-ghost'}" data-ferm-set="${p.k}.na" style="padding:7px 14px">N/A</button>
+          </div>
+        </div>
+      `;
+    };
+    const fait = Object.values(f.items).filter(v => v==='ok').length;
+    const nc = Object.values(f.items).filter(v => v==='ko').length;
+    return sh('Module · Quotidien', 'Controle de fermeture') + `
+      <div class="field-hint" style="margin-bottom:10px">
+        A completer chaque soir avant de fermer. Trace la bonne prise de poste de fin de service et l'extinction des installations.
+      </div>
+      <div class="block block-flat" style="margin-bottom:12px;padding:14px">
+        <div style="font-weight:700">${fait}/${FERMETURE_POINTS.length} points valides${nc?` · <span style="color:#b91c1c">${nc} NC</span>`:''}</div>
+      </div>
+      ${FERMETURE_POINTS.map(row).join('')}
+      ${sigBlock('fermeture.obs','fermeture.sig')}
+      <button class="btn-primary" data-valider="fermeture" style="margin-top:12px">${ic.chk}Valider la fermeture</button>
+    `;
+  }
+
+  /* Suivi des formations HACCP du personnel. */
+  const FORMATION_TYPES = ['HACCP 14 h (obligatoire)','Hygiene alimentaire (Permis d\'exploitation)','Allergenes','Lavage des mains','Nettoyage et desinfection','Procedure TIAC','Reception et tracabilite','Autre'];
+  function screenFormation(){
+    const f = state.formation || (state.formation = { lignes:[], obs:'' });
+    if (!Array.isArray(f.lignes)) f.lignes = [];
+    const row = (l, i) => `
+      <div class="block" style="margin-bottom:10px">
+        <div class="block-h">
+          <input type="text" value="${escH(l.salarie||'')}" data-form-lgn="${i}.salarie" placeholder="Nom du salarie"
+                 style="flex:1;border:none;background:transparent;font-weight:700;font-size:15px;padding:0">
+          <button class="btn-ghost" data-form-lgn-del="${i}" style="padding:6px 10px;font-weight:700">&times;</button>
+        </div>
+        <div class="field">
+          <label class="field-lbl">Formation</label>
+          <select data-form-lgn="${i}.type">
+            <option value="">&mdash; Selectionner &mdash;</option>
+            ${FORMATION_TYPES.map(t => `<option ${l.type===t?'selected':''}>${escH(t)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label class="field-lbl">Date</label>
+            <input type="date" value="${escH(l.date||'')}" data-form-lgn="${i}.date">
+          </div>
+          <div class="field">
+            <label class="field-lbl">Validite (annees)</label>
+            <input type="number" min="0" step="1" value="${l.validite||''}" data-form-lgn="${i}.validite" placeholder="Ex : 5">
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-lbl">Organisme formateur</label>
+          <input type="text" value="${escH(l.organisme||'')}" data-form-lgn="${i}.organisme">
+        </div>
+        ${(() => {
+          if (!l.date || !l.validite) return '';
+          const d = new Date(l.date); d.setFullYear(d.getFullYear() + parseInt(l.validite,10));
+          const now = new Date(); now.setHours(0,0,0,0);
+          const jours = Math.round((d - now)/(1000*60*60*24));
+          let cls='ok', txt='A jour';
+          if (jours < 0){ cls='ko'; txt='Formation perimee depuis ' + (-jours) + ' j'; }
+          else if (jours < 90){ cls='warn'; txt='Expire dans ' + jours + ' j'; }
+          return `<div class="conform ${cls}" style="margin-top:6px;display:inline-block">${txt}</div>`;
+        })()}
+      </div>
+    `;
+    return sh('Module · Etablissement', 'Formation personnel') + `
+      <div class="field-hint" style="margin-bottom:12px">
+        Trace les formations HACCP obligatoires. Un salarie en cuisine doit avoir suivi une formation en hygiene alimentaire (14 h) ou disposer d'une experience equivalente de 3 ans en restauration.
+      </div>
+      <div class="block block-flat" style="margin-bottom:12px">
+        <div class="block-h"><span class="block-ttl">${f.lignes.length} formation${f.lignes.length>1?'s':''} enregistree${f.lignes.length>1?'s':''}</span>
+          <button class="btn-ghost" id="btnFormAdd" style="padding:6px 12px">${ic.add}Ajouter une formation</button>
+        </div>
+      </div>
+      ${f.lignes.length ? f.lignes.map(row).join('') : `
+        <div class="block block-flat" style="padding:16px;text-align:center">
+          <div class="field-hint">Aucune formation enregistree.</div>
+        </div>`}
+      <div class="field" style="margin-top:12px">
+        <label class="field-lbl">Observations</label>
+        <textarea data-g="formation.obs" rows="2">${escH(f.obs||'')}</textarea>
+      </div>
+      <button class="btn-primary" data-valider="formation" style="margin-top:12px">${ic.chk}Enregistrer le registre</button>
+    `;
+  }
+
+  /* Etalonnage des sondes et thermometres. */
+  function screenEtalonnage(){
+    const e = state.etalonnage || (state.etalonnage = { sondes:[], obs:'', sig:{prenom:'',nom:''} });
+    if (!Array.isArray(e.sondes)) e.sondes = [];
+    const row = (s, i) => {
+      const vGlace = parseFloat(s.tGlace); const vEbul = parseFloat(s.tEbul);
+      const okGlace = !isNaN(vGlace) && Math.abs(vGlace - 0) <= 1;
+      const okEbul = !isNaN(vEbul) && Math.abs(vEbul - 100) <= 2;
+      const okAll = okGlace && okEbul;
+      return `
+      <div class="block" style="margin-bottom:10px">
+        <div class="block-h">
+          <input type="text" value="${escH(s.nom||'')}" data-etal-lgn="${i}.nom" placeholder="Nom / reference de la sonde"
+                 style="flex:1;border:none;background:transparent;font-weight:700;font-size:15px;padding:0">
+          ${(s.tGlace!=null && s.tEbul!=null) ? `<span class="conform ${okAll?'ok':'ko'}">${okAll?'Conforme':'NC'}</span>` : ''}
+          <button class="btn-ghost" data-etal-lgn-del="${i}" style="padding:6px 10px;font-weight:700;margin-left:8px">&times;</button>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label class="field-lbl">Date</label>
+            <input type="date" value="${escH(s.date||'')}" data-etal-lgn="${i}.date">
+          </div>
+          <div class="field">
+            <label class="field-lbl">Marque / modele</label>
+            <input type="text" value="${escH(s.modele||'')}" data-etal-lgn="${i}.modele">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label class="field-lbl">T&deg; glace fondante (cible 0 &deg;C &plusmn; 1)</label>
+            <input type="number" step="0.1" value="${s.tGlace||''}" data-etal-lgn="${i}.tGlace">
+          </div>
+          <div class="field">
+            <label class="field-lbl">T&deg; eau bouillante (cible 100 &deg;C &plusmn; 2)</label>
+            <input type="number" step="0.1" value="${s.tEbul||''}" data-etal-lgn="${i}.tEbul">
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-lbl">Action corrective si NC</label>
+          <input type="text" value="${escH(s.action||'')}" data-etal-lgn="${i}.action" placeholder="Ex : remplacement de la pile, retour SAV">
+        </div>
+      </div>
+      `;
+    };
+    return sh('Module · Pilotage', 'Etalonnage des sondes') + `
+      <div class="field-hint" style="margin-bottom:12px">
+        Methode des deux points (glace fondante 0 &deg;C et eau bouillante 100 &deg;C). A realiser au moins une fois par an par sonde ou apres un choc.
+      </div>
+      <div class="block block-flat" style="margin-bottom:12px">
+        <div class="block-h"><span class="block-ttl">${e.sondes.length} sonde${e.sondes.length>1?'s':''}</span>
+          <button class="btn-ghost" id="btnEtalAdd" style="padding:6px 12px">${ic.add}Ajouter une sonde</button>
+        </div>
+      </div>
+      ${e.sondes.length ? e.sondes.map(row).join('') : `
+        <div class="block block-flat" style="padding:16px;text-align:center">
+          <div class="field-hint">Aucune sonde enregistree.</div>
+        </div>`}
+      ${sigBlock('etalonnage.obs','etalonnage.sig')}
+      <button class="btn-primary" data-valider="etalonnage" style="margin-top:12px">${ic.chk}Valider l'etalonnage</button>
+    `;
+  }
+
+  /* Annuaire fournisseurs. */
+  function screenFournisseurs(){
+    const f = state.fournisseurs || (state.fournisseurs = { lignes:[] });
+    if (!Array.isArray(f.lignes)) f.lignes = [];
+    const row = (l, i) => `
+      <div class="block" style="margin-bottom:10px">
+        <div class="block-h">
+          <input type="text" value="${escH(l.nom||'')}" data-four-lgn="${i}.nom" placeholder="Nom du fournisseur"
+                 style="flex:1;border:none;background:transparent;font-weight:700;font-size:15px;padding:0">
+          <button class="btn-ghost" data-four-lgn-del="${i}" style="padding:6px 10px;font-weight:700">&times;</button>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label class="field-lbl">Categorie</label>
+            <select data-four-lgn="${i}.cat">
+              <option value="">&mdash; Selectionner &mdash;</option>
+              ${['Viandes','Poissons','Fruits/legumes','Cremerie','Epicerie','Boissons','Pain','Produits d\'hygiene','Autre'].map(c => `<option ${l.cat===c?'selected':''}>${escH(c)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-lbl">N&deg; agrement sanitaire</label>
+            <input type="text" value="${escH(l.agrement||'')}" data-four-lgn="${i}.agrement" placeholder="Ex : FR 69.123.456 CE">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label class="field-lbl">Contact</label>
+            <input type="text" value="${escH(l.contact||'')}" data-four-lgn="${i}.contact">
+          </div>
+          <div class="field">
+            <label class="field-lbl">Telephone</label>
+            <input type="tel" value="${escH(l.tel||'')}" data-four-lgn="${i}.tel">
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-lbl">Email</label>
+          <input type="email" value="${escH(l.email||'')}" data-four-lgn="${i}.email">
+        </div>
+        <div class="field">
+          <label class="field-lbl">Notes (jours de livraison, specialites, qualite...)</label>
+          <textarea data-four-lgn="${i}.notes" rows="2">${escH(l.notes||'')}</textarea>
+        </div>
+      </div>
+    `;
+    return sh('Module · Etablissement', 'Annuaire fournisseurs') + `
+      <div class="field-hint" style="margin-bottom:12px">
+        Contacts et agrements de vos fournisseurs. L'agrement sanitaire est obligatoire pour les produits d'origine animale (viande, poisson, cremerie).
+      </div>
+      <div class="block block-flat" style="margin-bottom:12px">
+        <div class="block-h"><span class="block-ttl">${f.lignes.length} fournisseur${f.lignes.length>1?'s':''}</span>
+          <button class="btn-ghost" id="btnFourAdd" style="padding:6px 12px">${ic.add}Ajouter un fournisseur</button>
+        </div>
+      </div>
+      ${f.lignes.length ? f.lignes.map(row).join('') : `
+        <div class="block block-flat" style="padding:16px;text-align:center">
+          <div class="field-hint">Aucun fournisseur enregistre.</div>
+        </div>`}
+    `;
+  }
+
   function screenCapteurs(){
     const caps = (Array.isArray(state.capteurs) && state.capteurs.length) ? state.capteurs : [];
     let savedKey = ''; try { savedKey = localStorage.getItem('nomos_ubibot_key') || ''; } catch(_){}
@@ -5794,7 +6035,8 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
     capteurs: screenCapteurs, inspecteur: screenInspecteur, faq: screenFAQ, mentions: screenMentions, journal: screenJournal, guide: screenGuide,
     refroid: screenRefroid, pertes: screenPertes, dechets: screenDechets, nuisibles: screenNuisibles,
     platTemoin: screenPlatTemoin, liaison: screenLiaison, convives: screenConvives,
-    microbio: screenMicrobio, affichage: screenAffichage, audits: screenAudits, allergenes: screenAllergenes
+    microbio: screenMicrobio, affichage: screenAffichage, audits: screenAudits, allergenes: screenAllergenes,
+    fermeture: screenFermeture, formation: screenFormation, etalonnage: screenEtalonnage, fournisseurs: screenFournisseurs
   };
 
   function render(){
@@ -5840,7 +6082,8 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
       capteurs:'Capteurs connectés',
       refroid:'Refroidissement rapide', pertes:'Pertes & invendus', dechets:'Déchets & biodéchets', nuisibles:'Suivi des nuisibles',
       platTemoin:'Plats témoins', liaison:'Liaison chaude / froide', convives:'Registre des convives',
-      microbio:'Analyses microbiologiques', affichage:'Affichage réglementaire', audits:'Audits internes', allergenes:'Matrice allergènes'
+      microbio:'Analyses microbiologiques', affichage:'Affichage réglementaire', audits:'Audits internes', allergenes:'Matrice allergènes',
+      fermeture:'Contrôle de fermeture', formation:'Formation personnel', etalonnage:'Étalonnage sondes', fournisseurs:'Annuaire fournisseurs'
     };
     const t = TITRES[state.ecran] || 'Cockpit';
     const ttlEl = document.getElementById('topbar-ttl'); if (ttlEl) ttlEl.textContent = t;
@@ -6652,6 +6895,51 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
       state.dechets.lignes.splice(parseInt(decDel.dataset.decLgnDel, 10), 1);
       render(); return;
     }
+    /* Controle de fermeture : boutons ok/ko/na par point. */
+    const fermSet = e.target.closest('[data-ferm-set]');
+    if (fermSet){
+      e.stopPropagation();
+      const parts = fermSet.dataset.fermSet.split('.');
+      state.fermeture.items = state.fermeture.items || {};
+      state.fermeture.items[parts[0]] = parts[1];
+      render(); return;
+    }
+    /* Formation personnel : add/del. */
+    if (e.target.closest('#btnFormAdd')){
+      e.stopPropagation();
+      (state.formation.lignes = state.formation.lignes || []).push({ salarie:'', type:'', date:'', validite:'', organisme:'' });
+      render(); return;
+    }
+    const formDel = e.target.closest('[data-form-lgn-del]');
+    if (formDel){
+      e.stopPropagation();
+      state.formation.lignes.splice(parseInt(formDel.dataset.formLgnDel, 10), 1);
+      render(); return;
+    }
+    /* Etalonnage des sondes : add/del. */
+    if (e.target.closest('#btnEtalAdd')){
+      e.stopPropagation();
+      (state.etalonnage.sondes = state.etalonnage.sondes || []).push({ nom:'', date:new Date().toISOString().slice(0,10), modele:'', tGlace:'', tEbul:'', action:'' });
+      render(); return;
+    }
+    const etalDel = e.target.closest('[data-etal-lgn-del]');
+    if (etalDel){
+      e.stopPropagation();
+      state.etalonnage.sondes.splice(parseInt(etalDel.dataset.etalLgnDel, 10), 1);
+      render(); return;
+    }
+    /* Fournisseurs : add/del. */
+    if (e.target.closest('#btnFourAdd')){
+      e.stopPropagation();
+      (state.fournisseurs.lignes = state.fournisseurs.lignes || []).push({ nom:'', cat:'', agrement:'', contact:'', tel:'', email:'', notes:'' });
+      render(); return;
+    }
+    const fourDel = e.target.closest('[data-four-lgn-del]');
+    if (fourDel){
+      e.stopPropagation();
+      state.fournisseurs.lignes.splice(parseInt(fourDel.dataset.fourLgnDel, 10), 1);
+      render(); return;
+    }
     /* Nuisibles : boutons RAS / Présence + bascule Prestataire/DIY. */
     const nuiSet = e.target.closest('[data-nui-set]');
     if (nuiSet){
@@ -7396,6 +7684,33 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
       const parts = decL.dataset.decLgn.split('.');
       const i = parseInt(parts[0], 10), k = parts[1];
       if (state.dechets.lignes[i]) state.dechets.lignes[i][k] = decL.value;
+    }
+    /* Formation : champs de ligne. */
+    const formL = e.target.closest('[data-form-lgn]');
+    if (formL){
+      const parts = formL.dataset.formLgn.split('.');
+      const i = parseInt(parts[0], 10), k = parts[1];
+      if (state.formation.lignes[i]){
+        state.formation.lignes[i][k] = (formL.type === 'number' && formL.value !== '') ? parseFloat(formL.value) : formL.value;
+        if (k === 'date' || k === 'validite') render();
+      }
+    }
+    /* Etalonnage : champs de ligne. */
+    const etalL = e.target.closest('[data-etal-lgn]');
+    if (etalL){
+      const parts = etalL.dataset.etalLgn.split('.');
+      const i = parseInt(parts[0], 10), k = parts[1];
+      if (state.etalonnage.sondes[i]){
+        state.etalonnage.sondes[i][k] = (etalL.type === 'number' && etalL.value !== '') ? parseFloat(etalL.value) : etalL.value;
+        if (k === 'tGlace' || k === 'tEbul') render();
+      }
+    }
+    /* Fournisseurs : champs de ligne. */
+    const fourL = e.target.closest('[data-four-lgn]');
+    if (fourL){
+      const parts = fourL.dataset.fourLgn.split('.');
+      const i = parseInt(parts[0], 10), k = parts[1];
+      if (state.fournisseurs.lignes[i]) state.fournisseurs.lignes[i][k] = fourL.value;
     }
     const decC = e.target.closest('[data-dec-contr]');
     if (decC){ state.dechets.contrats[decC.dataset.decContr] = decC.value; }
