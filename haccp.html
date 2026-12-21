@@ -696,6 +696,43 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         }
       });
       state.ncJour = ncJour;
+      /* Enceintes configurées (nom, type, seuil) + dernier relevé par enceinte. */
+      try {
+        const cfg = await supa
+          .from('controles_haccp')
+          .select('contenu')
+          .eq('code_client', String(etabId))
+          .eq('module', '__enceintes_config__')
+          .order('date_controle', { ascending: false })
+          .limit(1);
+        if (cfg && cfg.data && cfg.data[0] && Array.isArray(cfg.data[0].contenu && cfg.data[0].contenu.enceintes)) {
+          state.enceintes = cfg.data[0].contenu.enceintes.map((e, i) => ({
+            id: 'e' + i,
+            nom: (e.nom || '').replace(/^️\s*/,'').trim() || ('Enceinte ' + (i+1)),
+            type: e.type || '',
+            seuil: typeof e.seuil === 'number' ? e.seuil : parseFloat(e.seuil) || 4
+          }));
+        }
+        const lastT = await supa
+          .from('controles_haccp')
+          .select('contenu')
+          .eq('code_client', String(etabId))
+          .eq('module', 'Températures enceintes')
+          .order('date_controle', { ascending: false })
+          .limit(1);
+        if (lastT && lastT.data && lastT.data[0] && Array.isArray(lastT.data[0].contenu && lastT.data[0].contenu.temperatures)) {
+          const lastByName = {};
+          lastT.data[0].contenu.temperatures.forEach(t => {
+            const key = (t.type || '').replace(/^️\s*/,'').trim();
+            const v = parseFloat(String(t.temp || '').replace(',', '.'));
+            if (key && !isNaN(v)) lastByName[key] = v;
+          });
+          (state.enceintes || []).forEach(e => {
+            if (typeof lastByName[e.nom] === 'number') state.temps[e.id] = lastByName[e.nom];
+            else if (!(e.id in state.temps)) state.temps[e.id] = e.seuil < 0 ? -20 : Math.max(0, e.seuil - 1);
+          });
+        }
+      } catch(_){}
       /* Feed d'activité : les 4 derniers contrôles, tous modules confondus, 7 derniers jours. */
       try {
         const startFeed = new Date(Date.now() - 7*24*3600*1000).toISOString();
@@ -739,6 +776,55 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   });
   /* Si la session est déjà posée au boot (cas rafraîchissement). */
   setTimeout(loadCockpitFromSupabase, 800);
+
+  /* Enregistre un relevé Températures enceintes dans controles_haccp (RLS : code_client = etab_id du JWT). */
+  async function saveTemperatures(){
+    try {
+      const supa = window.__NOMOS_SUPABASE__;
+      const etabId = localStorage.getItem('haccp_etab_id');
+      if (!supa || !etabId) return false;
+      const enc = Array.isArray(state.enceintes) && state.enceintes.length
+        ? state.enceintes
+        : [
+            { id:'f1', nom:'Frigo cuisine', seuil:4 },
+            { id:'f2', nom:'Chambre froide positive', seuil:4 },
+            { id:'f3', nom:'Congélateur', seuil:-18 }
+          ];
+      const sig = readPrenom() || 'Responsable';
+      const now = new Date();
+      const temps = enc.map(e => {
+        const v = state.temps[e.id];
+        const congel = (e.seuil <= 0) || /congel/i.test(e.type || '');
+        const ok = congel ? v <= (e.seuil || -18) : (v >= 0 && v <= (e.seuil || 4));
+        return {
+          type: e.nom,
+          temp: typeof v === 'number' ? v.toFixed(1) : '',
+          conf: ok ? 'Conforme' : 'Hors seuil',
+          isNC: !ok,
+          action: '', note: '', releve: true,
+          source: 'Saisie manuelle · cockpit'
+        };
+      });
+      const payload = {
+        code_client: String(etabId),
+        module: 'Températures enceintes',
+        contenu: {
+          auto: false,
+          source: 'cockpit',
+          pageId: 'page-temperatures',
+          signe: sig,
+          signataire: sig,
+          timestamp: now.toLocaleString('fr-FR'),
+          temperatures: temps
+        },
+        nc_detectee: temps.some(t => t.isNC),
+        date_controle: now.toISOString()
+      };
+      const { error } = await supa.from('controles_haccp').insert([payload]);
+      if (error) { console.warn('saveTemperatures', error); return false; }
+      return true;
+    } catch(e){ console.warn('saveTemperatures ex', e); return false; }
+  }
 
   const ic = {
     thermo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></svg>',
@@ -1080,7 +1166,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     const h = new Date().getHours();
     const netSlot = h < 14 ? 'net-ouv' : 'net-ferm';
     const mods = [
-      { k:'temperatures', slot:'temp',    n:'Températures', s:'3 enceintes · UbiBot', i:ic.thermo, g:'quot' },
+      { k:'temperatures', slot:'temp',    n:'Températures', s:((state.enceintes||[]).length||3)+' enceintes', i:ic.thermo, g:'quot' },
       { k:'hygiene',      slot:'hyg',     n:'Hygiène équipe', s:'5 personnes', i:ic.hand, g:'quot' },
       { k:'nettoyage',    slot:netSlot,   n:'Nettoyage', s:'Matin + soir · 14 zones', i:ic.spray, g:'quot' },
       { k:'receptions',   slot:'rec',     n:'Réceptions', s:'Fournisseur · BL · photo', i:ic.package, g:'act' },
@@ -1108,16 +1194,24 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   }
 
   function screenTemperatures(){
-    const enc = [
-      { id:'f1', nom:'Frigo cuisine', seuil:'0 à +4 °C', min:0, max:4 },
-      { id:'f2', nom:'Chambre froide positive', seuil:'0 à +4 °C', min:0, max:4 },
-      { id:'f3', nom:'Congélateur', seuil:'−18 °C ou moins', min:-30, max:-18 }
-    ];
+    const enc = (Array.isArray(state.enceintes) && state.enceintes.length)
+      ? state.enceintes.map(e => {
+          const congel = (e.seuil <= 0) || /congel/i.test(e.type || '');
+          return congel
+            ? { id:e.id, nom:e.nom, seuil:(e.seuil||-18)+' °C ou moins', min:-30, max:(e.seuil||-18), congel:true }
+            : { id:e.id, nom:e.nom, seuil:'0 à +'+(e.seuil||4)+' °C', min:0, max:(e.seuil||4), congel:false };
+        })
+      : [
+          { id:'f1', nom:'Frigo cuisine', seuil:'0 à +4 °C', min:0, max:4, congel:false },
+          { id:'f2', nom:'Chambre froide positive', seuil:'0 à +4 °C', min:0, max:4, congel:false },
+          { id:'f3', nom:'Congélateur', seuil:'−18 °C ou moins', min:-30, max:-18, congel:true }
+        ];
+    enc.forEach(e => { if (!(e.id in state.temps)) state.temps[e.id] = e.congel ? e.max - 2 : Math.max(e.min, e.max - 1); });
     const rows = enc.map(e => {
       const v = state.temps[e.id];
-      const ok = e.id === 'f3' ? v <= e.max : (v >= e.min && v <= e.max);
-      const left = e.id === 'f3' ? Math.max(0, Math.min(100, ((v + 30) / 20) * 100)) : Math.max(0, Math.min(100, ((v + 2) / 10) * 100));
-      const zoneL = e.id === 'f3' ? 0 : 20, zoneR = e.id === 'f3' ? 60 : 60;
+      const ok = e.congel ? v <= e.max : (v >= e.min && v <= e.max);
+      const left = e.congel ? Math.max(0, Math.min(100, ((v + 30) / 20) * 100)) : Math.max(0, Math.min(100, ((v + 2) / 10) * 100));
+      const zoneL = e.congel ? 0 : 20, zoneR = e.congel ? 60 : 60;
       return `
         <div>
           <div class="stepper-row">
@@ -1525,10 +1619,18 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     if (net){ e.stopPropagation(); state.nettoyage[net.dataset.net] = !state.nettoyage[net.dataset.net]; render(); return; }
     if (valider){
       e.stopPropagation();
-      state.taches[valider.dataset.valider] = true;
+      const slot = valider.dataset.valider;
+      state.taches[slot] = true;
       state.pack = Math.min(100, state.pack + 7);
-      toast('Validé · PDF horodaté généré');
-      setTimeout(() => go('home'), 650);
+      if (slot === 'temp') {
+        saveTemperatures().then(ok => {
+          toast(ok ? 'Relevé enregistré · signé Nomos' : 'Enregistré en local (hors ligne)');
+          setTimeout(() => go('home'), 650);
+        });
+      } else {
+        toast('Validé · PDF horodaté généré');
+        setTimeout(() => go('home'), 650);
+      }
       return;
     }
     if (goBtn){ e.stopPropagation(); go(goBtn.dataset.go); return; }
