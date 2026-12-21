@@ -2210,10 +2210,26 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     `;
   }
 
+  /* Catégories de produits avec seuil T° réglementaire (source : script.js legacy). */
+  const CATS_PRODUITS = [
+    { val:'surgele',     label:'Surgelé',                       seuil:-18, pos:'<='},
+    { val:'volaille',    label:'Volaille / viande blanche',     seuil:4,   pos:'<='},
+    { val:'viande',      label:'Viande rouge / charcuterie',    seuil:4,   pos:'<='},
+    { val:'poisson',     label:'Poisson frais',                 seuil:2,   pos:'<='},
+    { val:'lait',        label:'Produits laitiers',             seuil:6,   pos:'<='},
+    { val:'oeufs',       label:'Œufs',                          seuil:8,   pos:'<='},
+    { val:'fv_frais',    label:'Fruits & légumes frais',        seuil:10,  pos:'<='},
+    { val:'traiteur',    label:'Produits traiteur / cuisinés',  seuil:4,   pos:'<='},
+    { val:'sec',         label:'Produits secs / épicerie',      seuil:25,  pos:'<='},
+    { val:'chaud',       label:'Produit livré chaud',           seuil:63,  pos:'>='},
+    { val:'autre',       label:'Autre catégorie',               seuil:null, pos:'' }
+  ];
+
   function screenReceptions(){
     const r = state.reception;
     if (!r.sig.prenom) r.sig.prenom = readPrenom() || '';
     if (!Array.isArray(r.produits)) r.produits = [];
+    if (!Array.isArray(r.compartiments)) r.compartiments = [];
 
     const vehChk = (key, lbl) => {
       const v = r.veh[key] || '';
@@ -2228,15 +2244,54 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       `;
     };
 
+    const compartRow = (c, i) => `
+      <div class="block block-flat" style="margin-bottom:8px;background:#fff;border:1px solid var(--line)">
+        <div class="block-h">
+          <span class="block-ttl" style="font-size:13px">Compartiment ${i+1}</span>
+          <button class="btn-ghost" data-rec-comp-del="${i}" style="padding:6px 10px;font-weight:700">✕</button>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label class="field-lbl">Type</label>
+            <select data-rec-comp="${i}.type">
+              <option value="">— Sélectionner —</option>
+              <option ${c.type==='Positif (0 à +4 °C)'?'selected':''}>Positif (0 à +4 °C)</option>
+              <option ${c.type==='Négatif (-18 °C)'?'selected':''}>Négatif (-18 °C)</option>
+              <option ${c.type==='Chaud (≥ 63 °C)'?'selected':''}>Chaud (≥ 63 °C)</option>
+              <option ${c.type==='Sec / ambiant'?'selected':''}>Sec / ambiant</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-lbl">T° relevée (°C)</label>
+            <input type="number" step="0.1" value="${c.temp!=null?c.temp:''}" data-rec-comp="${i}.temp" placeholder="—">
+          </div>
+        </div>
+      </div>
+    `;
+
     const produitRow = (p, i) => {
       const causeOpts = CAUSES_NC_REC.map(c => `<option ${p.cause===c?'selected':''}>${escH(c)}</option>`).join('');
       const actionOpts = ACTIONS_NC_REC.map(a => `<option ${p.action===a?'selected':''}>${escH(a)}</option>`).join('');
+      const cat = CATS_PRODUITS.find(c => c.val === p.categorie);
+      const t = parseFloat(p.temp);
+      const hasT = !isNaN(t) && cat && cat.seuil != null;
+      const seuilOk = hasT && (cat.pos==='<=' ? t <= cat.seuil : t >= cat.seuil);
+      const seuilKo = hasT && !seuilOk;
+      const seuilLbl = cat && cat.seuil != null ? (cat.pos==='<=' ? '≤ '+cat.seuil+' °C' : '≥ '+cat.seuil+' °C') : '';
       return `
         <div class="block" style="margin-bottom:10px">
           <div class="block-h">
             <input type="text" value="${escH(p.nom||'')}" data-rec-prod="${i}.nom" placeholder="Nom du produit"
                    style="flex:1;border:none;background:transparent;font-weight:700;font-size:15px;padding:0">
-            <button class="btn-ghost" data-rec-prod-del="${i}" style="padding:6px 10px;font-weight:700">✕</button>
+            ${seuilLbl ? `<span class="conform ${seuilOk?'ok':(seuilKo?'ko':'')}" style="${!hasT?'opacity:.4':''}">${seuilLbl}</span>` : ''}
+            <button class="btn-ghost" data-rec-prod-del="${i}" style="padding:6px 10px;font-weight:700;margin-left:8px">✕</button>
+          </div>
+          <div class="field">
+            <label class="field-lbl">Catégorie (seuil T° auto)</label>
+            <select data-rec-prod="${i}.categorie">
+              <option value="">— Sélectionner —</option>
+              ${CATS_PRODUITS.map(c => `<option value="${c.val}" ${p.categorie===c.val?'selected':''}>${escH(c.label)}${c.seuil!=null?' · '+(c.pos==='<='?'≤ ':'≥ ')+c.seuil+' °C':''}</option>`).join('')}
+            </select>
           </div>
           <div class="field-row">
             <div class="field">
@@ -2252,11 +2307,29 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
               <input type="date" value="${escH(p.dlc||'')}" data-rec-prod="${i}.dlc">
             </div>
           </div>
-          <div class="field">
-            <label class="field-lbl">N° de lot</label>
-            <input type="text" value="${escH(p.lot||'')}" data-rec-prod="${i}.lot" placeholder="Lot fournisseur">
+          <div class="field-row">
+            <div class="field">
+              <label class="field-lbl">N° de lot</label>
+              <input type="text" value="${escH(p.lot||'')}" data-rec-prod="${i}.lot" placeholder="Lot fournisseur">
+            </div>
+            <div class="field">
+              <label class="field-lbl">Compartiment</label>
+              <select data-rec-prod="${i}.compartiment">
+                <option value="">— Aucun —</option>
+                ${(r.compartiments||[]).map((_, ci) => `<option ${p.compartiment==='c'+ci?'selected':''} value="c${ci}">Compartiment ${ci+1}</option>`).join('')}
+              </select>
+            </div>
           </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+          <div class="field">
+            <label class="field-lbl">Mentions INCO cochées sur l'étiquette</label>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              ${[['denom','Dénomination'],['liste','Liste d\'ingrédients'],['aller','Allergènes mis en évidence'],['quant','Quantité nette'],['dlc','DLC/DDM'],['origine','Origine'],['lotEt','N° lot étiquette'],['cond','Conditions conservation']].map(([k, l]) => {
+                const on = !!(p.inco && p.inco[k]);
+                return `<button class="${on?'btn-primary':'btn-ghost'}" data-rec-inco="${i}.${k}" style="padding:6px 10px;font-size:12px">${on?ic.chk:''}${escH(l)}</button>`;
+              }).join('')}
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
             <button class="${p.statut==='ok'?'btn-primary':'btn-ghost'}" data-rec-prod-set="${i}.ok" style="padding:8px 14px">Conforme</button>
             <button class="${p.statut==='bad'?'btn-primary':'btn-ghost'}" data-rec-prod-set="${i}.bad" style="padding:8px 14px;${p.statut==='bad'?'background:#b91c1c':''}">Non conforme</button>
           </div>
@@ -2289,10 +2362,6 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
             <input type="text" placeholder="BL-2026-…" value="${escH(r.bl||'')}" data-rec="bl">
           </div>
           <div class="field">
-            <label class="field-lbl">T° véhicule (°C)</label>
-            <input type="number" step="0.5" value="${r.temp}" data-rec="temp">
-          </div>
-          <div class="field">
             <label class="field-lbl">Heure arrivée</label>
             <input type="time" value="${escH(r.heure||'')}" data-rec="heure">
           </div>
@@ -2303,6 +2372,20 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         ${vehChk('hygiene','Hygiène des compartiments')}
         ${vehChk('tempRespect','Températures de transport respectées')}
         ${vehChk('emballages','Emballages intacts & propres')}
+      </div>
+      <div class="block">
+        <div class="block-h">
+          <span class="block-ttl">Compartiments camion · T° relevées</span>
+          <button class="btn-ghost" id="btnRecCompAdd" style="padding:6px 12px">${ic.add}Ajouter un compartiment</button>
+        </div>
+        <div class="field-hint" style="margin-bottom:8px">Camion mono ou multi-compartiments : ajoutez un compartiment par zone (positif, négatif, chaud, sec) et notez la T° affichée.</div>
+        ${r.compartiments.length ? r.compartiments.map(compartRow).join('') : `
+          <div class="field-row">
+            <div class="field">
+              <label class="field-lbl">T° véhicule (°C) · compartiment unique</label>
+              <input type="number" step="0.5" value="${r.temp}" data-rec="temp">
+            </div>
+          </div>`}
       </div>
       <div class="block-h" style="margin:12px 0 6px"><span class="block-ttl">Produits reçus</span>
         <button class="btn-ghost" id="btnRecProdAdd" style="padding:6px 12px">${ic.add}Ajouter un produit</button>
@@ -2369,12 +2452,37 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
           </div>
         </div>
         <div class="field" style="margin-top:8px">
-          <label class="field-lbl">Salariés concernés</label>
+          <label class="field-lbl">Salariés concernés (éviction obligatoire, retour sur certificat médical)</label>
           ${(state.hygEvinces||[]).map((s, i) => `
-            <div class="field-row" style="margin-bottom:6px">
-              <input type="text" value="${escH(s.nom||'')}" data-evince="${i}.nom" placeholder="Nom & prénom">
-              <input type="text" value="${escH(s.poste||'')}" data-evince="${i}.poste" placeholder="Poste">
-              <button class="btn-ghost" data-evince-del="${i}" style="padding:8px 10px;font-weight:700">✕</button>
+            <div class="block block-flat" style="margin-bottom:6px;background:#fff;border:1px solid var(--line)">
+              <div class="field-row">
+                <div class="field"><label class="field-lbl">Nom & prénom</label>
+                  <input type="text" value="${escH(s.nom||'')}" data-evince="${i}.nom" placeholder="Nom & prénom"></div>
+                <div class="field"><label class="field-lbl">Poste</label>
+                  <input type="text" value="${escH(s.poste||'')}" data-evince="${i}.poste" placeholder="Cuisinier, serveur…"></div>
+              </div>
+              <div class="field-row">
+                <div class="field"><label class="field-lbl">Début éviction</label>
+                  <input type="date" value="${escH(s.debut||new Date().toISOString().slice(0,10))}" data-evince="${i}.debut"></div>
+                <div class="field"><label class="field-lbl">Fin prévisionnelle</label>
+                  <input type="date" value="${escH(s.fin||'')}" data-evince="${i}.fin"></div>
+              </div>
+              <div class="field">
+                <label class="field-lbl">Motif / symptômes</label>
+                <select data-evince="${i}.motif">
+                  <option value="">— Sélectionner —</option>
+                  <option ${s.motif==='Gastro-entérite aiguë'?'selected':''}>Gastro-entérite aiguë</option>
+                  <option ${s.motif==='Diarrhée'?'selected':''}>Diarrhée</option>
+                  <option ${s.motif==='Vomissements'?'selected':''}>Vomissements</option>
+                  <option ${s.motif==='Angine / infection ORL'?'selected':''}>Angine / infection ORL</option>
+                  <option ${s.motif==='Lésion cutanée infectée'?'selected':''}>Lésion cutanée infectée</option>
+                  <option ${s.motif==='Portage salmonelle confirmé'?'selected':''}>Portage salmonelle confirmé</option>
+                  <option ${s.motif==='Autre pathologie transmissible'?'selected':''}>Autre pathologie transmissible</option>
+                </select>
+              </div>
+              <div style="display:flex;justify-content:flex-end">
+                <button class="btn-ghost" data-evince-del="${i}" style="padding:6px 12px">Retirer ce salarié</button>
+              </div>
             </div>
           `).join('')}
           <button class="btn-ghost" id="btnEvinceAdd" style="margin-top:6px">${ic.add}Ajouter un salarié</button>
@@ -2579,9 +2687,11 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
               <input type="time" value="${escH(p.heure||'')}" data-cuis-plat="${i}.heure">
             </div>
           </div>
-          <div style="display:flex;align-items:center;gap:10px">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
             <span class="conform ${ok?'ok':(ko?'ko':'')}" style="${!hasT?'opacity:.4':''}">${ok?'Conforme · ≥ 63 °C':(ko?'Hors seuil · < 63 °C · NC':'En attente')}</span>
+            <button class="${p.temoin?'btn-primary':'btn-ghost'}" data-cuis-temoin="${i}" style="padding:6px 12px;font-size:12px">${p.temoin?ic.chk+' Plat témoin prélevé':ic.add+'Prélever plat témoin'}</button>
           </div>
+          ${p.temoin ? `<div class="field-hint" style="color:var(--primary);margin-top:6px">Échantillon ≥ 100 g conservé 5 jours à +3 °C. Visible dans le module Plats témoins.</div>` : ''}
           ${ko ? `
             <div class="block block-flat" style="margin-top:10px;background:#fef2f2;border:1px solid #fecaca">
               <div class="block-h"><span class="block-ttl" style="color:#b91c1c">Action corrective obligatoire</span></div>
@@ -2605,11 +2715,19 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       `;
     };
 
+    const nbTemoins = c.plats.filter(x => x.temoin).length;
     return sh("Module · Selon l'activité", "Cuisson des plats") + `
       <div class="field-hint" style="margin-bottom:12px">
         Toute cuisson doit atteindre <strong>63 °C à cœur</strong> au minimum.
         En cas de rupture, l'action corrective doit être tracée.
       </div>
+      ${nbTemoins ? `
+        <div class="block block-flat" style="margin-bottom:12px;background:var(--primary-soft);border:1px solid var(--primary-tint)">
+          <div class="block-h">
+            <span class="block-ttl" style="color:var(--primary-ink)">${nbTemoins} plat${nbTemoins>1?'s':''} témoin${nbTemoins>1?'s':''} prélevé${nbTemoins>1?'s':''}</span>
+            <button class="btn-ghost" data-go="platTemoin" style="padding:6px 12px">Voir le registre</button>
+          </div>
+        </div>` : ''}
       <div class="block-h" style="margin:0 0 10px"><span class="block-ttl">Plats cuisinés aujourd'hui</span>
         <button class="btn-ghost" id="btnCuisAdd" style="padding:6px 12px">${ic.add}Ajouter un plat</button>
       </div>
@@ -3744,23 +3862,22 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
   function screenDechets(){
     const d = state.dechets; if (!Array.isArray(d.lignes)) d.lignes = [];
-    const row = (l, i) => `
+    const TYPES_DECHETS = ['Biodéchets','Huiles usagées','Cartons / papiers','Verre','Emballages plastiques','Piles & batteries','DEEE (équipements électriques)','Déchets non recyclables'];
+    const row = (l, i) => {
+      const bsdRequis = /Huiles usagées|Piles|DEEE|Biodéchets/.test(l.type || '');
+      return `
       <div class="block" style="margin-bottom:10px">
         <div class="block-h">
-          <span class="block-ttl">Sortie n°${i+1}</span>
-          <button class="btn-ghost" data-dec-lgn-del="${i}" style="padding:6px 10px;font-weight:700">✕</button>
+          <span class="block-ttl">Sortie n°${i+1}${l.type?' · '+escH(l.type):''}</span>
+          ${bsdRequis && !l.bsd ? `<span class="conform ko">BSD manquant</span>` : (bsdRequis ? `<span class="conform ok">BSD présent</span>` : '')}
+          <button class="btn-ghost" data-dec-lgn-del="${i}" style="padding:6px 10px;font-weight:700;margin-left:8px">✕</button>
         </div>
         <div class="field-row">
           <div class="field">
             <label class="field-lbl">Type</label>
             <select data-dec-lgn="${i}.type">
               <option value="">— Sélectionner —</option>
-              <option ${l.type==='Biodéchets'?'selected':''}>Biodéchets</option>
-              <option ${l.type==='Huiles usagées'?'selected':''}>Huiles usagées</option>
-              <option ${l.type==='Cartons / papiers'?'selected':''}>Cartons / papiers</option>
-              <option ${l.type==='Verre'?'selected':''}>Verre</option>
-              <option ${l.type==='Emballages plastiques'?'selected':''}>Emballages plastiques</option>
-              <option ${l.type==='Déchets non recyclables'?'selected':''}>Déchets non recyclables</option>
+              ${TYPES_DECHETS.map(t => `<option ${l.type===t?'selected':''}>${escH(t)}</option>`).join('')}
             </select>
           </div>
           <div class="field">
@@ -3776,8 +3893,23 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
           <label class="field-lbl">Collecteur / destination</label>
           <input type="text" value="${escH(l.destinataire||'')}" data-dec-lgn="${i}.destinataire" placeholder="Nom du collecteur agréé">
         </div>
+        ${bsdRequis ? `
+          <div class="block block-flat" style="margin-top:10px;background:var(--surface-sunk)">
+            <div class="block-h"><span class="block-ttl" style="font-size:12px">Bordereau de suivi (BSD) · obligatoire pour ce type</span></div>
+            <div class="field-row">
+              <div class="field">
+                <label class="field-lbl">N° BSD</label>
+                <input type="text" value="${escH(l.bsd||'')}" data-dec-lgn="${i}.bsd" placeholder="BSD-2026-…">
+              </div>
+              <div class="field">
+                <label class="field-lbl">Transporteur agréé</label>
+                <input type="text" value="${escH(l.transporteur||'')}" data-dec-lgn="${i}.transporteur" placeholder="Raison sociale">
+              </div>
+            </div>
+          </div>
+        ` : ''}
       </div>
-    `;
+    `;};
     return sh('Module · Pilotage', 'Déchets & biodéchets') + `
       <div class="field-hint" style="margin-bottom:12px">
         Depuis 2024, tri obligatoire des biodéchets et huiles usagées. Tracer chaque sortie avec son collecteur agréé.
@@ -3804,7 +3936,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         <div class="block block-flat" style="padding:16px;text-align:center">
           <div class="field-hint">Aucune sortie enregistrée.</div>
         </div>`}
-      ${sigBlock(d, 'obs', 'sig')}
+      ${sigBlock('dechets.obs','dechets.sig')}
       <button class="btn-primary" data-valider="dechets" style="margin-top:12px">${ic.chk}Valider le registre déchets</button>
     `;
   }
@@ -4874,7 +5006,7 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
     }
     if (e.target.closest('#btnRecProdAdd')){
       e.stopPropagation();
-      (state.reception.produits = state.reception.produits || []).push({ nom:'', qty:'', temp:null, dlc:'', lot:'', statut:'', cause:'', action:'' });
+      (state.reception.produits = state.reception.produits || []).push({ nom:'', categorie:'', qty:'', temp:null, dlc:'', lot:'', compartiment:'', inco:{}, statut:'', cause:'', action:'' });
       render(); return;
     }
     const rPdel = e.target.closest('[data-rec-prod-del]');
@@ -4882,6 +5014,27 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
       e.stopPropagation();
       state.reception.produits.splice(parseInt(rPdel.dataset.recProdDel, 10), 1);
       render(); return;
+    }
+    /* Réception : compartiments camion. */
+    if (e.target.closest('#btnRecCompAdd')){
+      e.stopPropagation();
+      (state.reception.compartiments = state.reception.compartiments || []).push({ type:'', temp:null });
+      render(); return;
+    }
+    const rCdel = e.target.closest('[data-rec-comp-del]');
+    if (rCdel){
+      e.stopPropagation();
+      state.reception.compartiments.splice(parseInt(rCdel.dataset.recCompDel, 10), 1);
+      render(); return;
+    }
+    /* Réception : mentions INCO par produit (toggle). */
+    const rInco = e.target.closest('[data-rec-inco]');
+    if (rInco){
+      e.stopPropagation();
+      const [i, k] = rInco.dataset.recInco.split('.');
+      const prod = state.reception.produits[i];
+      if (prod){ prod.inco = prod.inco || {}; prod.inco[k] = !prod.inco[k]; render(); }
+      return;
     }
     const rPset = e.target.closest('[data-rec-prod-set]');
     if (rPset){
@@ -4904,6 +5057,31 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
     if (cPdel){
       e.stopPropagation();
       state.cuisson.plats.splice(parseInt(cPdel.dataset.cuisPlatDel, 10), 1);
+      render(); return;
+    }
+    /* Cuisson : prélever un plat témoin (crée la ligne correspondante). */
+    const cTem = e.target.closest('[data-cuis-temoin]');
+    if (cTem){
+      e.stopPropagation();
+      const i = parseInt(cTem.dataset.cuisTemoin, 10);
+      const plat = state.cuisson.plats[i];
+      if (!plat) return;
+      if (plat.temoin){
+        plat.temoin = false;
+        /* Retire la ligne associée dans platTemoin si liée. */
+        if (Array.isArray(state.platTemoin.lots)){
+          state.platTemoin.lots = state.platTemoin.lots.filter(x => x._fromCuis !== 'c'+i);
+        }
+      } else {
+        plat.temoin = true;
+        const today = new Date().toISOString().slice(0,10);
+        const dlc = new Date(); dlc.setDate(dlc.getDate()+5);
+        (state.platTemoin.lots = state.platTemoin.lots || []).push({
+          plat: plat.plat || 'Plat n°'+(i+1), prepare: today, qty: '100 g',
+          conservation: dlc.toISOString().slice(0,10), _fromCuis: 'c'+i
+        });
+        toast('Plat témoin ajouté au registre');
+      }
       render(); return;
     }
     /* Huiles : ajout / suppression de bac. */
@@ -5212,6 +5390,15 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
       const i = parseInt(parts[0], 10), k = parts[1];
       const list = state.reception.produits || [];
       if (list[i]) list[i][k] = (rProd.type === 'number' && rProd.value !== '') ? parseFloat(rProd.value) : rProd.value;
+      if (k === 'categorie' || k === 'temp') render();
+    }
+    /* Réception : compartiments camion. */
+    const rComp = e.target.closest('[data-rec-comp]');
+    if (rComp){
+      const parts = rComp.dataset.recComp.split('.');
+      const i = parseInt(parts[0], 10), k = parts[1];
+      const list = state.reception.compartiments || [];
+      if (list[i]) list[i][k] = (rComp.type === 'number' && rComp.value !== '') ? parseFloat(rComp.value) : rComp.value;
     }
   });
 
