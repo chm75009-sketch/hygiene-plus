@@ -1320,20 +1320,34 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         ${kpiCard('NC ouvertes', String(_ncOuv), '', _ncOuv===0?'dn':'flat', _ncOuv===0?'à jour':'à suivre', [_ncOuv,_ncOuv,_ncOuv,_ncOuv,_ncOuv,_ncOuv,_ncOuv])}
       </div>
 
-      <div class="sensors">
-        <div class="sensors-h">
-          <div class="sensors-h-l">
-            <h3>Capteurs connectés</h3>
-            <span>UbiBot · mesure en direct</span>
+      ${(() => {
+        const encs = (Array.isArray(state.enceintes) && state.enceintes.length) ? state.enceintes.slice(0,3) : null;
+        if (!encs) return '';
+        const lastTempAt = (() => {
+          const lastT = _all.find(r => /températur/i.test(r.module||''));
+          return lastT ? fmtAgoFR(lastT.date_controle) : 'Pas encore relevé';
+        })();
+        return `<div class="sensors">
+          <div class="sensors-h">
+            <div class="sensors-h-l">
+              <h3>Dernières mesures</h3>
+              <span>${encs.length} enceinte${encs.length>1?'s':''} · ${escH(lastTempAt)}</span>
+            </div>
+            <span class="sensors-live">Historique</span>
           </div>
-          <span class="sensors-live">En direct</span>
-        </div>
-        <div class="sensors-grid">
-          <div class="sensor"><div class="sensor-top"><div class="sensor-name">Frigo cuisine</div><div class="sensor-dot"></div></div><div class="sensor-val"><span class="sensor-num">${state.temps.f1.toFixed(1)}</span><span class="sensor-unit">°C</span></div><div class="sensor-seuil">Seuil : 0 → +4 °C</div></div>
-          <div class="sensor"><div class="sensor-top"><div class="sensor-name">Chambre froide</div><div class="sensor-dot warn"></div></div><div class="sensor-val"><span class="sensor-num">${state.temps.f2.toFixed(1)}</span><span class="sensor-unit">°C</span></div><div class="sensor-seuil">Seuil : 0 → +4 °C</div></div>
-          <div class="sensor"><div class="sensor-top"><div class="sensor-name">Congélateur</div><div class="sensor-dot"></div></div><div class="sensor-val"><span class="sensor-num">${state.temps.f3.toFixed(0)}</span><span class="sensor-unit">°C</span></div><div class="sensor-seuil">Seuil : ≤ −18 °C</div></div>
-        </div>
-      </div>
+          <div class="sensors-grid">
+            ${encs.map(e => {
+              const congel = (e.seuil <= 0) || /congel/i.test(e.type||'');
+              const v = state.temps[e.id];
+              const ok = (typeof v === 'number') && (congel ? v <= e.seuil : (v >= 0 && v <= e.seuil));
+              const dot = (typeof v !== 'number') ? 'warn' : (ok ? '' : 'crit');
+              const num = (typeof v === 'number') ? v.toFixed(congel?0:1) : '—';
+              const seuil = congel ? 'Seuil : ≤ ' + e.seuil + ' °C' : 'Seuil : 0 → +' + e.seuil + ' °C';
+              return `<div class="sensor"><div class="sensor-top"><div class="sensor-name">${escH(e.nom)}</div><div class="sensor-dot ${dot}"></div></div><div class="sensor-val"><span class="sensor-num">${num}</span><span class="sensor-unit">°C</span></div><div class="sensor-seuil">${seuil}</div></div>`;
+            }).join('')}
+          </div>
+        </div>`;
+      })()}
 
       <div class="shortcuts">
         <button class="shortcut brand" data-go="pack">
@@ -1342,15 +1356,15 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         </button>
         <button class="shortcut plain" data-go="dossier">
           <span class="shortcut-ico">${ic.folder}</span>
-          <div class="shortcut-txt"><div class="shortcut-lbl">Dossier admin</div><div class="shortcut-sub">PIN · 12 docs</div></div>
+          <div class="shortcut-txt"><div class="shortcut-lbl">Dossier admin</div><div class="shortcut-sub">PIN · documents</div></div>
         </button>
         <button class="shortcut plain" data-go="equipe">
           <span class="shortcut-ico">${ic.users}</span>
-          <div class="shortcut-txt"><div class="shortcut-lbl">Mon équipe</div><div class="shortcut-sub">5 actifs</div></div>
+          <div class="shortcut-txt"><div class="shortcut-lbl">Mon équipe</div><div class="shortcut-sub">${(Array.isArray(state.equipe)&&state.equipe.length)||0} membre${(Array.isArray(state.equipe)&&state.equipe.length>1)?'s':''}</div></div>
         </button>
         <button class="shortcut plain" data-go="analytics">
           <span class="shortcut-ico">${ic.trend}</span>
-          <div class="shortcut-txt"><div class="shortcut-lbl">Analyse</div><div class="shortcut-sub">30 j · tendances</div></div>
+          <div class="shortcut-txt"><div class="shortcut-lbl">Analyse</div><div class="shortcut-sub">${_all.length} contrôles · 30 j</div></div>
         </button>
       </div>
 
