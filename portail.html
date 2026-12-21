@@ -467,7 +467,11 @@
       'haccp_etab','haccp_etab_id','haccp_last_code','haccp_trial_pwd',
       'haccp_offline_cred_v1','haccp_admin_ok','haccp_admin_k','_adm_pwd',
       'haccp_client_mode','haccp_multi_secteur','haccp_mode',
-      'haccp_session_fallback','hp_onboarded'
+      'haccp_session_fallback'
+      // hp_onboarded N'EST PAS purge a la deconnexion : l'onboarding est fait
+      // une fois pour ce navigateur, on evite de le reproposer a chaque re-login.
+      // La purge complete (incluant hp_onboarded) se fait quand l'abonnement
+      // devient canceled/unpaid (voir clearHygienePlusSession).
     ];
     try { for (var i=0;i<SESSION_KEYS.length;i++) { sessionStorage.removeItem(SESSION_KEYS[i]); localStorage.removeItem(SESSION_KEYS[i]); } } catch(e){}
     try { for (var j=0;j<LS_KILL.length;j++) { localStorage.removeItem(LS_KILL[j]); sessionStorage.removeItem(LS_KILL[j]); } } catch(e){}
