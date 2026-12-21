@@ -1382,6 +1382,93 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     if (error) { console.warn('insert', error); return false; }
     return true;
   }
+
+  /* Coffre-fort documents : stockage local via IndexedDB (fichiers PDF/images
+     réels, pas des champs saisis). Les docs restent sur l'appareil ; ils sont
+     consultables en inspection via un blob: URL. Compatible iOS/Android. */
+  let _coffreDB = null;
+  function _coffreOpen(){
+    if (_coffreDB) return Promise.resolve(_coffreDB);
+    return new Promise((resolve, reject) => {
+      if (!('indexedDB' in window)) { resolve(null); return; }
+      const req = indexedDB.open('hp_coffre_v1', 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains('docs')){
+          const s = db.createObjectStore('docs', { keyPath:'id', autoIncrement:true });
+          s.createIndex('cle', 'cle', { unique:false });
+        }
+      };
+      req.onsuccess = () => { _coffreDB = req.result; resolve(_coffreDB); };
+      req.onerror  = () => resolve(null);
+    });
+  }
+  async function coffreAdd(cle, file){
+    const db = await _coffreOpen(); if (!db) { toast('Coffre indisponible sur ce navigateur'); return; }
+    if (file.size > 50 * 1024 * 1024){ toast('Fichier trop lourd (max 50 Mo)'); return; }
+    const b64 = await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(file); });
+    await new Promise((res, rej) => {
+      const tx = db.transaction('docs', 'readwrite');
+      tx.objectStore('docs').add({ cle, nom:file.name||'Document', mime:file.type||'application/octet-stream', base64:b64, taille:file.size, createdAt:new Date().toISOString() });
+      tx.oncomplete = () => res();
+      tx.onerror    = () => rej(tx.error);
+    });
+    toast('Document enregistré au coffre');
+    render();
+  }
+  async function coffreList(cle){
+    const db = await _coffreOpen(); if (!db) return [];
+    return new Promise(res => {
+      const tx = db.transaction('docs', 'readonly');
+      const store = tx.objectStore('docs');
+      const req = cle ? store.index('cle').getAll(cle) : store.getAll();
+      req.onsuccess = () => res(req.result || []);
+      req.onerror   = () => res([]);
+    });
+  }
+  async function coffreDel(id){
+    const db = await _coffreOpen(); if (!db) return;
+    await new Promise(res => {
+      const tx = db.transaction('docs', 'readwrite');
+      tx.objectStore('docs').delete(id);
+      tx.oncomplete = () => res();
+      tx.onerror    = () => res();
+    });
+    toast('Document supprimé');
+    render();
+  }
+  function _b64ToBlob(dataUrl){
+    const parts = String(dataUrl).split(',');
+    const meta = parts[0] || '';
+    const bin  = atob(parts[1] || '');
+    const mime = (meta.match(/data:([^;]+);/) || [])[1] || 'application/octet-stream';
+    const buf = new Uint8Array(bin.length);
+    for (let i=0; i<bin.length; i++) buf[i] = bin.charCodeAt(i);
+    return new Blob([buf], { type:mime });
+  }
+  async function coffreView(id){
+    const w = window.open('', '_blank');
+    const db = await _coffreOpen(); if (!db) { if (w) w.close(); return; }
+    const tx = db.transaction('docs', 'readonly');
+    const req = tx.objectStore('docs').get(id);
+    req.onsuccess = () => {
+      const r = req.result;
+      if (!r || !r.base64){ if (w) w.close(); return; }
+      const url = URL.createObjectURL(_b64ToBlob(r.base64));
+      if (w) w.location = url; else location.href = url;
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    };
+    req.onerror = () => { if (w) w.close(); };
+  }
+  /* Cache synchrone rempli à chaque render des Documents pour afficher la liste. */
+  const _coffreCache = {}; /* cle -> array de {id,nom,mime,taille} */
+  async function _refreshCoffreCache(){
+    const all = await coffreList(null);
+    for (const k of Object.keys(_coffreCache)) delete _coffreCache[k];
+    all.forEach(r => {
+      (_coffreCache[r.cle] = _coffreCache[r.cle] || []).push({ id:r.id, nom:r.nom, mime:r.mime, taille:r.taille });
+    });
+  }
   async function saveRefroid(){
     try {
       const r = state.refroid;
@@ -3318,12 +3405,15 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     ];
     state.docs = docs;
     const today = new Date(new Date().setHours(0,0,0,0));
+    const fmtOctets = (n) => n > 1048576 ? (n/1048576).toFixed(1)+' Mo' : (n/1024).toFixed(0)+' Ko';
     const row = (d, i) => {
       const dt = d.date ? new Date(d.date) : null;
       const expiree = dt && dt < today;
       const bientot = dt && !expiree && ((dt - today)/86400000 < 30);
       const statut = !d.date ? 'À renseigner' : (expiree ? 'Expiré' : (bientot ? '< 30 j' : 'Valide'));
       const cls = expiree ? 'ko' : (bientot ? '' : (d.date ? 'ok' : ''));
+      const cle = 'doc_' + i;
+      const fichiers = _coffreCache[cle] || [];
       return `
         <div class="block" style="margin-bottom:10px">
           <div class="block-h">
@@ -3345,7 +3435,31 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
               </select>
             </div>
           </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+          <div class="block block-flat" style="margin-top:10px">
+            <div class="block-h">
+              <span class="block-ttl" style="font-size:12px">Coffre-fort · ${fichiers.length} pièce${fichiers.length>1?'s':''}</span>
+              <label class="btn-ghost" style="padding:6px 12px;cursor:pointer">
+                ${ic.add}Téléverser PDF ou photo
+                <input type="file" accept="image/*,application/pdf" data-coffre-add="${cle}" style="display:none">
+              </label>
+            </div>
+            ${fichiers.length ? `
+              <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">
+                ${fichiers.map(f => `
+                  <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--surface-sunk);border-radius:8px">
+                    <span style="width:28px;height:28px;border-radius:6px;background:${/pdf/i.test(f.mime||'')?'#fef2f2':'#eff6ff'};color:${/pdf/i.test(f.mime||'')?'#b91c1c':'#1d4ed8'};display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;font-family:var(--font-mono)">${/pdf/i.test(f.mime||'')?'PDF':'IMG'}</span>
+                    <div style="flex:1;min-width:0">
+                      <div style="font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escH(f.nom||'')}</div>
+                      <div class="field-hint" style="margin:0">${fmtOctets(f.taille||0)}</div>
+                    </div>
+                    <button class="btn-ghost" data-coffre-view="${f.id}" style="padding:6px 10px;font-size:12px">Voir</button>
+                    <button class="btn-ghost" data-coffre-del="${f.id}" style="padding:6px 10px;font-weight:700">✕</button>
+                  </div>
+                `).join('')}
+              </div>
+            ` : `<div class="field-hint" style="margin-top:6px">Aucune pièce. Téléversez le PDF ou la photo pour la présenter en inspection.</div>`}
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
             <button class="${d.fait?'btn-primary':'btn-ghost'}" data-doc="${i}" style="padding:8px 14px">${d.fait?ic.chk+' Vérifié':'Marquer vérifié'}</button>
             <button class="btn-ghost" data-doc-del="${i}" style="padding:8px 10px;font-weight:700">✕</button>
           </div>
@@ -4192,6 +4306,17 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     document.getElementById('sheet').classList.toggle('open', state.sheetOpen);
     /* Attache les canvas de signature de l'écran courant (après injection HTML). */
     try { document.querySelectorAll('[data-g-sig-canvas]').forEach(attachSigCanvas); } catch(_){}
+    /* Rafraîchit le cache du coffre-fort uniquement sur l'écran Documents. */
+    if (state.ecran === 'documents'){
+      try { _refreshCoffreCache().then(() => {
+        /* Re-render pour afficher les pièces chargées depuis IndexedDB. */
+        if (state.ecran === 'documents' && !state._coffreRenderOnce){
+          state._coffreRenderOnce = true;
+          render();
+          state._coffreRenderOnce = false;
+        }
+      }); } catch(_){}
+    }
     /* Sauvegarde brouillon des champs modifiés. */
     try { saveBrouillon(); } catch(_){}
   }
@@ -4872,7 +4997,24 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
       if (Array.isArray(list)){ list.splice(i, 1); render(); }
       return;
     }
+    /* Coffre-fort : voir / supprimer. */
+    const cfView = e.target.closest('[data-coffre-view]');
+    if (cfView){ e.stopPropagation(); coffreView(parseInt(cfView.dataset.coffreView, 10)); return; }
+    const cfDel = e.target.closest('[data-coffre-del]');
+    if (cfDel){ e.stopPropagation(); if (confirm('Supprimer ce document du coffre-fort ?')) coffreDel(parseInt(cfDel.dataset.coffreDel, 10)); return; }
     if (goBtn){ e.stopPropagation(); go(goBtn.dataset.go); return; }
+  });
+
+  /* Coffre-fort : upload PDF ou image réel (stocké dans IndexedDB). */
+  document.addEventListener('change', e => {
+    const cfAdd = e.target.closest('[data-coffre-add]');
+    if (cfAdd){
+      const cle = cfAdd.dataset.coffreAdd;
+      const file = cfAdd.files && cfAdd.files[0];
+      if (file) coffreAdd(cle, file);
+      cfAdd.value = '';
+      return;
+    }
   });
 
   /* Photos : upload. Compresse en jpeg base64 pour tenir dans Supabase (contenu jsonb). */
