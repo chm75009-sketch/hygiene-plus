@@ -623,8 +623,49 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     reception: { fournisseur: '', bl: '', temp: 4 },
     cuisson: { plat: '', temp: 68, duree: 12 },
     pack: 42,
-    sheetOpen: false
+    sheetOpen: false,
+    /* Températures : état enrichi (causes NC, actions, obs, signature). */
+    tempNC: {},            /* enc.id -> { cause, action, resp } */
+    tempObs: '',
+    tempSig: { prenom:'', nom:'' }
   };
+
+  /* Catalogue des types d'enceintes réglementaires (source : script.js legacy). */
+  const TYPES_ENCEINTES = [
+    { val:'congelateur',             label:'Congélateur / Chambre froide négative',   seuil:-18 },
+    { val:'chambre_froide_viandes',  label:'Chambre froide viandes/poissons bruts',   seuil:2 },
+    { val:'refrigerateur_ultra',     label:'Enceinte ultra-fraîche (poisson/viande)', seuil:2 },
+    { val:'chambre_froide_service',  label:'Chambre froide produits finis/service',   seuil:3 },
+    { val:'refrigerateur',           label:'Réfrigérateur',                           seuil:4 },
+    { val:'garde_manger',            label:'Garde-manger / Tour froid',               seuil:4 },
+    { val:'meuble_bas',              label:'Meuble bas / Desserte réfrigérée',        seuil:4 },
+    { val:'vitrine_refrigeree',      label:'Vitrine réfrigérée',                      seuil:4 },
+    { val:'chambre_froide_legumes',  label:'Chambre froide légumes',                  seuil:8 },
+    { val:'cellule_refroidissement', label:'Cellule de refroidissement rapide',       seuil:3 },
+    { val:'vitrine_vins',            label:'Vitrine à vins',                          seuil:12 },
+    { val:'chambre_patisserie',      label:'Chambre froide pâtisserie',               seuil:4 },
+    { val:'conservateur_glaces',     label:'Conservateur à glaces',                   seuil:-18 },
+    { val:'saladette',               label:'Saladette',                               seuil:4 },
+    { val:'armoire_boissons',        label:'Armoire à boissons',                      seuil:8 },
+    { val:'autre',                   label:'Autre équipement',                        seuil:4 }
+  ];
+  const CAUSES_NC_TEMP = [
+    'Porte restée ouverte / mal fermée',
+    'Panne de l\'enceinte',
+    'Dégivrage en cours',
+    'Rupture de la chaîne du froid à réception',
+    'Chargement trop important',
+    'Réglage incorrect du thermostat',
+    'Autre cause (préciser)'
+  ];
+  const ACTIONS_NC_TEMP = [
+    'Enceinte réparée / thermostat réglé',
+    'Produits transférés dans une enceinte conforme',
+    'Produits détruits (non-conformité majeure)',
+    'Alerte maintenance déclenchée',
+    'Surveillance renforcée mise en place',
+    'Autre action (préciser)'
+  ];
 
   const SCORE_TOTAL = 9;
   const scoreOk = () => Object.values(state.taches).filter(v => v).length;
@@ -849,30 +890,52 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   setTimeout(loadCockpitFromSupabase, 800);
 
   /* Enregistre un relevé Températures enceintes dans controles_haccp (RLS : code_client = etab_id du JWT). */
+  async function saveEnceintesConfig(){
+    try {
+      const supa = window.__NOMOS_SUPABASE__;
+      const etabId = localStorage.getItem('haccp_etab_id');
+      if (!supa || !etabId) return false;
+      const payload = {
+        code_client: String(etabId),
+        module: '__enceintes_config__',
+        contenu: { enceintes: (state.enceintes||[]).map(e => ({ nom:e.nom, type:e.type, seuil:e.seuil })) },
+        nc_detectee: false,
+        date_controle: new Date().toISOString()
+      };
+      const { error } = await supa.from('controles_haccp').insert([payload]);
+      return !error;
+    } catch(e){ return false; }
+  }
+
   async function saveTemperatures(){
     try {
       const supa = window.__NOMOS_SUPABASE__;
       const etabId = localStorage.getItem('haccp_etab_id');
       if (!supa || !etabId) return false;
-      const enc = Array.isArray(state.enceintes) && state.enceintes.length
-        ? state.enceintes
-        : [
-            { id:'f1', nom:'Frigo cuisine', seuil:4 },
-            { id:'f2', nom:'Chambre froide positive', seuil:4 },
-            { id:'f3', nom:'Congélateur', seuil:-18 }
-          ];
-      const sig = readPrenom() || 'Responsable';
+      const enc = Array.isArray(state.enceintes) ? state.enceintes : [];
+      if (!enc.length) return false;
+      const pren = state.tempSig.prenom || readPrenom() || '';
+      const nom  = state.tempSig.nom || '';
+      const sig = (pren + ' ' + nom).trim() || 'Responsable';
       const now = new Date();
       const temps = enc.map(e => {
         const v = state.temps[e.id];
-        const congel = (e.seuil <= 0) || /congel/i.test(e.type || '');
-        const ok = congel ? v <= (e.seuil || -18) : (v >= 0 && v <= (e.seuil || 4));
+        const seuil = (typeof e.seuil === 'number') ? e.seuil : 4;
+        const congel = seuil <= 0 || /congel|négative/i.test(e.type||'');
+        const hasV = (typeof v === 'number') && !isNaN(v);
+        const ok = hasV && (congel ? v <= seuil : (v >= 0 && v <= seuil));
+        const nc = state.tempNC[e.id] || {};
         return {
           type: e.nom,
-          temp: typeof v === 'number' ? v.toFixed(1) : '',
-          conf: ok ? 'Conforme' : 'Hors seuil',
-          isNC: !ok,
-          action: '', note: '', releve: true,
+          typeVal: e.type || '',
+          seuil: seuil,
+          temp: hasV ? v.toFixed(1) : '',
+          conf: ok ? 'Conforme' : (hasV ? 'Hors seuil' : 'Non relevé'),
+          isNC: hasV && !ok,
+          cause: nc.cause || '',
+          action: nc.action || '',
+          responsable: nc.resp || '',
+          releve: hasV,
           source: 'Saisie manuelle · cockpit'
         };
       });
@@ -883,9 +946,10 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
           auto: false,
           source: 'cockpit',
           pageId: 'page-temperatures',
-          signe: sig,
-          signataire: sig,
+          signe: sig, signataire: sig,
+          signaturePrenom: pren, signatureNom: nom,
           timestamp: now.toLocaleString('fr-FR'),
+          observations: state.tempObs || '',
           temperatures: temps
         },
         nc_detectee: temps.some(t => t.isNC),
@@ -1584,50 +1648,123 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   }
 
   function screenTemperatures(){
-    const enc = (Array.isArray(state.enceintes) && state.enceintes.length)
-      ? state.enceintes.map(e => {
-          const congel = (e.seuil <= 0) || /congel/i.test(e.type || '');
-          return congel
-            ? { id:e.id, nom:e.nom, seuil:(e.seuil||-18)+' °C ou moins', min:-30, max:(e.seuil||-18), congel:true }
-            : { id:e.id, nom:e.nom, seuil:'0 à +'+(e.seuil||4)+' °C', min:0, max:(e.seuil||4), congel:false };
-        })
-      : [
-          { id:'f1', nom:'Frigo cuisine', seuil:'0 à +4 °C', min:0, max:4, congel:false },
-          { id:'f2', nom:'Chambre froide positive', seuil:'0 à +4 °C', min:0, max:4, congel:false },
-          { id:'f3', nom:'Congélateur', seuil:'−18 °C ou moins', min:-30, max:-18, congel:true }
-        ];
-    enc.forEach(e => { if (!(e.id in state.temps)) state.temps[e.id] = e.congel ? e.max - 2 : Math.max(e.min, e.max - 1); });
-    const rows = enc.map(e => {
+    if (!Array.isArray(state.enceintes)) state.enceintes = [];
+    const enc = state.enceintes;
+    /* Prénom par défaut pour la signature. */
+    if (!state.tempSig.prenom) state.tempSig.prenom = readPrenom() || '';
+    /* Initialise la T° pour chaque enceinte. */
+    enc.forEach(e => {
+      const seuil = (typeof e.seuil === 'number') ? e.seuil : 4;
+      const congel = seuil <= 0 || /congel|négative/i.test(e.type||'');
+      if (!(e.id in state.temps)) state.temps[e.id] = congel ? seuil - 2 : Math.max(0, seuil - 1);
+    });
+    /* Rendu d'une enceinte. */
+    const rowFor = (e) => {
+      const seuil = (typeof e.seuil === 'number') ? e.seuil : 4;
+      const congel = seuil <= 0 || /congel|négative/i.test(e.type||'');
+      const seuilLbl = congel ? (seuil + ' °C maximum') : ('0 à +' + seuil + ' °C');
       const v = state.temps[e.id];
-      const ok = e.congel ? v <= e.max : (v >= e.min && v <= e.max);
-      const left = e.congel ? Math.max(0, Math.min(100, ((v + 30) / 20) * 100)) : Math.max(0, Math.min(100, ((v + 2) / 10) * 100));
-      const zoneL = e.congel ? 0 : 20, zoneR = e.congel ? 60 : 60;
+      const hasVal = (typeof v === 'number') && !isNaN(v);
+      const ok = hasVal && (congel ? v <= seuil : (v >= 0 && v <= seuil));
+      const ko = hasVal && !ok;
+      const nc = state.tempNC[e.id] || { cause:'', action:'', resp:'' };
+      const typeOpts = TYPES_ENCEINTES.map(t => `<option value="${t.val}" ${e.type===t.val?'selected':''}>${escH(t.label)}</option>`).join('');
+      const causeOpts = CAUSES_NC_TEMP.map(c => `<option ${nc.cause===c?'selected':''}>${escH(c)}</option>`).join('');
+      const actionOpts = ACTIONS_NC_TEMP.map(a => `<option ${nc.action===a?'selected':''}>${escH(a)}</option>`).join('');
       return `
-        <div>
-          <div class="stepper-row">
-            <div class="stepper-row-ico">${ic.thermo}</div>
-            <div class="stepper-lbl">
-              <div class="stepper-name">${e.nom}</div>
-              <div class="stepper-seuil">Seuil : ${e.seuil}</div>
+        <div class="block" style="margin-bottom:12px" data-enc-row="${e.id}">
+          <div class="block-h">
+            <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0">
+              <span class="set-ico" style="flex:0 0 auto">${ic.thermo}</span>
+              <input class="field-inp" data-enc-nom="${e.id}" value="${escH(e.nom||'')}" placeholder="Nom de l'enceinte"
+                     style="flex:1;min-width:0;border:none;background:transparent;font-weight:700;font-size:15px;padding:0">
             </div>
-            <div class="stepper">
-              <button data-temp="${e.id}" data-delta="-1">−</button>
-              <span class="stepper-val">${v.toFixed(1)} °C</span>
-              <button data-temp="${e.id}" data-delta="1">+</button>
+            <button class="btn-ghost" data-enc-del="${e.id}" title="Supprimer l'enceinte" style="padding:6px 10px;font-weight:700">✕</button>
+          </div>
+          <div class="field-row">
+            <div class="field" style="flex:2">
+              <label class="field-lbl">Type d'enceinte</label>
+              <select data-enc-type="${e.id}">${typeOpts}</select>
             </div>
-            <span class="conform ${ok?'ok':'ko'}">${ok?'Conforme':'Hors seuil'}</span>
+            <div class="field">
+              <label class="field-lbl">Seuil (°C)</label>
+              <input type="number" step="0.5" value="${seuil}" data-enc-seuil="${e.id}">
+              <div class="field-hint">${escH(seuilLbl)}</div>
+            </div>
           </div>
-          <div class="jauge-wrap">
-            <div class="jauge-top"><span>${e.id==='f3'?'−30':'−2'} °C</span><span>${e.id==='f3'?'−10':'+8'} °C</span></div>
-            <div class="jauge"><div class="jauge-zone" style="left:${zoneL}%;right:${100-zoneR}%"></div><div class="jauge-point" style="left:${left}%"></div></div>
+          <div class="field-row" style="align-items:flex-end">
+            <div class="field" style="flex:1">
+              <label class="field-lbl">Température relevée (°C)</label>
+              <input type="number" step="0.1" value="${hasVal?v:''}" data-temp-in="${e.id}" placeholder="—">
+            </div>
+            <div style="flex:0 0 auto;padding-bottom:10px">
+              <span class="conform ${ok?'ok':(ko?'ko':'')}" style="${!hasVal?'opacity:.4':''}">${ok?'Conforme':(ko?'Hors seuil · NC':'En attente')}</span>
+            </div>
           </div>
+          ${ko ? `
+            <div class="block block-flat" style="margin-top:10px;background:#fef2f2;border:1px solid #fecaca">
+              <div class="block-h"><span class="block-ttl" style="color:#b91c1c">Non-conformité — action corrective obligatoire</span></div>
+              <div class="field">
+                <label class="field-lbl">Cause probable</label>
+                <select data-nc-cause="${e.id}"><option value="">— Sélectionner —</option>${causeOpts}</select>
+              </div>
+              <div class="field">
+                <label class="field-lbl">Action corrective effectuée</label>
+                <select data-nc-action="${e.id}"><option value="">— Sélectionner —</option>${actionOpts}</select>
+              </div>
+              <div class="field">
+                <label class="field-lbl">Responsable</label>
+                <input type="text" value="${escH(nc.resp||'')}" data-nc-resp="${e.id}" placeholder="Nom & prénom">
+              </div>
+            </div>
+          ` : ''}
         </div>
       `;
-    }).join('');
+    };
+    const rows = enc.length
+      ? enc.map(rowFor).join('')
+      : `<div class="block block-flat" style="padding:20px;text-align:center">
+           <div style="font-weight:700;margin-bottom:6px">Aucune enceinte configurée</div>
+           <div class="field-hint">Ajoutez votre première enceinte pour commencer les relevés.</div>
+         </div>`;
 
+    const now = new Date().toLocaleString('fr-FR', { dateStyle:'full', timeStyle:'short' });
     return sh('Module · Quotidien', 'Températures des enceintes') + `
-      <div class="block block-flat">${rows}</div>
-      <button class="btn-primary" data-valider="temp">${ic.chk}Valider & enregistrer</button>
+      <div class="field-hint" style="margin-bottom:12px">
+        Relevez chaque jour la T° de vos chambres froides, réfrigérateurs et congélateurs.
+        Toute T° hors seuil génère une non-conformité à justifier.
+      </div>
+      <div class="block block-flat" style="margin-bottom:12px">
+        <div class="block-h"><span class="block-ttl">Horodatage automatique</span>
+          <button class="btn-ghost" id="btnTempAllOk" style="padding:6px 12px">${ic.chk}Tout conforme</button>
+        </div>
+        <div class="field-hint">${escH(now)}</div>
+      </div>
+      ${rows}
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0">
+        <button class="btn-ghost" id="btnEncAdd">${ic.add} Ajouter une enceinte</button>
+        <button class="btn-ghost" id="btnEncSave">${ic.chk} Enregistrer mes enceintes</button>
+      </div>
+      <div class="block block-flat" style="margin-top:12px">
+        <div class="block-h"><span class="block-ttl">Observations</span></div>
+        <div class="field">
+          <textarea data-temp-obs rows="3" placeholder="Anomalies constatées, actions globales, remarques…">${escH(state.tempObs||'')}</textarea>
+        </div>
+      </div>
+      <div class="block block-flat" style="margin-top:12px">
+        <div class="block-h"><span class="block-ttl">Signature du responsable</span></div>
+        <div class="field-row">
+          <div class="field">
+            <label class="field-lbl">Prénom</label>
+            <input type="text" value="${escH(state.tempSig.prenom||'')}" data-temp-sig="prenom" placeholder="Prénom">
+          </div>
+          <div class="field">
+            <label class="field-lbl">Nom</label>
+            <input type="text" value="${escH(state.tempSig.nom||'')}" data-temp-sig="nom" placeholder="Nom de famille">
+          </div>
+        </div>
+      </div>
+      <button class="btn-primary" data-valider="temp" style="margin-top:12px">${ic.chk}Valider & enregistrer</button>
     `;
   }
 
@@ -2397,6 +2534,37 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     const docBtn = e.target.closest('[data-doc]');
     if (docBtn){ e.stopPropagation(); const i = parseInt(docBtn.dataset.doc, 10); if (state.docs && state.docs[i]) state.docs[i].fait = !state.docs[i].fait; render(); return; }
     if (e.target.closest('#btnEtiqAdd')){ e.stopPropagation(); (state.etiq = state.etiq || []).push({ id:'e'+Date.now(), produit:'', dlc:'', prepare: new Date().toISOString().slice(0,10) }); render(); return; }
+    const encDel = e.target.closest('[data-enc-del]');
+    if (encDel){
+      e.stopPropagation();
+      const id = encDel.dataset.encDel;
+      state.enceintes = (state.enceintes||[]).filter(x => x.id !== id);
+      delete state.temps[id]; delete state.tempNC[id];
+      render();
+      return;
+    }
+    if (e.target.closest('#btnEncAdd')){
+      e.stopPropagation();
+      state.enceintes = state.enceintes || [];
+      const def = TYPES_ENCEINTES[4];
+      state.enceintes.push({ id:'e'+Date.now(), nom:'Nouvelle enceinte', type:def.val, seuil:def.seuil });
+      render(); return;
+    }
+    if (e.target.closest('#btnEncSave')){
+      e.stopPropagation();
+      saveEnceintesConfig().then(ok => toast(ok?'Enceintes enregistrées':'Enregistrement local uniquement'));
+      return;
+    }
+    if (e.target.closest('#btnTempAllOk')){
+      e.stopPropagation();
+      (state.enceintes||[]).forEach(e2 => {
+        const seuil = (typeof e2.seuil==='number')?e2.seuil:4;
+        const congel = seuil<=0 || /congel|négative/i.test(e2.type||'');
+        state.temps[e2.id] = congel ? seuil-2 : Math.max(0, seuil-1);
+        state.tempNC[e2.id] = {};
+      });
+      render(); return;
+    }
     if (e.target.closest('#btnCapSave')){
       e.stopPropagation();
       const inp = document.getElementById('cap-key');
@@ -2444,6 +2612,44 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       const lot = (state.etiq || []).find(l => l.id === id);
       if (lot) lot[k] = et.value;
     }
+    /* Températures enrichi : nom, type (seuil auto), seuil, T°, cause/action/resp NC, obs, signature. */
+    const encNom = e.target.closest('[data-enc-nom]');
+    if (encNom){
+      const ent = (state.enceintes||[]).find(x => x.id === encNom.dataset.encNom);
+      if (ent) ent.nom = encNom.value;
+    }
+    const encType = e.target.closest('[data-enc-type]');
+    if (encType){
+      const ent = (state.enceintes||[]).find(x => x.id === encType.dataset.encType);
+      if (ent){
+        ent.type = encType.value;
+        const def = TYPES_ENCEINTES.find(t => t.val === ent.type);
+        if (def && typeof def.seuil === 'number') ent.seuil = def.seuil;
+        render();
+      }
+    }
+    const encSeuil = e.target.closest('[data-enc-seuil]');
+    if (encSeuil){
+      const ent = (state.enceintes||[]).find(x => x.id === encSeuil.dataset.encSeuil);
+      if (ent){ ent.seuil = parseFloat(encSeuil.value); render(); }
+    }
+    const tIn = e.target.closest('[data-temp-in]');
+    if (tIn){
+      const id = tIn.dataset.tempIn;
+      const v = parseFloat(String(tIn.value).replace(',', '.'));
+      state.temps[id] = isNaN(v) ? undefined : v;
+      render();
+    }
+    const nCau = e.target.closest('[data-nc-cause]');
+    if (nCau){ const id = nCau.dataset.ncCause; state.tempNC[id] = state.tempNC[id] || {}; state.tempNC[id].cause = nCau.value; }
+    const nAct = e.target.closest('[data-nc-action]');
+    if (nAct){ const id = nAct.dataset.ncAction; state.tempNC[id] = state.tempNC[id] || {}; state.tempNC[id].action = nAct.value; }
+    const nRes = e.target.closest('[data-nc-resp]');
+    if (nRes){ const id = nRes.dataset.ncResp; state.tempNC[id] = state.tempNC[id] || {}; state.tempNC[id].resp = nRes.value; }
+    const tObs = e.target.closest('[data-temp-obs]');
+    if (tObs){ state.tempObs = tObs.value; }
+    const tSig = e.target.closest('[data-temp-sig]');
+    if (tSig){ state.tempSig[tSig.dataset.tempSig] = tSig.value; }
   });
 
   render();
