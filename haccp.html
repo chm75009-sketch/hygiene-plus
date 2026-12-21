@@ -659,8 +659,53 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     const d = new Date();
     return { dn: JOURS[d.getDay()], dd: d.getDate(), dm: MOIS[d.getMonth()] };
   }
-  /* Rafraîchit le prénom si l'app Supabase répond après le premier render. */
-  window.addEventListener('nomos:session', () => { try { render(); } catch(e){} });
+  /* Mappe un module Supabase au slot de tâche du cockpit (temp/hyg/net-ouv/…). */
+  function moduleToSlot(mod){
+    const m = (mod || '').toLowerCase();
+    if (/températur|temperatur|relevé températur/.test(m)) return 'temp';
+    if (/hygiène|hygiene/.test(m)) return 'hyg';
+    if (/fermeture/.test(m)) return 'net-ferm';
+    if (/ouverture|avant ouverture/.test(m)) return 'net-ouv';
+    if (/réception|reception/.test(m)) return 'rec';
+    if (/refroidissement|cuisson/.test(m)) return 'cuis';
+    if (/huile/.test(m)) return 'huiles';
+    if (/étiqu|etiqu/.test(m)) return 'etiq';
+    if (/document|dossier|duer|pms/.test(m)) return 'docs';
+    return null;
+  }
+  async function loadCockpitFromSupabase(){
+    try {
+      const supa = window.__NOMOS_SUPABASE__;
+      if (!supa) return;
+      const etabId = localStorage.getItem('haccp_etab_id');
+      if (!etabId) return;
+      const startIso = new Date(new Date().setHours(0,0,0,0)).toISOString();
+      const { data, error } = await supa
+        .from('controles_haccp')
+        .select('module, date_controle, nc_detectee')
+        .eq('code_client', String(etabId))
+        .gte('date_controle', startIso)
+        .limit(200);
+      if (error || !Array.isArray(data)) return;
+      let ncJour = 0;
+      data.forEach(r => {
+        if (r && r.nc_detectee) ncJour++;
+        const slot = moduleToSlot(r && r.module);
+        if (slot && Object.prototype.hasOwnProperty.call(state.taches, slot)) {
+          state.taches[slot] = true;
+        }
+      });
+      state.ncJour = ncJour;
+      try { render(); } catch(e){}
+    } catch(e){}
+  }
+  /* Rafraîchit cockpit + prénom dès que la session Supabase est prête. */
+  window.addEventListener('nomos:session', () => {
+    try { render(); } catch(e){}
+    loadCockpitFromSupabase();
+  });
+  /* Si la session est déjà posée au boot (cas rafraîchissement). */
+  setTimeout(loadCockpitFromSupabase, 800);
 
   const ic = {
     thermo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></svg>',
