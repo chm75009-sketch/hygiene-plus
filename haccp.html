@@ -638,8 +638,29 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     hygGastroAction: { action:'', detail:'', resp:'', heure:'' },
     hygEvinces: [],        /* [{ nom, poste }] */
     hygObs: '',
-    hygSig: { prenom:'', nom:'' }
+    hygSig: { prenom:'', nom:'' },
+    /* Nettoyage (ouverture/fermeture) : par zone → ok/bad + action corrective. */
+    netStatut: {},         /* zoneId -> 'ok'|'bad' */
+    netNC:     {},         /* zoneId -> { produit, action, resp } */
+    netObs: '',
+    netSig: { prenom:'', nom:'' }
   };
+
+  const PRODUITS_NETTOYAGE = [
+    'Détergent dégraissant alimentaire',
+    'Désinfectant bactéricide (contact alimentaire)',
+    'Détartrant',
+    'Produit lave-vaisselle professionnel',
+    'Eau de Javel diluée',
+    'Autre produit (préciser)'
+  ];
+  const ACTIONS_NETTOYAGE = [
+    'Nettoyage et désinfection refaits immédiatement',
+    'Zone condamnée jusqu\'à nouvelle vérification',
+    'Alerte maintenance déclenchée',
+    'Formation rappelée au personnel',
+    'Autre action (préciser)'
+  ];
 
   /* Catalogue des types d'enceintes réglementaires (source : script.js legacy). */
   const TYPES_ENCEINTES = [
@@ -1037,22 +1058,36 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       const etabId = localStorage.getItem('haccp_etab_id');
       if (!supa || !etabId) return false;
       const soir = slot === 'net-ferm';
-      const zones = Object.keys(state.nettoyage);
+      const zones = soir
+        ? [{id:'cuis-plan',nom:'Plans de travail cuisine'},{id:'cuis-sol',nom:'Sol cuisine'},{id:'hottes',nom:'Hottes & filtres'},{id:'plonge',nom:'Plonge & éviers'},{id:'froid',nom:'Intérieur chambres froides'},{id:'ustensiles',nom:'Ustensiles & planches'},{id:'vestiaires',nom:'Vestiaires & sanitaires'},{id:'poubelle',nom:'Local poubelles'}]
+        : [{id:'cuis-plan',nom:'Plans de travail cuisine'},{id:'cuis-sol',nom:'Sol cuisine'},{id:'hottes',nom:'Hottes & filtres'},{id:'plonge',nom:'Plonge & éviers'},{id:'froid',nom:'Intérieur chambres froides'},{id:'refrig',nom:'Réfrigérateurs'},{id:'ustensiles',nom:'Ustensiles & planches'},{id:'vestiaires',nom:'Vestiaires & sanitaires'}];
       const statuts = zones.map(z => {
-        const ok = !!state.nettoyage[z];
-        return { label: z, statut: ok ? 'Conforme' : 'NC', nc: !ok };
+        const v = state.netStatut[z.id] || '';
+        const nc = state.netNC[z.id] || {};
+        return {
+          zone: z.nom,
+          statut: v==='ok' ? 'Conforme' : (v==='bad' ? 'Non conforme' : 'Non renseigné'),
+          nc: v === 'bad',
+          produit: nc.produit || '',
+          action:  nc.action  || '',
+          responsable: nc.resp || ''
+        };
       });
-      const sig = readPrenom() || 'Responsable';
+      const pren = state.netSig.prenom || readPrenom() || '';
+      const nom  = state.netSig.nom || '';
+      const sig = (pren + ' ' + nom).trim() || 'Responsable';
       const now = new Date();
       const payload = {
         code_client: String(etabId),
         module: soir ? 'Nettoyage & Désinfection — Fermeture' : 'Nettoyage — Ouverture',
         contenu: {
-          auto: false, source: 'cockpit',
+          auto:false, source:'cockpit',
           pageId: soir ? 'page-fermeture' : 'page-ouverture',
-          signe: sig, signataire: sig,
+          signe:sig, signataire:sig,
+          signaturePrenom:pren, signatureNom:nom,
           timestamp: now.toLocaleString('fr-FR'),
-          statuts: statuts
+          statuts: statuts,
+          observations: state.netObs || ''
         },
         nc_detectee: statuts.some(s => s.nc),
         date_controle: now.toISOString()
@@ -2002,6 +2037,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
   function screenNettoyage(){
     const soir = new Date().getHours() >= 14;
+    if (!state.netSig.prenom) state.netSig.prenom = readPrenom() || '';
     const zones = soir
       ? [
           { id:'cuis-plan', nom:'Plans de travail cuisine', meta:'Dégraissage + désinfection' },
@@ -2023,23 +2059,82 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
           { id:'ustensiles',  nom:'Ustensiles & planches à découper', meta:'Avant service' },
           { id:'vestiaires',  nom:'Vestiaires & sanitaires', meta:'Avant ouverture' }
         ];
-    zones.forEach(z => { if (!(z.id in state.nettoyage)) state.nettoyage[z.id] = false; });
-    const done = zones.filter(z => state.nettoyage[z.id]).length;
-    const pct = Math.round(done / zones.length * 100);
-    return sh('Module · Quotidien', soir ? 'Nettoyage du soir' : 'Nettoyage du matin') + `
-      <div class="block">
-        <div class="block-h"><span class="block-ttl">Progression</span><span class="score-pct">${done}/${zones.length} zones</span></div>
+    const nbOk = zones.filter(z => state.netStatut[z.id] === 'ok').length;
+    const nbNC = zones.filter(z => state.netStatut[z.id] === 'bad').length;
+    const pct = Math.round(nbOk / zones.length * 100);
+
+    const row = (z) => {
+      const v = state.netStatut[z.id] || '';
+      const nc = state.netNC[z.id] || {};
+      const prodOpts = PRODUITS_NETTOYAGE.map(p => `<option ${nc.produit===p?'selected':''}>${escH(p)}</option>`).join('');
+      const actOpts  = ACTIONS_NETTOYAGE.map(a => `<option ${nc.action===a?'selected':''}>${escH(a)}</option>`).join('');
+      return `
+        <div class="block" style="margin-bottom:10px">
+          <div class="block-h"><span class="block-ttl">${escH(z.nom)}</span>
+            <span class="conform ${v==='ok'?'ok':(v==='bad'?'ko':'')}" style="${!v?'opacity:.4':''}">${v==='ok'?'Conforme':(v==='bad'?'Non conforme':'À vérifier')}</span>
+          </div>
+          <div class="field-hint" style="margin-bottom:10px">${escH(z.meta)}</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="${v==='ok'?'btn-primary':'btn-ghost'}" data-net-set="${z.id}.ok" style="padding:8px 14px">Conforme</button>
+            <button class="${v==='bad'?'btn-primary':'btn-ghost'}" data-net-set="${z.id}.bad" style="padding:8px 14px;${v==='bad'?'background:#b91c1c':''}">Non conforme</button>
+          </div>
+          ${v==='bad' ? `
+            <div class="block block-flat" style="margin-top:10px;background:#fef2f2;border:1px solid #fecaca">
+              <div class="block-h"><span class="block-ttl" style="color:#b91c1c">Action corrective obligatoire</span></div>
+              <div class="field">
+                <label class="field-lbl">Produit utilisé</label>
+                <select data-net-nc="${z.id}.produit"><option value="">— Sélectionner —</option>${prodOpts}</select>
+              </div>
+              <div class="field">
+                <label class="field-lbl">Action corrective</label>
+                <select data-net-nc="${z.id}.action"><option value="">— Sélectionner —</option>${actOpts}</select>
+              </div>
+              <div class="field">
+                <label class="field-lbl">Responsable</label>
+                <input type="text" value="${escH(nc.resp||'')}" data-net-nc="${z.id}.resp" placeholder="Nom & prénom">
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    };
+
+    const now = new Date().toLocaleString('fr-FR', { dateStyle:'full', timeStyle:'short' });
+    return sh('Module · Quotidien', soir ? 'Nettoyage & Désinfection — Fermeture' : 'Nettoyage — Ouverture') + `
+      <div class="field-hint" style="margin-bottom:12px">
+        ${soir
+          ? 'Nettoyage et désinfection complets des zones, en fin de service, avant fermeture.'
+          : 'Avant toute manipulation, vérifiez que le nettoyage de la veille est conforme. Aucune production si une zone est non conforme.'}
+      </div>
+      <div class="block block-flat" style="margin-bottom:12px">
+        <div class="block-h">
+          <span class="block-ttl">Progression · ${nbOk}/${zones.length} conformes${nbNC?' · '+nbNC+' NC':''}</span>
+          <button class="btn-ghost" id="btnNetAllOk" style="padding:6px 12px">${ic.chk}Tout conforme</button>
+        </div>
         <div class="pack-bar" style="background:var(--surface-sunk)"><div class="pack-bar-fill" style="width:${pct}%"></div></div>
+        <div class="field-hint" style="margin-top:10px">${escH(now)}</div>
       </div>
-      <div class="block block-flat">
-        ${zones.map(z => `
-          <button class="check-row ${state.nettoyage[z.id]?'done':''}" data-net="${z.id}">
-            <span class="check-box">${state.nettoyage[z.id]?ic.chk:''}</span>
-            <span class="check-lbl">${z.nom}<div class="check-meta">${z.meta}</div></span>
-          </button>
-        `).join('')}
+      ${zones.map(row).join('')}
+      <div class="block block-flat" style="margin-top:12px">
+        <div class="block-h"><span class="block-ttl">Observations</span></div>
+        <div class="field">
+          <textarea data-net-obs rows="3" placeholder="Zones particulières, actions globales, remarques…">${escH(state.netObs||'')}</textarea>
+        </div>
       </div>
-      <button class="btn-primary" data-valider="${soir?'net-ferm':'net-ouv'}">${ic.chk}Valider le nettoyage</button>
+      <div class="block block-flat" style="margin-top:12px">
+        <div class="block-h"><span class="block-ttl">Signature du responsable</span></div>
+        <div class="field-row">
+          <div class="field">
+            <label class="field-lbl">Prénom</label>
+            <input type="text" value="${escH(state.netSig.prenom||'')}" data-net-sig="prenom" placeholder="Prénom">
+          </div>
+          <div class="field">
+            <label class="field-lbl">Nom</label>
+            <input type="text" value="${escH(state.netSig.nom||'')}" data-net-sig="nom" placeholder="Nom de famille">
+          </div>
+        </div>
+      </div>
+      <button class="btn-primary" data-valider="${soir?'net-ferm':'net-ouv'}" style="margin-top:12px">${ic.chk}Valider le nettoyage</button>
     `;
   }
 
@@ -2763,6 +2858,24 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       state.hygEvinces = [];
       render(); return;
     }
+    /* Nettoyage : set statut zone + tout conforme. */
+    const nSet = e.target.closest('[data-net-set]');
+    if (nSet){
+      e.stopPropagation();
+      const parts = nSet.dataset.netSet.split('.');
+      state.netStatut[parts[0]] = parts[1];
+      if (parts[1] === 'ok') delete state.netNC[parts[0]];
+      render(); return;
+    }
+    if (e.target.closest('#btnNetAllOk')){
+      e.stopPropagation();
+      const soir = new Date().getHours() >= 14;
+      const zs = soir
+        ? ['cuis-plan','cuis-sol','hottes','plonge','froid','ustensiles','vestiaires','poubelle']
+        : ['cuis-plan','cuis-sol','hottes','plonge','froid','refrig','ustensiles','vestiaires'];
+      zs.forEach(id => { state.netStatut[id] = 'ok'; delete state.netNC[id]; });
+      render(); return;
+    }
     if (e.target.closest('#btnCapSave')){
       e.stopPropagation();
       const inp = document.getElementById('cap-key');
@@ -2861,6 +2974,18 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     if (hObs){ state.hygObs = hObs.value; }
     const hSig = e.target.closest('[data-hyg-sig]');
     if (hSig){ state.hygSig[hSig.dataset.hygSig] = hSig.value; }
+    /* Nettoyage : NC (produit, action, resp), obs, sig. */
+    const nNc = e.target.closest('[data-net-nc]');
+    if (nNc){
+      const parts = nNc.dataset.netNc.split('.');
+      const id = parts[0], k = parts[1];
+      state.netNC[id] = state.netNC[id] || {};
+      state.netNC[id][k] = nNc.value;
+    }
+    const nObs = e.target.closest('[data-net-obs]');
+    if (nObs){ state.netObs = nObs.value; }
+    const nSig = e.target.closest('[data-net-sig]');
+    if (nSig){ state.netSig[nSig.dataset.netSig] = nSig.value; }
   });
 
   render();
