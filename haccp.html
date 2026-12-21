@@ -2860,8 +2860,23 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       const s = r && r.contenu && (r.contenu.signataire || r.contenu.signe);
       if (s) signataires.add(String(s).trim());
     });
+    if (!state.histFilter) state.histFilter = { q:'', range:'7j', ncOnly:false };
+    const hf = state.histFilter;
     const d7 = new Date(); d7.setHours(0,0,0,0); d7.setDate(d7.getDate()-6);
-    const items7 = all.filter(r => new Date(r.date_controle) >= d7);
+    const d30 = new Date(); d30.setHours(0,0,0,0); d30.setDate(d30.getDate()-29);
+    const dMin = hf.range === '30j' ? d30 : d7;
+    const normN = (s) => String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    const q = normN(hf.q.trim());
+    const items7 = all.filter(r => {
+      if (new Date(r.date_controle) < dMin) return false;
+      if (hf.ncOnly && !r.nc_detectee) return false;
+      if (q){
+        const sig = (r.contenu && (r.contenu.signataire || r.contenu.signe)) || '';
+        const haystack = normN((r.module||'') + ' ' + sig + ' ' + JSON.stringify(r.contenu||{}));
+        if (haystack.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
     const groups = {};
     items7.forEach(r => {
       const key = r.date_controle.slice(0,10);
@@ -2888,8 +2903,13 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         <div class="kpi"><div class="microlabel kpi-eye-m">Signataires</div><div class="kpi-num-m">${signataires.size}</div><div class="kpi-sub-m">membre${signataires.size>1?'s actifs':' actif'}</div></div>
       </div>
       <div class="tabs">
-        <button class="tab active">7 jours</button>
-        <button class="tab">30 jours</button>
+        <button class="tab ${hf.range==='7j'?'active':''}" data-hist-range="7j">7 jours</button>
+        <button class="tab ${hf.range==='30j'?'active':''}" data-hist-range="30j">30 jours</button>
+        <button class="tab ${hf.ncOnly?'active':''}" data-hist-nc style="margin-left:auto">${hf.ncOnly?'✓ NC seulement':'NC seulement'}</button>
+      </div>
+      <div class="field" style="margin:8px 0 12px">
+        <input type="search" id="histSearch" value="${escH(hf.q)}" placeholder="Rechercher : module, signataire, cause, action…" style="width:100%">
+        ${hf.q||hf.ncOnly||hf.range==='30j'?`<div class="field-hint" style="margin-top:6px">${items7.length} résultat${items7.length>1?'s':''} · <button class="btn-ghost" id="btnHistClr" style="padding:2px 8px;font-size:11px">Effacer les filtres</button></div>`:''}
       </div>
       ${body}
     `;
@@ -5575,6 +5595,24 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
     if (e.target.closest('#btnAlPrint')){ e.stopPropagation(); imprimerMatriceAllergenes(); return; }
     if (e.target.closest('#btnDashPrint')){ e.stopPropagation(); exporterTableauBord(); return; }
     if (e.target.closest('#btnDashWord')){ e.stopPropagation(); exporterTableauBordWord(); return; }
+    const histR = e.target.closest('[data-hist-range]');
+    if (histR){
+      e.stopPropagation();
+      state.histFilter = state.histFilter || { q:'', range:'7j', ncOnly:false };
+      state.histFilter.range = histR.dataset.histRange;
+      render(); return;
+    }
+    if (e.target.closest('[data-hist-nc]')){
+      e.stopPropagation();
+      state.histFilter = state.histFilter || { q:'', range:'7j', ncOnly:false };
+      state.histFilter.ncOnly = !state.histFilter.ncOnly;
+      render(); return;
+    }
+    if (e.target.closest('#btnHistClr')){
+      e.stopPropagation();
+      state.histFilter = { q:'', range:'7j', ncOnly:false };
+      render(); return;
+    }
     if (e.target.closest('#btnExportNC')){ e.stopPropagation(); genererExportNC(); return; }
     const packPreset = e.target.closest('[data-pack-preset]');
     if (packPreset){
@@ -6301,7 +6339,21 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
     }
   });
 
+  /* Historique : recherche live debouncée (sans render → garde le focus). */
+  let _histSTimer = null;
   document.addEventListener('input', e => {
+    const histS = e.target.closest('#histSearch');
+    if (histS){
+      state.histFilter = state.histFilter || { q:'', range:'7j', ncOnly:false };
+      state.histFilter.q = histS.value;
+      clearTimeout(_histSTimer);
+      _histSTimer = setTimeout(() => {
+        render();
+        const n = document.getElementById('histSearch');
+        if (n){ n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
+      }, 220);
+      return;
+    }
     const rec = e.target.closest('[data-rec]');
     if (rec){ state.reception[rec.dataset.rec] = rec.type === 'number' ? parseFloat(rec.value) || 0 : rec.value; }
     const cPlat = e.target.closest('[data-cuis-plat]');
