@@ -1192,8 +1192,11 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     try {
       const supa = window.__NOMOS_SUPABASE__;
       const etabId = localStorage.getItem('haccp_etab_id');
-      if (!supa || !etabId) return false;
       const r = state.reception || {};
+      /* Mémorise fournisseur et produits (toujours, même hors ligne). */
+      if (r.fournisseur) memoAjouter(MEMO_FOURN_KEY, r.fournisseur);
+      (r.produits || []).forEach(p => { if (p && p.nom) memoAjouter(MEMO_PROD_KEY, p.nom); });
+      if (!supa || !etabId) return false;
       const temp = parseFloat(r.temp) || 0;
       const tempOk = temp <= 4;
       const pren = (r.sig && r.sig.prenom) || readPrenom() || '';
@@ -1763,6 +1766,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       ]},
       { groupe: 'Système', items: [
         { to: 'faq', label: 'FAQ réglementaire', icon: ic.file },
+        { to: 'journal', label: 'Journal', icon: ic.clock },
         { to: 'mentions', label: 'Mentions légales', icon: ic.shield },
         { to: 'settings', label: 'Réglages', icon: ic.cog }
       ]}
@@ -1776,7 +1780,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   ];
 
   function renderNav(){
-    const topMap = { home:'home', modules:'modules', history:'history', reports:'reports', analytics:'analytics', inspecteur:'inspecteur', faq:'faq', mentions:'mentions', nc:'nc', equipe:'equipe', dossier:'dossier', settings:'settings' };
+    const topMap = { home:'home', modules:'modules', history:'history', reports:'reports', analytics:'analytics', inspecteur:'inspecteur', faq:'faq', mentions:'mentions', journal:'journal', nc:'nc', equipe:'equipe', dossier:'dossier', settings:'settings' };
     const activeTop = topMap[state.ecran] || (['temperatures','hygiene','nettoyage','receptions','cuisson','pack'].includes(state.ecran) ? 'modules' : 'home');
     return navData().map(section => `
       <div class="side-group">
@@ -1808,7 +1812,10 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     t.classList.add('show');
     setTimeout(() => t.classList.remove('show'), 1800);
   }
-  function go(e){ state.ecran = e; state.sheetOpen = false; render(); window.scrollTo({top:0,behavior:'instant'}); }
+  function go(e){
+    if (state.ecran !== e) journalLog('NAV', e);
+    state.ecran = e; state.sheetOpen = false; render(); window.scrollTo({top:0,behavior:'instant'});
+  }
 
   function sh(eye, title){
     return `<div class="sh-head">
@@ -1991,6 +1998,14 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         ${kpiCard('Contrôles', String(_all.length), '/ 30 j', 'up', 'période', [1,2,3,4,5,6,_all.length].slice(-7))}
         ${kpiCard('NC ouvertes', String(_ncOuv), '', _ncOuv===0?'dn':'flat', _ncOuv===0?'à jour':'à suivre', [_ncOuv,_ncOuv,_ncOuv,_ncOuv,_ncOuv,_ncOuv,_ncOuv])}
       </div>
+
+      ${rappelMensuelPack() ? `
+        <div class="block" style="background:#fff7ed;border:1px solid #fed7aa;margin-top:14px">
+          <div class="block-h"><span class="block-ttl" style="color:#9a3412">Sauvegardez vos preuves du mois</span></div>
+          <div class="field-hint" style="margin-bottom:10px;color:var(--ink)">Plus de 30 jours sans Pack DDPP exporté. Téléchargez votre dossier mensuel maintenant pour garder une trace horodatée des contrôles.</div>
+          <button class="btn-primary" data-go="pack" style="padding:8px 14px">${ic.file} Générer le Pack DDPP</button>
+        </div>
+      ` : ''}
 
       ${(() => {
         /* Baromètre visuel de la semaine : barre de couverture par module clé. */
@@ -2387,7 +2402,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       return `
         <div class="block" style="margin-bottom:10px">
           <div class="block-h">
-            <input type="text" value="${escH(p.nom||'')}" data-rec-prod="${i}.nom" placeholder="Nom du produit"
+            <input type="text" value="${escH(p.nom||'')}" data-rec-prod="${i}.nom" placeholder="Nom du produit" list="dlProduits"
                    style="flex:1;border:none;background:transparent;font-weight:700;font-size:15px;padding:0">
             ${seuilLbl ? `<span class="conform ${seuilOk?'ok':(seuilKo?'ko':'')}" style="${!hasT?'opacity:.4':''}">${seuilLbl}</span>` : ''}
             <button class="btn-ghost" data-rec-prod-del="${i}" style="padding:6px 10px;font-weight:700;margin-left:8px">✕</button>
@@ -2472,7 +2487,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       <div class="block">
         <div class="field">
           <label class="field-lbl">Fournisseur</label>
-          <input type="text" placeholder="Metro, Pomona, Transgourmet…" value="${escH(r.fournisseur||'')}" data-rec="fournisseur">
+          <input type="text" placeholder="Metro, Pomona, Transgourmet…" value="${escH(r.fournisseur||'')}" data-rec="fournisseur" list="dlFourn">
         </div>
         <div class="field-row">
           <div class="field">
@@ -2522,6 +2537,13 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         </div>`}
       ${photoBlock('reception.photos', 'Photos bon de livraison / produits')}
       ${sigBlock('reception.obs','reception.sig')}
+      <datalist id="dlProduits">
+        ${CATALOGUES_PRODUITS.map(p => `<option value="${escH(p.nom)}">`).join('')}
+        ${memoLire(MEMO_PROD_KEY).map(v => `<option value="${escH(v)}">`).join('')}
+      </datalist>
+      <datalist id="dlFourn">
+        ${memoLire(MEMO_FOURN_KEY).map(v => `<option value="${escH(v)}">`).join('')}
+      </datalist>
       <button class="btn-primary" data-valider="rec" style="margin-top:12px">${ic.chk}Valider la réception</button>
     `;
   }
@@ -5440,6 +5462,58 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
     { c:'Affichage', q:'Quels affichages obligatoires en salle ?', a:'Menu et prix TTC, origine des viandes, allergènes (ou mention de disponibilité), interdiction de fumer, tarif service, note DDPP si notée.', src:'Décret 2014-1489' }
   ];
 
+  function screenJournal(){
+    const entries = journalRead().slice().reverse();
+    const fmt = (t) => new Date(t).toLocaleString('fr-FR', { dateStyle:'short', timeStyle:'medium' });
+    const lbl = {
+      NAV:'Navigation', VALIDER:'Validation module', EXPORT_PACK_DDPP:'Export Pack DDPP',
+      ERR_JS:'Erreur JS', ERR_PROMISE:'Erreur asynchrone',
+      LOGIN:'Connexion', LOGOUT:'Déconnexion', SYNC:'Synchronisation'
+    };
+    const colorFor = (t) => t.startsWith('ERR_') ? '#b91c1c' : (t==='VALIDER' ? '#15803d' : (t==='EXPORT_PACK_DDPP' ? '#0d9488' : 'var(--ink-mute)'));
+    return sh('Système', 'Journal d\'activité') + `
+      <div class="field-hint" style="margin-bottom:12px">
+        Trace locale horodatée des événements de l'application (navigation, validations, exports, erreurs). ${entries.length} entrée${entries.length>1?'s':''} · rotation à 500.
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+        <button class="btn-ghost" id="btnJournalExport">${ic.dl} Exporter CSV</button>
+        <button class="btn-ghost" id="btnJournalClear" style="color:#b91c1c">${ic.warn} Effacer le journal</button>
+      </div>
+      ${entries.length ? `
+        <div class="block block-flat" style="padding:0">
+          ${entries.slice(0, 200).map(e => `
+            <div style="display:flex;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line-soft);align-items:center">
+              <span class="field-hint" style="margin:0;font-family:var(--font-mono);font-size:11px;flex:0 0 auto;width:120px">${fmt(e.t)}</span>
+              <span style="font-weight:700;font-size:11px;color:${colorFor(e.type)};flex:0 0 auto;width:130px">${escH(lbl[e.type]||e.type)}</span>
+              <span class="field-hint" style="margin:0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escH(e.detail)}</span>
+            </div>
+          `).join('')}
+        </div>
+        ${entries.length > 200 ? `<div class="field-hint" style="margin-top:10px">Affichage des 200 entrées les plus récentes.</div>` : ''}
+      ` : `
+        <div class="block block-flat" style="padding:20px;text-align:center">
+          <div class="field-hint">Aucun événement journalisé pour le moment.</div>
+        </div>
+      `}
+    `;
+  }
+  function journalExportCSV(){
+    const entries = journalRead();
+    const rows = [['Horodatage','Type','Détail']];
+    entries.forEach(e => rows.push([new Date(e.t).toISOString(), e.type, e.detail]));
+    const csv = '\uFEFF' + rows.map(r => r.map(v => {
+      const s = String(v==null?'':v);
+      return /[;"\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s;
+    }).join(';')).join('\r\n');
+    const blob = new Blob([csv], { type:'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'Journal-activite-'+new Date().toISOString().slice(0,10)+'.csv';
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { try { document.body.removeChild(a); URL.revokeObjectURL(url); } catch(_){} }, 1200);
+    toast('Journal exporté');
+  }
+
   function screenMentions(){
     const etabNom = readEtabNom() || 'Mon établissement';
     return sh('Système', 'Mentions légales & RGPD') + `
@@ -5568,7 +5642,7 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
     history: screenHistory, analytics: screenAnalytics,
     reports: screenReports, pack: screenPack,
     nc: screenNC, equipe: screenEquipe, dossier: screenDossier, settings: screenSettings,
-    capteurs: screenCapteurs, inspecteur: screenInspecteur, faq: screenFAQ, mentions: screenMentions,
+    capteurs: screenCapteurs, inspecteur: screenInspecteur, faq: screenFAQ, mentions: screenMentions, journal: screenJournal,
     refroid: screenRefroid, pertes: screenPertes, dechets: screenDechets, nuisibles: screenNuisibles,
     platTemoin: screenPlatTemoin, liaison: screenLiaison, convives: screenConvives,
     microbio: screenMicrobio, affichage: screenAffichage, audits: screenAudits, allergenes: screenAllergenes
@@ -5640,6 +5714,88 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
   /* Brouillons automatiques : persiste l'état des modules dans localStorage,
      restauration au démarrage. Permet de reprendre une saisie interrompue. */
   const BROUILLON_KEY = 'hp_brouillon_v1';
+
+  /* Catalogues de produits courants par catégorie, pour autocomplete réception.
+     Chaque produit renvoie aussi sa catégorie réglementaire (seuil T° auto). */
+  const CATALOGUES_PRODUITS = [
+    /* Viandes rouges & charcuterie (seuil ≤ 4 °C) */
+    { nom:'Boeuf (pièce)', cat:'viande' }, { nom:'Boeuf haché', cat:'viande' }, { nom:'Veau', cat:'viande' },
+    { nom:'Agneau', cat:'viande' }, { nom:'Porc', cat:'viande' }, { nom:'Jambon blanc', cat:'viande' },
+    { nom:'Jambon cru', cat:'viande' }, { nom:'Pâté', cat:'viande' }, { nom:'Rillettes', cat:'viande' },
+    { nom:'Saucisson', cat:'viande' }, { nom:'Chorizo', cat:'viande' }, { nom:'Boudin noir', cat:'viande' },
+    /* Volailles / viande blanche (seuil ≤ 4 °C) */
+    { nom:'Poulet entier', cat:'volaille' }, { nom:'Escalope de poulet', cat:'volaille' }, { nom:'Cuisse de poulet', cat:'volaille' },
+    { nom:'Dinde', cat:'volaille' }, { nom:'Canard', cat:'volaille' }, { nom:'Magret de canard', cat:'volaille' },
+    { nom:'Pintade', cat:'volaille' }, { nom:'Lapin', cat:'volaille' },
+    /* Poissons frais (seuil ≤ 2 °C) */
+    { nom:'Saumon frais', cat:'poisson' }, { nom:'Cabillaud', cat:'poisson' }, { nom:'Bar', cat:'poisson' },
+    { nom:'Dorade', cat:'poisson' }, { nom:'Truite', cat:'poisson' }, { nom:'Merlu', cat:'poisson' },
+    { nom:'Thon frais', cat:'poisson' }, { nom:'Anchois frais', cat:'poisson' }, { nom:'Sardine fraîche', cat:'poisson' },
+    { nom:'Maquereau', cat:'poisson' }, { nom:'Sole', cat:'poisson' }, { nom:'Lotte', cat:'poisson' },
+    /* Produits laitiers (seuil ≤ 6 °C) */
+    { nom:'Lait entier', cat:'lait' }, { nom:'Lait demi-écrémé', cat:'lait' }, { nom:'Crème fraîche', cat:'lait' },
+    { nom:'Beurre', cat:'lait' }, { nom:'Yaourt', cat:'lait' }, { nom:'Fromage blanc', cat:'lait' },
+    { nom:'Mozzarella', cat:'lait' }, { nom:'Parmesan', cat:'lait' }, { nom:'Chèvre', cat:'lait' },
+    { nom:'Camembert', cat:'lait' }, { nom:'Brie', cat:'lait' }, { nom:'Emmental', cat:'lait' },
+    /* Œufs (seuil ≤ 8 °C) */
+    { nom:'Œufs frais', cat:'oeufs' }, { nom:'Blanc d\'œuf pasteurisé', cat:'oeufs' }, { nom:'Jaune d\'œuf pasteurisé', cat:'oeufs' },
+    /* Fruits & légumes frais (seuil ≤ 10 °C) */
+    { nom:'Tomates', cat:'fv_frais' }, { nom:'Salade', cat:'fv_frais' }, { nom:'Carottes', cat:'fv_frais' },
+    { nom:'Pommes de terre', cat:'fv_frais' }, { nom:'Oignons', cat:'fv_frais' }, { nom:'Courgettes', cat:'fv_frais' },
+    { nom:'Poivrons', cat:'fv_frais' }, { nom:'Champignons de Paris', cat:'fv_frais' }, { nom:'Citrons', cat:'fv_frais' },
+    { nom:'Pommes', cat:'fv_frais' }, { nom:'Bananes', cat:'fv_frais' }, { nom:'Fraises', cat:'fv_frais' },
+    /* Surgelés (seuil ≤ −18 °C) */
+    { nom:'Frites surgelées', cat:'surgele' }, { nom:'Légumes surgelés', cat:'surgele' },
+    { nom:'Poisson surgelé', cat:'surgele' }, { nom:'Glace', cat:'surgele' }, { nom:'Pain surgelé', cat:'surgele' },
+    /* Produits secs (seuil ≤ 25 °C) */
+    { nom:'Farine', cat:'sec' }, { nom:'Sucre', cat:'sec' }, { nom:'Sel', cat:'sec' },
+    { nom:'Riz', cat:'sec' }, { nom:'Pâtes', cat:'sec' }, { nom:'Huile d\'olive', cat:'sec' },
+    { nom:'Huile de tournesol', cat:'sec' }, { nom:'Vinaigre', cat:'sec' }, { nom:'Café', cat:'sec' },
+    { nom:'Thé', cat:'sec' }, { nom:'Conserves (tomate, haricots, maïs)', cat:'sec' }
+  ];
+
+  /* Mémo fournisseurs / plats : localStorage, max 20 entrées chacun. */
+  const MEMO_FOURN_KEY = 'hp_memo_fourn_v1';
+  const MEMO_PLATS_KEY = 'hp_memo_plats_v1';
+  const MEMO_PROD_KEY  = 'hp_memo_prod_v1';
+  function memoAjouter(key, val){
+    val = String(val||'').trim(); if (!val) return;
+    try {
+      const raw = localStorage.getItem(key);
+      const arr = raw ? JSON.parse(raw) : [];
+      const idx = arr.indexOf(val);
+      if (idx !== -1) arr.splice(idx, 1);
+      arr.unshift(val);
+      while (arr.length > 20) arr.pop();
+      localStorage.setItem(key, JSON.stringify(arr));
+    } catch(_){}
+  }
+  function memoLire(key){
+    try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch(_){ return []; }
+  }
+
+  /* Journal local : trace horodatée des événements métier.
+     Rotation à 500 entrées, stocké dans localStorage. */
+  const JOURNAL_KEY = 'hp_journal_v1';
+  function journalLog(type, detail){
+    try {
+      const raw = localStorage.getItem(JOURNAL_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      arr.push({ t: Date.now(), type: String(type||''), detail: String(detail||'') });
+      while (arr.length > 500) arr.shift();
+      localStorage.setItem(JOURNAL_KEY, JSON.stringify(arr));
+    } catch(_){}
+  }
+  function journalRead(){
+    try { return JSON.parse(localStorage.getItem(JOURNAL_KEY) || '[]'); } catch(_){ return []; }
+  }
+  function journalClear(){
+    try { localStorage.removeItem(JOURNAL_KEY); } catch(_){}
+  }
+  /* Point d'entrée : trace les erreurs JS et la connexion. */
+  window.addEventListener('error', ev => journalLog('ERR_JS', (ev.message||'') + ' @ ' + (ev.filename||'').split('/').pop() + ':' + (ev.lineno||'')));
+  window.addEventListener('unhandledrejection', ev => journalLog('ERR_PROMISE', String((ev.reason && ev.reason.message) || ev.reason || '').slice(0,200)));
+
   const BROUILLON_MODS = ['tempNC','tempObs','tempSig','tempPhotos','hygR','hygGastroAction','hygEvinces','hygObs','hygSig',
     'netStatut','netNC','netObs','netSig','netPhotos','reception','cuisson','huiles','huilesObs','huilesSig',
     'etiq','etiqObs','etiqSig','docs','docsObs','docsSig','refroid','pertes','dechets','nuisibles',
@@ -5668,6 +5824,36 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
     } catch(_){}
   }
   function clearBrouillon(){ try { localStorage.removeItem(BROUILLON_KEY); } catch(_){} }
+
+  /* Snapshot quotidien : garde une sauvegarde JSON locale par jour (max 7).
+     Déclenché au démarrage si le dernier snapshot date de la veille. */
+  const SNAP_KEY = 'hp_snap_quot_v1';
+  function snapshotQuotidien(){
+    try {
+      const today = new Date().toISOString().slice(0,10);
+      const raw = localStorage.getItem(SNAP_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      if (arr.length && arr[arr.length-1].d === today) return; /* déjà fait aujourd'hui */
+      const snap = { d: today, t: Date.now() };
+      BROUILLON_MODS.forEach(k => { if (state[k] !== undefined) snap[k] = state[k]; });
+      if (state.enceintes) snap.enceintes = state.enceintes;
+      arr.push(snap);
+      while (arr.length > 7) arr.shift();
+      localStorage.setItem(SNAP_KEY, JSON.stringify(arr));
+      journalLog('SNAPSHOT', 'J-0 · ' + today);
+    } catch(err){ journalLog('ERR_SNAPSHOT', String(err && err.message || err).slice(0,120)); }
+  }
+
+  /* Rappel mensuel export Pack DDPP : affiche un bandeau si > 30 jours sans export. */
+  function rappelMensuelPack(){
+    try {
+      const last = parseInt(localStorage.getItem('hp_last_pack_ddpp') || '0', 10);
+      if (!last) return false;
+      const jours = Math.floor((Date.now() - last) / 86400000);
+      return jours >= 30;
+    } catch(_){ return false; }
+  }
+
 
   /* Sauvegarde locale : export complet du state (modules brouillons + enceintes + équipe)
      dans un fichier JSON. Ne contient ni les clés API ni les secrets. */
@@ -5712,6 +5898,8 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
   /* Pack DDPP : respecte la période (state.packSel.from/to) et le filtre
      modules (state.packSel.modules === null → tous ; sinon liste d'intitulés). */
   function genererPackDDPP(){
+    journalLog('EXPORT_PACK_DDPP', '');
+    try { localStorage.setItem('hp_last_pack_ddpp', String(Date.now())); } catch(_){}
     const all = Array.isArray(state.controlesMois) ? state.controlesMois : [];
     const sel = state.packSel || { preset:'7j', modules:null };
     const dLoc = (ms) => { const d = new Date(ms); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
@@ -6095,6 +6283,11 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
     if (e.target.closest('#btnTempXls30')){ e.stopPropagation(); genererTableauTempExcel(); return; }
     if (e.target.closest('#btnAlPrint')){ e.stopPropagation(); imprimerMatriceAllergenes(); return; }
     if (e.target.closest('#btnTiacPrint')){ e.stopPropagation(); imprimerFicheTIAC(); return; }
+    if (e.target.closest('#btnJournalExport')){ e.stopPropagation(); journalExportCSV(); return; }
+    if (e.target.closest('#btnJournalClear')){ e.stopPropagation();
+      if (confirm('Effacer définitivement toutes les entrées du journal ?')){ journalClear(); render(); toast('Journal effacé'); }
+      return;
+    }
     if (e.target.closest('#btnAllergAck')){ e.stopPropagation(); state._allergAvertAck = true; render(); return; }
     const eanBtn = e.target.closest('[data-ean-scan]');
     if (eanBtn){
@@ -6644,6 +6837,7 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
       const slot = valider.dataset.valider;
       state.taches[slot] = true;
       state.pack = Math.min(100, state.pack + 7);
+      journalLog('VALIDER', slot);
       const savers = { 'temp': saveTemperatures, 'hyg': saveHygiene, 'net-ouv': () => saveNettoyage('net-ouv'), 'net-ferm': () => saveNettoyage('net-ferm'), 'rec': saveReception, 'cuis': saveCuisson, 'huiles': saveHuiles, 'etiq': saveEtiquetage, 'docs': saveDocuments, 'refroid': saveRefroid, 'pertes': savePertes, 'dechets': saveDechets, 'nuisibles': saveNuisibles, 'platTemoin': savePlatTemoin, 'liaison': saveLiaison, 'convives': saveConvives, 'microbio': saveMicrobio, 'affichage': saveAffichage, 'audits': saveAudits, 'allergenes': saveAllergenes, 'tiac': saveTIAC };
       const fn = savers[slot];
       if (fn) {
@@ -7117,7 +7311,14 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
       const parts = rProd.dataset.recProd.split('.');
       const i = parseInt(parts[0], 10), k = parts[1];
       const list = state.reception.produits || [];
-      if (list[i]) list[i][k] = (rProd.type === 'number' && rProd.value !== '') ? parseFloat(rProd.value) : rProd.value;
+      if (list[i]){
+        list[i][k] = (rProd.type === 'number' && rProd.value !== '') ? parseFloat(rProd.value) : rProd.value;
+        /* Auto-catégorie : quand on tape un nom du catalogue, pré-remplir la cat réglementaire. */
+        if (k === 'nom' && (!list[i].categorie || list[i].categorie === '')){
+          const match = CATALOGUES_PRODUITS.find(p => p.nom.toLowerCase() === String(rProd.value||'').toLowerCase());
+          if (match){ list[i].categorie = match.cat; render(); return; }
+        }
+      }
       if (k === 'categorie' || k === 'temp') render();
     }
     /* Réception : compartiments camion. */
@@ -7131,7 +7332,10 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
   });
 
   try { restoreBrouillon(); } catch(_){}
+  journalLog('LOGIN', readEtabNom() || '');
   render();
+  /* Lancement différé pour ne pas bloquer le premier render. */
+  setTimeout(() => { try { snapshotQuotidien(); } catch(_){} }, 2000);
 })();
 </script>
 
