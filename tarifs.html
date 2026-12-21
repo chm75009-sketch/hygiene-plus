@@ -11,6 +11,10 @@
 <link rel="stylesheet" href="style.css?v=1">
 <link rel="stylesheet" href="pages.css?v=1">
 <style>
+  /* style.css global pose html,body{overflow:hidden} pour les pages d'app
+     (haccp.html, audit.html) qui ont leur propre scroll interne. Sur cette
+     page de marketing on veut le scroll natif du document. */
+  html, body { overflow: visible !important; overflow-x: hidden !important; height: auto !important; touch-action: auto !important; }
   :root {
     --tarifs-accent: #0a7b63;
     --tarifs-accent-dark: #075a48;
