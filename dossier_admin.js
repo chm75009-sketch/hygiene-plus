@@ -817,15 +817,17 @@
       var estPdf = /pdf/.test(r.type_mime || '') || /\.pdf$/i.test(r.nom_fichier || '');
       var vue = estImg ? '<img src="' + url + '" alt="' + esc(r.nom_fichier) + '" style="width:100%;border-radius:12px;background:#fff">'
         : estWord ? '<p class="da-note">Document Word : l\'aperçu n\'est pas possible ici, téléchargez-le pour l\'ouvrir.</p>'
-        : '<iframe src="' + url + '" title="' + esc(r.nom_fichier) + '" style="width:100%;height:70vh;border:1px solid #e3e4ef;border-radius:12px;background:#fff"></iframe>';
+        : '<iframe src="' + url + '" title="' + esc(r.nom_fichier) + '" style="width:100%;height:62vh;border:1px solid #e3e4ef;border-radius:12px;background:#fff"></iframe>';
       var bouton = estImg ? '<button class="da-main" type="button" id="daPdfImg">⬇️ Télécharger en PDF</button>'
         : '<a class="da-main" style="text-align:center;text-decoration:none" href="' + url + '" download="' + esc(r.nom_fichier) + '" target="_blank" rel="noopener">⬇️ Télécharger' + (estWord ? ' en Word' : estPdf ? ' en PDF' : '') + '</a>';
       // IMPRIMER (20/12/2026) : en cas de contrôle, chaque document (PDF ou photo) s'imprime
       // d'un toucher, sans passer par le téléchargement. Un Word se télécharge pour être imprimé.
       var imprimer = estWord ? '' : '<button class="da-main" type="button" id="daImprimer" style="background:#0f766e">🖨️ Imprimer</button>';
-      o.innerHTML = '<div class="da-wrap">' + entete(retour) + '<b>' + esc(r.nom_fichier) + '</b>' + vue
+      // Les boutons au-dessus de l'aperçu (21/12/2026) : sur iPhone, faire défiler fait défiler
+      // le PDF lui-même, et les boutons placés dessous restaient hors d'atteinte.
+      o.innerHTML = '<div class="da-wrap">' + entete(retour) + '<b>' + esc(r.nom_fichier) + '</b>'
         + (imprimer ? '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' + imprimer + bouton + '</div>' : bouton)
-        + '<p class="da-err" id="daPdfMsg"></p></div>';
+        + '<p class="da-err" id="daPdfMsg"></p>' + vue + '</div>';
       brancher(o); o.scrollTop = 0;
       var bi = o.querySelector('#daImprimer');
       if (bi) bi.addEventListener('click', function () {
