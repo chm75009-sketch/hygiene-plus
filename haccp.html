@@ -186,9 +186,71 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .sh-head{display:flex;align-items:center;gap:14px;margin-bottom:28px}
 .sh-back{width:40px;height:40px;border-radius:12px;background:var(--surface);border:1px solid var(--line);color:var(--ink-soft);display:inline-flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0;box-shadow:var(--shadow-xs)}
 .sh-back svg,.scene-back svg,.page-back svg{width:18px;height:18px;stroke-width:2.2}
-.page-back{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);color:var(--ink-soft);padding:10px 16px 10px 12px;border-radius:12px;font-family:var(--font-display);font-size:13px;font-weight:700;letter-spacing:-.015em;margin-bottom:18px;transition:all .15s;box-shadow:var(--shadow-xs)}
+.page-back{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);color:var(--ink-soft);padding:9px 14px 9px 10px;border-radius:11px;font-family:var(--font-display);font-size:12.5px;font-weight:700;letter-spacing:-.015em;margin-bottom:16px;transition:all .15s;box-shadow:var(--shadow-xs)}
 .page-back:hover{color:var(--primary);border-color:var(--primary-tint);transform:translateX(-2px)}
-.page-back svg{width:16px;height:16px;stroke-width:2.4}
+.page-back svg{width:14px;height:14px;stroke-width:2.4}
+
+/* ===== Corrections Noor : fusion scene+sstrip, date-plate tenue, titres contraints, densité ===== */
+
+/* Fusion visuelle scene + sstrip qui suit directement : un seul bloc, pas deux. */
+.scene--merged{border-bottom-left-radius:0;border-bottom-right-radius:0;margin-bottom:0;border-bottom:none;box-shadow:0 2px 6px -4px rgba(13,27,20,.08)}
+.scene--merged::before{opacity:.3}
+.scene--merged + .sstrip{margin-top:0!important;border-top-left-radius:0!important;border-top-right-radius:0!important;border-top:1px dashed var(--line-soft)!important;background:linear-gradient(180deg,var(--surface-soft) 0%,var(--surface) 100%)!important;border-top-color:var(--line-soft)!important;box-shadow:var(--shadow-sm)!important;margin-bottom:18px}
+.scene--merged + .sstrip .sstat{padding-right:14px}
+
+/* Date-plate tenue : neutre par défaut, pastille optionnelle en haut à droite si urgent. */
+.scene-dn{background:var(--surface);border:1px solid var(--line);position:relative}
+.scene-dn .dn{color:var(--ink-mute)}
+.scene-dn .dd{color:var(--ink)}
+.scene-dn .dm{color:var(--primary)}
+.scene-dn[data-flag="warn"]::after{content:"";position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--warn);box-shadow:0 0 0 3px #fef3c7}
+.scene-dn[data-flag="crit"]::after{content:"";position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--crit);box-shadow:0 0 0 3px var(--crit-soft)}
+
+/* Titres hero contraints : 2 lignes max, em comme sous-titre inline, pas second titre géant. */
+.scene-h{font-size:clamp(20px,2.6vw,26px);line-height:1.15;max-height:2.4em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.scene-h br{display:none}
+.scene-h em{font-style:normal;font-size:.82em;color:var(--ink-mute);font-weight:500;margin-left:.3em}
+
+/* Back global unifié : une seule identité visuelle pour toute action retour. */
+.sh-back,.page-back,.scene-back{font-family:var(--font-display);color:var(--ink-soft);background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-xs);transition:all .15s}
+.sh-back:hover,.page-back:hover,.scene-back:hover{color:var(--primary);border-color:var(--primary-tint);transform:translateX(-2px)}
+
+/* Mode densité compacte : pour chefs qui connaissent déjà et veulent voir plus de contenu. */
+body.density-compact .scene{padding:16px 18px;margin-bottom:14px}
+body.density-compact .scene-h{font-size:clamp(18px,2.2vw,22px)}
+body.density-compact .scene-sub{font-size:12.5px}
+body.density-compact .scene-dn{min-width:92px;padding:10px 12px}
+body.density-compact .scene-dn .dd{font-size:24px}
+body.density-compact .sstrip{padding:10px 14px;margin-bottom:12px}
+body.density-compact .sstat-v{font-size:19px}
+body.density-compact .block{padding:14px 16px}
+body.density-compact .tgrp-h{padding:12px 16px}
+body.density-compact .tgrp-body .chkln{padding:11px 16px}
+body.density-compact .kpi-row{margin-bottom:12px}
+body.density-compact .kpi-card{padding:12px 14px}
+body.density-compact .kpi-num{font-size:22px}
+
+/* Toggle densité dans le header. */
+.density-toggle{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;background:var(--surface);border:1px solid var(--line);border-radius:9px;font-family:var(--font-mono);font-size:10.5px;font-weight:700;color:var(--ink-mute);letter-spacing:.1em;text-transform:uppercase;transition:all .15s;cursor:pointer}
+.density-toggle:hover{color:var(--ink);border-color:var(--primary-tint)}
+.density-toggle.on{background:var(--primary-soft);color:var(--primary-ink);border-color:var(--primary-tint)}
+.density-toggle svg{width:12px;height:12px;stroke-width:2.2}
+
+/* Grille kpi-row responsive mobile : 2 colonnes au lieu de 4 pour éviter l'écrasement. */
+@media (max-width:640px){
+  .kpi-row{grid-template-columns:repeat(2,1fr)!important;gap:8px}
+  .kpi-num{font-size:22px}
+  .scene{grid-template-columns:1fr!important}
+  .scene-r{justify-content:flex-start}
+  .scene-h{font-size:22px}
+}
+
+/* Rouge WCAG AAA sur grandes zones : texte plus foncé sur fond rose. */
+.nc-row.danger .nc-ttl,.tgrp.warn .tgrp-ttl,.sstat-v.ko{color:#7f1d1d}
+
+/* Fallback SVG sans dimensions dans les hint et liens discrets, évite l'explosion. */
+.field-hint svg:not([width]),.sect-link svg:not([width]),.scene-eye svg:not([width]){width:14px;height:14px;flex-shrink:0;vertical-align:middle}
+@media (max-width:640px){.density-toggle span{display:none}.density-toggle{padding:7px 9px}}
 .scene-back{position:absolute;top:18px;left:18px;width:36px;height:36px;border-radius:11px;background:var(--surface);border:1px solid var(--line);color:var(--ink-soft);display:inline-flex;align-items:center;justify-content:center;transition:all .15s;z-index:2;box-shadow:var(--shadow-xs)}
 .scene-back:hover{background:var(--surface);color:var(--primary);border-color:var(--primary-tint);transform:translateX(-2px)}
 .scene{position:relative}
@@ -734,6 +796,7 @@ button[style*="background:#b91c1c"]{color:#fff!important}
         </div>
         <p class="topbar-ttl" id="topbar-ttl">Cockpit</p>
         <div class="topbar-actions">
+          <button class="density-toggle" id="btnDensity" title="Alterner confort / compact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg><span id="btnDensityLbl">Confort</span></button>
           <button class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg><span class="num" style="font-weight:700">96</span></button>
           <button class="icon-btn" title="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326z"/></svg><span class="badge"></span></button>
           <button class="icon-btn" data-go="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="4"/><path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg></button>
@@ -7319,12 +7382,23 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
 
   function render(){
     const el = document.getElementById('screen');
+    /* Mode densité : persisté. */
+    if (state._densityReady !== true){
+      try { state.density = localStorage.getItem('hp_density') || 'confort'; } catch(_){ state.density = 'confort'; }
+      state._densityReady = true;
+    }
+    document.body.classList.toggle('density-compact', state.density === 'compact');
+    try {
+      const btn = document.getElementById('btnDensity');
+      const lbl = document.getElementById('btnDensityLbl');
+      if (btn) btn.classList.toggle('on', state.density === 'compact');
+      if (lbl) lbl.textContent = state.density === 'compact' ? 'Compact' : 'Confort';
+    } catch(_){}
     /* Mode Guidé : home remplacé par le parcours tuiles. */
     const screenFn = (state.ecran === 'home' && state.modeGuide) ? screenGuide : (SCREENS[state.ecran] || screenHome);
     el.innerHTML = screenFn();
     /* Retour : sur toute page sauf la home, on garantit un bouton retour en haut. */
     if (state.ecran !== 'home'){
-      /* 1. Injection dans chaque .scene qui n'en a pas. */
       el.querySelectorAll('.scene').forEach(sc => {
         if (!sc.querySelector(':scope > .scene-back')){
           const btn = document.createElement('button');
@@ -7335,7 +7409,6 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
           sc.insertBefore(btn, sc.firstChild);
         }
       });
-      /* 2. Si aucun bouton retour visible (pas de scene-back, pas de sh-back), ajoute un bouton flottant en haut. */
       const hasBack = el.querySelector('.scene-back, .sh-back, .page-back');
       if (!hasBack){
         const btn = document.createElement('button');
@@ -7346,6 +7419,13 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
         el.insertBefore(btn, el.firstChild);
       }
     }
+    /* Fusion visuelle scene + sstrip : marquer la scene si une sstrip la suit directement. */
+    el.querySelectorAll('.scene').forEach(sc => {
+      const next = sc.nextElementSibling;
+      if (next && next.classList.contains('sstrip')){
+        sc.classList.add('scene--merged');
+      }
+    });
     el.style.animation = 'none';
     el.offsetHeight;
     el.style.animation = '';
@@ -7993,6 +8073,14 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
     /* Retour : depile l'historique de navigation. */
     const backBtnEl = e.target.closest('[data-back]');
     if (backBtnEl){ e.stopPropagation(); goBack(); return; }
+    /* Toggle densité confort / compact. */
+    if (e.target.closest('#btnDensity')){
+      e.stopPropagation();
+      state.density = state.density === 'compact' ? 'confort' : 'compact';
+      try { localStorage.setItem('hp_density', state.density); } catch(_){}
+      render();
+      return;
+    }
     const goBtn = e.target.closest('[data-go]');
     const toggle = e.target.closest('[data-toggle]');
     const temp = e.target.closest('[data-temp]');
