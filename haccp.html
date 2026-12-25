@@ -192,6 +192,23 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
 /* ===== Corrections Noor : fusion scene+sstrip, date-plate tenue, titres contraints, densité ===== */
 
+/* Transitions entre écrans : fade + slide léger, respecte reduced-motion. */
+@keyframes screen-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+#screen{animation:screen-in .22s cubic-bezier(.22,1,.36,1)}
+@media (prefers-reduced-motion:reduce){#screen{animation:none}}
+/* Transitions sur chaque carte, décalage subtil par rang pour un rideau doux. */
+@keyframes block-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+#screen > .block,#screen > .scene,#screen > .sstrip,#screen > .tgrp,#screen > .sign-panel,#screen > .heat-card,#screen > .feed,#screen > .shortcuts,#screen > .tasks,#screen > .group-head,#screen > .sect-head,#screen > .tabs,#screen > .kpi-row{animation:block-in .3s cubic-bezier(.22,1,.36,1) both}
+#screen > *:nth-child(2){animation-delay:.03s}
+#screen > *:nth-child(3){animation-delay:.06s}
+#screen > *:nth-child(4){animation-delay:.09s}
+#screen > *:nth-child(5){animation-delay:.12s}
+#screen > *:nth-child(n+6){animation-delay:.15s}
+@media (prefers-reduced-motion:reduce){#screen > *{animation:none!important}}
+
+/* Hairline anti-doublon : masquer la hairline d'un block si un autre block le précède directement. */
+.block + .block::before{opacity:0}
+
 /* Fusion visuelle scene + sstrip qui suit directement : un seul bloc, pas deux. */
 .scene--merged{border-bottom-left-radius:0;border-bottom-right-radius:0;margin-bottom:0;border-bottom:none;box-shadow:0 2px 6px -4px rgba(13,27,20,.08)}
 .scene--merged::before{opacity:.3}
