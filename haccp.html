@@ -5286,49 +5286,73 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
     const fait = FERMETURE_POINTS.filter(p => f.items[p.k] === 'ok').length;
     const nc   = FERMETURE_POINTS.filter(p => f.items[p.k] === 'ko').length;
     const na   = FERMETURE_POINTS.filter(p => f.items[p.k] === 'na').length;
+    const rest = FERMETURE_POINTS.length - fait - nc - na;
     const pct  = Math.round((fait / FERMETURE_POINTS.length) * 100);
-    const row = (p) => {
+    const barPct = Math.round(((fait + na) / FERMETURE_POINTS.length) * 100);
+    const row = (p, i) => {
       const v = f.items[p.k] || '';
-      const stateIc = v === 'ok' ? '<span class="conform ok">Fait</span>'
-                   : v === 'ko' ? '<span class="conform ko">NC</span>'
-                   : v === 'na' ? '<span class="conform" style="background:var(--surface-sunk);color:var(--ink-mute);border-color:var(--line)">N/A</span>'
-                   : '';
+      const done = v === 'ok';
+      const koState = v === 'ko';
+      const naState = v === 'na';
+      const pill = done ? '<span class="conform ok">Fait</span>'
+                : koState ? '<span class="conform ko">NC</span>'
+                : naState ? '<span class="conform" style="background:var(--surface-sunk);color:var(--ink-mute);border-color:var(--line)">N/A</span>'
+                : '';
       return `
-        <div class="block" style="margin-bottom:10px">
-          <div class="block-h">
-            <div style="flex:1;min-width:0">
-              <div style="font-weight:700;font-size:14px;letter-spacing:-.01em">${escH(p.l)}</div>
-              <div class="field-hint" style="margin:2px 0 0;font-size:11px">${escH(p.s)}</div>
-            </div>
-            ${stateIc}
+        <div class="check-row ${done?'done':''}" style="cursor:default">
+          <button class="check-box" data-ferm-set="${p.k}.ok" title="Marquer comme fait">${done?ic.chk:''}</button>
+          <div style="flex:1;min-width:0">
+            <div class="check-lbl">${escH(p.l)}</div>
+            <div class="check-meta"><span class="num" style="opacity:.6">${String(i+1).padStart(2,'0')}</span> · ${escH(p.s)}</div>
           </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">
-            <button class="${v==='ok'?'btn-primary':'btn-ghost'}" data-ferm-set="${p.k}.ok" style="padding:8px 14px">${ic.chk}Fait</button>
-            <button class="${v==='ko'?'btn-primary':'btn-ghost'}" data-ferm-set="${p.k}.ko" style="padding:8px 14px;${v==='ko'?'background:#b91c1c':''}">Non fait → NC</button>
-            <button class="${v==='na'?'btn-primary':'btn-ghost'}" data-ferm-set="${p.k}.na" style="padding:8px 14px">N/A</button>
+          ${pill}
+          <div style="display:flex;gap:4px;flex-shrink:0">
+            <button class="icon-btn" data-ferm-set="${p.k}.ko" title="Non fait, générer une NC" style="${koState?'border-color:var(--crit);color:var(--crit);background:var(--crit-soft)':''}">${ic.warn}</button>
+            <button class="icon-btn" data-ferm-set="${p.k}.na" title="Non applicable" style="${naState?'border-color:var(--ink);color:var(--ink);background:var(--surface-sunk)':''}">${ic.minus||'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg>'}</button>
           </div>
         </div>
       `;
     };
-    return sh('Module · Quotidien', 'Contrôle de fermeture') + `
-      <div class="field-hint" style="margin-bottom:12px">
-        À compléter chaque soir avant de fermer. Trace l'extinction des installations et la sécurisation du local.
+    return `
+      <div class="hero">
+        <div class="hero-left">
+          <span class="eye">Routine de fermeture</span>
+          <h1 class="hero-h">Vérifiez avant de<br><em>quitter les lieux.</em></h1>
+          <p class="hero-sub">${rest > 0 ? rest + ' point' + (rest>1?'s':'') + ' à cocher avant de fermer. Environ ' + (rest * 1) + ' min.' : 'Check-list complète. Vous pouvez valider la fermeture.'}</p>
+        </div>
       </div>
-      <div class="kpi-grid" style="margin-bottom:12px">
+      <div class="kpi-row">
         <div class="kpi-card">
-          <div class="kpi-card-h"><span class="microlabel">Validés</span><span class="kpi-delta ${nc>0?'dn':'up'}">${pct}%</span></div>
+          <div class="kpi-card-h"><span class="microlabel">Points faits</span><span class="kpi-delta ${pct===100?'up':'flat'}">${pct} %</span></div>
           <div class="kpi-val"><span class="kpi-num">${fait}</span><span class="kpi-unit">/ ${FERMETURE_POINTS.length}</span></div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-card-h"><span class="microlabel">Non-conformités</span></div>
-          <div class="kpi-val"><span class="kpi-num" style="color:${nc>0?'#b91c1c':'var(--ink)'}">${nc}</span><span class="kpi-unit">NC</span></div>
+          <div class="kpi-card-h"><span class="microlabel">Non-conformités</span><span class="kpi-delta ${nc>0?'dn':'up'}">${nc>0?'NC':'OK'}</span></div>
+          <div class="kpi-val"><span class="kpi-num" style="color:${nc>0?'var(--crit)':'var(--ink)'}">${nc}</span><span class="kpi-unit">détectée${nc>1?'s':''}</span></div>
         </div>
         <div class="kpi-card">
           <div class="kpi-card-h"><span class="microlabel">N/A</span></div>
           <div class="kpi-val"><span class="kpi-num">${na}</span><span class="kpi-unit">point${na>1?'s':''}</span></div>
         </div>
+        <div class="kpi-card">
+          <div class="kpi-card-h"><span class="microlabel">Reste</span></div>
+          <div class="kpi-val"><span class="kpi-num" style="color:${rest>0?'var(--warn)':'var(--ink)'}">${rest}</span><span class="kpi-unit">à cocher</span></div>
+        </div>
       </div>
-      ${FERMETURE_POINTS.map(row).join('')}
+      <div class="block block-flat" style="margin-bottom:14px">
+        <div style="padding:18px 22px 10px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+          <div>
+            <span class="microlabel" style="color:var(--primary)">Check-list fin de service</span>
+            <h3 style="font-family:var(--font-display);font-size:17px;font-weight:700;margin:4px 0 0;letter-spacing:-.025em">10 points réglementaires</h3>
+          </div>
+          <span class="sensors-live">Trace horodatée</span>
+        </div>
+        <div class="jauge-wrap">
+          <div class="jauge-top"><span>Progression</span><span class="num">${barPct}%</span></div>
+          <div class="jauge"><div class="jauge-zone" style="left:0;width:${barPct}%;background:var(--primary);border:none"></div></div>
+        </div>
+        ${FERMETURE_POINTS.map(row).join('')}
+      </div>
       ${sigBlock('fermeture.obs','fermeture.sig')}
       <button class="btn-primary" data-valider="fermeture" style="margin-top:12px">${ic.chk}Valider la fermeture</button>
     `;
@@ -5344,24 +5368,36 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
       const d = new Date(l.date); d.setFullYear(d.getFullYear() + parseInt(l.validite,10));
       const now = new Date(); now.setHours(0,0,0,0);
       const jours = Math.round((d - now)/(1000*60*60*24));
-      if (jours < 0)  return { cls:'ko',   txt:'Périmée · ' + (-jours) + ' j' };
-      if (jours < 90) return { cls:'warn', txt:'Expire dans ' + jours + ' j' };
-      return { cls:'ok', txt:'À jour' };
+      if (jours < 0)  return { cls:'ko',   txt:'Périmée', sub:'Depuis ' + (-jours) + ' j' };
+      if (jours < 90) return { cls:'warn', txt:'À renouveler', sub:jours + ' j restants' };
+      return { cls:'ok', txt:'À jour', sub:'Valide ' + Math.floor(jours/30) + ' mois' };
     };
     const nbExp  = f.lignes.filter(l => { const s = statutLigne(l); return s && s.cls === 'ko'; }).length;
     const nbWarn = f.lignes.filter(l => { const s = statutLigne(l); return s && s.cls === 'warn'; }).length;
+    const nbOk   = f.lignes.filter(l => { const s = statutLigne(l); return s && s.cls === 'ok'; }).length;
+    const palettes = ['sarah','marc','lea','tom','ad'];
     const row = (l, i) => {
       const st = statutLigne(l);
+      const parts = (l.salarie||'').trim().split(/\s+/);
+      const ini = ((parts[0]||'?').charAt(0) + (parts[1]||'').charAt(0)).toUpperCase() || '?';
+      const cls = palettes[i % palettes.length];
+      const borderL = st ? (st.cls==='ko'?'var(--crit)':st.cls==='warn'?'var(--warn)':'var(--primary)') : 'var(--line)';
       return `
-      <div class="block" style="margin-bottom:10px">
-        <div class="block-h">
-          <span class="set-ico" style="flex:0 0 auto;background:var(--primary-tint);color:var(--primary-ink)">${ic.users}</span>
-          <input type="text" value="${escH(l.salarie||'')}" data-form-lgn="${i}.salarie" placeholder="Nom & prénom du salarié"
-                 style="flex:1;min-width:0;border:none;background:transparent;font-weight:700;font-size:15px;padding:0;letter-spacing:-.01em">
-          ${st ? `<span class="conform ${st.cls}">${escH(st.txt)}</span>` : ''}
-          <button class="btn-ghost" data-form-lgn-del="${i}" style="padding:6px 10px;font-weight:700;margin-left:8px" title="Retirer">✕</button>
+      <div class="block" style="margin-bottom:12px;border-left:3px solid ${borderL};padding:18px 20px">
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">
+          <div class="team-ava ${cls}">${escH(ini)}</div>
+          <div style="flex:1;min-width:0">
+            <input type="text" value="${escH(l.salarie||'')}" data-form-lgn="${i}.salarie" placeholder="Nom & prénom du salarié"
+                   style="width:100%;border:none;background:transparent;font-family:var(--font-display);font-weight:700;font-size:16px;letter-spacing:-.025em;color:var(--ink);padding:0">
+            <div style="font-family:var(--font-mono);font-size:11px;color:var(--ink-mute);margin-top:2px;letter-spacing:.02em">${l.type ? escH(l.type) : 'Formation à définir'}</div>
+          </div>
+          ${st ? `<div style="text-align:right;flex-shrink:0">
+            <div class="conform ${st.cls}">${escH(st.txt)}</div>
+            <div class="num" style="font-size:10.5px;color:var(--ink-mute);margin-top:4px;letter-spacing:.02em">${escH(st.sub)}</div>
+          </div>` : ''}
+          <button class="icon-btn" data-form-lgn-del="${i}" title="Retirer">${ic.close || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'}</button>
         </div>
-        <div class="field">
+        <div class="field" style="margin-bottom:12px">
           <label class="field-lbl">Formation suivie</label>
           <select data-form-lgn="${i}.type">
             <option value="">— Sélectionner —</option>
@@ -5378,41 +5414,51 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
             <input type="number" min="0" step="1" value="${l.validite||''}" data-form-lgn="${i}.validite" placeholder="Ex : 5">
           </div>
         </div>
-        <div class="field">
+        <div class="field" style="margin-bottom:0">
           <label class="field-lbl">Organisme formateur</label>
           <input type="text" value="${escH(l.organisme||'')}" data-form-lgn="${i}.organisme" placeholder="Ex : CCI, CFA, cabinet agréé…">
         </div>
       </div>
       `;
     };
-    return sh('Module · Établissement', 'Formation du personnel') + `
-      <div class="field-hint" style="margin-bottom:12px">
-        Trace les formations HACCP obligatoires. Un salarié en cuisine doit avoir suivi une formation en hygiène alimentaire (14 h) ou disposer d'une expérience équivalente de 3 ans en restauration.
-      </div>
-      <div class="kpi-grid" style="margin-bottom:12px">
-        <div class="kpi-card">
-          <div class="kpi-card-h"><span class="microlabel">Inscrits</span></div>
-          <div class="kpi-val"><span class="kpi-num">${f.lignes.length}</span><span class="kpi-unit">salarié${f.lignes.length>1?'s':''}</span></div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-card-h"><span class="microlabel">À renouveler</span></div>
-          <div class="kpi-val"><span class="kpi-num" style="color:${nbWarn>0?'#f97316':'var(--ink)'}">${nbWarn}</span><span class="kpi-unit">&lt; 90 j</span></div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-card-h"><span class="microlabel">Périmées</span></div>
-          <div class="kpi-val"><span class="kpi-num" style="color:${nbExp>0?'#b91c1c':'var(--ink)'}">${nbExp}</span><span class="kpi-unit">NC</span></div>
+    return `
+      <div class="hero">
+        <div class="hero-left">
+          <span class="eye">Personnel formé</span>
+          <h1 class="hero-h">Compétences HACCP<br><em>à jour.</em></h1>
+          <p class="hero-sub">Un salarié en cuisine doit avoir suivi une formation hygiène alimentaire de 14 h ou disposer d'une expérience équivalente de 3 ans en restauration.</p>
         </div>
       </div>
-      <div class="block block-flat" style="margin-bottom:12px">
-        <div class="block-h"><span class="block-ttl">Registre des formations</span>
-          <button class="btn-ghost" id="btnFormAdd" style="padding:6px 12px">${ic.add}Ajouter</button>
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <div class="kpi-card-h"><span class="microlabel">Salariés</span></div>
+          <div class="kpi-val"><span class="kpi-num">${f.lignes.length}</span><span class="kpi-unit">inscrit${f.lignes.length>1?'s':''}</span></div>
         </div>
+        <div class="kpi-card">
+          <div class="kpi-card-h"><span class="microlabel">À jour</span><span class="kpi-delta up">${f.lignes.length?Math.round(nbOk/f.lignes.length*100):0}%</span></div>
+          <div class="kpi-val"><span class="kpi-num" style="color:var(--primary)">${nbOk}</span><span class="kpi-unit">formé${nbOk>1?'s':''}</span></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card-h"><span class="microlabel">À renouveler</span><span class="kpi-delta ${nbWarn>0?'flat':'up'}">90 j</span></div>
+          <div class="kpi-val"><span class="kpi-num" style="color:${nbWarn>0?'var(--warn)':'var(--ink)'}">${nbWarn}</span><span class="kpi-unit">bientôt</span></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card-h"><span class="microlabel">Périmées</span><span class="kpi-delta ${nbExp>0?'dn':'up'}">${nbExp>0?'NC':'OK'}</span></div>
+          <div class="kpi-val"><span class="kpi-num" style="color:${nbExp>0?'var(--crit)':'var(--ink)'}">${nbExp}</span><span class="kpi-unit">urgent${nbExp>1?'s':''}</span></div>
+        </div>
+      </div>
+      <div class="sect-head">
+        <div class="sect-ttl">Registre <em>des formations</em></div>
+        <button class="sect-link" id="btnFormAdd">${ic.add}Ajouter un salarié</button>
       </div>
       ${f.lignes.length ? f.lignes.map(row).join('') : `
-        <div class="block block-flat" style="padding:20px;text-align:center">
-          <div class="field-hint">Aucune formation enregistrée. Ajoutez vos premiers salariés formés.</div>
+        <div class="block" style="padding:32px 24px;text-align:center">
+          <div style="width:48px;height:48px;border-radius:14px;background:var(--primary-soft);color:var(--primary);display:inline-flex;align-items:center;justify-content:center;margin-bottom:10px;border:1px solid var(--primary-tint)">${ic.users}</div>
+          <div style="font-family:var(--font-display);font-size:16px;font-weight:700;letter-spacing:-.025em;margin-bottom:4px">Aucune formation enregistrée</div>
+          <div class="field-hint" style="margin:0 0 14px">Ajoutez vos salariés formés pour prouver leur qualification HACCP lors d'un contrôle.</div>
+          <button class="btn-ghost" id="btnFormAdd" style="padding:8px 14px">${ic.add}Ajouter le premier salarié</button>
         </div>`}
-      <div class="field" style="margin-top:12px">
+      <div class="field" style="margin-top:14px">
         <label class="field-lbl">Observations</label>
         <textarea data-g="formation.obs" rows="2" placeholder="Besoins de formation identifiés, plan prévisionnel…">${escH(f.obs||'')}</textarea>
       </div>
@@ -5429,82 +5475,107 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
       if (isNaN(vG) || isNaN(vE)) return null;
       const okG = Math.abs(vG - 0)   <= 1;
       const okE = Math.abs(vE - 100) <= 2;
-      return { ok: okG && okE, okG, okE };
+      const dG = isNaN(vG) ? null : (vG - 0);
+      const dE = isNaN(vE) ? null : (vE - 100);
+      return { ok: okG && okE, okG, okE, dG, dE };
     };
     const nbOk = e.sondes.filter(s => { const st = statutSonde(s); return st && st.ok; }).length;
     const nbKo = e.sondes.filter(s => { const st = statutSonde(s); return st && !st.ok; }).length;
+    const nbTest = nbOk + nbKo;
+    const taux = e.sondes.length ? Math.round(nbTest / e.sondes.length * 100) : 0;
+    const fmtDelta = (d, unit) => d === null ? '' : (d >= 0 ? '+' : '') + d.toFixed(1) + ' ' + unit;
     const row = (s, i) => {
       const st = statutSonde(s);
-      const badge = !st ? ''
-        : st.ok ? '<span class="conform ok">Conforme</span>'
-        : '<span class="conform ko">NC</span>';
+      const headerBg = !st ? 'var(--surface-sunk)' : (st.ok ? 'var(--primary)' : 'var(--crit)');
+      const headerFg = !st ? 'var(--ink-mute)' : '#fff';
+      const dotCls = !st ? '' : (st.ok ? '' : 'warn');
       return `
-      <div class="block" style="margin-bottom:10px">
-        <div class="block-h">
-          <span class="set-ico" style="flex:0 0 auto">${ic.thermo}</span>
-          <input type="text" value="${escH(s.nom||'')}" data-etal-lgn="${i}.nom" placeholder="Nom / référence de la sonde"
-                 style="flex:1;min-width:0;border:none;background:transparent;font-weight:700;font-size:15px;padding:0;letter-spacing:-.01em">
-          ${badge}
-          <button class="btn-ghost" data-etal-lgn-del="${i}" style="padding:6px 10px;font-weight:700;margin-left:8px" title="Retirer">✕</button>
-        </div>
-        <div class="field-row">
-          <div class="field">
-            <label class="field-lbl">Date d'étalonnage</label>
-            <input type="date" value="${escH(s.date||'')}" data-etal-lgn="${i}.date">
+      <div class="block" style="margin-bottom:12px;padding:0;overflow:hidden">
+        <div style="background:${headerBg};color:${headerFg};padding:14px 18px;display:flex;align-items:center;gap:12px">
+          <span style="width:36px;height:36px;border-radius:11px;background:rgba(255,255,255,.15);display:inline-flex;align-items:center;justify-content:center">${ic.thermo}</span>
+          <div style="flex:1;min-width:0">
+            <input type="text" value="${escH(s.nom||'')}" data-etal-lgn="${i}.nom" placeholder="Nom / référence de la sonde"
+                   style="width:100%;border:none;background:transparent;font-family:var(--font-display);font-weight:700;font-size:15.5px;letter-spacing:-.025em;color:${headerFg};padding:0" />
+            <div class="num" style="font-size:11px;opacity:.8;margin-top:2px;letter-spacing:.04em;text-transform:uppercase">${escH(s.modele||'Modèle à préciser')} · ${escH(s.date||'Sans date')}</div>
           </div>
-          <div class="field">
-            <label class="field-lbl">Marque / modèle</label>
-            <input type="text" value="${escH(s.modele||'')}" data-etal-lgn="${i}.modele" placeholder="Testo 104, Thermo HI935…">
-          </div>
+          <span class="conform" style="background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.25)">${!st?'À tester':st.ok?'Conforme':'NC'}</span>
+          <button class="icon-btn" data-etal-lgn-del="${i}" title="Retirer" style="background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2);color:#fff">${ic.close || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'}</button>
         </div>
-        <div class="block block-flat" style="background:var(--surface-sunk);margin:8px 0;padding:12px">
-          <div class="microlabel" style="margin-bottom:8px">Méthode des deux points</div>
-          <div class="field-row">
+        <div style="padding:16px 18px 18px">
+          <div class="sensors-grid" style="margin-bottom:14px">
+            <div class="sensor">
+              <div class="sensor-top">
+                <span class="sensor-name">Glace fondante</span>
+                <span class="sensor-dot ${st && !st.okG ? 'warn' : ''}"></span>
+              </div>
+              <div class="sensor-val"><input type="number" step="0.1" value="${s.tGlace!==''&&s.tGlace!=null?s.tGlace:''}" data-etal-lgn="${i}.tGlace" placeholder="0.0"
+                     style="width:100%;border:none;background:transparent;font-family:var(--font-mono);font-weight:700;font-size:30px;line-height:1;color:var(--ink);letter-spacing:-.045em;padding:0"><span class="sensor-unit">°C</span></div>
+              <div class="sensor-seuil">Cible 0 °C ± 1 · ${st?fmtDelta(st.dG,'°C'):'—'}</div>
+            </div>
+            <div class="sensor">
+              <div class="sensor-top">
+                <span class="sensor-name">Eau bouillante</span>
+                <span class="sensor-dot ${st && !st.okE ? 'warn' : ''}"></span>
+              </div>
+              <div class="sensor-val"><input type="number" step="0.1" value="${s.tEbul!==''&&s.tEbul!=null?s.tEbul:''}" data-etal-lgn="${i}.tEbul" placeholder="100"
+                     style="width:100%;border:none;background:transparent;font-family:var(--font-mono);font-weight:700;font-size:30px;line-height:1;color:var(--ink);letter-spacing:-.045em;padding:0"><span class="sensor-unit">°C</span></div>
+              <div class="sensor-seuil">Cible 100 °C ± 2 · ${st?fmtDelta(st.dE,'°C'):'—'}</div>
+            </div>
+          </div>
+          <div class="field-row" style="margin-bottom:12px">
             <div class="field">
-              <label class="field-lbl">Glace fondante · cible 0 °C ± 1</label>
-              <input type="number" step="0.1" value="${s.tGlace!==''&&s.tGlace!=null?s.tGlace:''}" data-etal-lgn="${i}.tGlace" placeholder="°C">
-              ${st ? `<div class="field-hint" style="color:${st.okG?'var(--primary-ink)':'#b91c1c'};font-weight:600;margin-top:4px">${st.okG?'Point conforme':'Hors tolérance (±1 °C)'}</div>` : ''}
+              <label class="field-lbl">Date d'étalonnage</label>
+              <input type="date" value="${escH(s.date||'')}" data-etal-lgn="${i}.date">
             </div>
             <div class="field">
-              <label class="field-lbl">Eau bouillante · cible 100 °C ± 2</label>
-              <input type="number" step="0.1" value="${s.tEbul!==''&&s.tEbul!=null?s.tEbul:''}" data-etal-lgn="${i}.tEbul" placeholder="°C">
-              ${st ? `<div class="field-hint" style="color:${st.okE?'var(--primary-ink)':'#b91c1c'};font-weight:600;margin-top:4px">${st.okE?'Point conforme':'Hors tolérance (±2 °C)'}</div>` : ''}
+              <label class="field-lbl">Marque / modèle</label>
+              <input type="text" value="${escH(s.modele||'')}" data-etal-lgn="${i}.modele" placeholder="Testo 104, Thermo HI935…">
             </div>
           </div>
-        </div>
-        <div class="field">
-          <label class="field-lbl">Action corrective si NC</label>
-          <input type="text" value="${escH(s.action||'')}" data-etal-lgn="${i}.action" placeholder="Ex : remplacement de la pile, retour SAV, recalibration">
+          <div class="field" style="margin-bottom:0">
+            <label class="field-lbl">Action corrective si NC</label>
+            <input type="text" value="${escH(s.action||'')}" data-etal-lgn="${i}.action" placeholder="Ex : remplacement de la pile, retour SAV, recalibration">
+          </div>
         </div>
       </div>
       `;
     };
-    return sh('Module · Pilotage', 'Étalonnage des sondes') + `
-      <div class="field-hint" style="margin-bottom:12px">
-        Méthode des deux points (glace fondante 0 °C et eau bouillante 100 °C). À réaliser au moins une fois par an par sonde, ou après un choc.
-      </div>
-      <div class="kpi-grid" style="margin-bottom:12px">
-        <div class="kpi-card">
-          <div class="kpi-card-h"><span class="microlabel">Testées</span></div>
-          <div class="kpi-val"><span class="kpi-num">${e.sondes.length}</span><span class="kpi-unit">sonde${e.sondes.length>1?'s':''}</span></div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-card-h"><span class="microlabel">Conformes</span></div>
-          <div class="kpi-val"><span class="kpi-num" style="color:var(--primary-ink)">${nbOk}</span><span class="kpi-unit">OK</span></div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-card-h"><span class="microlabel">NC</span></div>
-          <div class="kpi-val"><span class="kpi-num" style="color:${nbKo>0?'#b91c1c':'var(--ink)'}">${nbKo}</span><span class="kpi-unit">à régler</span></div>
+    return `
+      <div class="hero">
+        <div class="hero-left">
+          <span class="eye">Métrologie HACCP</span>
+          <h1 class="hero-h">Vos sondes mesurent<br><em>la bonne T°.</em></h1>
+          <p class="hero-sub">Méthode des deux points : glace fondante à 0 °C ± 1 et eau bouillante à 100 °C ± 2. À refaire une fois par an ou après un choc.</p>
         </div>
       </div>
-      <div class="block block-flat" style="margin-bottom:12px">
-        <div class="block-h"><span class="block-ttl">Sondes étalonnées</span>
-          <button class="btn-ghost" id="btnEtalAdd" style="padding:6px 12px">${ic.add}Ajouter une sonde</button>
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <div class="kpi-card-h"><span class="microlabel">Sondes</span></div>
+          <div class="kpi-val"><span class="kpi-num">${e.sondes.length}</span><span class="kpi-unit">au registre</span></div>
         </div>
+        <div class="kpi-card">
+          <div class="kpi-card-h"><span class="microlabel">Testées</span><span class="kpi-delta ${taux===100?'up':'flat'}">${taux}%</span></div>
+          <div class="kpi-val"><span class="kpi-num">${nbTest}</span><span class="kpi-unit">/ ${e.sondes.length||0}</span></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card-h"><span class="microlabel">Conformes</span><span class="kpi-delta up">OK</span></div>
+          <div class="kpi-val"><span class="kpi-num" style="color:var(--primary)">${nbOk}</span><span class="kpi-unit">validée${nbOk>1?'s':''}</span></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card-h"><span class="microlabel">Hors tolérance</span><span class="kpi-delta ${nbKo>0?'dn':'up'}">${nbKo>0?'NC':'OK'}</span></div>
+          <div class="kpi-val"><span class="kpi-num" style="color:${nbKo>0?'var(--crit)':'var(--ink)'}">${nbKo}</span><span class="kpi-unit">à régler</span></div>
+        </div>
+      </div>
+      <div class="sect-head">
+        <div class="sect-ttl">Sondes <em>étalonnées</em></div>
+        <button class="sect-link" id="btnEtalAdd">${ic.add}Ajouter une sonde</button>
       </div>
       ${e.sondes.length ? e.sondes.map(row).join('') : `
-        <div class="block block-flat" style="padding:20px;text-align:center">
-          <div class="field-hint">Aucune sonde enregistrée. Ajoutez vos thermomètres pour tracer leur étalonnage.</div>
+        <div class="block" style="padding:32px 24px;text-align:center">
+          <div style="width:48px;height:48px;border-radius:14px;background:var(--primary-soft);color:var(--primary);display:inline-flex;align-items:center;justify-content:center;margin-bottom:10px;border:1px solid var(--primary-tint)">${ic.thermo}</div>
+          <div style="font-family:var(--font-display);font-size:16px;font-weight:700;letter-spacing:-.025em;margin-bottom:4px">Aucune sonde enregistrée</div>
+          <div class="field-hint" style="margin:0 0 14px">Ajoutez vos thermomètres pour tracer leur étalonnage annuel.</div>
+          <button class="btn-ghost" id="btnEtalAdd" style="padding:8px 14px">${ic.add}Ajouter la première sonde</button>
         </div>`}
       ${sigBlock('etalonnage.obs','etalonnage.sig')}
       <button class="btn-primary" data-valider="etalonnage" style="margin-top:12px">${ic.chk}Valider l'étalonnage</button>
@@ -5514,83 +5585,116 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
   /* Annuaire fournisseurs. */
   const FOURN_CATS = ['Viandes','Poissons','Fruits & légumes','Crèmerie','Épicerie','Boissons','Pain & viennoiseries','Produits d\'hygiène','Autre'];
   const FOURN_AGR_OBLIG = ['Viandes','Poissons','Crèmerie'];
+  const FOURN_CAT_COLORS = {
+    'Viandes':            { bg:'#fee2e2', fg:'#991b1b' },
+    'Poissons':           { bg:'#cffafe', fg:'#155e75' },
+    'Fruits & légumes':   { bg:'#dcfce7', fg:'#166534' },
+    'Crèmerie':           { bg:'#fef3c7', fg:'#78350f' },
+    'Épicerie':           { bg:'#f3e8ff', fg:'#6b21a8' },
+    'Boissons':           { bg:'#dbeafe', fg:'#1e40af' },
+    'Pain & viennoiseries':{ bg:'#fed7aa', fg:'#9a3412' },
+    'Produits d\'hygiène':{ bg:'#e0e7ff', fg:'#3730a3' },
+    'Autre':              { bg:'#e5e7eb', fg:'#374151' }
+  };
   function screenFournisseurs(){
     const f = state.fournisseurs || (state.fournisseurs = { lignes:[] });
     if (!Array.isArray(f.lignes)) f.lignes = [];
     const nbAgr = f.lignes.filter(l => l.agrement && String(l.agrement).trim()).length;
     const nbManqueAgr = f.lignes.filter(l => FOURN_AGR_OBLIG.includes(l.cat||'') && !(l.agrement && String(l.agrement).trim())).length;
+    const nbCats = new Set(f.lignes.map(l => l.cat).filter(Boolean)).size;
     const row = (l, i) => {
       const agrManquant = FOURN_AGR_OBLIG.includes(l.cat||'') && !(l.agrement && String(l.agrement).trim());
+      const col = FOURN_CAT_COLORS[l.cat] || { bg:'var(--surface-sunk)', fg:'var(--ink-mute)' };
+      const parts = (l.nom||'').trim().split(/\s+/);
+      const ini = ((parts[0]||'?').charAt(0) + (parts[1]||'').charAt(0)).toUpperCase() || '?';
+      const borderL = agrManquant ? 'var(--crit)' : (l.nom ? 'var(--primary)' : 'var(--line)');
       return `
-      <div class="block" style="margin-bottom:10px">
-        <div class="block-h">
-          <span class="set-ico" style="flex:0 0 auto">${ic.package}</span>
-          <input type="text" value="${escH(l.nom||'')}" data-four-lgn="${i}.nom" placeholder="Nom du fournisseur"
-                 style="flex:1;min-width:0;border:none;background:transparent;font-weight:700;font-size:15px;padding:0;letter-spacing:-.01em">
-          ${l.cat ? `<span class="conform" style="background:var(--primary-tint);color:var(--primary-ink);border-color:var(--primary-tint)">${escH(l.cat)}</span>` : ''}
-          ${agrManquant ? '<span class="conform ko" style="margin-left:6px">Agrément requis</span>' : ''}
-          <button class="btn-ghost" data-four-lgn-del="${i}" style="padding:6px 10px;font-weight:700;margin-left:8px" title="Retirer">✕</button>
-        </div>
-        <div class="field-row">
-          <div class="field">
-            <label class="field-lbl">Catégorie</label>
-            <select data-four-lgn="${i}.cat">
-              <option value="">— Sélectionner —</option>
-              ${FOURN_CATS.map(c => `<option ${l.cat===c?'selected':''}>${escH(c)}</option>`).join('')}
-            </select>
+      <div class="block" style="margin-bottom:12px;border-left:3px solid ${borderL};padding:0;overflow:hidden">
+        <div style="padding:16px 20px;display:flex;align-items:center;gap:14px;background:${col.bg}22">
+          <div style="width:46px;height:46px;border-radius:12px;background:${col.bg};color:${col.fg};display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:700;font-size:15px;letter-spacing:-.02em;flex-shrink:0">${escH(ini)}</div>
+          <div style="flex:1;min-width:0">
+            <input type="text" value="${escH(l.nom||'')}" data-four-lgn="${i}.nom" placeholder="Nom du fournisseur"
+                   style="width:100%;border:none;background:transparent;font-family:var(--font-display);font-weight:700;font-size:16px;letter-spacing:-.025em;color:var(--ink);padding:0">
+            <div style="display:flex;align-items:center;gap:6px;margin-top:4px;flex-wrap:wrap">
+              ${l.cat ? `<span class="conform" style="background:${col.bg};color:${col.fg};border-color:${col.bg}">${escH(l.cat)}</span>` : '<span class="conform" style="background:var(--surface-sunk);color:var(--ink-mute);border-color:var(--line)">Catégorie à définir</span>'}
+              ${agrManquant ? '<span class="conform ko">Agrément requis</span>' : (l.agrement ? '<span class="num" style="font-size:10.5px;color:var(--ink-mute);letter-spacing:.04em">'+escH(l.agrement)+'</span>' : '')}
+            </div>
           </div>
-          <div class="field">
-            <label class="field-lbl">N° agrément sanitaire</label>
-            <input type="text" value="${escH(l.agrement||'')}" data-four-lgn="${i}.agrement" placeholder="Ex : FR 69.123.456 CE">
-          </div>
+          ${l.tel ? `<a href="tel:${escH(String(l.tel).replace(/\s+/g,''))}" class="icon-btn" title="Appeler" onclick="event.stopPropagation()">${ic.phone || '<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z\"/></svg>'}</a>` : ''}
+          <button class="icon-btn" data-four-lgn-del="${i}" title="Retirer">${ic.close || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'}</button>
         </div>
-        <div class="field-row">
-          <div class="field">
-            <label class="field-lbl">Contact</label>
-            <input type="text" value="${escH(l.contact||'')}" data-four-lgn="${i}.contact" placeholder="Nom du commercial">
+        <div style="padding:16px 20px 18px">
+          <div class="field-row" style="margin-bottom:12px">
+            <div class="field">
+              <label class="field-lbl">Catégorie</label>
+              <select data-four-lgn="${i}.cat">
+                <option value="">— Sélectionner —</option>
+                ${FOURN_CATS.map(c => `<option ${l.cat===c?'selected':''}>${escH(c)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-lbl">N° agrément sanitaire</label>
+              <input type="text" value="${escH(l.agrement||'')}" data-four-lgn="${i}.agrement" placeholder="Ex : FR 69.123.456 CE">
+            </div>
           </div>
-          <div class="field">
-            <label class="field-lbl">Téléphone</label>
-            <input type="tel" value="${escH(l.tel||'')}" data-four-lgn="${i}.tel" placeholder="06 12 34 56 78">
+          <div class="field-row" style="margin-bottom:12px">
+            <div class="field">
+              <label class="field-lbl">Contact</label>
+              <input type="text" value="${escH(l.contact||'')}" data-four-lgn="${i}.contact" placeholder="Nom du commercial">
+            </div>
+            <div class="field">
+              <label class="field-lbl">Téléphone</label>
+              <input type="tel" value="${escH(l.tel||'')}" data-four-lgn="${i}.tel" placeholder="06 12 34 56 78">
+            </div>
           </div>
-        </div>
-        <div class="field">
-          <label class="field-lbl">Email</label>
-          <input type="email" value="${escH(l.email||'')}" data-four-lgn="${i}.email" placeholder="contact@fournisseur.fr">
-        </div>
-        <div class="field">
-          <label class="field-lbl">Notes</label>
-          <textarea data-four-lgn="${i}.notes" rows="2" placeholder="Jours de livraison, spécialités, qualité, incidents…">${escH(l.notes||'')}</textarea>
+          <div class="field" style="margin-bottom:12px">
+            <label class="field-lbl">Email</label>
+            <input type="email" value="${escH(l.email||'')}" data-four-lgn="${i}.email" placeholder="contact@fournisseur.fr">
+          </div>
+          <div class="field" style="margin-bottom:0">
+            <label class="field-lbl">Notes</label>
+            <textarea data-four-lgn="${i}.notes" rows="2" placeholder="Jours de livraison, spécialités, qualité, incidents…">${escH(l.notes||'')}</textarea>
+          </div>
         </div>
       </div>
       `;
     };
-    return sh('Module · Établissement', 'Annuaire des fournisseurs') + `
-      <div class="field-hint" style="margin-bottom:12px">
-        Contacts et agréments de vos fournisseurs. L'agrément sanitaire est obligatoire pour les produits d'origine animale (viande, poisson, crèmerie).
-      </div>
-      <div class="kpi-grid" style="margin-bottom:12px">
-        <div class="kpi-card">
-          <div class="kpi-card-h"><span class="microlabel">Fournisseurs</span></div>
-          <div class="kpi-val"><span class="kpi-num">${f.lignes.length}</span><span class="kpi-unit">actif${f.lignes.length>1?'s':''}</span></div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-card-h"><span class="microlabel">Agréments</span></div>
-          <div class="kpi-val"><span class="kpi-num" style="color:var(--primary-ink)">${nbAgr}</span><span class="kpi-unit">renseigné${nbAgr>1?'s':''}</span></div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-card-h"><span class="microlabel">À compléter</span></div>
-          <div class="kpi-val"><span class="kpi-num" style="color:${nbManqueAgr>0?'#b91c1c':'var(--ink)'}">${nbManqueAgr}</span><span class="kpi-unit">manquant${nbManqueAgr>1?'s':''}</span></div>
+    return `
+      <div class="hero">
+        <div class="hero-left">
+          <span class="eye">Annuaire sanitaire</span>
+          <h1 class="hero-h">Vos fournisseurs<br><em>à portée de main.</em></h1>
+          <p class="hero-sub">L'agrément sanitaire est obligatoire pour les produits d'origine animale : viande, poisson, crèmerie. Centralisez vos contacts pour les retrouver à chaque réception.</p>
         </div>
       </div>
-      <div class="block block-flat" style="margin-bottom:12px">
-        <div class="block-h"><span class="block-ttl">Fiches fournisseur</span>
-          <button class="btn-ghost" id="btnFourAdd" style="padding:6px 12px">${ic.add}Ajouter</button>
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <div class="kpi-card-h"><span class="microlabel">Au carnet</span></div>
+          <div class="kpi-val"><span class="kpi-num">${f.lignes.length}</span><span class="kpi-unit">fournisseur${f.lignes.length>1?'s':''}</span></div>
         </div>
+        <div class="kpi-card">
+          <div class="kpi-card-h"><span class="microlabel">Catégories</span></div>
+          <div class="kpi-val"><span class="kpi-num">${nbCats}</span><span class="kpi-unit">/ ${FOURN_CATS.length}</span></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card-h"><span class="microlabel">Agréments</span><span class="kpi-delta up">${f.lignes.length?Math.round(nbAgr/f.lignes.length*100):0}%</span></div>
+          <div class="kpi-val"><span class="kpi-num" style="color:var(--primary)">${nbAgr}</span><span class="kpi-unit">renseigné${nbAgr>1?'s':''}</span></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card-h"><span class="microlabel">À compléter</span><span class="kpi-delta ${nbManqueAgr>0?'dn':'up'}">${nbManqueAgr>0?'NC':'OK'}</span></div>
+          <div class="kpi-val"><span class="kpi-num" style="color:${nbManqueAgr>0?'var(--crit)':'var(--ink)'}">${nbManqueAgr}</span><span class="kpi-unit">manquant${nbManqueAgr>1?'s':''}</span></div>
+        </div>
+      </div>
+      <div class="sect-head">
+        <div class="sect-ttl">Fiches <em>fournisseur</em></div>
+        <button class="sect-link" id="btnFourAdd">${ic.add}Nouveau fournisseur</button>
       </div>
       ${f.lignes.length ? f.lignes.map(row).join('') : `
-        <div class="block block-flat" style="padding:20px;text-align:center">
-          <div class="field-hint">Aucun fournisseur enregistré. Ajoutez vos fournisseurs habituels pour les retrouver à chaque réception.</div>
+        <div class="block" style="padding:32px 24px;text-align:center">
+          <div style="width:48px;height:48px;border-radius:14px;background:var(--primary-soft);color:var(--primary);display:inline-flex;align-items:center;justify-content:center;margin-bottom:10px;border:1px solid var(--primary-tint)">${ic.package}</div>
+          <div style="font-family:var(--font-display);font-size:16px;font-weight:700;letter-spacing:-.025em;margin-bottom:4px">Votre carnet est vide</div>
+          <div class="field-hint" style="margin:0 0 14px">Ajoutez vos fournisseurs habituels pour les retrouver en un tap à chaque réception.</div>
+          <button class="btn-ghost" id="btnFourAdd" style="padding:8px 14px">${ic.add}Ajouter le premier fournisseur</button>
         </div>`}
     `;
   }
