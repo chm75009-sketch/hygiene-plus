@@ -248,10 +248,15 @@ body.density-compact .kpi-card{padding:12px 14px}
 body.density-compact .kpi-num{font-size:22px}
 
 /* Toggle densité dans le header. */
-.density-toggle{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;background:var(--surface);border:1px solid var(--line);border-radius:9px;font-family:var(--font-mono);font-size:10.5px;font-weight:700;color:var(--ink-mute);letter-spacing:.1em;text-transform:uppercase;transition:all .15s;cursor:pointer}
+.density-toggle{position:relative;display:inline-flex;align-items:center;gap:6px;padding:7px 11px;background:var(--surface);border:1px solid var(--line);border-radius:9px;font-family:var(--font-mono);font-size:10.5px;font-weight:700;color:var(--ink-mute);letter-spacing:.1em;text-transform:uppercase;transition:all .15s;cursor:pointer}
 .density-toggle:hover{color:var(--ink);border-color:var(--primary-tint)}
 .density-toggle.on{background:var(--primary-soft);color:var(--primary-ink);border-color:var(--primary-tint)}
 .density-toggle svg{width:12px;height:12px;stroke-width:2.2}
+/* Indicateur visuel reduced-motion : pastille sur le toggle pour signaler que la préférence système est respectée. */
+body.motion-reduced .density-toggle::after{content:"";position:absolute;top:-2px;right:-2px;width:7px;height:7px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 2px var(--bg)}
+body.motion-reduced .density-toggle{border-color:var(--primary-tint)}
+/* Coupe aussi les transitions du toggle lui-même en mode reduced. */
+body.motion-reduced .density-toggle,body.motion-reduced .density-toggle *{transition:none!important}
 
 /* Grille kpi-row responsive mobile : 2 colonnes au lieu de 4 pour éviter l'écrasement. */
 @media (max-width:640px){
@@ -7447,12 +7452,19 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
 
   function render(){
     const el = document.getElementById('screen');
-    /* Mode densité : persisté. */
+    /* Mode densité : persisté. Respecte prefers-reduced-motion : si l'utilisateur
+       a activé la réduction système, on propose 'compact' par défaut car cette
+       préférence signale aussi un besoin de calme visuel. */
     if (state._densityReady !== true){
-      try { state.density = localStorage.getItem('hp_density') || 'confort'; } catch(_){ state.density = 'confort'; }
+      let saved = null;
+      try { saved = localStorage.getItem('hp_density'); } catch(_){}
+      const prefersCalme = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      state.density = saved || (prefersCalme ? 'compact' : 'confort');
       state._densityReady = true;
+      state._prefersCalme = !!prefersCalme;
     }
     document.body.classList.toggle('density-compact', state.density === 'compact');
+    document.body.classList.toggle('motion-reduced', !!state._prefersCalme);
     try {
       const btn = document.getElementById('btnDensity');
       const lbl = document.getElementById('btnDensityLbl');
