@@ -612,6 +612,9 @@ body.density-compact .block-ttl{font-size:14.5px}
 .sign-obs{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-family:var(--font-body);font-size:14px;color:var(--ink);line-height:1.5;resize:vertical;min-height:52px;transition:border-color .15s,box-shadow .15s}
 .sign-obs:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-tint)}
 .sign-clear{font-family:var(--font-mono);font-size:10px;font-weight:700;color:var(--ink-mute);letter-spacing:.08em;text-transform:uppercase;padding:4px 8px;border-radius:5px;background:transparent;border:1px solid transparent;transition:all .15s}
+.sign-count{font-family:var(--font-mono);font-size:10.5px;font-weight:600;color:var(--ink-mute);letter-spacing:.04em;font-variant-numeric:tabular-nums;transition:color .15s}
+.sign-count.near{color:var(--warn-ink,#92400e)}
+.sign-count.full{color:var(--crit)}
 .sign-clear:hover{color:var(--crit);border-color:#fecaca;background:var(--crit-soft)}
 .sign-canvas-wrap{position:relative;background:#fafafa;background-image:linear-gradient(90deg,var(--line-soft) 1px,transparent 1px),linear-gradient(0deg,var(--line-soft) 1px,transparent 1px);background-size:20px 20px;background-position:center;border:1.5px dashed var(--line);border-radius:14px;overflow:hidden;transition:border-color .15s}
 .sign-canvas-wrap:hover{border-color:var(--primary-tint)}
@@ -4778,8 +4781,11 @@ button[style*="background:#b91c1c"]{color:#fff!important}
         </div>
 
         <div class="sign-section">
-          <div class="microlabel sign-lbl">Observations</div>
-          <textarea class="sign-obs" data-g-obs="${obsPath}" rows="2" placeholder="Remarque libre (facultatif) : contexte, détail à tracer…">${escH(stGet(obsPath)||'')}</textarea>
+          <div class="sign-row">
+            <div class="microlabel sign-lbl">Observations</div>
+            <span class="sign-count" data-count-for="${obsPath}">${(stGet(obsPath)||'').length} / 500</span>
+          </div>
+          <textarea class="sign-obs" data-g-obs="${obsPath}" rows="2" maxlength="500" placeholder="Remarque libre (facultatif) : contexte, détail à tracer…">${escH(stGet(obsPath)||'')}</textarea>
         </div>
 
         <div class="sign-section">
@@ -9225,7 +9231,17 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
     if (tiacIn){ state.tiac[tiacIn.dataset.tiac] = tiacIn.value; }
     /* Signature + observations génériques via chemin dans state. */
     const gObs = e.target.closest('[data-g-obs]');
-    if (gObs){ stSet(gObs.dataset.gObs, gObs.value); }
+    if (gObs){
+      stSet(gObs.dataset.gObs, gObs.value);
+      /* Point 9 Noor : met a jour le compteur de caracteres associe. */
+      const count = document.querySelector('[data-count-for="'+gObs.dataset.gObs+'"]');
+      if (count){
+        const n = (gObs.value||'').length;
+        count.textContent = n + ' / 500';
+        count.classList.toggle('near', n >= 400 && n < 500);
+        count.classList.toggle('full', n >= 500);
+      }
+    }
     const gSg = e.target.closest('[data-g-sig]');
     if (gSg){ stSet(gSg.dataset.gSig, gSg.value); }
     /* Refroidissement rapide. */
