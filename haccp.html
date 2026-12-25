@@ -275,9 +275,11 @@ body.motion-reduced .density-toggle,body.motion-reduced .density-toggle *{transi
 @media (max-width:640px){.density-toggle span{display:none}.density-toggle{padding:7px 9px}}
 
 /* ===== Fabrice point 2 : bandeau alertes DLC J-1 + plat témoin J+5 ===== */
-.alrt-bar{position:relative;width:100%;display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:14px;margin-bottom:16px;text-align:left;cursor:pointer;transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s;overflow:hidden}
-.alrt-bar.crit{background:linear-gradient(135deg,#7f1d1d 0%,#991b1b 100%);color:#fff;box-shadow:0 14px 28px -12px rgba(127,29,29,.5),inset 0 1px 0 rgba(255,255,255,.1)}
+@keyframes alrt-ring{0%{box-shadow:0 14px 28px -12px rgba(127,29,29,.5),inset 0 1px 0 rgba(255,255,255,.1),0 0 0 0 rgba(239,68,68,.5)}70%{box-shadow:0 14px 28px -12px rgba(127,29,29,.5),inset 0 1px 0 rgba(255,255,255,.1),0 0 0 14px rgba(239,68,68,0)}100%{box-shadow:0 14px 28px -12px rgba(127,29,29,.5),inset 0 1px 0 rgba(255,255,255,.1),0 0 0 0 rgba(239,68,68,0)}}
+.alrt-bar{position:relative;width:100%;display:flex;align-items:center;gap:14px;padding:16px 20px;border-radius:14px;margin-bottom:22px;text-align:left;cursor:pointer;transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s;overflow:hidden}
+.alrt-bar.crit{background:linear-gradient(135deg,#7f1d1d 0%,#991b1b 100%);color:#fff;box-shadow:0 14px 28px -12px rgba(127,29,29,.5),inset 0 1px 0 rgba(255,255,255,.1);animation:alrt-ring 2.4s ease-out 1}
 .alrt-bar.warn{background:linear-gradient(135deg,#78350f 0%,#92400e 100%);color:#fff;box-shadow:0 14px 28px -12px rgba(120,53,15,.4),inset 0 1px 0 rgba(255,255,255,.1)}
+body.motion-reduced .alrt-bar{animation:none}
 .alrt-bar:hover{transform:translateY(-1px)}
 .alrt-bar:active{transform:scale(.995)}
 .alrt-ico{width:40px;height:40px;border-radius:11px;background:rgba(255,255,255,.14);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;color:#fff}
@@ -2138,10 +2140,11 @@ button[style*="background:#b91c1c"]{color:#fff!important}
     const all = Array.isArray(state.controlesMois) ? state.controlesMois : [];
     const d7 = new Date(); d7.setHours(0,0,0,0); d7.setDate(d7.getDate()-6);
     const ncOuv = all.filter(r => r.nc_detectee && new Date(r.date_controle) >= d7).length;
+    const al = (typeof computeAlertes === 'function') ? computeAlertes() : { total:0, crit:0 };
     return [
       { groupe: 'Pilotage', items: [
-        { to: 'home', label: 'Cockpit', icon: ic.gauge, count: restants > 0 ? String(restants) : '', countCrit: restants > 0 },
-        { to: 'modules', label: 'Modules', icon: ic.grid, count: '9' }
+        { to: 'home', label: 'Cockpit', icon: ic.gauge, count: (al.crit > 0 ? String(al.crit) : (restants > 0 ? String(restants) : '')), countCrit: al.crit > 0 || restants > 0 },
+        { to: 'modules', label: 'Modules', icon: ic.grid, count: (al.crit > 0 ? String(al.crit) : '9'), countCrit: al.crit > 0 }
       ]},
       { groupe: 'Données', items: [
         { to: 'history', label: 'Historique', icon: ic.clock },
