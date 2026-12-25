@@ -280,6 +280,9 @@ body.motion-reduced .density-toggle,body.motion-reduced .density-toggle *{transi
 .copy-y svg{width:14px;height:14px;stroke-width:2;color:var(--primary);flex-shrink:0}
 .copy-y-t{line-height:1}
 .copy-y-n{font-family:var(--font-mono);font-size:10px;font-weight:700;letter-spacing:.06em;background:var(--primary);color:#fff;padding:3px 7px;border-radius:5px;margin-left:2px}
+.copy-y.is-done{background:var(--primary-soft);border-color:var(--primary);border-style:solid;color:var(--primary-ink)}
+.copy-y.is-done svg{transform:scale(1.15);transition:transform .25s cubic-bezier(.22,1,.36,1)}
+.copy-y.is-done .copy-y-n{background:var(--primary);animation:alrt-ring 1.2s ease-out 1}
 
 /* ===== Fabrice point 2 : bandeau alertes DLC J-1 + plat témoin J+5 ===== */
 @keyframes alrt-ring{0%{box-shadow:0 14px 28px -12px rgba(127,29,29,.5),inset 0 1px 0 rgba(255,255,255,.1),0 0 0 0 rgba(239,68,68,.5)}70%{box-shadow:0 14px 28px -12px rgba(127,29,29,.5),inset 0 1px 0 rgba(255,255,255,.1),0 0 0 14px rgba(239,68,68,0)}100%{box-shadow:0 14px 28px -12px rgba(127,29,29,.5),inset 0 1px 0 rgba(255,255,255,.1),0 0 0 0 rgba(239,68,68,0)}}
@@ -7623,7 +7626,7 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
   function copyYesterdayBtn(k, label){
     const n = _copyHint(k);
     if (!n) return '';
-    return `<button class="copy-y" data-copy-y="${k}" title="Copier les saisies d hier">${ic.copy}<span class="copy-y-t">Copier d hier</span><span class="copy-y-n">${n}</span></button>`;
+    return `<button class="copy-y" data-copy-y="${k}" title="Copier les saisies d’hier">${ic.copy}<span class="copy-y-t">Copier d’hier</span><span class="copy-y-n">${n}</span></button>`;
   }
 
   /* Fabrice point 2 : calcule les alertes J-1 DLC et J+5 plat témoin. */
@@ -7810,14 +7813,22 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
       const hint = _copyHint(copyKey);
       if (hint){
         const firstScene = el.querySelector('.scene');
-        const anchor = firstScene ? firstScene : el.firstElementChild;
-        if (anchor && !el.querySelector('.copy-y')){
-          const btn = document.createElement('div');
-          btn.innerHTML = copyYesterdayBtn(copyKey);
-          const node = btn.firstElementChild;
+        const sstrip = firstScene && firstScene.nextElementSibling && firstScene.nextElementSibling.classList.contains('sstrip')
+          ? firstScene.nextElementSibling : null;
+        if (!el.querySelector('.copy-y')){
+          const wrap = document.createElement('div');
+          wrap.innerHTML = copyYesterdayBtn(copyKey);
+          const node = wrap.firstElementChild;
           if (node){
-            if (firstScene){ firstScene.parentNode.insertBefore(node, firstScene.nextSibling); }
+            const anchor = sstrip || firstScene;
+            if (anchor){ anchor.parentNode.insertBefore(node, anchor.nextSibling); }
             else { el.insertBefore(node, el.firstChild); }
+            /* Confirmation visuelle apres clic. */
+            if (state._copySuccess === copyKey){
+              node.classList.add('is-done');
+              node.querySelector('.copy-y-t').textContent = 'Copié';
+              setTimeout(() => { state._copySuccess = null; }, 1500);
+            }
           }
         }
       }
@@ -8521,7 +8532,9 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
         /* Zones cochees hier recoivent par defaut le meme etat. */
         state.nettoyage = Object.assign({}, y);
       }
-      toast('Saisies d hier copiees');
+      toast('Saisies d’hier copiées');
+      /* Confirmation visuelle : etat succes sur le bouton avant le render. */
+      state._copySuccess = k;
       render();
       return;
     }
