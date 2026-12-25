@@ -449,10 +449,46 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
 .field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
 
-.btn-primary{width:100%;background:var(--primary);color:#fff;padding:15px 20px;border-radius:12px;font-family:var(--font-display);font-size:14.5px;font-weight:700;letter-spacing:-.018em;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:all .18s;margin-top:6px;box-shadow:0 10px 24px -8px oklch(0.5 0.1 170 / 50%)}
-.btn-primary:hover{background:var(--primary-deep);transform:translateY(-1px);box-shadow:0 14px 30px -8px oklch(0.5 0.1 170 / 55%)}
-.btn-primary:active{transform:scale(.99)}
+.btn-primary{position:relative;width:100%;background:linear-gradient(135deg,var(--primary) 0%,var(--primary-deep) 100%);color:#fff;padding:16px 22px;border-radius:14px;font-family:var(--font-display);font-size:14.5px;font-weight:700;letter-spacing:-.018em;display:inline-flex;align-items:center;justify-content:center;gap:10px;transition:all .18s;margin-top:6px;box-shadow:0 14px 28px -10px oklch(0.5 0.1 170 / 45%),inset 0 1px 0 rgba(255,255,255,.14);overflow:hidden;isolation:isolate}
+.btn-primary::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at top,rgba(255,255,255,.18) 0%,transparent 55%);opacity:.9;pointer-events:none;z-index:-1}
+.btn-primary:hover{transform:translateY(-1.5px);box-shadow:0 18px 36px -10px oklch(0.5 0.1 170 / 55%),inset 0 1px 0 rgba(255,255,255,.18)}
+.btn-primary:active{transform:scale(.995) translateY(-1px)}
 .btn-primary svg{width:15px;height:15px;stroke-width:2.5}
+
+/* ===== Sign panel : observations + canvas + identite dans une carte unifiee ===== */
+.sign-panel{position:relative;background:linear-gradient(180deg,var(--surface) 0%,var(--surface-soft) 100%);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:var(--shadow-sm);transition:border-color .2s}
+.sign-panel.is-ready{border-color:var(--primary-tint);box-shadow:0 10px 28px -14px oklch(0.5 0.1 170 / 40%)}
+.sign-head{display:flex;align-items:center;gap:14px;padding:18px 20px;background:var(--surface);border-bottom:1px solid var(--line-soft)}
+.sign-ico{width:38px;height:38px;border-radius:12px;background:var(--surface-sunk);color:var(--ink-mute);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid var(--line);transition:all .2s}
+.sign-panel.is-ready .sign-ico{background:var(--primary);color:#fff;border-color:var(--primary);box-shadow:0 6px 14px -4px oklch(0.5 0.1 170 / 45%)}
+.sign-ico svg{width:17px;height:17px;stroke-width:2.4}
+.sign-head-t{flex:1;min-width:0}
+.sign-ttl{font-family:var(--font-display);font-size:16px;font-weight:700;color:var(--ink);letter-spacing:-.025em;line-height:1.2}
+.sign-sub{font-family:var(--font-mono);font-size:10.5px;color:var(--ink-mute);letter-spacing:.04em;margin-top:3px}
+.sign-pill{font-family:var(--font-mono);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:5px 10px;border-radius:6px;background:var(--surface-sunk);color:var(--ink-mute);border:1px solid var(--line);flex-shrink:0}
+.sign-pill.ok{background:var(--primary-soft);color:var(--primary-ink);border-color:var(--primary-tint)}
+.sign-section{padding:16px 20px;border-bottom:1px solid var(--line-soft)}
+.sign-section:last-child{border-bottom:none}
+.sign-lbl{display:block;margin-bottom:8px;font-family:var(--font-mono);font-size:10.5px;font-weight:700;color:var(--ink-mute);letter-spacing:.1em;text-transform:uppercase}
+.sign-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.sign-row .sign-lbl{margin-bottom:0}
+.sign-obs{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-family:var(--font-body);font-size:14px;color:var(--ink);line-height:1.5;resize:vertical;min-height:52px;transition:border-color .15s,box-shadow .15s}
+.sign-obs:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-tint)}
+.sign-clear{font-family:var(--font-mono);font-size:10px;font-weight:700;color:var(--ink-mute);letter-spacing:.08em;text-transform:uppercase;padding:4px 8px;border-radius:5px;background:transparent;border:1px solid transparent;transition:all .15s}
+.sign-clear:hover{color:var(--crit);border-color:#fecaca;background:var(--crit-soft)}
+.sign-canvas-wrap{position:relative;background:#fafafa;background-image:linear-gradient(90deg,var(--line-soft) 1px,transparent 1px),linear-gradient(0deg,var(--line-soft) 1px,transparent 1px);background-size:20px 20px;background-position:center;border:1.5px dashed var(--line);border-radius:14px;overflow:hidden;transition:border-color .15s}
+.sign-canvas-wrap:hover{border-color:var(--primary-tint)}
+.sign-canvas{display:block;width:100%;height:140px;touch-action:none;cursor:crosshair}
+.sign-canvas-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:11px;color:var(--ink-mute);letter-spacing:.06em;text-transform:uppercase;pointer-events:none;opacity:.7}
+.sign-status{display:flex;align-items:center;gap:8px;margin-top:10px;font-family:var(--font-mono);font-size:11.5px;font-weight:600;color:var(--ink-mute);letter-spacing:.02em}
+.sign-status.ok{color:var(--primary)}
+.sign-dot{width:8px;height:8px;border-radius:50%;background:var(--ink-mute);flex-shrink:0;transition:background .2s}
+.sign-status.ok .sign-dot{background:var(--primary);box-shadow:0 0 0 3px var(--primary-tint);animation:pulse 2s infinite}
+.sign-ident{display:grid;grid-template-columns:1fr 1fr;gap:12px;background:var(--surface)}
+.sign-ident-f{display:flex;flex-direction:column;gap:6px}
+.sign-inp{background:var(--surface-sunk);border:1px solid var(--line);border-radius:11px;padding:11px 14px;font-family:var(--font-body);font-size:14px;font-weight:600;color:var(--ink);transition:all .15s}
+.sign-inp:focus{outline:none;background:var(--surface);border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-tint)}
+@media (max-width:540px){.sign-ident{grid-template-columns:1fr}}
 .btn-ghost{background:var(--surface);color:var(--ink);padding:10px 16px;border-radius:11px;font-family:var(--font-display);font-size:13px;font-weight:700;letter-spacing:-.015em;border:1px solid var(--line);display:inline-flex;align-items:center;gap:7px;transition:all .15s;box-shadow:var(--shadow-xs)}
 .btn-ghost:hover{border-color:var(--primary);color:var(--primary)}
 .btn-ghost svg{width:13px;height:13px;stroke-width:2}
@@ -4543,7 +4579,6 @@ button[style*="background:#b91c1c"]{color:#fff!important}
   function sigBlock(obsPath, sigPath){
     /* Compat : sigBlock(state_, 'obs','sig') des anciens appels. */
     if (typeof obsPath !== 'string'){
-      /* Trouver le chemin complet dans state : on cherche un module dont state_[?] === obsPath. */
       let modName = null;
       for (const k of Object.keys(state)){ if (state[k] === obsPath){ modName = k; break; } }
       if (modName){ return sigBlock(modName+'.obs', modName+'.sig'); }
@@ -4553,30 +4588,47 @@ button[style*="background:#b91c1c"]{color:#fff!important}
     if (!sig.prenom){ sig.prenom = readPrenom() || ''; stSet(sigPath, sig); }
     if (!sig.nom){ const n = readNom(); if (n){ sig.nom = n; stSet(sigPath, sig); } }
     const hasImg = !!sig.image;
+    const hasIdent = sig.prenom && sig.nom;
+    const ready = hasImg && hasIdent;
     return `
-      <div class="block block-flat" style="margin-top:12px">
-        <div class="block-h"><span class="block-ttl">Observations</span></div>
-        <div class="field">
-          <textarea data-g-obs="${obsPath}" rows="3" placeholder="Remarques…">${escH(stGet(obsPath)||'')}</textarea>
-        </div>
-      </div>
-      <div class="block block-flat" style="margin-top:12px">
-        <div class="block-h"><span class="block-ttl">Signature du responsable</span>
-          <button class="btn-ghost" data-g-sig-clear="${sigPath}" style="padding:4px 10px">Effacer</button>
-        </div>
-        <div class="field-hint" style="margin-bottom:6px">Tracez votre signature avec le doigt ou la souris.</div>
-        <div style="border:1px dashed var(--line);border-radius:12px;background:#fafafa;overflow:hidden">
-          <canvas data-g-sig-canvas="${sigPath}" style="display:block;width:100%;height:140px;touch-action:none"></canvas>
-        </div>
-        <div class="field-hint sig-state ${hasImg?'ok':''}" style="margin-top:6px">${hasImg?'<span class="sig-ico">'+ic.chk+'</span> Signature enregistrée':'Signature obligatoire pour valider.'}</div>
-        <div class="field-row" style="margin-top:10px">
-          <div class="field">
-            <label class="field-lbl">Prénom</label>
-            <input type="text" value="${escH(sig.prenom||'')}" data-g-sig="${sigPath}.prenom" placeholder="Prénom">
+      <div class="sign-panel ${ready?'is-ready':''}" style="margin-top:22px">
+        <div class="sign-head">
+          <span class="sign-ico">${ready ? ic.chk : (ic.chk)}</span>
+          <div class="sign-head-t">
+            <div class="sign-ttl">${ready ? 'Prêt à valider' : 'Signer pour valider'}</div>
+            <div class="sign-sub">${ready ? 'Toutes les informations sont renseignées' : 'Observations libres, puis signature au doigt et identité'}</div>
           </div>
-          <div class="field">
-            <label class="field-lbl">Nom</label>
-            <input type="text" value="${escH(sig.nom||'')}" data-g-sig="${sigPath}.nom" placeholder="Nom de famille">
+          <span class="sign-pill ${ready?'ok':''}">${ready ? 'OK' : 'Étape finale'}</span>
+        </div>
+
+        <div class="sign-section">
+          <div class="microlabel sign-lbl">Observations</div>
+          <textarea class="sign-obs" data-g-obs="${obsPath}" rows="2" placeholder="Remarque libre (facultatif) : contexte, détail à tracer…">${escH(stGet(obsPath)||'')}</textarea>
+        </div>
+
+        <div class="sign-section">
+          <div class="sign-row">
+            <div class="microlabel sign-lbl">Signature du responsable</div>
+            <button class="sign-clear" data-g-sig-clear="${sigPath}" title="Effacer la signature">Effacer</button>
+          </div>
+          <div class="sign-canvas-wrap">
+            <canvas data-g-sig-canvas="${sigPath}" class="sign-canvas"></canvas>
+            ${!hasImg ? `<div class="sign-canvas-hint">Tracez votre signature avec le doigt ou la souris</div>` : ''}
+          </div>
+          <div class="sign-status ${hasImg?'ok':''}">
+            <span class="sign-dot"></span>
+            ${hasImg?'Signature enregistrée':'Signature obligatoire pour valider'}
+          </div>
+        </div>
+
+        <div class="sign-section sign-ident">
+          <div class="sign-ident-f">
+            <div class="microlabel sign-lbl">Prénom</div>
+            <input type="text" class="sign-inp" value="${escH(sig.prenom||'')}" data-g-sig="${sigPath}.prenom" placeholder="Prénom">
+          </div>
+          <div class="sign-ident-f">
+            <div class="microlabel sign-lbl">Nom</div>
+            <input type="text" class="sign-inp" value="${escH(sig.nom||'')}" data-g-sig="${sigPath}.nom" placeholder="Nom de famille">
           </div>
         </div>
       </div>
