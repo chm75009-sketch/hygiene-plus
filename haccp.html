@@ -185,7 +185,10 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
 .sh-head{display:flex;align-items:center;gap:14px;margin-bottom:28px}
 .sh-back{width:40px;height:40px;border-radius:12px;background:var(--surface);border:1px solid var(--line);color:var(--ink-soft);display:inline-flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0;box-shadow:var(--shadow-xs)}
-.sh-back svg,.scene-back svg{width:18px;height:18px;stroke-width:2.2}
+.sh-back svg,.scene-back svg,.page-back svg{width:18px;height:18px;stroke-width:2.2}
+.page-back{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);color:var(--ink-soft);padding:10px 16px 10px 12px;border-radius:12px;font-family:var(--font-display);font-size:13px;font-weight:700;letter-spacing:-.015em;margin-bottom:18px;transition:all .15s;box-shadow:var(--shadow-xs)}
+.page-back:hover{color:var(--primary);border-color:var(--primary-tint);transform:translateX(-2px)}
+.page-back svg{width:16px;height:16px;stroke-width:2.4}
 .scene-back{position:absolute;top:18px;left:18px;width:36px;height:36px;border-radius:11px;background:var(--surface);border:1px solid var(--line);color:var(--ink-soft);display:inline-flex;align-items:center;justify-content:center;transition:all .15s;z-index:2;box-shadow:var(--shadow-xs)}
 .scene-back:hover{background:var(--surface);color:var(--primary);border-color:var(--primary-tint);transform:translateX(-2px)}
 .scene{position:relative}
@@ -7267,8 +7270,9 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
     /* Mode Guidé : home remplacé par le parcours tuiles. */
     const screenFn = (state.ecran === 'home' && state.modeGuide) ? screenGuide : (SCREENS[state.ecran] || screenHome);
     el.innerHTML = screenFn();
-    /* Injection d'un bouton Retour dans chaque .scene qui n'en a pas, sauf sur la home. */
+    /* Retour : sur toute page sauf la home, on garantit un bouton retour en haut. */
     if (state.ecran !== 'home'){
+      /* 1. Injection dans chaque .scene qui n'en a pas. */
       el.querySelectorAll('.scene').forEach(sc => {
         if (!sc.querySelector(':scope > .scene-back')){
           const btn = document.createElement('button');
@@ -7279,6 +7283,16 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
           sc.insertBefore(btn, sc.firstChild);
         }
       });
+      /* 2. Si aucun bouton retour visible (pas de scene-back, pas de sh-back), ajoute un bouton flottant en haut. */
+      const hasBack = el.querySelector('.scene-back, .sh-back, .page-back');
+      if (!hasBack){
+        const btn = document.createElement('button');
+        btn.className = 'page-back';
+        btn.setAttribute('data-back','');
+        btn.setAttribute('title','Retour');
+        btn.innerHTML = ic.arrL + '<span>Retour</span>';
+        el.insertBefore(btn, el.firstChild);
+      }
     }
     el.style.animation = 'none';
     el.offsetHeight;
