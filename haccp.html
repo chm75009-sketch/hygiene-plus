@@ -274,6 +274,44 @@ body.motion-reduced .density-toggle,body.motion-reduced .density-toggle *{transi
 .field-hint svg:not([width]),.sect-link svg:not([width]),.scene-eye svg:not([width]){width:14px;height:14px;flex-shrink:0;vertical-align:middle}
 @media (max-width:640px){.density-toggle span{display:none}.density-toggle{padding:7px 9px}}
 
+/* ===== Fabrice point 1 : parcours "Démarrer ma journée" ===== */
+.journee-cta{position:relative;width:100%;display:flex;align-items:center;gap:16px;padding:18px 20px;background:linear-gradient(135deg,var(--primary) 0%,var(--primary-deep) 100%);color:#fff;border:none;border-radius:18px;margin-bottom:18px;text-align:left;cursor:pointer;transition:transform .22s cubic-bezier(.22,1,.36,1),box-shadow .22s;box-shadow:0 14px 28px -10px oklch(0.5 0.1 170 / 45%),inset 0 1px 0 rgba(255,255,255,.14);overflow:hidden;isolation:isolate}
+.journee-cta::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at top right,rgba(255,255,255,.18) 0%,transparent 55%);opacity:.9;pointer-events:none;z-index:-1}
+.journee-cta:hover{transform:translateY(-2px);box-shadow:0 20px 38px -10px oklch(0.5 0.1 170 / 55%),inset 0 1px 0 rgba(255,255,255,.18)}
+.journee-cta:active{transform:scale(.995) translateY(-1px)}
+.journee-cta-ico{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.18);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;color:#fff}
+.journee-cta-ico svg{width:22px;height:22px;stroke-width:1.9}
+.journee-cta-txt{flex:1;min-width:0}
+.journee-cta-eye{font-family:var(--font-mono);font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.75);margin-bottom:3px}
+.journee-cta-h{font-family:var(--font-display);font-size:19px;font-weight:700;letter-spacing:-.025em;line-height:1.15}
+.journee-cta-sub{font-family:var(--font-mono);font-size:11px;color:rgba(255,255,255,.75);letter-spacing:.02em;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.journee-cta-arr{color:rgba(255,255,255,.85);flex-shrink:0}
+.journee-cta-arr svg{width:20px;height:20px;stroke-width:2.2}
+body.density-compact .journee-cta{padding:14px 16px;margin-bottom:14px}
+body.density-compact .journee-cta-h{font-size:17px}
+
+/* Bannière de progression du flow journée. */
+.journee-bar{position:sticky;top:60px;z-index:30;display:flex;align-items:center;gap:12px;padding:12px 18px;background:linear-gradient(135deg,var(--primary) 0%,var(--primary-deep) 100%);color:#fff;border-radius:14px;margin-bottom:16px;box-shadow:0 10px 24px -10px oklch(0.5 0.1 170 / 45%)}
+.journee-bar-step{font-family:var(--font-mono);font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.8);background:rgba(255,255,255,.15);padding:5px 9px;border-radius:6px;flex-shrink:0}
+.journee-bar-ttl{flex:1;min-width:0;font-family:var(--font-display);font-size:14.5px;font-weight:700;letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.journee-bar-dots{display:inline-flex;gap:5px;flex-shrink:0}
+.journee-bar-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3);transition:all .25s cubic-bezier(.22,1,.36,1)}
+.journee-bar-dot.done{background:#fff}
+.journee-bar-dot.now{background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.3)}
+.journee-bar-quit{font-family:var(--font-mono);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.85);background:transparent;border:1px solid rgba(255,255,255,.3);border-radius:6px;padding:5px 10px;transition:all .15s;flex-shrink:0}
+.journee-bar-quit:hover{background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.5)}
+
+/* Modal fin de journée. */
+.journee-end{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(13,27,20,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);animation:screen-in .25s cubic-bezier(.22,1,.36,1)}
+.journee-end-card{background:var(--surface);border-radius:22px;padding:32px 28px;max-width:420px;width:90%;text-align:center;box-shadow:0 30px 80px -20px rgba(0,0,0,.4)}
+.journee-end-ico{width:72px;height:72px;margin:0 auto 18px;border-radius:50%;background:var(--primary);color:#fff;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 14px 28px -10px oklch(0.5 0.1 170 / 45%)}
+.journee-end-ico svg{width:36px;height:36px;stroke-width:3}
+.journee-end-eye{font-family:var(--font-mono);font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-mute);margin-bottom:6px}
+.journee-end-h{font-family:var(--font-display);font-size:26px;font-weight:700;letter-spacing:-.03em;color:var(--ink);margin-bottom:8px}
+.journee-end-sub{font-family:var(--font-body);font-size:14.5px;color:var(--ink-soft);line-height:1.5;margin-bottom:22px}
+.journee-end-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 22px;background:var(--primary);color:#fff;border-radius:12px;font-family:var(--font-display);font-size:14px;font-weight:700;letter-spacing:-.015em;transition:all .18s;box-shadow:0 10px 24px -8px oklch(0.5 0.1 170 / 45%)}
+.journee-end-btn:hover{background:var(--primary-deep);transform:translateY(-1px)}
+
 /* ===== Point 8 Noor : focus-visible global pour navigation clavier WCAG 2.2 =====
    Ring primary visible uniquement en navigation clavier (focus-visible),
    pas au clic souris. Decalage 3 px pour ne pas coller le ring au composant. */
@@ -2275,6 +2313,13 @@ button[style*="background:#b91c1c"]{color:#fff!important}
     let _streak = 0; const _cur = new Date(); _cur.setHours(0,0,0,0);
     while (_days.has(_cur.toISOString().slice(0,10))) { _streak++; _cur.setDate(_cur.getDate()-1); }
     const _streakLbl = _streak > 0 ? _streak + ' jour' + (_streak>1?'s':'') : 'Reprendre aujourd\'hui';
+    /* Démarrer ma journée : parcours enchaîné selon l'heure. */
+    const _h = new Date().getHours();
+    const _matin = _h < 14;
+    const _parcours = _matin
+      ? [ { k:'nettoyage', lbl:'Nettoyage du matin' }, { k:'temperatures', lbl:'Températures' }, { k:'hygiene', lbl:"Hygiène de l'équipe" } ]
+      : [ { k:'temperatures', lbl:'Températures' }, { k:'nettoyage', lbl:'Nettoyage du soir' }, { k:'fermeture', lbl:'Contrôle de fermeture' } ];
+    const _parcoursTtl = _matin ? 'Routine du matin · 3 étapes' : 'Routine du soir · 3 étapes';
     return `
       <div class="hero">
         <div class="hero-left">
@@ -2288,6 +2333,16 @@ button[style*="background:#b91c1c"]{color:#fff!important}
           <div class="dm">${_dt.dm}</div>
         </div>
       </div>
+
+      <button class="journee-cta" data-journee-start="${_matin?'matin':'soir'}">
+        <span class="journee-cta-ico">${ic.thermo}</span>
+        <div class="journee-cta-txt">
+          <div class="journee-cta-eye">${_parcoursTtl}</div>
+          <div class="journee-cta-h">Démarrer ma journée</div>
+          <div class="journee-cta-sub">${_parcours.map(s=>s.lbl).join(' · ')}</div>
+        </div>
+        <span class="journee-cta-arr">${ic.arrR}</span>
+      </button>
 
       <div class="cockpit">
         <div class="score-card">
@@ -7500,6 +7555,41 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
     fermeture: screenFermeture, formation: screenFormation, etalonnage: screenEtalonnage, fournisseurs: screenFournisseurs
   };
 
+  /* Fabrice point 1 : parcours Démarrer ma journée, avance et fin. */
+  function journeeNext(){
+    const j = state.journeeFlow;
+    if (!j || !j.active) return;
+    const next = j.index + 1;
+    if (next >= j.steps.length){
+      state.journeeFlow = { active:false };
+      try { localStorage.removeItem('hp_journee'); } catch(_){}
+      go('home');
+      requestAnimationFrame(journeeEndModal);
+      return;
+    }
+    j.index = next;
+    try { localStorage.setItem('hp_journee', JSON.stringify(j)); } catch(_){}
+    go(j.steps[next].k);
+  }
+  function journeeEndModal(){
+    const n = document.createElement('div');
+    n.className = 'journee-end';
+    n.innerHTML = `
+      <div class="journee-end-card">
+        <div class="journee-end-ico">${ic.chk}</div>
+        <div class="journee-end-eye">Routine bouclée</div>
+        <div class="journee-end-h">Journée validée</div>
+        <div class="journee-end-sub">Toutes les étapes de la routine sont enregistrées. Le registre est à jour.</div>
+        <button class="journee-end-btn" data-journee-end-close>Retour au Cockpit ${ic.arrR}</button>
+      </div>`;
+    document.body.appendChild(n);
+  }
+  /* Restauration du flow journée depuis localStorage. */
+  try {
+    const saved = localStorage.getItem('hp_journee');
+    if (saved){ state.journeeFlow = JSON.parse(saved); }
+  } catch(_){}
+
   /* Indicateur glissant sous l'onglet .tab.active, pose l'élément si absent. */
   function slideTabIndicators(){
     document.querySelectorAll('.tabs').forEach(group => {
@@ -7574,6 +7664,23 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
     });
     /* Indicateur glissant sous l'onglet actif, point 4 Noor. */
     requestAnimationFrame(slideTabIndicators);
+    /* Fabrice point 1 : bannière de progression si flow actif et hors home. */
+    const jf = state.journeeFlow;
+    if (jf && jf.active && jf.steps && state.ecran !== 'home'){
+      const cur = jf.steps[jf.index] || jf.steps[0];
+      const dots = jf.steps.map((s,i) => {
+        const cls = i < jf.index ? 'done' : (i === jf.index ? 'now' : '');
+        return '<span class="journee-bar-dot '+cls+'"></span>';
+      }).join('');
+      const bar = document.createElement('div');
+      bar.className = 'journee-bar';
+      bar.innerHTML = `
+        <span class="journee-bar-step">Étape ${jf.index+1}/${jf.steps.length}</span>
+        <span class="journee-bar-ttl">${cur.lbl}</span>
+        <span class="journee-bar-dots">${dots}</span>
+        <button class="journee-bar-quit" data-journee-quit>Quitter</button>`;
+      el.insertBefore(bar, el.firstChild);
+    }
     /* Point 6 Noor : fallback automatique du flag warn/crit sur chaque .scene-dn.
        On scanne la scene pour detecter des signaux critiques ou warn, pose
        data-flag sans que les screens aient a y penser. */
@@ -8234,6 +8341,40 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
     /* Retour : depile l'historique de navigation. */
     const backBtnEl = e.target.closest('[data-back]');
     if (backBtnEl){ e.stopPropagation(); goBack(); return; }
+    /* Fabrice point 1 : lancer le parcours Démarrer ma journée. */
+    const jStart = e.target.closest('[data-journee-start]');
+    if (jStart){
+      e.stopPropagation();
+      const kind = jStart.dataset.journeeStart;
+      const steps = kind === 'matin'
+        ? [ { k:'nettoyage', lbl:'Nettoyage du matin' }, { k:'temperatures', lbl:'Températures' }, { k:'hygiene', lbl:"Hygiène de l'équipe" } ]
+        : [ { k:'temperatures', lbl:'Températures' }, { k:'nettoyage', lbl:'Nettoyage du soir' }, { k:'fermeture', lbl:'Contrôle de fermeture' } ];
+      state.journeeFlow = { active:true, kind, steps, index:0, startedAt: Date.now() };
+      try { localStorage.setItem('hp_journee', JSON.stringify(state.journeeFlow)); } catch(_){}
+      go(steps[0].k);
+      return;
+    }
+    /* Étape suivante du flow journée (depuis la bannière). */
+    if (e.target.closest('[data-journee-next]')){
+      e.stopPropagation();
+      journeeNext();
+      return;
+    }
+    /* Quitter le flow journée. */
+    if (e.target.closest('[data-journee-quit]')){
+      e.stopPropagation();
+      state.journeeFlow = { active:false };
+      try { localStorage.removeItem('hp_journee'); } catch(_){}
+      go('home');
+      return;
+    }
+    /* Fermer la modale fin de journée. */
+    if (e.target.closest('[data-journee-end-close]')){
+      e.stopPropagation();
+      document.querySelectorAll('.journee-end').forEach(x => x.remove());
+      go('home');
+      return;
+    }
     /* Toggle densité confort / compact. */
     if (e.target.closest('#btnDensity')){
       e.stopPropagation();
@@ -8902,14 +9043,25 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
       journalLog('VALIDER', slot);
       const savers = { 'temp': saveTemperatures, 'hyg': saveHygiene, 'net-ouv': () => saveNettoyage('net-ouv'), 'net-ferm': () => saveNettoyage('net-ferm'), 'rec': saveReception, 'cuis': saveCuisson, 'huiles': saveHuiles, 'etiq': saveEtiquetage, 'docs': saveDocuments, 'refroid': saveRefroid, 'pertes': savePertes, 'dechets': saveDechets, 'nuisibles': saveNuisibles, 'platTemoin': savePlatTemoin, 'liaison': saveLiaison, 'convives': saveConvives, 'microbio': saveMicrobio, 'affichage': saveAffichage, 'audits': saveAudits, 'allergenes': saveAllergenes, 'tiac': saveTIAC };
       const fn = savers[slot];
+      const afterSave = () => {
+        if (state.journeeFlow && state.journeeFlow.active){
+          /* En flow journée : enchaîne sur la prochaine étape. */
+          const cur = state.journeeFlow.steps[state.journeeFlow.index];
+          if (cur && state.ecran === cur.k){
+            setTimeout(() => journeeNext(), 650);
+            return;
+          }
+        }
+        setTimeout(() => go('home'), 650);
+      };
       if (fn) {
         fn().then(ok => {
           toast(ok ? 'Relevé enregistré · signé Nomos' : 'Enregistré en local (hors ligne)');
-          setTimeout(() => go('home'), 650);
+          afterSave();
         });
       } else {
         toast('Validé · PDF horodaté généré');
-        setTimeout(() => go('home'), 650);
+        afterSave();
       }
       return;
     }
