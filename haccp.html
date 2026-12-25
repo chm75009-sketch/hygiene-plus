@@ -500,6 +500,22 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
 .team-grid{display:grid;grid-template-columns:1fr;gap:10px}
 .team-row{display:flex;align-items:center;gap:16px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 18px;transition:all .15s;box-shadow:var(--shadow-xs)}
+.members-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:18px}
+@media (min-width:720px){.members-grid{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:1100px){.members-grid{grid-template-columns:repeat(3,1fr)}}
+.member-card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow-xs);transition:all .18s;cursor:pointer;display:flex;flex-direction:column;gap:14px;text-align:left}
+.member-card:hover{border-color:var(--primary-tint);box-shadow:var(--shadow-md);transform:translateY(-2px)}
+.member-card.is-interv{border-color:var(--primary);background:linear-gradient(145deg,var(--primary-soft),var(--surface));box-shadow:0 10px 24px -14px oklch(0.5 0.1 170 / 45%)}
+.member-crown{position:absolute;top:-10px;left:14px;background:var(--primary);color:#fff;font-family:var(--font-mono);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;border-radius:9999px;box-shadow:0 6px 14px -4px oklch(0.5 0.1 170 / 45%)}
+.member-top{display:flex;align-items:center;gap:12px}
+.member-ava,.member-ava-img{width:48px;height:48px;border-radius:14px;flex-shrink:0;font-size:15px;color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:700;letter-spacing:-.025em;object-fit:cover}
+.member-name{font-family:var(--font-display);font-size:15px;font-weight:700;color:var(--ink);letter-spacing:-.025em;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.member-role{font-family:var(--font-mono);font-size:11px;color:var(--ink-mute);letter-spacing:.02em;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.member-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:12px;border-top:1px dashed var(--line);flex-wrap:wrap}
+.member-stat{font-family:var(--font-mono);font-size:11.5px;font-weight:700;color:var(--ink);letter-spacing:.02em}
+.member-cta{display:inline-flex;align-items:center;gap:5px;font-family:var(--font-mono);font-size:10.5px;font-weight:700;color:var(--primary);letter-spacing:.08em;text-transform:uppercase}
+.member-cta svg{width:12px;height:12px;stroke-width:2.5}
+.member-card.is-interv .member-cta{color:var(--primary-ink)}
 .team-row:hover{border-color:var(--primary-tint)}
 .team-ava{width:46px;height:46px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:14.5px;font-weight:700;letter-spacing:-.02em;flex-shrink:0}
 .team-ava.sarah{background:#dc2626}
@@ -2266,106 +2282,180 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   function screenTemperatures(){
     if (!Array.isArray(state.enceintes)) state.enceintes = [];
     const enc = state.enceintes;
-    /* Prénom par défaut pour la signature. */
     if (!state.tempSig.prenom) state.tempSig.prenom = readPrenom() || '';
-    /* Initialise la T° pour chaque enceinte. */
+    /* Initialise la T° attendue par enceinte. */
     enc.forEach(e => {
       const seuil = (typeof e.seuil === 'number') ? e.seuil : 4;
       const congel = seuil <= 0 || /congel|négative/i.test(e.type||'');
       if (!(e.id in state.temps)) state.temps[e.id] = congel ? seuil - 2 : Math.max(0, seuil - 1);
     });
-    /* Rendu d'une enceinte. */
-    const rowFor = (e) => {
+    const statutEnc = (e) => {
       const seuil = (typeof e.seuil === 'number') ? e.seuil : 4;
       const congel = seuil <= 0 || /congel|négative/i.test(e.type||'');
-      const seuilLbl = congel ? (seuil + ' °C maximum') : ('0 à +' + seuil + ' °C');
       const v = state.temps[e.id];
       const hasVal = (typeof v === 'number') && !isNaN(v);
       const ok = hasVal && (congel ? v <= seuil : (v >= 0 && v <= seuil));
       const ko = hasVal && !ok;
+      return { seuil, congel, v, hasVal, ok, ko };
+    };
+    const nbOk = enc.filter(e => statutEnc(e).ok).length;
+    const nbKo = enc.filter(e => statutEnc(e).ko).length;
+    const nbAtt = enc.length - nbOk - nbKo;
+    const pctFait = enc.length ? Math.round((nbOk + nbKo) / enc.length * 100) : 0;
+    /* Carte d'enceinte compacte, pensée pour tap direct en cuisine. */
+    const cardFor = (e) => {
+      const st = statutEnc(e);
+      const { seuil, congel, v, hasVal, ok, ko } = st;
       const nc = state.tempNC[e.id] || { cause:'', action:'', resp:'' };
       const typeOpts = TYPES_ENCEINTES.map(t => `<option value="${t.val}" ${e.type===t.val?'selected':''}>${escH(t.label)}</option>`).join('');
       const causeOpts = CAUSES_NC_TEMP.map(c => `<option ${nc.cause===c?'selected':''}>${escH(c)}</option>`).join('');
       const actionOpts = ACTIONS_NC_TEMP.map(a => `<option ${nc.action===a?'selected':''}>${escH(a)}</option>`).join('');
+      const seuilLbl = congel ? (seuil + ' °C max') : ('0 à +' + seuil + ' °C');
+      const minScale = congel ? seuil - 10 : Math.min(-2, seuil - 8);
+      const maxScale = congel ? seuil + 4  : seuil + 6;
+      const pctPos = hasVal ? Math.max(0, Math.min(100, ((v - minScale) / (maxScale - minScale)) * 100)) : 50;
+      const zoneFrom = congel ? 0 : (((0 - minScale) / (maxScale - minScale)) * 100);
+      const zoneTo   = ((seuil - minScale) / (maxScale - minScale)) * 100;
+      const dotCls = !hasVal ? '' : (ok ? '' : 'warn');
+      const hdBg = !hasVal ? 'var(--surface)' : (ok ? 'var(--primary)' : 'var(--crit)');
+      const hdFg = !hasVal ? 'var(--ink)'    : '#fff';
+      const open = state._tempOpen && state._tempOpen[e.id];
       return `
-        <div class="block" style="margin-bottom:12px" data-enc-row="${e.id}">
-          <div class="block-h">
-            <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0">
-              <span class="set-ico" style="flex:0 0 auto">${ic.thermo}</span>
-              <input class="field-inp" data-enc-nom="${e.id}" value="${escH(e.nom||'')}" placeholder="Nom de l'enceinte"
-                     style="flex:1;min-width:0;border:none;background:transparent;font-weight:700;font-size:15px;padding:0">
+        <div class="block" style="padding:0;overflow:hidden;margin-bottom:12px" data-enc-row="${e.id}">
+          <div style="padding:14px 18px;background:${hdBg};color:${hdFg};display:flex;align-items:center;gap:12px">
+            <span style="width:36px;height:36px;border-radius:11px;background:${hasVal?'rgba(255,255,255,.18)':'var(--primary-soft)'};color:${hasVal?'#fff':'var(--primary)'};display:inline-flex;align-items:center;justify-content:center;flex-shrink:0">${ic.thermo}</span>
+            <div style="flex:1;min-width:0">
+              <input data-enc-nom="${e.id}" value="${escH(e.nom||'')}" placeholder="Nom de l'enceinte"
+                     style="width:100%;border:none;background:transparent;font-family:var(--font-display);font-weight:700;font-size:15.5px;letter-spacing:-.025em;color:${hdFg};padding:0" />
+              <div class="num" style="font-size:10.5px;opacity:.75;margin-top:2px;letter-spacing:.06em;text-transform:uppercase">${escH(seuilLbl)}</div>
             </div>
-            <button class="btn-ghost" data-enc-del="${e.id}" title="Supprimer l'enceinte" style="padding:6px 10px;font-weight:700">✕</button>
+            <span class="conform" style="background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.25)">${ok?'Conforme':(ko?'Hors seuil':'À relever')}</span>
+            <button class="icon-btn" data-enc-toggle="${e.id}" title="Paramètres" style="background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2);color:#fff">${ic.cog}</button>
           </div>
-          <div class="field-row">
-            <div class="field" style="flex:2">
-              <label class="field-lbl">Type d'enceinte</label>
-              <select data-enc-type="${e.id}">${typeOpts}</select>
+          <div style="padding:18px">
+            <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">
+              <div style="flex:1;min-width:0">
+                <div class="microlabel" style="margin-bottom:6px">Température relevée</div>
+                <div style="display:flex;align-items:center;gap:10px">
+                  <input type="number" step="0.1" value="${hasVal?v:''}" data-temp-in="${e.id}" placeholder="—"
+                         style="flex:1;min-width:0;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 14px;font-family:var(--font-mono);font-weight:700;font-size:28px;color:var(--ink);letter-spacing:-.045em;text-align:left">
+                  <span style="font-family:var(--font-mono);font-size:14px;color:var(--ink-mute)">°C</span>
+                  <button class="icon-btn" data-voice-temp="${e.id}" title="Dicter la T°">${ic.mic || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 1 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>'}</button>
+                </div>
+              </div>
             </div>
-            <div class="field">
-              <label class="field-lbl">Seuil (°C)</label>
-              <input type="number" step="0.5" value="${seuil}" data-enc-seuil="${e.id}">
-              <div class="field-hint">${escH(seuilLbl)}</div>
+            <div class="jauge-wrap" style="padding:0;margin:0 0 4px">
+              <div class="jauge-top">
+                <span class="num">${minScale} °C</span>
+                <span class="num" style="color:var(--primary-ink)">Zone conforme : ${congel?'≤':'0 à +'} ${seuil} °C</span>
+                <span class="num">+${maxScale} °C</span>
+              </div>
+              <div class="jauge">
+                <div class="jauge-zone" style="left:${zoneFrom.toFixed(1)}%;width:${(zoneTo-zoneFrom).toFixed(1)}%"></div>
+                ${hasVal ? `<div class="jauge-point" style="left:${pctPos.toFixed(1)}%;${ko?'border-color:var(--crit);background:#fff':''}"></div>` : ''}
+              </div>
             </div>
+            ${ko ? `
+              <div class="nc-row danger" style="margin-top:14px;flex-direction:column;align-items:stretch">
+                <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+                  <span class="nc-ico">${ic.warn}</span>
+                  <div style="flex:1;min-width:0">
+                    <div class="nc-ttl">Non-conformité à justifier</div>
+                    <div class="nc-sub">Renseignez cause + action pour clôturer</div>
+                  </div>
+                </div>
+                <div class="field-row" style="margin-bottom:10px">
+                  <div class="field" style="margin-bottom:0">
+                    <label class="field-lbl">Cause probable</label>
+                    <select data-nc-cause="${e.id}"><option value="">— Sélectionner —</option>${causeOpts}</select>
+                  </div>
+                  <div class="field" style="margin-bottom:0">
+                    <label class="field-lbl">Action corrective</label>
+                    <select data-nc-action="${e.id}"><option value="">— Sélectionner —</option>${actionOpts}</select>
+                  </div>
+                </div>
+                <div class="field" style="margin-bottom:0">
+                  <label class="field-lbl">Responsable</label>
+                  <input type="text" value="${escH(nc.resp||'')}" data-nc-resp="${e.id}" placeholder="Nom & prénom">
+                </div>
+              </div>
+            ` : ''}
+            ${open ? `
+              <div class="block block-flat" style="background:var(--surface-sunk);margin:14px 0 0;padding:14px">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                  <span class="microlabel">Paramètres de l'enceinte</span>
+                  <button class="icon-btn" data-enc-del="${e.id}" title="Supprimer l'enceinte" style="background:var(--crit-soft);border-color:#fecaca;color:var(--crit)">${ic.close || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'}</button>
+                </div>
+                <div class="field-row">
+                  <div class="field" style="margin-bottom:0;flex:2">
+                    <label class="field-lbl">Type d'enceinte</label>
+                    <select data-enc-type="${e.id}">${typeOpts}</select>
+                  </div>
+                  <div class="field" style="margin-bottom:0">
+                    <label class="field-lbl">Seuil (°C)</label>
+                    <input type="number" step="0.5" value="${seuil}" data-enc-seuil="${e.id}">
+                  </div>
+                </div>
+              </div>
+            ` : ''}
           </div>
-          <div class="field-row" style="align-items:flex-end">
-            <div class="field" style="flex:1">
-              <label class="field-lbl">Température relevée (°C)</label>
-              <div style="display:flex;gap:6px">
-                <input type="number" step="0.1" value="${hasVal?v:''}" data-temp-in="${e.id}" placeholder="—" style="flex:1">
-                <button class="btn-ghost" data-voice-temp="${e.id}" title="Dicter la température" style="padding:8px 10px">🎤</button>
-              </div>
-            </div>
-            <div style="flex:0 0 auto;padding-bottom:10px">
-              <span class="conform ${ok?'ok':(ko?'ko':'')}" style="${!hasVal?'opacity:.4':''}">${ok?'Conforme':(ko?'Hors seuil · NC':'En attente')}</span>
-            </div>
-          </div>
-          ${ko ? `
-            <div class="block block-flat" style="margin-top:10px;background:#fef2f2;border:1px solid #fecaca">
-              <div class="block-h"><span class="block-ttl" style="color:#b91c1c">Non-conformité — action corrective obligatoire</span></div>
-              <div class="field">
-                <label class="field-lbl">Cause probable</label>
-                <select data-nc-cause="${e.id}"><option value="">— Sélectionner —</option>${causeOpts}</select>
-              </div>
-              <div class="field">
-                <label class="field-lbl">Action corrective effectuée</label>
-                <select data-nc-action="${e.id}"><option value="">— Sélectionner —</option>${actionOpts}</select>
-              </div>
-              <div class="field">
-                <label class="field-lbl">Responsable</label>
-                <input type="text" value="${escH(nc.resp||'')}" data-nc-resp="${e.id}" placeholder="Nom & prénom">
-              </div>
-            </div>
-          ` : ''}
         </div>
       `;
     };
-    const rows = enc.length
-      ? enc.map(rowFor).join('')
-      : `<div class="block block-flat" style="padding:20px;text-align:center">
-           <div style="font-weight:700;margin-bottom:6px">Aucune enceinte configurée</div>
-           <div class="field-hint">Ajoutez votre première enceinte pour commencer les relevés.</div>
+    const cards = enc.length
+      ? enc.map(cardFor).join('')
+      : `<div class="block" style="padding:32px 24px;text-align:center">
+           <div style="width:48px;height:48px;border-radius:14px;background:var(--primary-soft);color:var(--primary);display:inline-flex;align-items:center;justify-content:center;margin-bottom:10px;border:1px solid var(--primary-tint)">${ic.thermo}</div>
+           <div style="font-family:var(--font-display);font-size:16px;font-weight:700;letter-spacing:-.025em;margin-bottom:4px">Aucune enceinte configurée</div>
+           <div class="field-hint" style="margin:0 0 14px">Ajoutez votre première enceinte pour commencer les relevés quotidiens.</div>
+           <button class="btn-ghost" id="btnEncAdd" style="padding:8px 14px">${ic.add}Ajouter une enceinte</button>
          </div>`;
 
     const now = new Date().toLocaleString('fr-FR', { dateStyle:'full', timeStyle:'short' });
-    return sh('Module · Quotidien', 'Températures des enceintes') + `
-      <div class="field-hint" style="margin-bottom:12px">
-        Relevez chaque jour la T° de vos chambres froides, réfrigérateurs et congélateurs.
-        Toute T° hors seuil génère une non-conformité à justifier.
-      </div>
-      <div class="block block-flat" style="margin-bottom:12px">
-        <div class="block-h"><span class="block-ttl">Horodatage automatique</span>
-          <button class="btn-ghost" id="btnTempAllOk" style="padding:6px 12px">${ic.chk}Tout conforme</button>
+    return `
+      <div class="hero">
+        <div class="hero-left">
+          <span class="eye">Relevés du jour</span>
+          <h1 class="hero-h">Chaîne du froid<br><em>sous contrôle.</em></h1>
+          <p class="hero-sub">Relevez la T° de chaque enceinte. Toute valeur hors seuil déclenche une non-conformité à justifier.</p>
         </div>
-        <div class="field-hint">${escH(now)}</div>
       </div>
-      ${rows}
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0">
-        <button class="btn-ghost" id="btnEncAdd">${ic.add} Ajouter une enceinte</button>
-        <button class="btn-ghost" id="btnEncSave">${ic.chk} Enregistrer mes enceintes</button>
-        <button class="btn-ghost" id="btnTempCsv30">${ic.xls} Export CSV 30 j</button>
-        <button class="btn-ghost" id="btnTempXls30">${ic.xls} Export Excel multi-feuilles</button>
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <div class="kpi-card-h"><span class="microlabel">Enceintes</span></div>
+          <div class="kpi-val"><span class="kpi-num">${enc.length}</span><span class="kpi-unit">à relever</span></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card-h"><span class="microlabel">Conformes</span><span class="kpi-delta up">${pctFait}%</span></div>
+          <div class="kpi-val"><span class="kpi-num" style="color:var(--primary)">${nbOk}</span><span class="kpi-unit">/ ${enc.length||0}</span></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card-h"><span class="microlabel">Hors seuil</span><span class="kpi-delta ${nbKo>0?'dn':'up'}">${nbKo>0?'NC':'OK'}</span></div>
+          <div class="kpi-val"><span class="kpi-num" style="color:${nbKo>0?'var(--crit)':'var(--ink)'}">${nbKo}</span><span class="kpi-unit">à justifier</span></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card-h"><span class="microlabel">En attente</span></div>
+          <div class="kpi-val"><span class="kpi-num" style="color:${nbAtt>0?'var(--warn)':'var(--ink)'}">${nbAtt}</span><span class="kpi-unit">à relever</span></div>
+        </div>
       </div>
+      <div class="sensors" style="padding:16px 18px;margin-bottom:18px">
+        <div class="sensors-h">
+          <div class="sensors-h-l">
+            <h3>Horodatage automatique</h3>
+            <span>${escH(now)}</span>
+          </div>
+          <button class="btn-ghost" id="btnTempAllOk" style="padding:8px 14px">${ic.chk}Tout conforme</button>
+        </div>
+      </div>
+      ${cards}
+      ${enc.length ? `
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 18px">
+          <button class="btn-ghost" id="btnEncAdd" style="padding:9px 14px">${ic.add}Enceinte</button>
+          <button class="btn-ghost" id="btnEncSave" style="padding:9px 14px">${ic.chk}Enregistrer config</button>
+          <button class="btn-ghost" id="btnTempCsv30" style="padding:9px 14px">${ic.xls}CSV 30 j</button>
+          <button class="btn-ghost" id="btnTempXls30" style="padding:9px 14px">${ic.xls}Excel multi-feuilles</button>
+        </div>
+      ` : ''}
       ${sigBlock('tempObs','tempSig')}
       <button class="btn-primary" data-valider="temp" style="margin-top:12px">${ic.chk}Valider & enregistrer</button>
     `;
@@ -3440,11 +3530,19 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     const base = (Array.isArray(state.equipe) && state.equipe.length) ? state.equipe : [];
     const interv = state.intervenant || {};
     if (!base.length){
-      return sh('Vue · Pilotage', "L'équipe") + `
-        <div class="block block-flat" style="padding:20px;text-align:center">
-          <div style="font-weight:700;margin-bottom:6px">Aucun membre enregistré</div>
-          <div class="field-hint" style="margin-bottom:12px">Ajoutez votre équipe pour la retrouver ici avec son activité et préremplir les signatures.</div>
-          <button class="btn-primary" id="btnEqAdd">${ic.add}Ajouter un membre</button>
+      return `
+        <div class="hero">
+          <div class="hero-left">
+            <span class="eye">Votre équipe</span>
+            <h1 class="hero-h">Qui signe,<br><em>qui contrôle.</em></h1>
+            <p class="hero-sub">Ajoutez votre équipe pour la retrouver ici avec son activité et préremplir les signatures en un tap.</p>
+          </div>
+        </div>
+        <div class="block" style="padding:40px 24px;text-align:center">
+          <div style="width:56px;height:56px;border-radius:16px;background:var(--primary-soft);color:var(--primary);display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px;border:1px solid var(--primary-tint)">${ic.users}</div>
+          <div style="font-family:var(--font-display);font-size:18px;font-weight:700;letter-spacing:-.025em;margin-bottom:4px">Aucun membre enregistré</div>
+          <div class="field-hint" style="margin:0 0 18px">Commencez par ajouter votre premier salarié.</div>
+          <button class="btn-primary" id="btnEqAdd" style="max-width:280px;margin:0 auto">${ic.add}Ajouter le premier membre</button>
         </div>
       `;
     }
@@ -3458,59 +3556,68 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         return parts.some(p => p.length >= 3 && s.includes(p));
       }).length;
     };
-    const splitNom = (full) => {
-      const parts = String(full||'').trim().split(/\s+/);
-      return { prenom: parts[0]||'', nom: parts.slice(1).join(' ')||'' };
-    };
-    const intervId = base.findIndex(p => p.nom === (interv.prenom + (interv.nom?' '+interv.nom:'')).trim() ||
-                                            p.nom === interv.full);
-    return sh('Pilotage', 'Mon équipe') + `
-      <div class="block block-flat" style="margin-bottom:12px;background:var(--primary-soft);border:1px solid var(--primary-tint)">
-        <div class="block-h">
-          <span class="block-ttl" style="color:var(--primary-ink)">Intervenant du jour</span>
-          ${interv.prenom ? `<button class="btn-ghost" id="btnIntervClear" style="padding:6px 12px">Effacer</button>` : ''}
+    const intervId = base.findIndex(p => p.nom === (interv.prenom + (interv.nom?' '+interv.nom:'')).trim() || p.nom === interv.full);
+    const totalCtrl = base.reduce((s, p) => s + countFor(p.nom), 0);
+    const actifs = base.filter(p => countFor(p.nom) > 0).length;
+    return `
+      <div class="hero">
+        <div class="hero-left">
+          <span class="eye">Pilotage équipe</span>
+          <h1 class="hero-h">Qui signe,<br><em>qui contrôle.</em></h1>
+          <p class="hero-sub">Tapez sur un membre pour en faire l'intervenant du jour : ses nom/prénom pré-rempliront toutes les signatures.</p>
         </div>
-        ${interv.prenom ? `
-          <div style="display:flex;align-items:center;gap:12px;margin-top:4px">
-            ${interv.photo
-              ? `<img src="${escH(interv.photo)}" alt="" style="width:44px;height:44px;border-radius:12px;object-fit:cover">`
-              : `<div style="width:44px;height:44px;border-radius:12px;background:var(--primary);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-family:var(--font-display)">${escH((interv.prenom.charAt(0)+(interv.nom?interv.nom.charAt(0):'')).toUpperCase())}</div>`}
-            <div style="flex:1">
-              <div style="font-weight:700;font-size:15px">${escH(interv.prenom)} ${escH(interv.nom||'')}</div>
-              <div class="field-hint" style="margin:0">Préremplit automatiquement toutes les signatures du jour.</div>
-            </div>
-          </div>
-        ` : `<div class="field-hint" style="margin-top:4px">Aucun intervenant défini. Sélectionnez un membre ci-dessous pour préremplir toutes les signatures.</div>`}
       </div>
-      <div class="block-h" style="margin:0 0 10px"><span class="block-ttl">Membres · ${base.length}</span>
-        <button class="btn-ghost" id="btnEqAdd" style="padding:6px 12px">${ic.add}Ajouter un membre</button>
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <div class="kpi-card-h"><span class="microlabel">Équipe</span></div>
+          <div class="kpi-val"><span class="kpi-num">${base.length}</span><span class="kpi-unit">membre${base.length>1?'s':''}</span></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card-h"><span class="microlabel">Actifs cette sem.</span><span class="kpi-delta ${actifs>0?'up':'flat'}">${base.length?Math.round(actifs/base.length*100):0}%</span></div>
+          <div class="kpi-val"><span class="kpi-num" style="color:var(--primary)">${actifs}</span><span class="kpi-unit">signataire${actifs>1?'s':''}</span></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card-h"><span class="microlabel">Contrôles sem.</span></div>
+          <div class="kpi-val"><span class="kpi-num">${totalCtrl}</span><span class="kpi-unit">relevé${totalCtrl>1?'s':''}</span></div>
+        </div>
+        <div class="kpi-card" style="background:${interv.prenom?'var(--primary)':'var(--surface)'};color:${interv.prenom?'#fff':'var(--ink)'};border-color:${interv.prenom?'var(--primary)':'var(--line)'}">
+          <div class="kpi-card-h"><span class="microlabel" style="color:${interv.prenom?'rgba(255,255,255,.85)':'var(--ink-mute)'}">Intervenant du jour</span>${interv.prenom?`<button id="btnIntervClear" style="background:rgba(255,255,255,.2);color:#fff;font-family:var(--font-mono);font-size:10px;font-weight:700;padding:4px 8px;border-radius:5px;letter-spacing:.06em;text-transform:uppercase">Effacer</button>`:''}</div>
+          <div class="kpi-val"><span class="kpi-num" style="font-size:20px;color:${interv.prenom?'#fff':'var(--ink-mute)'};letter-spacing:-.025em">${interv.prenom?escH(interv.prenom)+' '+escH(interv.nom||''):'Aucun'}</span></div>
+        </div>
       </div>
-      ${base.map((p, i) => {
-        const n = countFor(p.nom);
-        const { prenom, nom } = splitNom(p.nom);
-        const isInterv = intervId === i;
-        return `
-          <div class="block" style="margin-bottom:10px;${isInterv?'border:1px solid var(--primary);background:var(--primary-soft)':''}">
-            <div style="display:flex;align-items:center;gap:12px">
-              ${p.photo
-                ? `<img src="${escH(p.photo)}" alt="" style="width:52px;height:52px;border-radius:14px;object-fit:cover;flex:none">`
-                : `<div class="team-ava ${p.cl||''}" style="width:52px;height:52px;border-radius:14px;flex:none">${escH(p.ini||'')}</div>`}
-              <div style="flex:1;min-width:0">
-                <div style="font-weight:700;font-size:15px">${escH(p.nom)}</div>
-                <div class="field-hint" style="margin:0">${escH(p.role||'—')} · ${n} contrôle${n>1?'s':''} cette sem.</div>
+      <div class="sect-head">
+        <div class="sect-ttl">Membres <em>· ${base.length}</em></div>
+        <button class="sect-link" id="btnEqAdd">${ic.add}Nouveau membre</button>
+      </div>
+      <div class="members-grid">
+        ${base.map((p, i) => {
+          const n = countFor(p.nom);
+          const isInterv = intervId === i;
+          return `
+            <div class="member-card${isInterv?' is-interv':''}" data-eq-interv="${i}" title="Définir comme intervenant">
+              ${isInterv ? '<span class="member-crown">Intervenant du jour</span>' : ''}
+              <div class="member-top">
+                ${p.photo
+                  ? `<img src="${escH(p.photo)}" alt="" class="member-ava-img">`
+                  : `<div class="team-ava ${p.cl||''} member-ava">${escH(p.ini||'')}</div>`}
+                <div style="flex:1;min-width:0">
+                  <div class="member-name">${escH(p.nom)}</div>
+                  <div class="member-role">${escH(p.role||'Rôle à définir')}</div>
+                </div>
+                <label class="icon-btn" title="${p.photo?'Modifier la photo':'Ajouter une photo'}" onclick="event.stopPropagation()">
+                  ${ic.camera || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>'}
+                  <input type="file" accept="image/*" data-eq-photo="${i}" style="display:none">
+                </label>
+                <button class="icon-btn" data-eq-del="${i}" title="Retirer de l'équipe" onclick="event.stopPropagation()" style="color:var(--ink-mute)">${ic.close || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'}</button>
               </div>
-              <label class="btn-ghost" style="padding:6px 10px;cursor:pointer;font-size:12px">
-                ${p.photo?'Modifier photo':'Ajouter photo'}
-                <input type="file" accept="image/*" data-eq-photo="${i}" style="display:none">
-              </label>
+              <div class="member-foot">
+                <span class="member-stat">${n} contrôle${n>1?'s':''} <em style="color:var(--ink-mute);font-style:normal">cette sem.</em></span>
+                <span class="member-cta">${isInterv ? ic.chk+'Signe pour tous' : 'Définir intervenant '+ic.arrR}</span>
+              </div>
             </div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
-              <button class="${isInterv?'btn-primary':'btn-ghost'}" data-eq-interv="${i}" style="padding:8px 14px;flex:1">${isInterv?ic.chk+'Intervenant du jour':'Définir comme intervenant'}</button>
-              <button class="btn-ghost" data-eq-del="${i}" style="padding:8px 10px;font-weight:700">✕</button>
-            </div>
-          </div>
-        `;
-      }).join('')}
+          `;
+        }).join('')}
+      </div>
     `;
   }
 
@@ -7315,6 +7422,17 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
       const id = encDel.dataset.encDel;
       state.enceintes = (state.enceintes||[]).filter(x => x.id !== id);
       delete state.temps[id]; delete state.tempNC[id];
+      if (state._tempOpen) delete state._tempOpen[id];
+      render();
+      return;
+    }
+    /* Bascule panneau paramètres d'une enceinte (type + seuil + supprimer). */
+    const encTog = e.target.closest('[data-enc-toggle]');
+    if (encTog){
+      e.stopPropagation();
+      const id = encTog.dataset.encToggle;
+      state._tempOpen = state._tempOpen || {};
+      state._tempOpen[id] = !state._tempOpen[id];
       render();
       return;
     }
