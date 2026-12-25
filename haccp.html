@@ -274,6 +274,13 @@ body.motion-reduced .density-toggle,body.motion-reduced .density-toggle *{transi
 .field-hint svg:not([width]),.sect-link svg:not([width]),.scene-eye svg:not([width]){width:14px;height:14px;flex-shrink:0;vertical-align:middle}
 @media (max-width:640px){.density-toggle span{display:none}.density-toggle{padding:7px 9px}}
 
+/* ===== Fabrice point 3 : bouton Copier d'hier, discret mais visible ===== */
+.copy-y{position:relative;display:inline-flex;align-items:center;gap:8px;padding:9px 14px 9px 11px;background:var(--surface);border:1px dashed var(--line);color:var(--ink-soft);border-radius:11px;font-family:var(--font-display);font-size:12.5px;font-weight:600;letter-spacing:-.01em;margin-bottom:16px;cursor:pointer;transition:all .18s}
+.copy-y:hover{background:var(--primary-soft);border-color:var(--primary-tint);border-style:solid;color:var(--primary-ink);transform:translateY(-1px)}
+.copy-y svg{width:14px;height:14px;stroke-width:2;color:var(--primary);flex-shrink:0}
+.copy-y-t{line-height:1}
+.copy-y-n{font-family:var(--font-mono);font-size:10px;font-weight:700;letter-spacing:.06em;background:var(--primary);color:#fff;padding:3px 7px;border-radius:5px;margin-left:2px}
+
 /* ===== Fabrice point 2 : bandeau alertes DLC J-1 + plat témoin J+5 ===== */
 @keyframes alrt-ring{0%{box-shadow:0 14px 28px -12px rgba(127,29,29,.5),inset 0 1px 0 rgba(255,255,255,.1),0 0 0 0 rgba(239,68,68,.5)}70%{box-shadow:0 14px 28px -12px rgba(127,29,29,.5),inset 0 1px 0 rgba(255,255,255,.1),0 0 0 14px rgba(239,68,68,0)}100%{box-shadow:0 14px 28px -12px rgba(127,29,29,.5),inset 0 1px 0 rgba(255,255,255,.1),0 0 0 0 rgba(239,68,68,0)}}
 .alrt-bar{position:relative;width:100%;display:flex;align-items:center;gap:14px;padding:16px 20px;border-radius:14px;margin-bottom:22px;text-align:left;cursor:pointer;transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s;overflow:hidden}
@@ -7589,6 +7596,36 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
     fermeture: screenFermeture, formation: screenFormation, etalonnage: screenEtalonnage, fournisseurs: screenFournisseurs
   };
 
+  /* Fabrice point 3 : "Copier d'hier" sur Cuisson, Liaison, Plat témoin, Nettoyage. */
+  function _snapKey(k, iso){ return 'hp_snap_' + k + '_' + iso; }
+  function _isoToday(){ return new Date().toISOString().slice(0,10); }
+  function _isoYesterday(){ const d = new Date(); d.setDate(d.getDate()-1); return d.toISOString().slice(0,10); }
+  function snapModule(k, data){
+    try { localStorage.setItem(_snapKey(k, _isoToday()), JSON.stringify(data||{})); } catch(_){}
+  }
+  function getYesterdaySnap(k){
+    try {
+      const raw = localStorage.getItem(_snapKey(k, _isoYesterday()));
+      if (!raw) return null;
+      return JSON.parse(raw);
+    } catch(_){ return null; }
+  }
+  /* Résumé visuel pour le bouton : combien de lignes d'hier. */
+  function _copyHint(k){
+    const y = getYesterdaySnap(k);
+    if (!y) return null;
+    if (k === 'cuis')  return Array.isArray(y.plats)  ? y.plats.length  : 0;
+    if (k === 'li')    return Array.isArray(y.lignes) ? y.lignes.length : 0;
+    if (k === 'pt')    return Array.isArray(y.lots)   ? y.lots.length   : 0;
+    if (k === 'net')   return Object.values(y).filter(Boolean).length;
+    return 0;
+  }
+  function copyYesterdayBtn(k, label){
+    const n = _copyHint(k);
+    if (!n) return '';
+    return `<button class="copy-y" data-copy-y="${k}" title="Copier les saisies d hier">${ic.copy}<span class="copy-y-t">Copier d hier</span><span class="copy-y-n">${n}</span></button>`;
+  }
+
   /* Fabrice point 2 : calcule les alertes J-1 DLC et J+5 plat témoin. */
   function computeAlertes(){
     const today = new Date(); today.setHours(0,0,0,0);
@@ -7766,6 +7803,25 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
     });
     /* Indicateur glissant sous l'onglet actif, point 4 Noor. */
     requestAnimationFrame(slideTabIndicators);
+    /* Fabrice point 3 : bouton "Copier d hier" injecte en tete de chaque module repetitif. */
+    const copyMap = { cuisson:'cuis', liaison:'li', platTemoin:'pt', nettoyage:'net' };
+    const copyKey = copyMap[state.ecran];
+    if (copyKey){
+      const hint = _copyHint(copyKey);
+      if (hint){
+        const firstScene = el.querySelector('.scene');
+        const anchor = firstScene ? firstScene : el.firstElementChild;
+        if (anchor && !el.querySelector('.copy-y')){
+          const btn = document.createElement('div');
+          btn.innerHTML = copyYesterdayBtn(copyKey);
+          const node = btn.firstElementChild;
+          if (node){
+            if (firstScene){ firstScene.parentNode.insertBefore(node, firstScene.nextSibling); }
+            else { el.insertBefore(node, el.firstChild); }
+          }
+        }
+      }
+    }
     /* Fabrice point 1 : bannière de progression si flow actif et hors home. */
     const jf = state.journeeFlow;
     if (jf && jf.active && jf.steps && state.ecran !== 'home'){
@@ -8443,6 +8499,32 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
     /* Retour : depile l'historique de navigation. */
     const backBtnEl = e.target.closest('[data-back]');
     if (backBtnEl){ e.stopPropagation(); goBack(); return; }
+    /* Fabrice point 3 : copier d hier dans le module courant. */
+    const cpy = e.target.closest('[data-copy-y]');
+    if (cpy){
+      e.stopPropagation();
+      const k = cpy.dataset.copyY;
+      const y = getYesterdaySnap(k);
+      if (!y){ toast('Aucune saisie hier'); return; }
+      if (k === 'cuis' && state.cuisson && Array.isArray(y.plats)){
+        /* On garde le plat et sa temp de reference, on vide l heure et l action. */
+        state.cuisson.plats = y.plats.map(p => Object.assign({}, p, { heure:'', action:'' }));
+      }
+      if (k === 'li' && state.liaison && Array.isArray(y.lignes)){
+        state.liaison.lignes = y.lignes.map(l => Object.assign({}, l, { tSortie:'', tArrivee:'' }));
+      }
+      if (k === 'pt' && state.platTemoin && Array.isArray(y.lots)){
+        const t = _isoToday();
+        state.platTemoin.lots = y.lots.map(p => Object.assign({}, p, { prepare: t }));
+      }
+      if (k === 'net'){
+        /* Zones cochees hier recoivent par defaut le meme etat. */
+        state.nettoyage = Object.assign({}, y);
+      }
+      toast('Saisies d hier copiees');
+      render();
+      return;
+    }
     /* Fabrice point 1 : lancer le parcours Démarrer ma journée. */
     const jStart = e.target.closest('[data-journee-start]');
     if (jStart){
@@ -9145,6 +9227,13 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
       journalLog('VALIDER', slot);
       const savers = { 'temp': saveTemperatures, 'hyg': saveHygiene, 'net-ouv': () => saveNettoyage('net-ouv'), 'net-ferm': () => saveNettoyage('net-ferm'), 'rec': saveReception, 'cuis': saveCuisson, 'huiles': saveHuiles, 'etiq': saveEtiquetage, 'docs': saveDocuments, 'refroid': saveRefroid, 'pertes': savePertes, 'dechets': saveDechets, 'nuisibles': saveNuisibles, 'platTemoin': savePlatTemoin, 'liaison': saveLiaison, 'convives': saveConvives, 'microbio': saveMicrobio, 'affichage': saveAffichage, 'audits': saveAudits, 'allergenes': saveAllergenes, 'tiac': saveTIAC };
       const fn = savers[slot];
+      /* Fabrice point 3 : snapshot module apres validation. */
+      try {
+        if (slot === 'cuis' && state.cuisson)         snapModule('cuis', { plats: state.cuisson.plats || [] });
+        if (slot === 'liaison' && state.liaison)      snapModule('li',   { lignes: state.liaison.lignes || [] });
+        if (slot === 'platTemoin' && state.platTemoin) snapModule('pt',   { lots: state.platTemoin.lots || [] });
+        if (slot === 'net-ouv' || slot === 'net-ferm') snapModule('net',  Object.assign({}, state.nettoyage||{}));
+      } catch(_){}
       const afterSave = () => {
         if (state.journeeFlow && state.journeeFlow.active){
           /* En flow journée : enchaîne sur la prochaine étape. */
