@@ -185,6 +185,17 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
 .sh-head{display:flex;align-items:center;gap:14px;margin-bottom:28px}
 .sh-back{width:40px;height:40px;border-radius:12px;background:var(--surface);border:1px solid var(--line);color:var(--ink-soft);display:inline-flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0;box-shadow:var(--shadow-xs)}
+.sh-back svg,.scene-back svg{width:18px;height:18px;stroke-width:2.2}
+.scene-back{position:absolute;top:18px;left:18px;width:36px;height:36px;border-radius:11px;background:var(--surface);border:1px solid var(--line);color:var(--ink-soft);display:inline-flex;align-items:center;justify-content:center;transition:all .15s;z-index:2;box-shadow:var(--shadow-xs)}
+.scene-back:hover{background:var(--surface);color:var(--primary);border-color:var(--primary-tint);transform:translateX(-2px)}
+.scene{position:relative}
+.scene .scene-l{padding-top:4px}
+@media (min-width:760px){.scene .scene-l{padding-left:50px}}
+@media (max-width:759px){.scene .scene-l{padding-left:46px}}
+.sig-state{display:flex;align-items:center;gap:6px}
+.sig-state.ok{color:var(--primary);font-weight:600}
+.sig-ico{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:var(--primary);color:#fff;flex-shrink:0}
+.sig-ico svg{width:11px;height:11px;stroke-width:3}
 .sh-back:hover{border-color:var(--primary);color:var(--primary)}
 .sh-back svg{width:17px;height:17px;stroke-width:1.75}
 .sh-head-txt{flex:1;min-width:0}
@@ -1943,16 +1954,33 @@ button[style*="background:#b91c1c"]{color:#fff!important}
     t.classList.add('show');
     setTimeout(() => t.classList.remove('show'), 1800);
   }
-  function go(e){
-    if (state.ecran !== e) journalLog('NAV', e);
+  function go(e, opts){
+    opts = opts || {};
+    /* Historique de navigation : chaque changement d'ecran empile le precedent. */
+    if (!Array.isArray(state._navHist)) state._navHist = [];
+    if (state.ecran !== e){
+      if (!opts.replace && !opts.back && state.ecran) state._navHist.push(state.ecran);
+      /* Limiter la pile a 20 pour eviter toute fuite memoire. */
+      if (state._navHist.length > 20) state._navHist = state._navHist.slice(-20);
+      journalLog('NAV', e);
+    }
     state.ecran = e; state.sheetOpen = false; render(); window.scrollTo({top:0,behavior:'instant'});
+  }
+  function goBack(){
+    if (!Array.isArray(state._navHist)) state._navHist = [];
+    const prev = state._navHist.pop();
+    go(prev || 'home', { back:true });
   }
 
   function sh(eye, title){
     return `<div class="sh-head">
-      <button class="sh-back" data-go="home">${ic.arrL}</button>
+      <button class="sh-back" data-back title="Retour">${ic.arrL}</button>
       <div class="sh-head-txt"><span class="microlabel sh-head-eye">${eye}</span><h2>${title}</h2></div>
     </div>`;
+  }
+  /* Bouton retour reutilisable, place en haut des scenes. */
+  function backBtn(){
+    return `<button class="scene-back" data-back title="Retour">${ic.arrL}</button>`;
   }
 
   function kpiCard(eye, num, unit, dir, delta, spark){
@@ -4537,7 +4565,7 @@ button[style*="background:#b91c1c"]{color:#fff!important}
         <div style="border:1px dashed var(--line);border-radius:12px;background:#fafafa;overflow:hidden">
           <canvas data-g-sig-canvas="${sigPath}" style="display:block;width:100%;height:140px;touch-action:none"></canvas>
         </div>
-        <div class="field-hint" style="margin-top:6px;${hasImg?'color:var(--primary)':''}">${hasImg?(ic.chk+' Signature enregistrée'):'Signature obligatoire pour valider.'}</div>
+        <div class="field-hint sig-state ${hasImg?'ok':''}" style="margin-top:6px">${hasImg?'<span class="sig-ico">'+ic.chk+'</span> Signature enregistrée':'Signature obligatoire pour valider.'}</div>
         <div class="field-row" style="margin-top:10px">
           <div class="field">
             <label class="field-lbl">Prénom</label>
@@ -7239,6 +7267,19 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
     /* Mode Guidé : home remplacé par le parcours tuiles. */
     const screenFn = (state.ecran === 'home' && state.modeGuide) ? screenGuide : (SCREENS[state.ecran] || screenHome);
     el.innerHTML = screenFn();
+    /* Injection d'un bouton Retour dans chaque .scene qui n'en a pas, sauf sur la home. */
+    if (state.ecran !== 'home'){
+      el.querySelectorAll('.scene').forEach(sc => {
+        if (!sc.querySelector(':scope > .scene-back')){
+          const btn = document.createElement('button');
+          btn.className = 'scene-back';
+          btn.setAttribute('data-back','');
+          btn.setAttribute('title','Retour');
+          btn.innerHTML = ic.arrL;
+          sc.insertBefore(btn, sc.firstChild);
+        }
+      });
+    }
     el.style.animation = 'none';
     el.offsetHeight;
     el.style.animation = '';
@@ -7883,6 +7924,9 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
   }
 
   document.addEventListener('click', e => {
+    /* Retour : depile l'historique de navigation. */
+    const backBtnEl = e.target.closest('[data-back]');
+    if (backBtnEl){ e.stopPropagation(); goBack(); return; }
     const goBtn = e.target.closest('[data-go]');
     const toggle = e.target.closest('[data-toggle]');
     const temp = e.target.closest('[data-temp]');
