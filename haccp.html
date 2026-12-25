@@ -410,10 +410,13 @@ body.motion-reduced .density-toggle,body.motion-reduced .density-toggle *{transi
 .sect-link:hover{background:var(--primary);color:#fff;border-color:var(--primary)}
 .sect-link svg{width:10px;height:10px;stroke-width:2.5}
 
-.tabs{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:18px;gap:2px;overflow-x:auto;box-shadow:var(--shadow-xs)}
-.tab{flex:1;padding:10px 16px;border-radius:9px;font-family:var(--font-sans);font-size:13px;font-weight:600;color:var(--ink-mute);transition:all .15s;letter-spacing:-.005em;white-space:nowrap;min-width:fit-content}
-.tab.active{background:var(--primary-soft);color:var(--primary-ink)}
+.tabs{position:relative;display:flex;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:18px;gap:2px;overflow-x:auto;box-shadow:var(--shadow-xs)}
+.tab{position:relative;z-index:1;flex:1;padding:10px 16px;border-radius:9px;font-family:var(--font-sans);font-size:13px;font-weight:600;color:var(--ink-mute);transition:color .2s;letter-spacing:-.005em;white-space:nowrap;min-width:fit-content;background:transparent}
+.tab.active{color:var(--primary-ink);font-weight:700}
 .tab:hover:not(.active){color:var(--ink)}
+/* Pill glissant : un seul fond qui slide d'un onglet à l'autre. */
+.tab-ind{position:absolute;top:4px;left:0;height:calc(100% - 8px);background:var(--primary-soft);border-radius:9px;transition:transform .35s cubic-bezier(.22,1,.36,1),width .35s cubic-bezier(.22,1,.36,1),opacity .2s;z-index:0;pointer-events:none;box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 4px 10px -4px oklch(0.5 0.1 170 / 20%)}
+body.motion-reduced .tab-ind{transition:none}
 
 .group-head{display:flex;align-items:center;gap:10px;margin:28px 2px 12px;flex-wrap:wrap}
 .group-dot{width:8px;height:8px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
@@ -7450,6 +7453,25 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
     fermeture: screenFermeture, formation: screenFormation, etalonnage: screenEtalonnage, fournisseurs: screenFournisseurs
   };
 
+  /* Indicateur glissant sous l'onglet .tab.active, pose l'élément si absent. */
+  function slideTabIndicators(){
+    document.querySelectorAll('.tabs').forEach(group => {
+      const active = group.querySelector('.tab.active');
+      let ind = group.querySelector(':scope > .tab-ind');
+      if (!active){ if (ind) ind.style.opacity = 0; return; }
+      if (!ind){
+        ind = document.createElement('span');
+        ind.className = 'tab-ind';
+        group.appendChild(ind);
+      }
+      const rA = active.getBoundingClientRect();
+      const rG = group.getBoundingClientRect();
+      ind.style.opacity = 1;
+      ind.style.width = rA.width + 'px';
+      ind.style.transform = 'translateX(' + (rA.left - rG.left) + 'px)';
+    });
+  }
+  window.addEventListener('resize', () => requestAnimationFrame(slideTabIndicators));
   function render(){
     const el = document.getElementById('screen');
     /* Mode densité : persisté. Respecte prefers-reduced-motion : si l'utilisateur
@@ -7503,6 +7525,8 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
         sc.classList.add('scene--merged');
       }
     });
+    /* Indicateur glissant sous l'onglet actif, point 4 Noor. */
+    requestAnimationFrame(slideTabIndicators);
     el.style.animation = 'none';
     el.offsetHeight;
     el.style.animation = '';
