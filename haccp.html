@@ -2396,12 +2396,17 @@ button[style*="background:#b91c1c"]{color:#fff!important}
         <button class="sect-link" data-go="history">Voir tout ${ic.arrR}</button>
       </div>
 
+      ${(() => {
+        if (!state.homeTab) state.homeTab = 'quot';
+        const tab = state.homeTab;
+        return `
       <div class="tabs">
-        <button class="tab active">Quotidien</button>
-        <button class="tab">Périodique</button>
-        <button class="tab">Ponctuel</button>
-        <button class="tab">Pilotage</button>
-      </div>
+        <button class="tab ${tab==='quot'?'active':''}" data-home-tab="quot">Quotidien</button>
+        <button class="tab ${tab==='per'?'active':''}" data-home-tab="per">Périodique</button>
+        <button class="tab ${tab==='pon'?'active':''}" data-home-tab="pon">Ponctuel</button>
+        <button class="tab ${tab==='pil'?'active':''}" data-home-tab="pil">Pilotage</button>
+      </div>`;
+      })()}
 
       ${(() => {
         const nbEnc = (Array.isArray(state.enceintes) && state.enceintes.length) || 0;
@@ -2409,21 +2414,54 @@ button[style*="background:#b91c1c"]{color:#fff!important}
         const soir = new Date().getHours() >= 14;
         const metaEnc = nbEnc ? nbEnc + ' enceinte' + (nbEnc>1?'s':'') : 'À configurer';
         const metaEq  = nbEq  ? nbEq  + ' personne' + (nbEq>1?'s':'')  : 'Tenue · mains · santé';
+        const tab = state.homeTab || 'quot';
+        if (tab === 'quot'){
+          return `
+          <div class="group-head"><span class="group-dot"></span><span class="group-ttl">Chaque jour</span><span class="group-sub">· obligatoires</span></div>
+          <div class="tasks">
+            ${tache('temp', 'Température des enceintes', metaEnc, 'Seuils réglementaires', ic.thermo, 'temperatures')}
+            ${tache('hyg', "Hygiène de l'équipe", metaEq, 'Tenue · mains · santé', ic.hand, 'hygiene')}
+            ${tache(soir ? 'net-ferm' : 'net-ouv', soir ? 'Nettoyage du soir' : 'Nettoyage du matin', soir ? 'Fin de service' : 'Avant ouverture', '8 zones à cocher', ic.spray, 'nettoyage')}
+            ${tache('ferm', 'Contrôle de fermeture', 'Fin de service', 'Check-list obligatoire', ic.lock, 'fermeture')}
+          </div>`;
+        }
+        if (tab === 'per'){
+          return `
+          <div class="group-head"><span class="group-dot gold"></span><span class="group-ttl">Périodique</span><span class="group-sub">· hebdo, mensuel, annuel</span></div>
+          <div class="tasks">
+            ${tache(null, 'Étalonnage des sondes', 'Hebdo · glace 0 °C', 'Écart ≤ 1 °C', ic.thermo, 'etalonnage')}
+            ${tache(null, 'Analyses microbio', 'Semestriel · prestataire', 'Surfaces · plats · mains', ic.file, 'microbio')}
+            ${tache(null, 'Audit interne', 'Trimestriel · auto-éval', "Écarts + plan d'action", ic.shield, 'audits')}
+            ${tache(null, 'Formation personnel', 'Annuel · HACCP 14 h', 'Validité + attestations', ic.users, 'formation')}
+            ${tache(null, 'Matrice allergènes', 'À chaque nouvelle recette', 'INCO · 14 allergènes', ic.warn, 'allergenes')}
+          </div>`;
+        }
+        if (tab === 'pon'){
+          return `
+          <div class="group-head"><span class="group-dot gold"></span><span class="group-ttl">Ponctuel</span><span class="group-sub">· selon l'activité</span></div>
+          <div class="tasks">
+            ${tache('rec', "Réception d'une livraison", 'Fournisseur · BL', 'T° véhicule ≤ 4 °C', ic.package, 'receptions')}
+            ${tache('cuis', "Cuisson d'un plat", 'Sonde à cœur', '≥ 63 °C obligatoire', ic.flame, 'cuisson')}
+            ${tache('huiles', 'Huiles de friture', 'T° + TPM', 'Changement si TPM > 24 %', ic.droplet, 'huiles')}
+            ${tache('etiq', 'Étiquettes & DLC', 'Produits internes', 'Création + traçabilité', ic.tag, 'etiquetage')}
+            ${tache(null, 'Refroidissement rapide', '63 °C → ≤ 10 °C en 2 h', 'Jauge durée obligatoire', ic.thermo, 'refroid')}
+            ${tache(null, 'Plats témoins', '≥ 100 g · 5 jours à +3 °C', 'À conserver pour analyse', ic.flame, 'platTemoin')}
+            ${tache(null, 'Liaison chaude / froide', 'T° sortie + consommation', 'Protocole obligatoire', ic.flame, 'liaison')}
+          </div>`;
+        }
+        /* pil */
         return `
-        <div class="group-head"><span class="group-dot"></span><span class="group-ttl">Chaque jour</span><span class="group-sub">· obligatoires</span></div>
-        <div class="tasks">
-          ${tache('temp', 'Température des enceintes', metaEnc, 'Seuils réglementaires', ic.thermo, 'temperatures')}
-          ${tache('hyg', "Hygiène de l'équipe", metaEq, 'Tenue · mains · santé', ic.hand, 'hygiene')}
-          ${tache(soir ? 'net-ferm' : 'net-ouv', soir ? 'Nettoyage du soir' : 'Nettoyage du matin', soir ? 'Fin de service' : 'Avant ouverture', '8 zones à cocher', ic.spray, 'nettoyage')}
-        </div>
-
-        <div class="group-head"><span class="group-dot gold"></span><span class="group-ttl">Selon l'activité</span><span class="group-sub">· si concerné</span></div>
-        <div class="tasks">
-          ${tache('rec', "Réception d'une livraison", 'Fournisseur · BL', 'T° véhicule ≤ 4 °C', ic.package, 'receptions')}
-          ${tache('cuis', "Cuisson d'un plat", 'Sonde à cœur', '≥ 63 °C obligatoire', ic.flame, 'cuisson')}
-          ${tache('huiles', 'Huiles de friture', 'T° + TPM', 'Changement si TPM > 24 %', ic.droplet, 'huiles')}
-          ${tache('etiq', 'Étiquettes & DLC', 'Produits internes', 'Création + traçabilité', ic.tag, 'etiquetage')}
-        </div>`;
+          <div class="group-head"><span class="group-dot"></span><span class="group-ttl">Pilotage</span><span class="group-sub">· registres & conformité</span></div>
+          <div class="tasks">
+            ${tache(null, 'Non-conformités', (state.ncJour>0?state.ncJour+" NC aujourd'hui":'Suivi + actions'), 'Journal des écarts', ic.warn, 'nc')}
+            ${tache(null, 'Pertes & invendus', 'Registre quotidien', 'Traçabilité biodéchets', ic.warn, 'pertes')}
+            ${tache(null, 'Déchets & biodéchets', 'Tri + collecteurs agréés', 'Décret 2024 · BSD', ic.file, 'dechets')}
+            ${tache(null, 'Nuisibles', 'Contrat 3D + contrôles', 'Registre passages', ic.shield, 'nuisibles')}
+            ${tache(null, 'Registre convives', 'Menus + allergènes', 'Collectivités · crèches', ic.users, 'convives')}
+            ${tache(null, 'Affichage réglementaire', 'Menus · allergènes · origines', 'Visible en salle', ic.file, 'affichage')}
+            ${tache(null, 'Fournisseurs', 'Annuaire + agréments', 'N° agrément sanitaire', ic.package, 'fournisseurs')}
+            ${tache(null, 'Documents', 'DUER · PMS · formations', 'Coffre-fort réglementaire', ic.file, 'documents')}
+          </div>`;
       })()}
 
       <div class="heat-card">
@@ -8078,6 +8116,14 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
       e.stopPropagation();
       state.density = state.density === 'compact' ? 'confort' : 'compact';
       try { localStorage.setItem('hp_density', state.density); } catch(_){}
+      render();
+      return;
+    }
+    /* Onglets de la page d'accueil : Quotidien / Périodique / Ponctuel / Pilotage. */
+    const homeTabBtn = e.target.closest('[data-home-tab]');
+    if (homeTabBtn){
+      e.stopPropagation();
+      state.homeTab = homeTabBtn.dataset.homeTab;
       render();
       return;
     }
