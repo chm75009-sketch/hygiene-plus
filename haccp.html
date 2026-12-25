@@ -3172,76 +3172,120 @@ button[style*="background:#b91c1c"]{color:#fff!important}
       const hasT = !isNaN(t);
       const ok = hasT && t >= 63;
       const ko = hasT && !ok;
+      const barPct = hasT ? Math.max(0, Math.min(100, (t / 100) * 100)) : 0;
+      const thresPct = 63; /* 63/100 */
+      const hdBg = !hasT ? 'var(--surface-soft)' : (ok ? 'var(--primary)' : 'var(--crit)');
+      const hdFg = !hasT ? 'var(--ink)' : '#fff';
       return `
-        <div class="block" style="margin-bottom:10px">
-          <div class="block-h">
-            <input type="text" value="${escH(p.plat||'')}" data-cuis-plat="${i}.plat" placeholder="Nom du plat (Blanquette, risotto…)"
-                   style="flex:1;border:none;background:transparent;font-weight:700;font-size:15px;padding:0">
-            <button class="btn-ghost" data-cuis-plat-dup="${i}" title="Dupliquer ce plat" style="padding:6px 10px;font-weight:700;margin-left:4px">⎘</button>
-            <button class="btn-ghost" data-cuis-plat-del="${i}" style="padding:6px 10px;font-weight:700">✕</button>
+        <div class="block" style="padding:0;overflow:hidden;margin-bottom:12px">
+          <div style="display:flex;align-items:center;gap:12px;padding:14px 18px;background:${hdBg};color:${hdFg}">
+            <span style="width:34px;height:34px;border-radius:10px;background:${hasT?'rgba(255,255,255,.18)':'var(--primary-soft)'};color:${hasT?'#fff':'var(--primary)'};display:inline-flex;align-items:center;justify-content:center;flex-shrink:0">${ic.fire || ic.thermo}</span>
+            <input type="text" value="${escH(p.plat||'')}" data-cuis-plat="${i}.plat" placeholder="Nom du plat"
+                   style="flex:1;min-width:0;border:none;background:transparent;font-family:var(--font-display);font-weight:700;font-size:15.5px;letter-spacing:-.025em;color:${hdFg};padding:0">
+            <span class="conform" style="background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.25);font-weight:700">${ok?'≥ 63 °C':(ko?'NC':'À relever')}</span>
+            <button class="icon-btn" data-cuis-plat-dup="${i}" title="Dupliquer" style="background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2);color:#fff">${ic.copy || ic.add}</button>
+            <button class="icon-btn" data-cuis-plat-del="${i}" title="Supprimer" style="background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2);color:#fff">${ic.close || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'}</button>
           </div>
-          <div class="field-row">
-            <div class="field">
-              <label class="field-lbl">T° à cœur (°C)</label>
-              <input type="number" step="0.1" value="${hasT?t:''}" data-cuis-plat="${i}.temp" placeholder="≥ 63">
-            </div>
-            <div class="field">
-              <label class="field-lbl">Durée (min)</label>
-              <input type="number" value="${p.duree||''}" data-cuis-plat="${i}.duree">
-            </div>
-            <div class="field">
-              <label class="field-lbl">Heure</label>
-              <input type="time" value="${escH(p.heure||'')}" data-cuis-plat="${i}.heure">
-            </div>
-          </div>
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-            <span class="conform ${ok?'ok':(ko?'ko':'')}" style="${!hasT?'opacity:.4':''}">${ok?'Conforme · ≥ 63 °C':(ko?'Hors seuil · < 63 °C · NC':'En attente')}</span>
-            <button class="${p.temoin?'btn-primary':'btn-ghost'}" data-cuis-temoin="${i}" style="padding:6px 12px;font-size:12px">${p.temoin?ic.chk+' Plat témoin prélevé':ic.add+'Prélever plat témoin'}</button>
-          </div>
-          ${p.temoin ? `<div class="field-hint" style="color:var(--primary);margin-top:6px">Échantillon ≥ 100 g conservé 5 jours à +3 °C. Visible dans le module Plats témoins.</div>` : ''}
-          ${ko ? `
-            <div class="block block-flat" style="margin-top:10px;background:#fef2f2;border:1px solid #fecaca">
-              <div class="block-h"><span class="block-ttl" style="color:#b91c1c">Action corrective obligatoire</span></div>
-              <div class="field">
-                <label class="field-lbl">Action effectuée</label>
-                <select data-cuis-plat="${i}.action">
-                  <option value="">— Sélectionner —</option>
-                  <option ${p.action==='Cuisson prolongée jusqu\'à atteinte de 63 °C'?'selected':''}>Cuisson prolongée jusqu'à atteinte de 63 °C</option>
-                  <option ${p.action==='Plat jeté (non consommable)'?'selected':''}>Plat jeté (non consommable)</option>
-                  <option ${p.action==='Produit mis en cellule de refroidissement'?'selected':''}>Produit mis en cellule de refroidissement</option>
-                  <option ${p.action==='Autre action (préciser)'?'selected':''}>Autre action (préciser)</option>
-                </select>
+          <div style="padding:18px">
+            <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin-bottom:14px">
+              <div class="field" style="margin-bottom:0">
+                <label class="field-lbl">T° à cœur (°C) · seuil ≥ 63</label>
+                <input type="number" step="0.1" value="${hasT?t:''}" data-cuis-plat="${i}.temp" placeholder="63.0"
+                       style="font-family:var(--font-mono);font-weight:700;font-size:20px;letter-spacing:-.03em">
               </div>
-              <div class="field">
-                <label class="field-lbl">Responsable</label>
-                <input type="text" value="${escH(p.resp||'')}" data-cuis-plat="${i}.resp" placeholder="Nom & prénom">
+              <div class="field" style="margin-bottom:0">
+                <label class="field-lbl">Durée (min)</label>
+                <input type="number" value="${p.duree||''}" data-cuis-plat="${i}.duree">
+              </div>
+              <div class="field" style="margin-bottom:0">
+                <label class="field-lbl">Heure</label>
+                <input type="time" value="${escH(p.heure||'')}" data-cuis-plat="${i}.heure">
               </div>
             </div>
-          ` : ''}
+            <div class="jauge-wrap" style="padding:0;margin:0 0 14px">
+              <div class="jauge-top">
+                <span class="num">0 °C</span>
+                <span class="num" style="color:var(--primary-ink)">Seuil 63 °C minimum</span>
+                <span class="num">100 °C</span>
+              </div>
+              <div class="jauge">
+                <div class="jauge-zone" style="left:${thresPct}%;width:${100-thresPct}%"></div>
+                ${hasT ? `<div class="jauge-point" style="left:${barPct}%;${ko?'border-color:var(--crit);background:#fff':''}"></div>` : ''}
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <button class="${p.temoin?'btn-primary':'btn-ghost'}" data-cuis-temoin="${i}" style="padding:9px 14px;font-size:12.5px">${p.temoin?ic.chk+'Plat témoin prélevé':ic.add+'Prélever plat témoin'}</button>
+              ${p.temoin ? `<span class="field-hint" style="color:var(--primary);margin:0;font-family:var(--font-mono);font-size:11px">≥ 100 g · 5 j · +3 °C · registre Plats témoins</span>` : ''}
+            </div>
+            ${ko ? `
+              <div class="nc-row danger" style="margin-top:14px;flex-direction:column;align-items:stretch;gap:10px">
+                <div style="display:flex;align-items:center;gap:10px">
+                  <span class="nc-ico">${ic.warn}</span>
+                  <div>
+                    <div class="nc-ttl">Cuisson sous le seuil — action corrective</div>
+                    <div class="nc-sub">T° à cœur < 63 °C</div>
+                  </div>
+                </div>
+                <div class="field-row" style="margin-bottom:0">
+                  <div class="field" style="margin-bottom:0">
+                    <label class="field-lbl">Action effectuée</label>
+                    <select data-cuis-plat="${i}.action">
+                      <option value="">— Sélectionner —</option>
+                      <option ${p.action==='Cuisson prolongée jusqu\'à atteinte de 63 °C'?'selected':''}>Cuisson prolongée jusqu'à 63 °C</option>
+                      <option ${p.action==='Plat jeté (non consommable)'?'selected':''}>Plat jeté (non consommable)</option>
+                      <option ${p.action==='Produit mis en cellule de refroidissement'?'selected':''}>Mis en cellule de refroidissement</option>
+                      <option ${p.action==='Autre action (préciser)'?'selected':''}>Autre action (préciser)</option>
+                    </select>
+                  </div>
+                  <div class="field" style="margin-bottom:0">
+                    <label class="field-lbl">Responsable</label>
+                    <input type="text" value="${escH(p.resp||'')}" data-cuis-plat="${i}.resp" placeholder="Nom & prénom">
+                  </div>
+                </div>
+              </div>
+            ` : ''}
+          </div>
         </div>
       `;
     };
 
     const nbTemoins = c.plats.filter(x => x.temoin).length;
-    return sh("Module · Selon l'activité", "Cuisson des plats") + `
-      <div class="field-hint" style="margin-bottom:12px">
-        Toute cuisson doit atteindre <strong>63 °C à cœur</strong> au minimum.
-        En cas de rupture, l'action corrective doit être tracée.
-      </div>
-      ${nbTemoins ? `
-        <div class="block block-flat" style="margin-bottom:12px;background:var(--primary-soft);border:1px solid var(--primary-tint)">
-          <div class="block-h">
-            <span class="block-ttl" style="color:var(--primary-ink)">${nbTemoins} plat${nbTemoins>1?'s':''} témoin${nbTemoins>1?'s':''} prélevé${nbTemoins>1?'s':''}</span>
-            <button class="btn-ghost" data-go="platTemoin" style="padding:6px 12px">Voir le registre</button>
+    const nbOk      = c.plats.filter(x => { const t = parseFloat(x.temp); return !isNaN(t) && t >= 63; }).length;
+    const nbKo      = c.plats.filter(x => { const t = parseFloat(x.temp); return !isNaN(t) && t < 63; }).length;
+    const dt = getDateFR();
+    return `
+      <div class="scene">
+        <div class="scene-l">
+          <span class="scene-eye">Selon l'activité</span>
+          <h1 class="scene-h">Cuisson<br><em>63 °C à cœur minimum.</em></h1>
+          <p class="scene-sub">Tracez chaque cuisson : T° à cœur, durée, heure. Toute température sous le seuil déclenche une action corrective obligatoire.</p>
+        </div>
+        <div class="scene-r">
+          <div class="scene-dn">
+            <div class="dn">${dt.dn}</div>
+            <div class="dd">${dt.dd}</div>
+            <div class="dm">${dt.dm}</div>
           </div>
-        </div>` : ''}
-      <div class="block-h" style="margin:0 0 10px"><span class="block-ttl">Plats cuisinés aujourd'hui</span>
-        <button class="btn-ghost" id="btnCuisAdd" style="padding:6px 12px">${ic.add}Ajouter un plat</button>
+          <button class="scene-act" id="btnCuisAdd">${ic.add}Nouveau plat</button>
+        </div>
       </div>
+
+      <div class="sstrip">
+        <div class="sstat"><span class="sstat-k">Plats tracés</span><span class="sstat-v">${c.plats.length}</span></div>
+        <div class="sstat"><span class="sstat-k">Conformes ≥ 63</span><span class="sstat-v ok">${nbOk}</span></div>
+        <div class="sstat"><span class="sstat-k">Hors seuil</span><span class="sstat-v ${nbKo>0?'ko':''}">${nbKo}</span></div>
+        <div class="sstat"><span class="sstat-k">Témoins prélevés</span><span class="sstat-v ${nbTemoins>0?'ok':''}">${nbTemoins}</span></div>
+        ${nbTemoins ? `<button class="sstrip-cta" data-go="platTemoin">${ic.arrR||ic.chk}Registre</button>` : ''}
+      </div>
+
       ${c.plats.length ? c.plats.map(platRow).join('') : `
-        <div class="block block-flat" style="padding:16px;text-align:center">
-          <div class="field-hint">Ajoutez votre premier plat pour tracer la cuisson.</div>
+        <div class="block" style="padding:40px 24px;text-align:center">
+          <div style="width:52px;height:52px;border-radius:14px;background:var(--primary-soft);color:var(--primary);display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px;border:1px solid var(--primary-tint)">${ic.fire||ic.thermo}</div>
+          <div style="font-family:var(--font-display);font-size:16px;font-weight:700;letter-spacing:-.025em;margin-bottom:4px">Aucune cuisson tracée</div>
+          <div class="field-hint" style="margin:0 0 14px">Ajoutez votre premier plat pour tracer la T° à cœur.</div>
+          <button class="btn-ghost" id="btnCuisAdd" style="padding:9px 16px">${ic.add}Nouveau plat</button>
         </div>`}
+
       ${sigBlock('cuisson.obs','cuisson.sig')}
       <button class="btn-primary" data-valider="cuis" style="margin-top:12px">${ic.chk}Valider les cuissons</button>
     `;
@@ -4011,59 +4055,104 @@ button[style*="background:#b91c1c"]{color:#fff!important}
       const ko = (hasT && !tOk) || (hasP && !pOk);
       const nc = b.nc || {};
       const changer = hasP && p > 24;
+      const hdBg = (!hasT && !hasP) ? 'var(--surface-soft)' : (ok ? 'var(--primary)' : 'var(--crit)');
+      const hdFg = (!hasT && !hasP) ? 'var(--ink)' : '#fff';
       return `
-        <div class="block" style="margin-bottom:12px">
-          <div class="block-h">
+        <div class="block" style="padding:0;overflow:hidden;margin-bottom:12px">
+          <div style="display:flex;align-items:center;gap:12px;padding:14px 18px;background:${hdBg};color:${hdFg}">
+            <span style="width:34px;height:34px;border-radius:10px;background:${hasT||hasP?'rgba(255,255,255,.18)':'var(--primary-soft)'};color:${hasT||hasP?'#fff':'var(--primary)'};display:inline-flex;align-items:center;justify-content:center;flex-shrink:0">${ic.droplet || ic.thermo}</span>
             <input type="text" value="${escH(b.nom||('Bac n°'+(i+1)))}" data-hb="${b.id}" data-hbk="nom"
-                   style="flex:1;border:none;background:transparent;font-weight:700;font-size:15px;padding:0">
-            <span class="conform ${ok?'ok':(ko?'ko':'')}" style="${(!hasT&&!hasP)?'opacity:.4':''}">${ok?'Conforme':(changer?'Changer l\'huile':(ko?'Hors seuil':'En attente'))}</span>
-            <button class="btn-ghost" data-hb-del="${b.id}" style="padding:6px 10px;font-weight:700;margin-left:8px">✕</button>
+                   style="flex:1;min-width:0;border:none;background:transparent;font-family:var(--font-display);font-weight:700;font-size:15.5px;letter-spacing:-.025em;color:${hdFg};padding:0">
+            <span class="conform" style="background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.25);font-weight:700">${ok?'Conforme':(changer?'Changer':(ko?'Hors seuil':'À relever'))}</span>
+            <button class="icon-btn" data-hb-del="${b.id}" title="Supprimer" style="background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2);color:#fff">${ic.close || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'}</button>
           </div>
-          <div class="field-row">
-            <div class="field">
-              <label class="field-lbl">T° huile (°C)</label>
-              <input type="number" step="1" value="${hasT?t:''}" data-hb="${b.id}" data-hbk="temp" placeholder="≤ 175">
-            </div>
-            <div class="field">
-              <label class="field-lbl">TPM / polaire (%)</label>
-              <input type="number" step="1" value="${hasP?p:''}" data-hb="${b.id}" data-hbk="tpm" placeholder="≤ 24">
-            </div>
-          </div>
-          <div class="field-hint">Seuils réglementaires : T° ≤ 175 °C · composés polaires ≤ 24 %</div>
-          ${ko ? `
-            <div class="block block-flat" style="margin-top:10px;background:#fef2f2;border:1px solid #fecaca">
-              <div class="block-h"><span class="block-ttl" style="color:#b91c1c">Action corrective obligatoire</span></div>
-              <div class="field">
-                <label class="field-lbl">Action effectuée</label>
-                <select data-hb="${b.id}" data-hbk="ncAction">
-                  <option value="">— Sélectionner —</option>
-                  <option ${nc.action==='Huile changée immédiatement'?'selected':''}>Huile changée immédiatement</option>
-                  <option ${nc.action==='T° du bain réglée'?'selected':''}>T° du bain réglée</option>
-                  <option ${nc.action==='Friture mise à l\'arrêt'?'selected':''}>Friture mise à l'arrêt</option>
-                  <option ${nc.action==='Autre action (préciser)'?'selected':''}>Autre action (préciser)</option>
-                </select>
+          <div style="padding:18px">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
+              <div>
+                <div class="microlabel" style="margin-bottom:6px">T° huile · ≤ 175 °C</div>
+                <div style="display:flex;align-items:baseline;gap:6px">
+                  <input type="number" step="1" value="${hasT?t:''}" data-hb="${b.id}" data-hbk="temp" placeholder="175"
+                         style="width:100%;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 14px;font-family:var(--font-mono);font-weight:700;font-size:22px;color:${hasT&&!tOk?'var(--crit)':'var(--ink)'};letter-spacing:-.035em">
+                  <span style="font-family:var(--font-mono);font-size:13px;color:var(--ink-mute);flex-shrink:0">°C</span>
+                </div>
               </div>
-              <div class="field">
-                <label class="field-lbl">Responsable</label>
-                <input type="text" value="${escH(nc.resp||'')}" data-hb="${b.id}" data-hbk="ncResp" placeholder="Nom & prénom">
+              <div>
+                <div class="microlabel" style="margin-bottom:6px">Composés polaires · ≤ 24 %</div>
+                <div style="display:flex;align-items:baseline;gap:6px">
+                  <input type="number" step="1" value="${hasP?p:''}" data-hb="${b.id}" data-hbk="tpm" placeholder="24"
+                         style="width:100%;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 14px;font-family:var(--font-mono);font-weight:700;font-size:22px;color:${hasP&&!pOk?'var(--crit)':'var(--ink)'};letter-spacing:-.035em">
+                  <span style="font-family:var(--font-mono);font-size:13px;color:var(--ink-mute);flex-shrink:0">%</span>
+                </div>
               </div>
             </div>
-          ` : ''}
+            ${ko ? `
+              <div class="nc-row danger" style="flex-direction:column;align-items:stretch;gap:10px">
+                <div style="display:flex;align-items:center;gap:10px">
+                  <span class="nc-ico">${ic.warn}</span>
+                  <div><div class="nc-ttl">Action corrective obligatoire</div><div class="nc-sub">${changer?'Composés polaires > 24 %':'Seuils réglementaires dépassés'}</div></div>
+                </div>
+                <div class="field-row" style="margin-bottom:0">
+                  <div class="field" style="margin-bottom:0">
+                    <label class="field-lbl">Action effectuée</label>
+                    <select data-hb="${b.id}" data-hbk="ncAction">
+                      <option value="">— Sélectionner —</option>
+                      <option ${nc.action==='Huile changée immédiatement'?'selected':''}>Huile changée immédiatement</option>
+                      <option ${nc.action==='T° du bain réglée'?'selected':''}>T° du bain réglée</option>
+                      <option ${nc.action==='Friture mise à l\'arrêt'?'selected':''}>Friture mise à l'arrêt</option>
+                      <option ${nc.action==='Autre action (préciser)'?'selected':''}>Autre action (préciser)</option>
+                    </select>
+                  </div>
+                  <div class="field" style="margin-bottom:0">
+                    <label class="field-lbl">Responsable</label>
+                    <input type="text" value="${escH(nc.resp||'')}" data-hb="${b.id}" data-hbk="ncResp" placeholder="Nom & prénom">
+                  </div>
+                </div>
+              </div>
+            ` : ''}
+          </div>
         </div>
       `;
     };
 
-    return sh("Module · Selon l'activité", 'Huiles de friture') + `
-      <div class="field-hint" style="margin-bottom:12px">
-        Contrôler chaque bac : T° huile et taux de composés polaires (TPM).
-        Au-delà de 24 %, l'huile doit être changée.
+    const nbOk = bacs.filter(b => {
+      const t = parseFloat(b.temp), p = parseFloat(b.tpm);
+      return !isNaN(t) && !isNaN(p) && t <= 175 && p <= 24;
+    }).length;
+    const nbKo = bacs.filter(b => {
+      const t = parseFloat(b.temp), p = parseFloat(b.tpm);
+      return (!isNaN(t) && t > 175) || (!isNaN(p) && p > 24);
+    }).length;
+    const dt = getDateFR();
+    return `
+      <div class="scene">
+        <div class="scene-l">
+          <span class="scene-eye">Selon l'activité</span>
+          <h1 class="scene-h">Huiles de friture<br><em>surveillées.</em></h1>
+          <p class="scene-sub">Contrôlez chaque bac : T° ≤ 175 °C et composés polaires ≤ 24 %. Au-delà, l'huile doit être changée immédiatement.</p>
+        </div>
+        <div class="scene-r">
+          <div class="scene-dn">
+            <div class="dn">${dt.dn}</div>
+            <div class="dd">${dt.dd}</div>
+            <div class="dm">${dt.dm}</div>
+          </div>
+          <button class="scene-act" id="btnHbAdd">${ic.add}Nouveau bac</button>
+        </div>
       </div>
-      <div class="block-h" style="margin:0 0 10px"><span class="block-ttl">Bacs de friture</span>
-        <button class="btn-ghost" id="btnHbAdd" style="padding:6px 12px">${ic.add}Ajouter un bac</button>
+
+      <div class="sstrip">
+        <div class="sstat"><span class="sstat-k">Bacs suivis</span><span class="sstat-v">${bacs.length}</span></div>
+        <div class="sstat"><span class="sstat-k">Conformes</span><span class="sstat-v ok">${nbOk}</span></div>
+        <div class="sstat"><span class="sstat-k">À changer</span><span class="sstat-v ${nbKo>0?'ko':''}">${nbKo}</span></div>
+        <div class="sstat"><span class="sstat-k">Seuil T°</span><span class="sstat-v" style="font-size:15px">≤ 175 °C</span></div>
       </div>
+
       ${bacs.length ? bacs.map(row).join('') : `
-        <div class="block block-flat" style="padding:16px;text-align:center">
-          <div class="field-hint">Aucun bac encore. Ajoutez vos bacs de friture.</div>
+        <div class="block" style="padding:40px 24px;text-align:center">
+          <div style="width:52px;height:52px;border-radius:14px;background:var(--primary-soft);color:var(--primary);display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px;border:1px solid var(--primary-tint)">${ic.droplet||ic.thermo}</div>
+          <div style="font-family:var(--font-display);font-size:16px;font-weight:700;letter-spacing:-.025em;margin-bottom:4px">Aucun bac de friture</div>
+          <div class="field-hint" style="margin:0 0 14px">Ajoutez votre premier bac pour commencer le suivi.</div>
+          <button class="btn-ghost" id="btnHbAdd" style="padding:9px 16px">${ic.add}Nouveau bac</button>
         </div>`}
       ${sigBlock('huilesObs','huilesSig')}
       <button class="btn-primary" data-valider="huiles" style="margin-top:12px">${ic.chk}Valider les ${bacs.length} bac${bacs.length>1?'s':''}</button>
@@ -4407,71 +4496,119 @@ button[style*="background:#b91c1c"]{color:#fff!important}
       const tempKo = has && !tempOk;
       const ok = tempOk && (duree === 0 || dureeOk);
       const ko = tempKo || dureeKo;
+      const dureePct = duree > 0 ? Math.min(100, (duree / 180) * 100) : 0; /* échelle 0-180 min */
+      const barColor = dureeKo ? 'var(--crit)' : (duree > 90 ? 'var(--warn)' : 'var(--primary)');
+      const hdBg = (!has && !duree) ? 'var(--surface-soft)' : (ok ? 'var(--primary)' : 'var(--crit)');
+      const hdFg = (!has && !duree) ? 'var(--ink)' : '#fff';
       return `
-        <div class="block" style="margin-bottom:10px">
-          <div class="block-h">
-            <input type="text" value="${escH(l.plat||'')}" data-ref-lot="${i}.plat" placeholder="Plat ou préparation (ex : Blanquette…)"
-                   style="flex:1;border:none;background:transparent;font-weight:700;font-size:15px;padding:0">
-            <button class="btn-ghost" data-ref-lot-del="${i}" style="padding:6px 10px;font-weight:700">✕</button>
+        <div class="block" style="padding:0;overflow:hidden;margin-bottom:12px">
+          <div style="display:flex;align-items:center;gap:12px;padding:14px 18px;background:${hdBg};color:${hdFg}">
+            <span style="width:34px;height:34px;border-radius:10px;background:${has||duree?'rgba(255,255,255,.18)':'var(--primary-soft)'};color:${has||duree?'#fff':'var(--primary)'};display:inline-flex;align-items:center;justify-content:center;flex-shrink:0">${ic.snowflake || ic.thermo}</span>
+            <input type="text" value="${escH(l.plat||'')}" data-ref-lot="${i}.plat" placeholder="Plat ou préparation"
+                   style="flex:1;min-width:0;border:none;background:transparent;font-family:var(--font-display);font-weight:700;font-size:15.5px;letter-spacing:-.025em;color:${hdFg};padding:0">
+            <span class="conform" style="background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.25);font-weight:700">${ok?'≤ 10 °C · ≤ 2 h':(ko?'NC':'En cours')}</span>
+            <button class="icon-btn" data-ref-lot-del="${i}" title="Supprimer" style="background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2);color:#fff">${ic.close || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'}</button>
           </div>
-          <div class="field-row">
-            <div class="field">
-              <label class="field-lbl">T° début (°C)</label>
-              <input type="number" step="0.1" value="${l.tDeb!=null?l.tDeb:''}" data-ref-lot="${i}.tDeb" placeholder="≥ 63">
-            </div>
-            <div class="field">
-              <label class="field-lbl">T° fin (°C)</label>
-              <input type="number" step="0.1" value="${l.tFin!=null?l.tFin:''}" data-ref-lot="${i}.tFin" placeholder="≤ 10">
-            </div>
-          </div>
-          <div class="field-row">
-            <div class="field">
-              <label class="field-lbl">Heure début</label>
-              <input type="time" value="${escH(l.heure||'')}" data-ref-lot="${i}.heure">
-            </div>
-            <div class="field">
-              <label class="field-lbl">Heure fin</label>
-              <input type="time" value="${escH(l.heureFin||'')}" data-ref-lot="${i}.heureFin">
-            </div>
-            <div class="field">
-              <label class="field-lbl">Durée</label>
-              <div style="padding:10px 12px;background:var(--surface-sunk);border-radius:8px;font-weight:600;color:${dureeKo?'#b91c1c':(dureeOk?'#15803d':'var(--ink-mute)')}">${duree>0?duree+' min':'—'}</div>
-            </div>
-          </div>
-          <span class="conform ${ok?'ok':(ko?'ko':'')}" style="${!has && !duree?'opacity:.4':''}">${ok?'Conforme · ≤ 10 °C en ≤ 2 h':(ko?(dureeKo?'Durée > 2 h · NC':'Hors seuil · > 10 °C · NC'):'En attente')}</span>
-          ${ko ? `
-            <div class="block block-flat" style="margin-top:10px;background:#fef2f2;border:1px solid #fecaca">
-              <div class="block-h"><span class="block-ttl" style="color:#b91c1c">Action corrective obligatoire</span></div>
-              <div class="field">
-                <label class="field-lbl">Action effectuée</label>
-                <select data-ref-lot="${i}.action">
-                  <option value="">— Sélectionner —</option>
-                  <option ${l.action==='Produit détruit (barème non respecté)'?'selected':''}>Produit détruit (barème non respecté)</option>
-                  <option ${l.action==='Refroidissement relancé en cellule'?'selected':''}>Refroidissement relancé en cellule</option>
-                  <option ${l.action==='Produit requalifié (chaud / consommation immédiate)'?'selected':''}>Produit requalifié (chaud / consommation immédiate)</option>
-                  <option ${l.action==='Autre action (préciser)'?'selected':''}>Autre action (préciser)</option>
-                </select>
+          <div style="padding:18px">
+            <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:14px">
+              <div class="field" style="margin-bottom:0">
+                <label class="field-lbl">T° début · ≥ 63 °C</label>
+                <input type="number" step="0.1" value="${l.tDeb!=null?l.tDeb:''}" data-ref-lot="${i}.tDeb" placeholder="63.0"
+                       style="font-family:var(--font-mono);font-weight:700;font-size:18px">
               </div>
-              <div class="field">
-                <label class="field-lbl">Responsable</label>
-                <input type="text" value="${escH(l.resp||'')}" data-ref-lot="${i}.resp" placeholder="Nom & prénom">
+              <div class="field" style="margin-bottom:0">
+                <label class="field-lbl">T° fin · ≤ 10 °C</label>
+                <input type="number" step="0.1" value="${l.tFin!=null?l.tFin:''}" data-ref-lot="${i}.tFin" placeholder="10.0"
+                       style="font-family:var(--font-mono);font-weight:700;font-size:18px;color:${tempKo?'var(--crit)':(tempOk?'var(--primary)':'var(--ink)')}">
               </div>
             </div>
-          ` : ''}
+            <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;margin-bottom:14px">
+              <div class="field" style="margin-bottom:0">
+                <label class="field-lbl">Heure début</label>
+                <input type="time" value="${escH(l.heure||'')}" data-ref-lot="${i}.heure">
+              </div>
+              <div class="field" style="margin-bottom:0">
+                <label class="field-lbl">Heure fin</label>
+                <input type="time" value="${escH(l.heureFin||'')}" data-ref-lot="${i}.heureFin">
+              </div>
+              <div style="text-align:right">
+                <div class="microlabel" style="margin-bottom:4px;text-align:right">Durée</div>
+                <div class="num" style="font-size:22px;font-weight:700;color:${dureeKo?'var(--crit)':(dureeOk?'var(--primary)':'var(--ink-mute)')};letter-spacing:-.04em">${duree>0?duree+' min':'—'}</div>
+              </div>
+            </div>
+            <div class="jauge-wrap" style="padding:0;margin:0">
+              <div class="jauge-top">
+                <span class="num">0 min</span>
+                <span class="num" style="color:var(--primary-ink)">Limite 120 min (2 h)</span>
+                <span class="num">180 min</span>
+              </div>
+              <div class="jauge">
+                <div class="jauge-zone" style="left:0%;width:${(120/180)*100}%"></div>
+                ${duree>0 ? `<div class="jauge-point" style="left:${dureePct.toFixed(1)}%;border-color:${barColor}"></div>` : ''}
+              </div>
+            </div>
+            ${ko ? `
+              <div class="nc-row danger" style="margin-top:14px;flex-direction:column;align-items:stretch;gap:10px">
+                <div style="display:flex;align-items:center;gap:10px">
+                  <span class="nc-ico">${ic.warn}</span>
+                  <div><div class="nc-ttl">Barème non respecté — action corrective</div><div class="nc-sub">${dureeKo?'Durée > 2 h':'T° fin > 10 °C'}</div></div>
+                </div>
+                <div class="field-row" style="margin-bottom:0">
+                  <div class="field" style="margin-bottom:0">
+                    <label class="field-lbl">Action effectuée</label>
+                    <select data-ref-lot="${i}.action">
+                      <option value="">— Sélectionner —</option>
+                      <option ${l.action==='Produit détruit (barème non respecté)'?'selected':''}>Produit détruit</option>
+                      <option ${l.action==='Refroidissement relancé en cellule'?'selected':''}>Refroidissement relancé</option>
+                      <option ${l.action==='Produit requalifié (chaud / consommation immédiate)'?'selected':''}>Produit requalifié</option>
+                      <option ${l.action==='Autre action (préciser)'?'selected':''}>Autre action (préciser)</option>
+                    </select>
+                  </div>
+                  <div class="field" style="margin-bottom:0">
+                    <label class="field-lbl">Responsable</label>
+                    <input type="text" value="${escH(l.resp||'')}" data-ref-lot="${i}.resp" placeholder="Nom & prénom">
+                  </div>
+                </div>
+              </div>
+            ` : ''}
+          </div>
         </div>
       `;
     };
-    return sh("Module · Selon l'activité", 'Refroidissement rapide') + `
-      <div class="field-hint" style="margin-bottom:12px">
-        Un plat chaud doit passer de <strong>+63 °C à ≤ 10 °C en moins de 2 h</strong>.
-        Hors de ce barème, l'action corrective est obligatoire.
+
+    const nbOk = r.lots.filter(l => { const tf = parseFloat(l.tFin); const d = dureeMin(l.heure, l.heureFin); return !isNaN(tf) && tf <= 10 && (d === 0 || (d > 0 && d <= 120)); }).length;
+    const nbKo = r.lots.filter(l => { const tf = parseFloat(l.tFin); const d = dureeMin(l.heure, l.heureFin); return (!isNaN(tf) && tf > 10) || d > 120; }).length;
+    const dt = getDateFR();
+    return `
+      <div class="scene">
+        <div class="scene-l">
+          <span class="scene-eye">Selon l'activité</span>
+          <h1 class="scene-h">Refroidissement rapide<br><em>+63 → ≤ 10 °C en 2 h.</em></h1>
+          <p class="scene-sub">Chaque lot chaud mis en cellule : notez T° début, T° fin, heures. La durée se calcule automatiquement. Hors barème, l'action corrective est obligatoire.</p>
+        </div>
+        <div class="scene-r">
+          <div class="scene-dn">
+            <div class="dn">${dt.dn}</div>
+            <div class="dd">${dt.dd}</div>
+            <div class="dm">${dt.dm}</div>
+          </div>
+          <button class="scene-act" id="btnRefAdd">${ic.add}Nouveau lot</button>
+        </div>
       </div>
-      <div class="block-h" style="margin:0 0 10px"><span class="block-ttl">Lots refroidis aujourd'hui</span>
-        <button class="btn-ghost" id="btnRefAdd" style="padding:6px 12px">${ic.add}Ajouter un lot</button>
+
+      <div class="sstrip">
+        <div class="sstat"><span class="sstat-k">Lots du jour</span><span class="sstat-v">${r.lots.length}</span></div>
+        <div class="sstat"><span class="sstat-k">Barème respecté</span><span class="sstat-v ok">${nbOk}</span></div>
+        <div class="sstat"><span class="sstat-k">Hors barème</span><span class="sstat-v ${nbKo>0?'ko':''}">${nbKo}</span></div>
+        <div class="sstat"><span class="sstat-k">Limite durée</span><span class="sstat-v" style="font-size:15px">120 min</span></div>
       </div>
+
       ${r.lots.length ? r.lots.map(row).join('') : `
-        <div class="block block-flat" style="padding:16px;text-align:center">
-          <div class="field-hint">Aucun lot encore. Ajoutez vos refroidissements.</div>
+        <div class="block" style="padding:40px 24px;text-align:center">
+          <div style="width:52px;height:52px;border-radius:14px;background:var(--primary-soft);color:var(--primary);display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px;border:1px solid var(--primary-tint)">${ic.snowflake||ic.thermo}</div>
+          <div style="font-family:var(--font-display);font-size:16px;font-weight:700;letter-spacing:-.025em;margin-bottom:4px">Aucun refroidissement tracé</div>
+          <div class="field-hint" style="margin:0 0 14px">Ajoutez votre premier lot mis en cellule.</div>
+          <button class="btn-ghost" id="btnRefAdd" style="padding:9px 16px">${ic.add}Nouveau lot</button>
         </div>`}
       ${sigBlock('refroid.obs','refroid.sig')}
       <button class="btn-primary" data-valider="refroid" style="margin-top:12px">${ic.chk}Valider le refroidissement</button>
