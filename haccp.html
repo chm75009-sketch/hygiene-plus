@@ -5341,23 +5341,59 @@ button[style*="background:#b91c1c"]{color:#fff!important}
         </div>
       </div>
     `;};
-    return sh('Module · Pilotage', 'Analyses microbiologiques') + `
-      <div class="field-hint" style="margin-bottom:12px">
-        Analyses semestrielles obligatoires sur préparations sensibles et surfaces critiques.
-      </div>
-      <div class="block">
-        <div class="block-h"><span class="block-ttl">Laboratoire prestataire</span></div>
-        <div class="field">
-          <label class="field-lbl">Nom du laboratoire</label>
-          <input type="text" value="${escH(m.prestataire||'')}" data-mi-presta placeholder="Eurofins, Carso, Silliker…">
+    const nbSat = m.analyses.filter(a => a.resultat === 'Satisfaisant').length;
+    const nbNS = m.analyses.filter(a => a.resultat === 'Non satisfaisant').length;
+    const dt = getDateFR();
+    return `
+      <div class="scene">
+        <div class="scene-l">
+          <span class="scene-eye">Pilotage</span>
+          <h1 class="scene-h">Analyses microbiologiques<br><em>semestrielles.</em></h1>
+          <p class="scene-sub">Analyses obligatoires sur préparations sensibles et surfaces critiques. Joindre chaque rapport laboratoire au coffre-fort pour inspection.</p>
+        </div>
+        <div class="scene-r">
+          <div class="scene-dn">
+            <div class="dn">${dt.dn}</div>
+            <div class="dd">${dt.dd}</div>
+            <div class="dm">${dt.dm}</div>
+          </div>
+          <button class="scene-act" id="btnMiAdd">${ic.add}Nouvelle analyse</button>
         </div>
       </div>
-      <div class="block-h" style="margin:12px 0 10px"><span class="block-ttl">Analyses enregistrées</span>
-        <button class="btn-ghost" id="btnMiAdd" style="padding:6px 12px">${ic.add}Ajouter une analyse</button>
+
+      <div class="sstrip">
+        <div class="sstat"><span class="sstat-k">Analyses</span><span class="sstat-v">${m.analyses.length}</span></div>
+        <div class="sstat"><span class="sstat-k">Satisfaisantes</span><span class="sstat-v ok">${nbSat}</span></div>
+        <div class="sstat"><span class="sstat-k">Non satisfaisantes</span><span class="sstat-v ${nbNS>0?'ko':''}">${nbNS}</span></div>
+        <div class="sstat"><span class="sstat-k">Laboratoire</span><span class="sstat-v" style="font-size:14px">${m.prestataire?escH(m.prestataire.substring(0,16)):'—'}</span></div>
+      </div>
+
+      <div class="tgrp">
+        <div class="tgrp-h">
+          <span class="tgrp-ico">${ic.flask || ic.chk}</span>
+          <div class="tgrp-t">
+            <div class="tgrp-ttl">Laboratoire prestataire</div>
+            <div class="tgrp-sub">Prestataire agréé de référence pour cet établissement</div>
+          </div>
+        </div>
+        <div style="padding:16px 18px">
+          <div class="field" style="margin-bottom:0">
+            <label class="field-lbl">Nom du laboratoire</label>
+            <input type="text" value="${escH(m.prestataire||'')}" data-mi-presta placeholder="Eurofins, Carso, Silliker…">
+          </div>
+        </div>
+      </div>
+
+      <div class="sect-head">
+        <div class="sect-ttl">Analyses enregistrées <em>· ${m.analyses.length}</em></div>
+        <button class="sect-link" id="btnMiAdd">${ic.add}Nouvelle analyse</button>
       </div>
       ${m.analyses.length ? m.analyses.map(row).join('') : `
-        <div class="block block-flat" style="padding:16px;text-align:center">
-          <div class="field-hint">Aucune analyse enregistrée.</div>
+        <div class="block" style="padding:40px 24px;text-align:center">
+          <div style="width:52px;height:52px;border-radius:14px;background:var(--primary-soft);color:var(--primary);display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px;border:1px solid var(--primary-tint)">${ic.flask||ic.chk}</div>
+          <div style="font-family:var(--font-display);font-size:16px;font-weight:700;letter-spacing:-.025em;margin-bottom:4px">Aucune analyse enregistrée</div>
+          <div class="field-hint" style="margin:0 0 14px">Ajoutez votre première analyse microbiologique.</div>
+          <button class="btn-ghost" id="btnMiAdd" style="padding:9px 16px">${ic.add}Nouvelle analyse</button>
         </div>`}
       ${sigBlock('microbio.obs','microbio.sig')}
       <button class="btn-primary" data-valider="microbio" style="margin-top:12px">${ic.chk}Valider les analyses</button>
@@ -5371,40 +5407,77 @@ button[style*="background:#b91c1c"]{color:#fff!important}
       const v = a.items[key] || '';
       const ph = a.photos[key] || '';
       return `
-        <div class="field" style="margin-bottom:10px">
-          <div class="field-lbl" style="margin-bottom:6px">${escH(lbl)}</div>
-          ${hint?`<div class="field-hint" style="margin-bottom:6px">${escH(hint)}</div>`:''}
-          <div style="display:flex;gap:6px;flex-wrap:wrap">
-            <button class="${v==='ok'?'btn-primary':'btn-ghost'}" data-af-set="${key}.ok" style="padding:8px 14px">Affiché</button>
-            <button class="${v==='bad'?'btn-primary':'btn-ghost'}" data-af-set="${key}.bad" style="padding:8px 14px;${v==='bad'?'background:#b91c1c':''}">Manquant → NC</button>
-            <button class="${v==='na'?'btn-primary':'btn-ghost'}" data-af-set="${key}.na" style="padding:8px 14px">N/A</button>
+        <div class="chkln" style="flex-wrap:wrap;gap:12px">
+          <div class="chkln-l">
+            <div class="chkln-lbl">${escH(lbl)}</div>
+            ${hint?`<div class="chkln-hint">${escH(hint)}</div>`:''}
+            <div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              ${ph
+                ? `<img src="${ph}" style="width:56px;height:56px;object-fit:cover;border-radius:10px;border:1px solid var(--line-soft)">
+                   <button class="btn-ghost" data-af-ph-del="${key}" style="padding:6px 10px;font-size:11px">Retirer</button>`
+                : `<label class="btn-ghost" style="padding:7px 12px;font-size:11.5px;cursor:pointer">
+                     ${ic.camera}Photo preuve
+                     <input type="file" accept="image/*" capture="environment" data-af-ph-add="${key}" style="display:none">
+                   </label>`
+              }
+            </div>
           </div>
-          <div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-            ${ph
-              ? `<img src="${ph}" style="width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--line-soft)">
-                 <button class="btn-ghost" data-af-ph-del="${key}" style="padding:6px 10px;font-size:12px">Retirer la photo</button>`
-              : `<label class="btn-ghost" style="padding:6px 10px;font-size:12px;cursor:pointer">
-                   ${ic.camera}<span>Photo preuve</span>
-                   <input type="file" accept="image/*" capture="environment" data-af-ph-add="${key}" style="display:none">
-                 </label>`
-            }
+          <div class="seg">
+            <button class="${v==='ok'?'on':''}" data-af-set="${key}.ok">Affiché</button>
+            <button class="ko ${v==='bad'?'on':''}" data-af-set="${key}.bad">NC</button>
+            <button class="na ${v==='na'?'on':''}" data-af-set="${key}.na">N/A</button>
           </div>
         </div>
       `;
     };
-    return sh('Module · Pilotage', 'Affichage réglementaire') + `
-      <div class="field-hint" style="margin-bottom:12px">
-        Documents obligatoirement affichés dans l'établissement (en salle ou côté préparation).
+    const items = ['menus','allergenes','origine','tarifs','numInspec','interdictions','consignes'];
+    const nbOk = items.filter(k => (a.items[k]||'') === 'ok').length;
+    const nbKo = items.filter(k => (a.items[k]||'') === 'bad').length;
+    const nbNa = items.filter(k => (a.items[k]||'') === 'na').length;
+    const dt = getDateFR();
+    return `
+      <div class="scene">
+        <div class="scene-l">
+          <span class="scene-eye">Pilotage</span>
+          <h1 class="scene-h">Affichage réglementaire<br><em>vérifié.</em></h1>
+          <p class="scene-sub">Documents obligatoirement affichés en salle ou en cuisine. Prenez une photo preuve de chaque item pour l'inspection DDPP.</p>
+        </div>
+        <div class="scene-r">
+          <div class="scene-dn">
+            <div class="dn">${dt.dn}</div>
+            <div class="dd">${dt.dd}</div>
+            <div class="dm">${dt.dm}</div>
+          </div>
+        </div>
       </div>
-      <div class="block">
-        ${chk('menus',         'Menus & prix (TTC)',           'Carte visible depuis l\'extérieur')}
-        ${chk('allergenes',    'Information allergènes',       'Liste des 14 allergènes présents dans les plats')}
-        ${chk('origine',       'Origine des viandes',          'Bovine, porcine, volaille, ovine — visible pour le client')}
-        ${chk('tarifs',        'Tarifs service / couvert',     'Si applicable (bar, terrasse…)')}
-        ${chk('numInspec',     'Note d\'inspection DDPP',      'Obligatoire depuis 2023 si notée')}
-        ${chk('interdictions', 'Interdiction de fumer / vapoter','Pictogrammes visibles')}
-        ${chk('consignes',     'Consignes hygiène du personnel','Lavage mains, tenue — zone cuisine')}
+
+      <div class="sstrip">
+        <div class="sstat"><span class="sstat-k">Affichés</span><span class="sstat-v ok">${nbOk}</span></div>
+        <div class="sstat"><span class="sstat-k">Manquants</span><span class="sstat-v ${nbKo>0?'ko':''}">${nbKo}</span></div>
+        <div class="sstat"><span class="sstat-k">Non applicables</span><span class="sstat-v">${nbNa}</span></div>
+        <div class="sstat"><span class="sstat-k">À vérifier</span><span class="sstat-v ${(items.length-nbOk-nbKo-nbNa)>0?'warn':''}">${items.length-nbOk-nbKo-nbNa}</span></div>
       </div>
+
+      <div class="tgrp ${nbKo>0?'warn':''}">
+        <div class="tgrp-h">
+          <span class="tgrp-ico">${ic.chk}</span>
+          <div class="tgrp-t">
+            <div class="tgrp-ttl">Documents obligatoires</div>
+            <div class="tgrp-sub">Menus, allergènes, origines viandes, affichages hygiène</div>
+          </div>
+          <span class="tgrp-stat ${nbKo>0?'ko':(nbOk+nbNa===items.length?'ok':'')}">${nbOk}/${items.length}</span>
+        </div>
+        <div class="tgrp-body">
+          ${chk('menus',         'Menus & prix (TTC)',           'Carte visible depuis l\'extérieur')}
+          ${chk('allergenes',    'Information allergènes',       'Liste des 14 allergènes présents dans les plats')}
+          ${chk('origine',       'Origine des viandes',          'Bovine, porcine, volaille, ovine — visible pour le client')}
+          ${chk('tarifs',        'Tarifs service / couvert',     'Si applicable (bar, terrasse…)')}
+          ${chk('numInspec',     'Note d\'inspection DDPP',      'Obligatoire depuis 2023 si notée')}
+          ${chk('interdictions', 'Interdiction de fumer / vapoter','Pictogrammes visibles')}
+          ${chk('consignes',     'Consignes hygiène du personnel','Lavage mains, tenue — zone cuisine')}
+        </div>
+      </div>
+
       ${sigBlock('affichage.obs','affichage.sig')}
       <button class="btn-primary" data-valider="affichage" style="margin-top:12px">${ic.chk}Valider l'affichage</button>
     `;
@@ -5495,6 +5568,42 @@ button[style*="background:#b91c1c"]{color:#fff!important}
     return [];
   }
 
+  function _auditsHero(au){
+    const total = (au.lignes||[]).length;
+    const dt = getDateFR();
+    const scores = (au.lignes||[]).map(x => {
+      const per = AUDIT_PERIMETRES[x.perimetre||'complet'] || AUDIT_PERIMETRES.complet;
+      const pts = Array.isArray(x.points) ? x.points : [];
+      const okN = pts.filter(p => p==='ok').length;
+      return per.points.length ? Math.round(okN/per.points.length*100) : 0;
+    });
+    const avg = scores.length ? Math.round(scores.reduce((a,b)=>a+b,0)/scores.length) : 0;
+    const nbEcarts = (au.lignes||[]).reduce((s,x) => s + (Array.isArray(x.points)?x.points.filter(p=>p==='bad').length:0), 0);
+    return `
+      <div class="scene">
+        <div class="scene-l">
+          <span class="scene-eye">Pilotage</span>
+          <h1 class="scene-h">Audits internes<br><em>& suivi d'écarts.</em></h1>
+          <p class="scene-sub">Planifiez vos audits HACCP par périmètre, cotez chaque point, suivez le plan d'action jusqu'à sa clôture.</p>
+        </div>
+        <div class="scene-r">
+          <div class="scene-dn" style="background:${avg>=80?'var(--primary-soft)':(avg>=50?'#fef3c7':'var(--crit-soft)')};border-color:${avg>=80?'var(--primary-tint)':(avg>=50?'#fde68a':'#fecaca')}">
+            <div class="dn" style="color:${avg>=80?'var(--primary)':(avg>=50?'var(--warn)':'var(--crit)')}">Score</div>
+            <div class="dd" style="color:${avg>=80?'var(--primary)':(avg>=50?'var(--warn)':'var(--crit)')}">${avg}</div>
+            <div class="dm" style="color:${avg>=80?'var(--primary)':(avg>=50?'var(--warn)':'var(--crit)')}">%</div>
+          </div>
+          <button class="scene-act" id="btnAuAdd">${ic.add}Nouvel audit</button>
+        </div>
+      </div>
+
+      <div class="sstrip">
+        <div class="sstat"><span class="sstat-k">Audits</span><span class="sstat-v">${total}</span></div>
+        <div class="sstat"><span class="sstat-k">Score moyen</span><span class="sstat-v ${avg>=80?'ok':(avg>=50?'warn':'ko')}">${avg}%</span></div>
+        <div class="sstat"><span class="sstat-k">Écarts constatés</span><span class="sstat-v ${nbEcarts>0?'ko':''}">${nbEcarts}</span></div>
+        <div class="sstat"><span class="sstat-k">Date</span><span class="sstat-v" style="font-size:14px">${dt.dd} ${dt.dm.slice(0,3)}</span></div>
+      </div>
+    `;
+  }
   function screenAudits(){
     const au = state.audits; if (!Array.isArray(au.lignes)) au.lignes = [];
     const perimetreRow = (x, i) => {
@@ -5567,16 +5676,17 @@ button[style*="background:#b91c1c"]{color:#fff!important}
         </div>
       `;
     };
-    return sh('Module · Pilotage', 'Audits internes') + `
-      <div class="field-hint" style="margin-bottom:12px">
-        Audits HACCP internes réguliers : choisissez un périmètre, cotez chaque point, consignez les écarts et le plan d'action.
-      </div>
-      <div class="block-h" style="margin:0 0 10px"><span class="block-ttl">Audits enregistrés</span>
-        <button class="btn-ghost" id="btnAuAdd" style="padding:6px 12px">${ic.add}Ajouter un audit</button>
+    return _auditsHero(au) + `
+      <div class="sect-head">
+        <div class="sect-ttl">Audits enregistrés <em>· ${au.lignes.length}</em></div>
+        <button class="sect-link" id="btnAuAdd">${ic.add}Nouvel audit</button>
       </div>
       ${au.lignes.length ? au.lignes.map(perimetreRow).join('') : `
-        <div class="block block-flat" style="padding:16px;text-align:center">
-          <div class="field-hint">Aucun audit encore.</div>
+        <div class="block" style="padding:40px 24px;text-align:center">
+          <div style="width:52px;height:52px;border-radius:14px;background:var(--primary-soft);color:var(--primary);display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px;border:1px solid var(--primary-tint)">${ic.chk}</div>
+          <div style="font-family:var(--font-display);font-size:16px;font-weight:700;letter-spacing:-.025em;margin-bottom:4px">Aucun audit lancé</div>
+          <div class="field-hint" style="margin:0 0 14px">Démarrez un audit pour coter vos points HACCP.</div>
+          <button class="btn-ghost" id="btnAuAdd" style="padding:9px 16px">${ic.add}Nouvel audit</button>
         </div>`}
       ${sigBlock('audits.obs','audits.sig')}
       <button class="btn-primary" data-valider="audits" style="margin-top:12px">${ic.chk}Valider les audits</button>
@@ -5616,36 +5726,74 @@ button[style*="background:#b91c1c"]{color:#fff!important}
         </div>
       `;
     };
-    return sh('Module · Pilotage', 'Matrice allergènes') + `
+    const nbPlats = al.produits.length;
+    const nbAvec = al.produits.filter(p => Array.isArray(p.aller) && p.aller.length > 0).length;
+    const allergCount = {};
+    al.produits.forEach(p => (p.aller||[]).forEach(a => { allergCount[a] = (allergCount[a]||0) + 1; }));
+    const topAl = Object.entries(allergCount).sort((a,b)=>b[1]-a[1]).slice(0,1)[0];
+    const dt = getDateFR();
+    return `
+      <div class="scene">
+        <div class="scene-l">
+          <span class="scene-eye">Pilotage · INCO</span>
+          <h1 class="scene-h">Matrice allergènes<br><em>par plat servi.</em></h1>
+          <p class="scene-sub">Indiquez pour chaque plat les allergènes parmi les 14 obligatoires. La détection automatique à partir des ingrédients n'exonère pas de vérifier les fiches fournisseurs.</p>
+        </div>
+        <div class="scene-r">
+          <div class="scene-dn">
+            <div class="dn">${dt.dn}</div>
+            <div class="dd">${dt.dd}</div>
+            <div class="dm">${dt.dm}</div>
+          </div>
+          <button class="scene-act" id="btnAlAdd">${ic.add}Nouveau plat</button>
+        </div>
+      </div>
+
+      <div class="sstrip">
+        <div class="sstat"><span class="sstat-k">Plats</span><span class="sstat-v">${nbPlats}</span></div>
+        <div class="sstat"><span class="sstat-k">Avec allergène</span><span class="sstat-v ${nbAvec>0?'warn':''}">${nbAvec}</span></div>
+        <div class="sstat"><span class="sstat-k">Sans allergène</span><span class="sstat-v ok">${nbPlats-nbAvec}</span></div>
+        <div class="sstat"><span class="sstat-k">Allergène fréquent</span><span class="sstat-v" style="font-size:13px">${topAl?escH(topAl[0]):'—'}</span></div>
+      </div>
+
       ${!avAcq ? `
-        <div class="block block-flat" style="background:#fef2f2;border:1px solid #fecaca;margin-bottom:12px">
-          <div class="block-h"><span class="block-ttl" style="color:#b91c1c">Avertissement juridique · à lire</span></div>
-          <div class="field-hint" style="margin-bottom:8px">
-            La matrice allergènes générée par Hygiène+ est un <strong>outil d'aide à la saisie</strong>. Elle n'a pas la valeur d'une déclaration officielle au sens du règlement INCO n° 1169/2011 et du décret R.412-14 du Code de la consommation.
+        <div class="tgrp warn">
+          <div class="tgrp-h">
+            <span class="tgrp-ico">${ic.warn}</span>
+            <div class="tgrp-t">
+              <div class="tgrp-ttl">Avertissement juridique · à lire</div>
+              <div class="tgrp-sub">INCO n° 1169/2011 — responsabilité restaurateur</div>
+            </div>
           </div>
-          <div class="field-hint" style="margin-bottom:8px">
-            Vous restez seul responsable de la vérification de la liste des allergènes pour chacun de vos plats, en vous appuyant sur les étiquettes et fiches techniques fournisseurs. La détection automatique à partir de la liste d'ingrédients ne couvre pas toutes les contaminations croisées possibles en cuisine.
+          <div style="padding:16px 18px">
+            <div class="field-hint" style="margin-bottom:8px">
+              La matrice allergènes générée par Hygiène+ est un <strong>outil d'aide à la saisie</strong>. Elle n'a pas la valeur d'une déclaration officielle au sens du règlement INCO n° 1169/2011 et du décret R.412-14 du Code de la consommation.
+            </div>
+            <div class="field-hint" style="margin-bottom:8px">
+              Vous restez seul responsable de la vérification de la liste des allergènes pour chacun de vos plats, en vous appuyant sur les étiquettes et fiches techniques fournisseurs. La détection automatique à partir de la liste d'ingrédients ne couvre pas toutes les contaminations croisées possibles en cuisine.
+            </div>
+            <div class="field-hint" style="margin-bottom:12px">
+              L'information client doit être tenue à disposition en salle (affiche, classeur, écran) et formulée par écrit ou oralement par le personnel formé, à la demande du consommateur.
+            </div>
+            <button class="btn-primary" id="btnAllergAck" style="padding:10px 16px">${ic.chk}J'ai lu et compris</button>
           </div>
-          <div class="field-hint" style="margin-bottom:12px">
-            L'information client doit être tenue à disposition en salle (affiche, classeur, écran) et formulée par écrit ou oralement par le personnel formé, à la demande du consommateur.
-          </div>
-          <button class="btn-primary" id="btnAllergAck" style="padding:10px 16px">${ic.chk}J'ai lu et compris</button>
         </div>
-      ` : `
-        <div class="field-hint" style="margin-bottom:12px">
-          Déclaration INCO : indiquer pour chaque plat les allergènes parmi les 14 obligatoires. Vérifiez chaque fiche fournisseur.
-        </div>
-      `}
-      <div class="block-h" style="margin:0 0 10px"><span class="block-ttl">Plats & allergènes</span>
-        <button class="btn-ghost" id="btnAlAdd" style="padding:6px 12px">${ic.add}Ajouter un plat</button>
+      ` : ''}
+
+      <div class="sect-head">
+        <div class="sect-ttl">Plats & allergènes <em>· ${nbPlats}</em></div>
+        <button class="sect-link" id="btnAlAdd">${ic.add}Nouveau plat</button>
       </div>
       ${al.produits.length ? al.produits.map(row).join('') : `
-        <div class="block block-flat" style="padding:16px;text-align:center">
-          <div class="field-hint">Aucun plat encore. Ajoutez votre carte.</div>
+        <div class="block" style="padding:40px 24px;text-align:center">
+          <div style="width:52px;height:52px;border-radius:14px;background:var(--primary-soft);color:var(--primary);display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px;border:1px solid var(--primary-tint)">${ic.flag || ic.add}</div>
+          <div style="font-family:var(--font-display);font-size:16px;font-weight:700;letter-spacing:-.025em;margin-bottom:4px">Aucun plat dans la matrice</div>
+          <div class="field-hint" style="margin:0 0 14px">Ajoutez votre carte pour détecter les allergènes.</div>
+          <button class="btn-ghost" id="btnAlAdd" style="padding:9px 16px">${ic.add}Nouveau plat</button>
         </div>`}
       ${al.produits.length ? `
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0">
-          <button class="btn-ghost" id="btnAlPrint">${ic.file} Imprimer la matrice pour affichage client</button>
+          <button class="btn-ghost" id="btnAlPrint" style="padding:9px 14px">${ic.file} Imprimer la matrice pour affichage client</button>
         </div>
       ` : ''}
       ${sigBlock('allergenes.obs','allergenes.sig')}
