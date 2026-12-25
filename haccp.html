@@ -274,6 +274,26 @@ body.motion-reduced .density-toggle,body.motion-reduced .density-toggle *{transi
 .field-hint svg:not([width]),.sect-link svg:not([width]),.scene-eye svg:not([width]){width:14px;height:14px;flex-shrink:0;vertical-align:middle}
 @media (max-width:640px){.density-toggle span{display:none}.density-toggle{padding:7px 9px}}
 
+/* ===== Point 8 Noor : focus-visible global pour navigation clavier WCAG 2.2 =====
+   Ring primary visible uniquement en navigation clavier (focus-visible),
+   pas au clic souris. Decalage 3 px pour ne pas coller le ring au composant. */
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
+select:focus-visible,[tabindex]:focus-visible,[role="button"]:focus-visible{
+  outline:2px solid var(--primary);
+  outline-offset:3px;
+  border-radius:inherit;
+  transition:outline-offset .15s;
+}
+/* Suppression de l'outline par defaut quand la souris est utilisee. */
+button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
+/* Tabs et boutons retour : ring plus compact. */
+.tab:focus-visible,.sh-back:focus-visible,.scene-back:focus-visible,.page-back:focus-visible,
+.density-toggle:focus-visible{outline-offset:2px}
+/* Inputs et textarea : ring plus doux integre dans le composant. */
+input:focus-visible,textarea:focus-visible,select:focus-visible{outline-width:2px;outline-offset:1px}
+/* Mode reduced-motion : pas de transition sur le ring. */
+body.motion-reduced *:focus-visible{transition:none}
+
 /* ===== Point 7 Noor : harmonisation stroke-width des SVG par contexte d'usage =====
    Les icones avaient 6 valeurs differentes (1, 1.5, 1.75, 1.8, 2, 2.4).
    Harmonisation par taille d'usage, courbe optique coherente. */
