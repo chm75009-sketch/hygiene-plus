@@ -274,6 +274,24 @@ body.motion-reduced .density-toggle,body.motion-reduced .density-toggle *{transi
 .field-hint svg:not([width]),.sect-link svg:not([width]),.scene-eye svg:not([width]){width:14px;height:14px;flex-shrink:0;vertical-align:middle}
 @media (max-width:640px){.density-toggle span{display:none}.density-toggle{padding:7px 9px}}
 
+/* ===== Fabrice point 2 : bandeau alertes DLC J-1 + plat témoin J+5 ===== */
+.alrt-bar{position:relative;width:100%;display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:14px;margin-bottom:16px;text-align:left;cursor:pointer;transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s;overflow:hidden}
+.alrt-bar.crit{background:linear-gradient(135deg,#7f1d1d 0%,#991b1b 100%);color:#fff;box-shadow:0 14px 28px -12px rgba(127,29,29,.5),inset 0 1px 0 rgba(255,255,255,.1)}
+.alrt-bar.warn{background:linear-gradient(135deg,#78350f 0%,#92400e 100%);color:#fff;box-shadow:0 14px 28px -12px rgba(120,53,15,.4),inset 0 1px 0 rgba(255,255,255,.1)}
+.alrt-bar:hover{transform:translateY(-1px)}
+.alrt-bar:active{transform:scale(.995)}
+.alrt-ico{width:40px;height:40px;border-radius:11px;background:rgba(255,255,255,.14);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;color:#fff}
+.alrt-ico svg{width:19px;height:19px;stroke-width:2}
+.alrt-t{flex:1;min-width:0}
+.alrt-h{font-family:var(--font-display);font-size:14.5px;font-weight:700;letter-spacing:-.02em;line-height:1.2;margin-bottom:3px}
+.alrt-sub{font-family:var(--font-mono);font-size:10.5px;color:rgba(255,255,255,.75);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.alrt-line{white-space:nowrap}
+.alrt-arr{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform .2s cubic-bezier(.22,1,.36,1)}
+.alrt-arr svg{width:12px;height:12px;stroke-width:2.6}
+.alrt-bar:hover .alrt-arr{transform:translateX(3px);background:rgba(255,255,255,.2)}
+body.density-compact .alrt-bar{padding:11px 14px;margin-bottom:12px}
+body.density-compact .alrt-h{font-size:13.5px}
+
 /* ===== Fabrice point 1 : parcours "Démarrer ma journée", design Noor =====
    Hiérarchie : la journee-cta n'est pas un bouton de validation, c'est un
    lancement de session. Elle doit se distinguer de btn-primary : fond ink
@@ -2344,6 +2362,8 @@ button[style*="background:#b91c1c"]{color:#fff!important}
           <div class="dm">${_dt.dm}</div>
         </div>
       </div>
+
+      ${renderAlertesBanner()}
 
       <button class="journee-cta" data-journee-start="${_matin?'matin':'soir'}" aria-label="Démarrer ma journée, ${_parcoursTtl}">
         <span class="journee-cta-ico">${_matin?ic.sunrise:ic.moon}</span>
@@ -7565,6 +7585,60 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
     microbio: screenMicrobio, affichage: screenAffichage, audits: screenAudits, allergenes: screenAllergenes,
     fermeture: screenFermeture, formation: screenFormation, etalonnage: screenEtalonnage, fournisseurs: screenFournisseurs
   };
+
+  /* Fabrice point 2 : calcule les alertes J-1 DLC et J+5 plat témoin. */
+  function computeAlertes(){
+    const today = new Date(); today.setHours(0,0,0,0);
+    const dmain = new Date(today); dmain.setDate(dmain.getDate()+1);
+    const alertes = { dlcJ1: [], dlcEch: [], ptJeter: [], ptBientot: [] };
+    /* DLC internes J-1 et depassees. */
+    (state.etiq || []).forEach((l, i) => {
+      const dlc = l.dlc;
+      if (!dlc || !l.produit) return;
+      const d = new Date(dlc); d.setHours(0,0,0,0);
+      if (d.getTime() < today.getTime()){
+        alertes.dlcEch.push({ i, produit: l.produit, dlc, when:'dépassée' });
+      } else if (d.getTime() === dmain.getTime()){
+        alertes.dlcJ1.push({ i, produit: l.produit, dlc, when:'demain' });
+      }
+    });
+    /* Plats temoins a jeter J+5. */
+    const plats = (state.platTemoin && state.platTemoin.lots) || [];
+    plats.forEach((p, i) => {
+      if (!p.prepare || !p.plat) return;
+      const d = new Date(p.prepare); d.setHours(0,0,0,0);
+      const ajeter = new Date(d); ajeter.setDate(ajeter.getDate() + 5);
+      if (ajeter.getTime() <= today.getTime()){
+        alertes.ptJeter.push({ i, plat: p.plat, prepare: p.prepare });
+      } else {
+        const diff = (ajeter.getTime() - today.getTime()) / 86400000;
+        if (diff <= 1){ alertes.ptBientot.push({ i, plat: p.plat, prepare: p.prepare }); }
+      }
+    });
+    const total = alertes.dlcJ1.length + alertes.dlcEch.length + alertes.ptJeter.length + alertes.ptBientot.length;
+    const crit = alertes.dlcEch.length + alertes.ptJeter.length;
+    return { ...alertes, total, crit };
+  }
+  function renderAlertesBanner(){
+    const a = computeAlertes();
+    if (a.total === 0) return '';
+    const lines = [];
+    if (a.dlcEch.length) lines.push(`<span class="alrt-line crit">${a.dlcEch.length} DLC dépassée${a.dlcEch.length>1?'s':''}</span>`);
+    if (a.ptJeter.length) lines.push(`<span class="alrt-line crit">${a.ptJeter.length} plat${a.ptJeter.length>1?'s':''} témoin à jeter</span>`);
+    if (a.dlcJ1.length) lines.push(`<span class="alrt-line warn">${a.dlcJ1.length} DLC demain</span>`);
+    if (a.ptBientot.length) lines.push(`<span class="alrt-line warn">${a.ptBientot.length} plat${a.ptBientot.length>1?'s':''} témoin demain</span>`);
+    const top = a.crit > 0;
+    const firstGo = a.dlcEch.length || a.dlcJ1.length ? 'etiquetage' : 'platTemoin';
+    return `
+      <button class="alrt-bar ${top?'crit':'warn'}" data-go="${firstGo}" aria-label="Alertes a verifier">
+        <span class="alrt-ico">${ic.warn}</span>
+        <div class="alrt-t">
+          <div class="alrt-h">${a.total} alerte${a.total>1?'s':''} ${top?'critique'+(a.crit>1?'s':''):'à venir'}</div>
+          <div class="alrt-sub">${lines.join(' · ')}</div>
+        </div>
+        <span class="alrt-arr">${ic.arrR}</span>
+      </button>`;
+  }
 
   /* Fabrice point 1 : parcours Démarrer ma journée, avance et fin. */
   function journeeNext(){
