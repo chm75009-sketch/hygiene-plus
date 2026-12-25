@@ -273,6 +273,28 @@ body.motion-reduced .density-toggle,body.motion-reduced .density-toggle *{transi
 /* Fallback SVG sans dimensions dans les hint et liens discrets, évite l'explosion. */
 .field-hint svg:not([width]),.sect-link svg:not([width]),.scene-eye svg:not([width]){width:14px;height:14px;flex-shrink:0;vertical-align:middle}
 @media (max-width:640px){.density-toggle span{display:none}.density-toggle{padding:7px 9px}}
+
+/* ===== Point 7 Noor : harmonisation stroke-width des SVG par contexte d'usage =====
+   Les icones avaient 6 valeurs differentes (1, 1.5, 1.75, 1.8, 2, 2.4).
+   Harmonisation par taille d'usage, courbe optique coherente. */
+/* Icones medium (14-18 px) dans les listes, chips, titres. */
+.shortcut svg,.task svg,.sect-link svg,.scene-eye svg,.chip svg,.stat-chip svg,
+.ztile-ico svg,.tgrp-ico svg,.block-ttl svg,.icon-btn svg,.sheet-foot-btn svg,
+.feed-row svg,.sect-head svg,.kpi-card svg{stroke-width:1.8}
+/* Icones small (10-12 px) ont besoin d'un trait plus epais pour rester lisibles. */
+.pill svg,.badge svg,.sstat svg,.sign-pill svg,.density-toggle svg,
+.tag svg,.microlabel svg{stroke-width:2.2}
+/* Icones large (24-32 px) et hero : trait plus fin pour grace. */
+.hero-ico svg,.shortcut-ico svg,.kpi-ico svg,.scene-r svg,.heat-card svg,
+.feed-ava svg,.member-ava svg,.avtile-ava svg{stroke-width:1.5}
+/* Boutons d'action : stroke-width coherent par poids. */
+.btn-ghost svg{stroke-width:2}
+.sh-back svg,.scene-back svg,.page-back svg{stroke-width:2.4}
+.btn-primary svg{stroke-width:2.5}
+/* Signature valide : plus epais pour signaler la decision. */
+.sig-ico svg{stroke-width:3}
+/* Pastille warn/crit et tabbar : par contexte. */
+.tabbar-item svg{stroke-width:1.75}
 .scene{position:relative}
 .scene .scene-l{padding-top:4px}
 @media (min-width:760px){.scene .scene-l{padding-left:50px}}
