@@ -516,6 +516,105 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .member-cta{display:inline-flex;align-items:center;gap:5px;font-family:var(--font-mono);font-size:10.5px;font-weight:700;color:var(--primary);letter-spacing:.08em;text-transform:uppercase}
 .member-cta svg{width:12px;height:12px;stroke-width:2.5}
 .member-card.is-interv .member-cta{color:var(--primary-ink)}
+
+/* ===== Nouvelles briques de composition (variation par famille de module) ===== */
+
+/* Scene : grand carré visuel avec date, horodatage, action globale. Pattern "modules quotidiens". */
+.scene{position:relative;background:linear-gradient(135deg,var(--surface) 0%,var(--surface-soft) 100%);border:1px solid var(--line);border-radius:22px;padding:24px;margin-bottom:22px;overflow:hidden;display:grid;grid-template-columns:1fr;gap:20px;box-shadow:var(--shadow-sm)}
+@media (min-width:760px){.scene{grid-template-columns:1fr auto;align-items:center}}
+.scene::before{content:"";position:absolute;top:-40%;right:-10%;width:50%;height:160%;background:radial-gradient(ellipse at center,var(--primary-tint) 0%,transparent 60%);pointer-events:none;opacity:.5}
+.scene-l{position:relative;min-width:0}
+.scene-eye{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--primary);letter-spacing:.14em;text-transform:uppercase;margin-bottom:10px}
+.scene-eye::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 4px var(--primary-soft)}
+.scene-h{font-family:var(--font-display);font-size:clamp(22px,3.2vw,30px);font-weight:700;letter-spacing:-.03em;color:var(--ink);line-height:1.08;margin-bottom:8px}
+.scene-h em{font-style:normal;color:var(--ink-mute);font-weight:500}
+.scene-sub{font-size:13.5px;color:var(--ink-soft);line-height:1.5;max-width:40rem}
+.scene-r{position:relative;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.scene-dn{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px;text-align:center;min-width:112px;box-shadow:var(--shadow-xs)}
+.scene-dn .dn{font-family:var(--font-mono);font-size:10px;font-weight:700;color:var(--ink-mute);letter-spacing:.14em;text-transform:uppercase}
+.scene-dn .dd{font-family:var(--font-display);font-size:30px;font-weight:700;color:var(--ink);line-height:1;margin:2px 0;letter-spacing:-.04em}
+.scene-dn .dm{font-family:var(--font-mono);font-size:10.5px;font-weight:600;color:var(--primary);letter-spacing:.08em;text-transform:uppercase}
+.scene-act{background:var(--primary);color:#fff;padding:12px 18px;border-radius:12px;font-family:var(--font-display);font-size:13.5px;font-weight:700;letter-spacing:-.015em;display:inline-flex;align-items:center;gap:7px;box-shadow:0 10px 22px -8px oklch(0.5 0.1 170 / 45%);transition:all .18s}
+.scene-act:hover{transform:translateY(-1px);box-shadow:0 14px 28px -8px oklch(0.5 0.1 170 / 55%)}
+.scene-act svg{width:14px;height:14px;stroke-width:2.5}
+
+/* Theme-group : regroupe des contrôles autour d'un thème avec icône proéminente. */
+.tgrp{background:var(--surface);border:1px solid var(--line);border-radius:18px;margin-bottom:14px;overflow:hidden;box-shadow:var(--shadow-xs)}
+.tgrp.warn{border-color:#fecaca}
+.tgrp.warn .tgrp-h{background:var(--crit-soft)}
+.tgrp.warn .tgrp-ico{background:var(--crit);color:#fff}
+.tgrp.warn .tgrp-ttl{color:var(--crit-ink)}
+.tgrp-h{display:flex;align-items:center;gap:14px;padding:16px 20px;background:var(--surface-soft);border-bottom:1px solid var(--line-soft)}
+.tgrp-ico{width:40px;height:40px;border-radius:12px;background:var(--primary);color:#fff;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 6px 14px -4px oklch(0.5 0.1 170 / 40%)}
+.tgrp-ico svg{width:19px;height:19px;stroke-width:1.8}
+.tgrp-t{flex:1;min-width:0}
+.tgrp-ttl{font-family:var(--font-display);font-size:16px;font-weight:700;color:var(--ink);letter-spacing:-.025em;line-height:1.2}
+.tgrp-sub{font-family:var(--font-mono);font-size:11px;color:var(--ink-mute);letter-spacing:.02em;margin-top:2px}
+.tgrp-stat{font-family:var(--font-mono);font-size:10.5px;font-weight:700;padding:5px 10px;border-radius:5px;letter-spacing:.08em;text-transform:uppercase;background:var(--surface-sunk);color:var(--ink-mute)}
+.tgrp-stat.ok{background:var(--primary-soft);color:var(--primary-ink);border:1px solid var(--primary-tint)}
+.tgrp-stat.ko{background:var(--crit-soft);color:var(--crit-ink);border:1px solid color-mix(in oklab,var(--crit) 25%,transparent)}
+.tgrp-body{padding:4px 0}
+
+/* Check-line : un contrôle à l'intérieur d'un tgrp, format compact et tactile. */
+.chkln{display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1px solid var(--line-soft)}
+.chkln:last-child{border-bottom:none}
+.chkln-l{flex:1;min-width:0}
+.chkln-lbl{font-family:var(--font-display);font-size:14px;font-weight:600;color:var(--ink);letter-spacing:-.018em;line-height:1.3}
+.chkln-hint{font-family:var(--font-mono);font-size:10.5px;color:var(--ink-mute);letter-spacing:.02em;margin-top:2px}
+.seg{display:inline-flex;background:var(--surface-sunk);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px;flex-shrink:0}
+.seg button{padding:7px 12px;border-radius:9px;font-family:var(--font-display);font-size:12px;font-weight:700;letter-spacing:-.015em;color:var(--ink-soft);transition:all .14s;min-width:60px;text-align:center;line-height:1}
+.seg button.on{background:var(--primary);color:#fff;box-shadow:0 2px 6px -2px oklch(0.5 0.1 170 / 45%)}
+.seg button.ko.on{background:var(--crit);box-shadow:0 2px 6px -2px rgba(220,38,38,.45)}
+.seg button.na.on{background:var(--ink);box-shadow:0 2px 6px -2px rgba(13,27,20,.35)}
+.seg button:not(.on):hover{color:var(--ink)}
+
+/* Zone-grid : grille de zones à cocher (nettoyage, affichage, fermeture). */
+.zgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-bottom:16px}
+.ztile{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 16px 14px;transition:all .18s;cursor:pointer;position:relative;overflow:hidden;box-shadow:var(--shadow-xs);text-align:left;display:flex;flex-direction:column;gap:12px;min-height:118px}
+.ztile:hover{border-color:var(--primary-tint);transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.ztile.ok{background:linear-gradient(145deg,var(--primary-soft),#fff);border-color:var(--primary-tint)}
+.ztile.ok::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--primary)}
+.ztile.ko{background:linear-gradient(145deg,var(--crit-soft),#fff);border-color:#fecaca}
+.ztile.ko::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--crit)}
+.ztile-h{display:flex;align-items:center;gap:10px}
+.ztile-ico{width:34px;height:34px;border-radius:10px;background:var(--primary-soft);color:var(--primary);display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--primary-tint);flex-shrink:0}
+.ztile.ok .ztile-ico{background:var(--primary);color:#fff;border-color:var(--primary)}
+.ztile.ko .ztile-ico{background:var(--crit);color:#fff;border-color:var(--crit)}
+.ztile-ico svg{width:15px;height:15px;stroke-width:2}
+.ztile-nom{font-family:var(--font-display);font-size:14px;font-weight:700;color:var(--ink);letter-spacing:-.022em;line-height:1.2;flex:1;min-width:0}
+.ztile-meta{font-family:var(--font-mono);font-size:10.5px;color:var(--ink-mute);letter-spacing:.02em;line-height:1.3}
+.ztile-act{display:flex;gap:4px;margin-top:auto}
+.ztile-act button{flex:1;padding:8px 10px;border-radius:9px;font-family:var(--font-display);font-size:11.5px;font-weight:700;letter-spacing:-.015em;background:var(--surface-sunk);color:var(--ink-soft);transition:all .14s;border:1px solid transparent}
+.ztile-act button:hover{background:var(--surface);border-color:var(--line)}
+.ztile-act button.ok-on{background:var(--primary);color:#fff;border-color:var(--primary)}
+.ztile-act button.ko-on{background:var(--crit);color:#fff;border-color:var(--crit)}
+
+/* Avatar-grid : grille d'avatars pour émargement (hygiène équipe, intervenants). */
+.avgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:12px}
+.avtile{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 10px;text-align:center;cursor:pointer;transition:all .15s;position:relative;box-shadow:var(--shadow-xs);display:flex;flex-direction:column;align-items:center;gap:8px}
+.avtile:hover{border-color:var(--primary-tint);transform:translateY(-1px)}
+.avtile.on{background:var(--primary-soft);border-color:var(--primary)}
+.avtile.on::after{content:"";position:absolute;top:8px;right:8px;width:18px;height:18px;border-radius:50%;background:var(--primary);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:center;background-size:11px}
+.avtile-ava{width:44px;height:44px;border-radius:12px;color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:14px;font-weight:700;letter-spacing:-.02em}
+.avtile-nom{font-family:var(--font-display);font-size:12.5px;font-weight:700;color:var(--ink);letter-spacing:-.018em;line-height:1.1;min-height:28px;display:flex;align-items:center;text-align:center}
+.avtile-role{font-family:var(--font-mono);font-size:10px;color:var(--ink-mute);letter-spacing:.04em;text-transform:uppercase}
+
+/* Stat-strip : bandeau synthétique compact (alternative aux kpi-row géants). */
+.sstrip{display:flex;gap:16px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:16px;flex-wrap:wrap;box-shadow:var(--shadow-xs)}
+.sstat{display:flex;flex-direction:column;gap:2px;padding-right:16px;border-right:1px solid var(--line-soft)}
+.sstat:last-of-type{border-right:none}
+.sstat-k{font-family:var(--font-mono);font-size:10.5px;font-weight:600;color:var(--ink-mute);letter-spacing:.1em;text-transform:uppercase}
+.sstat-v{font-family:var(--font-mono);font-weight:700;font-size:22px;color:var(--ink);letter-spacing:-.04em;line-height:1}
+.sstat-v.ok{color:var(--primary)}
+.sstat-v.ko{color:var(--crit)}
+.sstat-v.warn{color:var(--warn)}
+.sstrip-cta{margin-left:auto;display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:#fff;padding:10px 16px;border-radius:11px;font-family:var(--font-display);font-size:13px;font-weight:700;letter-spacing:-.015em;transition:all .15s}
+.sstrip-cta:hover{background:var(--primary-deep)}
+.sstrip-cta svg{width:14px;height:14px;stroke-width:2.5}
+
+/* Détection d'anciens boutons rouges pour meilleur contraste (fix global). */
+.btn-primary[data-valider][style*="#b91c1c"],.btn-primary[style*="#b91c1c"]{color:#fff!important}
+button[style*="background:#b91c1c"]{color:#fff!important}
 .team-row:hover{border-color:var(--primary-tint)}
 .team-ava{width:46px;height:46px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:14.5px;font-weight:700;letter-spacing:-.02em;flex-shrink:0}
 .team-ava.sarah{background:#dc2626}
@@ -2683,22 +2782,31 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     const eq = (Array.isArray(state.equipe) && state.equipe.length) ? state.equipe : [];
     eq.forEach(p => { if (!(p.id in state.hygieneEq)) state.hygieneEq[p.id] = false; });
 
-    /* Un contrôle réglementaire : libellé + 2 boutons (Conforme/Non conforme). */
-    const chk = (grp, key, lbl, okLbl, koLbl) => {
+    /* Un contrôle réglementaire en version "segment contrôle" : OK / NC / (NA). */
+    const chk = (grp, key, lbl, hint, allowNa) => {
       const v = (state.hygR[grp] || {})[key] || '';
-      const okCls = v === 'ok' ? 'btn-primary' : 'btn-ghost';
-      const koCls = v === 'bad' ? 'btn-primary' : 'btn-ghost';
-      const naCls = v === 'na' ? 'btn-primary' : 'btn-ghost';
+      const na = allowNa === true || (grp==='tenue' && key==='tablier');
       return `
-        <div class="field" style="margin-bottom:12px">
-          <div class="field-lbl" style="margin-bottom:6px">${escH(lbl)}</div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap">
-            <button class="${okCls}" data-hyg-set="${grp}.${key}.ok" style="padding:8px 14px">${okLbl||'Conforme'}</button>
-            <button class="${koCls}" data-hyg-set="${grp}.${key}.bad" style="padding:8px 14px;${v==='bad'?'background:#b91c1c':''}">${koLbl||'Non conforme'}</button>
-            ${grp==='tenue' && key==='tablier' ? `<button class="${naCls}" data-hyg-set="${grp}.${key}.na" style="padding:8px 14px">N/A</button>` : ''}
+        <div class="chkln">
+          <div class="chkln-l">
+            <div class="chkln-lbl">${escH(lbl)}</div>
+            ${hint ? `<div class="chkln-hint">${escH(hint)}</div>` : ''}
+          </div>
+          <div class="seg">
+            <button class="${v==='ok'?'on':''}" data-hyg-set="${grp}.${key}.ok">OK</button>
+            <button class="ko ${v==='bad'?'on':''}" data-hyg-set="${grp}.${key}.bad">NC</button>
+            ${na ? `<button class="na ${v==='na'?'on':''}" data-hyg-set="${grp}.${key}.na">N/A</button>` : ''}
           </div>
         </div>
       `;
+    };
+    /* Calcul du statut d'un groupe (ok si aucun NC, ko si un NC, vide sinon). */
+    const grpStat = (grp, keys) => {
+      const g = state.hygR[grp] || {};
+      const vals = keys.map(k => g[k]).filter(Boolean);
+      if (vals.includes('bad')) return 'ko';
+      if (vals.length === keys.length) return 'ok';
+      return '';
     };
 
     const gastro = state.hygR.sante.gastro;
@@ -2768,77 +2876,141 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       </div>
     ` : '';
 
-    /* Émargement de l'équipe (optionnel, sous les contrôles). */
+    /* Émargement : grille d'avatars tactiles (1 tap = présent). */
     const emarg = eq.length ? `
-      <div class="block block-flat">
-        <div class="block-h"><span class="block-ttl">Émargement de l'équipe</span>
-          <span class="field-hint">Chaque personne présente ce jour</span>
+      <div class="tgrp">
+        <div class="tgrp-h">
+          <span class="tgrp-ico">${ic.users}</span>
+          <div class="tgrp-t">
+            <div class="tgrp-ttl">Émargement de l'équipe</div>
+            <div class="tgrp-sub">Un tap sur chaque personne présente aujourd'hui</div>
+          </div>
+          <span class="tgrp-stat ${eq.filter(p=>state.hygieneEq[p.id]).length===eq.length?'ok':''}">${eq.filter(p=>state.hygieneEq[p.id]).length} / ${eq.length}</span>
         </div>
-        ${eq.map(p => `
-          <button class="check-row ${state.hygieneEq[p.id]?'done':''}" data-hyg="${p.id}">
-            <span class="check-box">${state.hygieneEq[p.id]?ic.chk:''}</span>
-            <span class="check-ava ${p.cl||''}">${p.ini}</span>
-            <span class="check-lbl">${escH(p.nom)}<div class="check-meta">${escH(p.role||'—')}</div></span>
-          </button>
-        `).join('')}
+        <div style="padding:16px 18px">
+          <div class="avgrid">
+            ${eq.map(p => `
+              <button class="avtile ${state.hygieneEq[p.id]?'on':''}" data-hyg="${p.id}">
+                ${p.photo
+                  ? `<img src="${escH(p.photo)}" alt="" class="avtile-ava" style="object-fit:cover">`
+                  : `<div class="avtile-ava ${p.cl||''}">${escH(p.ini||'?')}</div>`}
+                <div class="avtile-nom">${escH(p.nom)}</div>
+                <div class="avtile-role">${escH(p.role||'—')}</div>
+              </button>
+            `).join('')}
+          </div>
+        </div>
       </div>
     ` : '';
 
-    const now = new Date().toLocaleString('fr-FR', { dateStyle:'full', timeStyle:'short' });
-    return sh('Module · Quotidien', "Hygiène du Personnel") + `
-      <div class="field-hint" style="margin-bottom:12px">
-        Vérifier chaque jour la tenue, l'hygiène et l'état de santé de chaque membre de l'équipe avant toute manipulation de denrées.
-      </div>
-      <div class="block block-flat" style="margin-bottom:12px">
-        <div class="block-h"><span class="block-ttl">Horodatage automatique</span>
-          <button class="btn-ghost" id="btnHygAllOk" style="padding:6px 12px">${ic.chk}Tout conforme</button>
+    /* Statuts par thème pour les badges. */
+    const stTenue  = grpStat('tenue',  ['veste','coiffe','chaussures','tablier']);
+    const stBij    = grpStat('bijoux', ['bagues','montre','vernis','ongles']);
+    const stSante  = grpStat('sante',  ['blessures']);
+    const stMains  = grpStat('mains',  ['arrivee','wc','dechets','allergenes','viande','technique']);
+    const totalNC = ['tenue','bijoux','sante','mains'].reduce((n, g) => n + Object.values(state.hygR[g]||{}).filter(v => v==='bad').length, 0);
+    const totalOk = ['tenue','bijoux','sante','mains'].reduce((n, g) => n + Object.values(state.hygR[g]||{}).filter(v => v==='ok').length, 0);
+    const dt = getDateFR();
+    return `
+      <div class="scene">
+        <div class="scene-l">
+          <span class="scene-eye">Module · Quotidien</span>
+          <h1 class="scene-h">Hygiène du personnel<br><em>avant service.</em></h1>
+          <p class="scene-sub">Vérifier chaque jour la tenue, les accessoires interdits, l'état de santé et l'hygiène des mains avant toute manipulation de denrées.</p>
         </div>
-        <div class="field-hint">${escH(now)}</div>
-      </div>
-
-      <div class="block" style="margin-bottom:12px">
-        <div class="block-h"><span class="block-ttl">Tenue vestimentaire</span></div>
-        ${chk('tenue','veste','Veste / tablier propre (changement quotidien obligatoire)')}
-        ${chk('tenue','coiffe','Coiffe / charlotte (cheveux entièrement couverts)')}
-        ${chk('tenue','chaussures','Chaussures de sécurité antidérapantes dédiées cuisine')}
-        ${chk('tenue','tablier','Tablier imperméable (zone humide si applicable)')}
-      </div>
-
-      <div class="block" style="margin-bottom:12px;background:#fef2f2;border:1px solid #fecaca">
-        <div class="block-h"><span class="block-ttl" style="color:#b91c1c">Bijoux & accessoires — Interdits en cuisine</span></div>
-        <div class="field-hint" style="color:#b91c1c;margin-bottom:10px">
-          Bagues, bracelets, montres, vernis et faux ongles interdits lors de la manipulation de denrées.
+        <div class="scene-r">
+          <div class="scene-dn">
+            <div class="dn">${dt.dn}</div>
+            <div class="dd">${dt.dd}</div>
+            <div class="dm">${dt.dm}</div>
+          </div>
+          <button class="scene-act" id="btnHygAllOk">${ic.chk}Tout conforme</button>
         </div>
-        ${chk('bijoux','bagues','Absence de bagues et bracelets','Respecté','Non respecté → NC')}
-        ${chk('bijoux','montre','Absence de montre','Respecté','Non respecté → NC')}
-        ${chk('bijoux','vernis','Absence de vernis à ongles / faux ongles','Respecté','Non respecté → NC')}
-        ${chk('bijoux','ongles','Ongles courts et propres','Conforme','Non conforme → NC')}
       </div>
 
-      <div class="block" style="margin-bottom:12px">
-        <div class="block-h"><span class="block-ttl">Blessures & état de santé</span></div>
-        ${chk('sante','blessures','Blessures couvertes (pansement bleu détectable + gant)','Aucune / couverte','Non couverte → NC')}
-        <div class="field">
-          <div class="field-lbl" style="margin-bottom:6px">Déclaration maladie gastro-intestinale</div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap">
-            <button class="${!gastro?'btn-primary':'btn-ghost'}" id="btnGastroNone" style="padding:8px 14px">Aucun cas</button>
-            <button class="${gastro?'btn-primary':'btn-ghost'}" id="btnGastroCas" style="padding:8px 14px;${gastro?'background:#b91c1c':''}">Cas déclaré — Éviction obligatoire</button>
+      <div class="sstrip">
+        <div class="sstat"><span class="sstat-k">Contrôles OK</span><span class="sstat-v ok">${totalOk}</span></div>
+        <div class="sstat"><span class="sstat-k">Non-conformités</span><span class="sstat-v ${totalNC>0?'ko':''}">${totalNC}</span></div>
+        <div class="sstat"><span class="sstat-k">Équipe émargée</span><span class="sstat-v">${eq.filter(p=>state.hygieneEq[p.id]).length}/${eq.length}</span></div>
+        <div class="sstat"><span class="sstat-k">Gastro déclarée</span><span class="sstat-v ${gastro?'ko':''}">${gastro?'OUI':'—'}</span></div>
+      </div>
+
+      <div class="tgrp ${stTenue==='ko'?'warn':''}">
+        <div class="tgrp-h">
+          <span class="tgrp-ico">${ic.hand || ic.chk}</span>
+          <div class="tgrp-t">
+            <div class="tgrp-ttl">Tenue vestimentaire</div>
+            <div class="tgrp-sub">Veste, coiffe, chaussures et tablier</div>
+          </div>
+          <span class="tgrp-stat ${stTenue}">${stTenue==='ok'?'4 OK':stTenue==='ko'?'NC':'À vérifier'}</span>
+        </div>
+        <div class="tgrp-body">
+          ${chk('tenue','veste','Veste / tablier propre','Changement quotidien obligatoire')}
+          ${chk('tenue','coiffe','Coiffe / charlotte','Cheveux entièrement couverts')}
+          ${chk('tenue','chaussures','Chaussures de sécurité','Antidérapantes dédiées cuisine')}
+          ${chk('tenue','tablier','Tablier imperméable','Zone humide si applicable', true)}
+        </div>
+      </div>
+
+      <div class="tgrp warn">
+        <div class="tgrp-h">
+          <span class="tgrp-ico">${ic.warn}</span>
+          <div class="tgrp-t">
+            <div class="tgrp-ttl">Bijoux & accessoires</div>
+            <div class="tgrp-sub">Interdits en cuisine lors de la manipulation de denrées</div>
+          </div>
+          <span class="tgrp-stat ${stBij}">${stBij==='ok'?'4 OK':stBij==='ko'?'NC':'À vérifier'}</span>
+        </div>
+        <div class="tgrp-body">
+          ${chk('bijoux','bagues','Pas de bagues ni bracelets','Mains nues obligatoires')}
+          ${chk('bijoux','montre','Pas de montre','Traçabilité microbienne')}
+          ${chk('bijoux','vernis','Pas de vernis ni faux ongles','Risque d\'éclats dans les denrées')}
+          ${chk('bijoux','ongles','Ongles courts et propres','Coupés et brossés')}
+        </div>
+      </div>
+
+      <div class="tgrp ${stSante==='ko'||gastro?'warn':''}">
+        <div class="tgrp-h">
+          <span class="tgrp-ico">${ic.shield}</span>
+          <div class="tgrp-t">
+            <div class="tgrp-ttl">Blessures & état de santé</div>
+            <div class="tgrp-sub">Déclaration obligatoire avant service</div>
+          </div>
+          <span class="tgrp-stat ${gastro?'ko':stSante}">${gastro?'Gastro':stSante==='ok'?'OK':'À vérifier'}</span>
+        </div>
+        <div class="tgrp-body">
+          ${chk('sante','blessures','Blessures couvertes','Pansement bleu détectable + gant')}
+          <div class="chkln">
+            <div class="chkln-l">
+              <div class="chkln-lbl">Déclaration maladie gastro-intestinale</div>
+              <div class="chkln-hint">Si oui, éviction obligatoire du poste</div>
+            </div>
+            <div class="seg">
+              <button class="${!gastro?'on':''}" id="btnGastroNone">Aucun cas</button>
+              <button class="ko ${gastro?'on':''}" id="btnGastroCas">Cas déclaré</button>
+            </div>
           </div>
         </div>
-        ${gastroZone}
+        ${gastro ? `<div style="padding:0 18px 18px">${gastroZone.replace(/<div class="block block-flat"[^>]*>[\s\S]*?<div class="block-h">[\s\S]*?<\/div>/, '')}</div>` : ''}
       </div>
 
-      <div class="block" style="margin-bottom:12px">
-        <div class="block-h"><span class="block-ttl">Hygiène des mains — Points critiques</span></div>
-        <div class="field-hint" style="color:#0f766e;margin-bottom:10px">
-          Technique conforme : 30 s minimum, savon bactéricide, essuie-mains à usage unique.
+      <div class="tgrp ${stMains==='ko'?'warn':''}">
+        <div class="tgrp-h">
+          <span class="tgrp-ico">${ic.droplet || ic.chk}</span>
+          <div class="tgrp-t">
+            <div class="tgrp-ttl">Hygiène des mains</div>
+            <div class="tgrp-sub">30 s minimum · savon bactéricide · essuie-mains UU</div>
+          </div>
+          <span class="tgrp-stat ${stMains}">${stMains==='ok'?'6 OK':stMains==='ko'?'NC':'À vérifier'}</span>
         </div>
-        ${chk('mains','arrivee','Lavage à l\'arrivée en cuisine','Effectué','Non effectué')}
-        ${chk('mains','wc','Après passage aux WC','Respecté','Non respecté')}
-        ${chk('mains','dechets','Après manipulation de déchets','Respecté','Non respecté')}
-        ${chk('mains','allergenes','Après contact avec allergènes','Respecté','Non respecté')}
-        ${chk('mains','viande','Après manipulation de viande crue','Respecté','Non respecté')}
-        ${chk('mains','technique','Technique conforme (30 s, savon bactéricide, essuie-mains UU)')}
+        <div class="tgrp-body">
+          ${chk('mains','arrivee','Lavage à l\'arrivée en cuisine','Avant tout contact')}
+          ${chk('mains','wc','Après passage aux WC','Systématique')}
+          ${chk('mains','dechets','Après manipulation de déchets','Poubelles / biodéchets')}
+          ${chk('mains','allergenes','Après contact avec allergènes','Éviter les contaminations croisées')}
+          ${chk('mains','viande','Après manipulation de viande crue','Prévention salmonelle')}
+          ${chk('mains','technique','Technique conforme','30 s · savon bactéricide · essuie-mains UU')}
+        </div>
       </div>
 
       ${emarg}
@@ -2876,58 +3048,114 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     const nbNC = zones.filter(z => state.netStatut[z.id] === 'bad').length;
     const pct = Math.round(nbOk / zones.length * 100);
 
-    const row = (z) => {
+    const ZICO = {
+      'cuis-plan':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="2.5" rx="1"/><path d="M5 10v9M19 10v9M9 10v9M15 10v9"/></svg>',
+      'cuis-sol' :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="14" width="18" height="7" rx="1"/><path d="M3 18h18"/></svg>',
+      'hottes'   :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16l-2 8H6L4 4z"/><path d="M8 12v8M16 12v8M12 12v8"/></svg>',
+      'plonge'   :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18v6a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4v-6z"/><path d="M12 3v7"/></svg>',
+      'froid'    :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M5 12h14M9 7v2M9 15v2"/></svg>',
+      'refrig'   :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M5 10h14M9 6v2M9 13v2"/></svg>',
+      'ustensiles':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v6a3 3 0 0 0 3 3v9M18 3v18M15 3v6"/></svg>',
+      'vestiaires':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg>',
+      'poubelle' :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M5 6l1 14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-14"/></svg>'
+    };
+
+    const tile = (z) => {
       const v = state.netStatut[z.id] || '';
-      const nc = state.netNC[z.id] || {};
-      const prodOpts = PRODUITS_NETTOYAGE.map(p => `<option ${nc.produit===p?'selected':''}>${escH(p)}</option>`).join('');
-      const actOpts  = ACTIONS_NETTOYAGE.map(a => `<option ${nc.action===a?'selected':''}>${escH(a)}</option>`).join('');
+      const cls = v === 'ok' ? 'ok' : (v === 'bad' ? 'ko' : '');
       return `
-        <div class="block" style="margin-bottom:10px">
-          <div class="block-h"><span class="block-ttl">${escH(z.nom)}</span>
-            <span class="conform ${v==='ok'?'ok':(v==='bad'?'ko':'')}" style="${!v?'opacity:.4':''}">${v==='ok'?'Conforme':(v==='bad'?'Non conforme':'À vérifier')}</span>
-          </div>
-          <div class="field-hint" style="margin-bottom:10px">${escH(z.meta)}</div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap">
-            <button class="${v==='ok'?'btn-primary':'btn-ghost'}" data-net-set="${z.id}.ok" style="padding:8px 14px">Conforme</button>
-            <button class="${v==='bad'?'btn-primary':'btn-ghost'}" data-net-set="${z.id}.bad" style="padding:8px 14px;${v==='bad'?'background:#b91c1c':''}">Non conforme</button>
-          </div>
-          ${v==='bad' ? `
-            <div class="block block-flat" style="margin-top:10px;background:#fef2f2;border:1px solid #fecaca">
-              <div class="block-h"><span class="block-ttl" style="color:#b91c1c">Action corrective obligatoire</span></div>
-              <div class="field">
-                <label class="field-lbl">Produit utilisé</label>
-                <select data-net-nc="${z.id}.produit"><option value="">— Sélectionner —</option>${prodOpts}</select>
-              </div>
-              <div class="field">
-                <label class="field-lbl">Action corrective</label>
-                <select data-net-nc="${z.id}.action"><option value="">— Sélectionner —</option>${actOpts}</select>
-              </div>
-              <div class="field">
-                <label class="field-lbl">Responsable</label>
-                <input type="text" value="${escH(nc.resp||'')}" data-net-nc="${z.id}.resp" placeholder="Nom & prénom">
-              </div>
+        <div class="ztile ${cls}" data-net-tile="${z.id}">
+          <div class="ztile-h">
+            <span class="ztile-ico">${ZICO[z.id] || ic.chk}</span>
+            <div style="flex:1;min-width:0">
+              <div class="ztile-nom">${escH(z.nom)}</div>
+              <div class="ztile-meta">${escH(z.meta)}</div>
             </div>
-          ` : ''}
+          </div>
+          <div class="ztile-act">
+            <button class="${v==='ok'?'ok-on':''}" data-net-set="${z.id}.ok">${ic.chk}OK</button>
+            <button class="${v==='bad'?'ko-on':''}" data-net-set="${z.id}.bad">NC</button>
+          </div>
         </div>
       `;
     };
 
-    const now = new Date().toLocaleString('fr-FR', { dateStyle:'full', timeStyle:'short' });
-    return sh('Module · Quotidien', soir ? 'Nettoyage & Désinfection — Fermeture' : 'Nettoyage — Ouverture') + `
-      <div class="field-hint" style="margin-bottom:12px">
-        ${soir
-          ? 'Nettoyage et désinfection complets des zones, en fin de service, avant fermeture.'
-          : 'Avant toute manipulation, vérifiez que le nettoyage de la veille est conforme. Aucune production si une zone est non conforme.'}
-      </div>
-      <div class="block block-flat" style="margin-bottom:12px">
-        <div class="block-h">
-          <span class="block-ttl">Progression · ${nbOk}/${zones.length} conformes${nbNC?' · '+nbNC+' NC':''}</span>
-          <button class="btn-ghost" id="btnNetAllOk" style="padding:6px 12px">${ic.chk}Tout conforme</button>
+    /* Panel NC groupé en bas, pour éviter l'éparpillement. */
+    const ncZones = zones.filter(z => state.netStatut[z.id] === 'bad');
+    const ncPanel = ncZones.length ? `
+      <div class="tgrp warn" style="margin-top:6px">
+        <div class="tgrp-h">
+          <span class="tgrp-ico">${ic.warn}</span>
+          <div class="tgrp-t">
+            <div class="tgrp-ttl">Actions correctives à documenter</div>
+            <div class="tgrp-sub">${ncZones.length} zone${ncZones.length>1?'s':''} non conforme${ncZones.length>1?'s':''}</div>
+          </div>
+          <span class="tgrp-stat ko">${ncZones.length} NC</span>
         </div>
-        <div class="pack-bar" style="background:var(--surface-sunk)"><div class="pack-bar-fill" style="width:${pct}%"></div></div>
-        <div class="field-hint" style="margin-top:10px">${escH(now)}</div>
+        <div style="padding:16px 18px;display:flex;flex-direction:column;gap:12px">
+          ${ncZones.map(z => {
+            const nc = state.netNC[z.id] || {};
+            const prodOpts = PRODUITS_NETTOYAGE.map(p => `<option ${nc.produit===p?'selected':''}>${escH(p)}</option>`).join('');
+            const actOpts  = ACTIONS_NETTOYAGE.map(a => `<option ${nc.action===a?'selected':''}>${escH(a)}</option>`).join('');
+            return `
+              <div class="nc-row danger" style="flex-direction:column;align-items:stretch;gap:10px">
+                <div style="display:flex;align-items:center;gap:10px">
+                  <span class="nc-ico">${ZICO[z.id] || ic.warn}</span>
+                  <div class="nc-ttl" style="flex:1">${escH(z.nom)}</div>
+                </div>
+                <div class="field-row" style="margin-bottom:0">
+                  <div class="field" style="margin-bottom:0">
+                    <label class="field-lbl">Produit utilisé</label>
+                    <select data-net-nc="${z.id}.produit"><option value="">— Sélectionner —</option>${prodOpts}</select>
+                  </div>
+                  <div class="field" style="margin-bottom:0">
+                    <label class="field-lbl">Action corrective</label>
+                    <select data-net-nc="${z.id}.action"><option value="">— Sélectionner —</option>${actOpts}</select>
+                  </div>
+                </div>
+                <div class="field" style="margin-bottom:0">
+                  <label class="field-lbl">Responsable</label>
+                  <input type="text" value="${escH(nc.resp||'')}" data-net-nc="${z.id}.resp" placeholder="Nom & prénom">
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
       </div>
-      ${zones.map(row).join('')}
+    ` : '';
+
+    const now = new Date().toLocaleString('fr-FR', { dateStyle:'full', timeStyle:'short' });
+    const dt = getDateFR();
+    return `
+      <div class="scene">
+        <div class="scene-l">
+          <span class="scene-eye">${soir?'Fermeture · Soir':'Ouverture · Matin'}</span>
+          <h1 class="scene-h">${soir?'Nettoyage & désinfection':'Contrôle visuel'}<br><em>${soir?'de fin de service.':'du nettoyage de la veille.'}</em></h1>
+          <p class="scene-sub">${soir?'Nettoyage complet de chaque zone avant fermeture. Toute zone non conforme génère une action corrective à tracer.':'Aucune production ne commence si une zone est non conforme. Vérifiez chaque zone et tracez les corrections immédiates.'}</p>
+        </div>
+        <div class="scene-r">
+          <div class="scene-dn">
+            <div class="dn">${dt.dn}</div>
+            <div class="dd">${dt.dd}</div>
+            <div class="dm">${pct}% ok</div>
+          </div>
+          <button class="scene-act" id="btnNetAllOk">${ic.chk}Tout conforme</button>
+        </div>
+      </div>
+
+      <div class="sstrip">
+        <div class="sstat"><span class="sstat-k">Zones</span><span class="sstat-v">${zones.length}</span></div>
+        <div class="sstat"><span class="sstat-k">Conformes</span><span class="sstat-v ok">${nbOk}</span></div>
+        <div class="sstat"><span class="sstat-k">Non conformes</span><span class="sstat-v ${nbNC>0?'ko':''}">${nbNC}</span></div>
+        <div class="sstat"><span class="sstat-k">À vérifier</span><span class="sstat-v ${(zones.length-nbOk-nbNC)>0?'warn':''}">${zones.length-nbOk-nbNC}</span></div>
+      </div>
+
+      <div class="zgrid">
+        ${zones.map(tile).join('')}
+      </div>
+
+      ${ncPanel}
+
       ${photoBlock('netPhotos', 'Photos zones nettoyées')}
       ${sigBlock('netObs','netSig')}
       <button class="btn-primary" data-valider="${soir?'net-ferm':'net-ouv'}" style="margin-top:12px">${ic.chk}Valider le nettoyage</button>
