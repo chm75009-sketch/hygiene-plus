@@ -7525,6 +7525,19 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
     });
     /* Indicateur glissant sous l'onglet actif, point 4 Noor. */
     requestAnimationFrame(slideTabIndicators);
+    /* Point 6 Noor : fallback automatique du flag warn/crit sur chaque .scene-dn.
+       On scanne la scene pour detecter des signaux critiques ou warn, pose
+       data-flag sans que les screens aient a y penser. */
+    el.querySelectorAll('.scene').forEach(sc => {
+      const dn = sc.querySelector('.scene-dn');
+      if (!dn) return;
+      if (dn.hasAttribute('data-flag') && dn.getAttribute('data-flag') !== 'auto') return;
+      const hasCrit = !!sc.querySelector('.sstat-v.ko, .ztile.nc, .nc-row.danger, .tgrp.crit');
+      const hasWarn = !!sc.querySelector('.sstat-v.warn, .tgrp.warn, .chip.warn');
+      if (hasCrit) dn.setAttribute('data-flag', 'crit');
+      else if (hasWarn) dn.setAttribute('data-flag', 'warn');
+      else dn.removeAttribute('data-flag');
+    });
     el.style.animation = 'none';
     el.offsetHeight;
     el.style.animation = '';
