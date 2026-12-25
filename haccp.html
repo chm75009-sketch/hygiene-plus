@@ -4717,60 +4717,85 @@ button[style*="background:#b91c1c"]{color:#fff!important}
 
   function screenPertes(){
     const p = state.pertes; if (!Array.isArray(p.lignes)) p.lignes = [];
-    const row = (l, i) => `
-      <div class="block" style="margin-bottom:10px">
-        <div class="block-h">
+    const row = (l, i) => {
+      const v = parseFloat(l.valeur) || 0;
+      return `
+      <div class="block" style="padding:16px 18px;margin-bottom:10px">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+          <span style="width:36px;height:36px;border-radius:11px;background:var(--warn-soft,#fef3c7);color:var(--warn);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid #fde68a">${ic.warn}</span>
           <input type="text" value="${escH(l.produit||'')}" data-pt-lgn="${i}.produit" placeholder="Produit perdu"
-                 style="flex:1;border:none;background:transparent;font-weight:700;font-size:15px;padding:0">
-          <button class="btn-ghost" data-pt-lgn-del="${i}" style="padding:6px 10px;font-weight:700">✕</button>
+                 style="flex:1;min-width:0;border:none;background:transparent;font-family:var(--font-display);font-weight:700;font-size:15px;letter-spacing:-.022em;padding:0">
+          <span class="num" style="font-size:16px;font-weight:700;color:var(--crit);letter-spacing:-.025em">${v>0?('-'+v.toFixed(2)+' €'):'—'}</span>
+          <button class="icon-btn" data-pt-lgn-del="${i}" title="Supprimer" style="color:var(--ink-mute)">${ic.close || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'}</button>
         </div>
-        <div class="field-row">
-          <div class="field">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px">
+          <div class="field" style="margin-bottom:0">
             <label class="field-lbl">Quantité</label>
-            <input type="text" value="${escH(l.qty||'')}" data-pt-lgn="${i}.qty" placeholder="Ex : 2 kg">
+            <input type="text" value="${escH(l.qty||'')}" data-pt-lgn="${i}.qty" placeholder="2 kg">
           </div>
-          <div class="field">
-            <label class="field-lbl">Valeur estimée (€)</label>
+          <div class="field" style="margin-bottom:0">
+            <label class="field-lbl">Valeur (€)</label>
             <input type="number" step="0.01" value="${l.valeur||''}" data-pt-lgn="${i}.valeur">
           </div>
-        </div>
-        <div class="field">
-          <label class="field-lbl">Raison</label>
-          <select data-pt-lgn="${i}.raison">
-            <option value="">— Sélectionner —</option>
-            <option ${l.raison==='DLC dépassée'?'selected':''}>DLC dépassée</option>
-            <option ${l.raison==='Rupture de la chaîne du froid'?'selected':''}>Rupture de la chaîne du froid</option>
-            <option ${l.raison==='Casse / contamination'?'selected':''}>Casse / contamination</option>
-            <option ${l.raison==='Erreur de production'?'selected':''}>Erreur de production</option>
-            <option ${l.raison==='Invendus service'?'selected':''}>Invendus service</option>
-            <option ${l.raison==='Autre (préciser)'?'selected':''}>Autre (préciser)</option>
-          </select>
-        </div>
-        <div class="field">
-          <label class="field-lbl">Destination</label>
-          <select data-pt-lgn="${i}.destination">
-            <option value="">— Sélectionner —</option>
-            <option ${l.destination==='Poubelle alimentaire'?'selected':''}>Poubelle alimentaire</option>
-            <option ${l.destination==='Dons (association)'?'selected':''}>Dons (association)</option>
-            <option ${l.destination==='Compost / biodéchets'?'selected':''}>Compost / biodéchets</option>
-            <option ${l.destination==='Alimentation animale'?'selected':''}>Alimentation animale</option>
-          </select>
+          <div class="field" style="margin-bottom:0">
+            <label class="field-lbl">Raison</label>
+            <select data-pt-lgn="${i}.raison">
+              <option value="">—</option>
+              <option ${l.raison==='DLC dépassée'?'selected':''}>DLC dépassée</option>
+              <option ${l.raison==='Rupture de la chaîne du froid'?'selected':''}>Rupture froid</option>
+              <option ${l.raison==='Casse / contamination'?'selected':''}>Casse</option>
+              <option ${l.raison==='Erreur de production'?'selected':''}>Erreur prod.</option>
+              <option ${l.raison==='Invendus service'?'selected':''}>Invendus</option>
+              <option ${l.raison==='Autre (préciser)'?'selected':''}>Autre</option>
+            </select>
+          </div>
+          <div class="field" style="margin-bottom:0">
+            <label class="field-lbl">Destination</label>
+            <select data-pt-lgn="${i}.destination">
+              <option value="">—</option>
+              <option ${l.destination==='Poubelle alimentaire'?'selected':''}>Poubelle</option>
+              <option ${l.destination==='Dons (association)'?'selected':''}>Dons</option>
+              <option ${l.destination==='Compost / biodéchets'?'selected':''}>Compost</option>
+              <option ${l.destination==='Alimentation animale'?'selected':''}>Alim. animale</option>
+            </select>
+          </div>
         </div>
       </div>
-    `;
+    `;};
     const totalEuros = p.lignes.reduce((s,l) => s + (parseFloat(l.valeur)||0), 0);
-    return sh('Module · Pilotage', 'Pertes & invendus') + `
-      <div class="field-hint" style="margin-bottom:12px">
-        Enregistrer les pertes aide à piloter les gaspillages et prouver la traçabilité des produits sortis.
-      </div>
-      <div class="block block-flat" style="margin-bottom:12px">
-        <div class="block-h"><span class="block-ttl">Cumul du jour : ${totalEuros.toFixed(2)} €</span>
-          <button class="btn-ghost" id="btnPertesAdd" style="padding:6px 12px">${ic.add}Ajouter une perte</button>
+    const nbDons = p.lignes.filter(l => l.destination === 'Dons (association)').length;
+    const nbDlc = p.lignes.filter(l => l.raison === 'DLC dépassée').length;
+    const dt = getDateFR();
+    return `
+      <div class="scene">
+        <div class="scene-l">
+          <span class="scene-eye">Pilotage</span>
+          <h1 class="scene-h">Pertes & invendus<br><em>pilotés au centime.</em></h1>
+          <p class="scene-sub">Enregistrez chaque produit sorti du flux alimentaire. Les totaux permettent de piloter le gaspillage et la traçabilité descendante.</p>
+        </div>
+        <div class="scene-r">
+          <div class="scene-dn" style="background:${totalEuros>0?'var(--crit-soft)':'var(--surface)'};border-color:${totalEuros>0?'#fecaca':'var(--line)'}">
+            <div class="dn" style="color:var(--crit)">${dt.dn}</div>
+            <div class="dd" style="color:var(--crit)">${totalEuros.toFixed(0)}</div>
+            <div class="dm" style="color:var(--crit)">€ perdus</div>
+          </div>
+          <button class="scene-act" id="btnPertesAdd">${ic.add}Nouvelle perte</button>
         </div>
       </div>
+
+      <div class="sstrip">
+        <div class="sstat"><span class="sstat-k">Lignes du jour</span><span class="sstat-v">${p.lignes.length}</span></div>
+        <div class="sstat"><span class="sstat-k">Valeur totale</span><span class="sstat-v ${totalEuros>0?'ko':''}">${totalEuros.toFixed(2)} €</span></div>
+        <div class="sstat"><span class="sstat-k">DLC dépassée</span><span class="sstat-v ${nbDlc>0?'warn':''}">${nbDlc}</span></div>
+        <div class="sstat"><span class="sstat-k">Donnés</span><span class="sstat-v ${nbDons>0?'ok':''}">${nbDons}</span></div>
+      </div>
+
       ${p.lignes.length ? p.lignes.map(row).join('') : `
-        <div class="block block-flat" style="padding:16px;text-align:center">
-          <div class="field-hint">Aucune perte enregistrée aujourd'hui.</div>
+        <div class="block" style="padding:40px 24px;text-align:center">
+          <div style="width:52px;height:52px;border-radius:14px;background:var(--primary-soft);color:var(--primary);display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px;border:1px solid var(--primary-tint)">${ic.chk}</div>
+          <div style="font-family:var(--font-display);font-size:16px;font-weight:700;letter-spacing:-.025em;margin-bottom:4px">Aucune perte aujourd'hui</div>
+          <div class="field-hint" style="margin:0 0 14px">Rien à déclarer, bravo. Ajoutez une ligne si besoin.</div>
+          <button class="btn-ghost" id="btnPertesAdd" style="padding:9px 16px">${ic.add}Nouvelle perte</button>
         </div>`}
       ${sigBlock('pertes.obs','pertes.sig')}
       <button class="btn-primary" data-valider="pertes" style="margin-top:12px">${ic.chk}Valider le registre</button>
@@ -4780,45 +4805,64 @@ button[style*="background:#b91c1c"]{color:#fff!important}
   function screenDechets(){
     const d = state.dechets; if (!Array.isArray(d.lignes)) d.lignes = [];
     const TYPES_DECHETS = ['Biodéchets','Huiles usagées','Cartons / papiers','Verre','Emballages plastiques','Piles & batteries','DEEE (équipements électriques)','Déchets non recyclables'];
+    const TYPE_COLORS = {
+      'Biodéchets':{bg:'#dcfce7',fg:'#15803d'},
+      'Huiles usagées':{bg:'#fef3c7',fg:'#a16207'},
+      'Cartons / papiers':{bg:'#fef3c7',fg:'#92400e'},
+      'Verre':{bg:'#dbeafe',fg:'#1d4ed8'},
+      'Emballages plastiques':{bg:'#fce7f3',fg:'#be185d'},
+      'Piles & batteries':{bg:'#f3e8ff',fg:'#7c3aed'},
+      'DEEE (équipements électriques)':{bg:'#e0e7ff',fg:'#4338ca'},
+      'Déchets non recyclables':{bg:'#f1f5f9',fg:'#334155'}
+    };
     const row = (l, i) => {
       const bsdRequis = /Huiles usagées|Piles|DEEE|Biodéchets/.test(l.type || '');
+      const col = TYPE_COLORS[l.type] || {bg:'var(--surface-sunk)',fg:'var(--ink-mute)'};
+      const ini = (l.type||'?').slice(0,2).toUpperCase();
       return `
-      <div class="block" style="margin-bottom:10px">
-        <div class="block-h">
-          <span class="block-ttl">Sortie n°${i+1}${l.type?' · '+escH(l.type):''}</span>
-          ${bsdRequis && !l.bsd ? `<span class="conform ko">BSD manquant</span>` : (bsdRequis ? `<span class="conform ok">BSD présent</span>` : '')}
-          <button class="btn-ghost" data-dec-lgn-del="${i}" style="padding:6px 10px;font-weight:700;margin-left:8px">✕</button>
+      <div class="block" style="padding:16px 18px;margin-bottom:10px">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+          <span style="width:40px;height:40px;border-radius:11px;background:${col.bg};color:${col.fg};display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;font-family:var(--font-display);font-weight:700;font-size:12.5px;letter-spacing:.02em">${escH(ini)}</span>
+          <div style="flex:1;min-width:0">
+            <div style="font-family:var(--font-display);font-size:14px;font-weight:700;letter-spacing:-.022em">Sortie n°${i+1}${l.type?' · '+escH(l.type):''}</div>
+            <div class="field-hint" style="margin:0;font-family:var(--font-mono);font-size:10.5px">${l.date?escH(l.date):'Date à définir'} · ${l.volume?escH(l.volume):'volume à préciser'}</div>
+          </div>
+          ${bsdRequis && !l.bsd ? `<span class="conform ko" style="font-weight:700">BSD manquant</span>` : (bsdRequis ? `<span class="conform ok" style="font-weight:700">BSD OK</span>` : '')}
+          <button class="icon-btn" data-dec-lgn-del="${i}" title="Supprimer" style="color:var(--ink-mute)">${ic.close || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'}</button>
         </div>
-        <div class="field-row">
-          <div class="field">
+        <div class="field-row" style="margin-bottom:0">
+          <div class="field" style="margin-bottom:0">
             <label class="field-lbl">Type</label>
             <select data-dec-lgn="${i}.type">
               <option value="">— Sélectionner —</option>
               ${TYPES_DECHETS.map(t => `<option ${l.type===t?'selected':''}>${escH(t)}</option>`).join('')}
             </select>
           </div>
-          <div class="field">
+          <div class="field" style="margin-bottom:0">
             <label class="field-lbl">Volume / poids</label>
-            <input type="text" value="${escH(l.volume||'')}" data-dec-lgn="${i}.volume" placeholder="Ex : 2 bacs 240 L">
+            <input type="text" value="${escH(l.volume||'')}" data-dec-lgn="${i}.volume" placeholder="2 bacs 240 L">
           </div>
-          <div class="field">
-            <label class="field-lbl">Date sortie</label>
+          <div class="field" style="margin-bottom:0">
+            <label class="field-lbl">Date</label>
             <input type="date" value="${escH(l.date||'')}" data-dec-lgn="${i}.date">
           </div>
         </div>
-        <div class="field">
+        <div class="field" style="margin-top:10px;margin-bottom:0">
           <label class="field-lbl">Collecteur / destination</label>
           <input type="text" value="${escH(l.destinataire||'')}" data-dec-lgn="${i}.destinataire" placeholder="Nom du collecteur agréé">
         </div>
         ${bsdRequis ? `
-          <div class="block block-flat" style="margin-top:10px;background:var(--surface-sunk)">
-            <div class="block-h"><span class="block-ttl" style="font-size:12px">Bordereau de suivi (BSD) · obligatoire pour ce type</span></div>
-            <div class="field-row">
-              <div class="field">
+          <div class="nc-row" style="margin-top:12px;background:var(--surface-sunk);border-color:var(--line);flex-direction:column;align-items:stretch;gap:10px">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span class="nc-ico" style="background:var(--primary-soft);color:var(--primary);border-color:var(--primary-tint)">${ic.file || ic.chk}</span>
+              <div><div class="nc-ttl" style="color:var(--ink)">Bordereau de suivi (BSD) obligatoire</div><div class="nc-sub">Pour ce type de déchet</div></div>
+            </div>
+            <div class="field-row" style="margin-bottom:0">
+              <div class="field" style="margin-bottom:0">
                 <label class="field-lbl">N° BSD</label>
                 <input type="text" value="${escH(l.bsd||'')}" data-dec-lgn="${i}.bsd" placeholder="BSD-2026-…">
               </div>
-              <div class="field">
+              <div class="field" style="margin-bottom:0">
                 <label class="field-lbl">Transporteur agréé</label>
                 <input type="text" value="${escH(l.transporteur||'')}" data-dec-lgn="${i}.transporteur" placeholder="Raison sociale">
               </div>
@@ -4827,31 +4871,68 @@ button[style*="background:#b91c1c"]{color:#fff!important}
         ` : ''}
       </div>
     `;};
-    return sh('Module · Pilotage', 'Déchets & biodéchets') + `
-      <div class="field-hint" style="margin-bottom:12px">
-        Depuis 2024, tri obligatoire des biodéchets et huiles usagées. Tracer chaque sortie avec son collecteur agréé.
+    const nbBsdReq = d.lignes.filter(l => /Huiles usagées|Piles|DEEE|Biodéchets/.test(l.type||'')).length;
+    const nbBsdOk  = d.lignes.filter(l => /Huiles usagées|Piles|DEEE|Biodéchets/.test(l.type||'') && l.bsd).length;
+    const nbBsdNC  = nbBsdReq - nbBsdOk;
+    const dt = getDateFR();
+    return `
+      <div class="scene">
+        <div class="scene-l">
+          <span class="scene-eye">Pilotage</span>
+          <h1 class="scene-h">Déchets<br><em>& biodéchets tracés.</em></h1>
+          <p class="scene-sub">Tri obligatoire des biodéchets et huiles usagées depuis 2024. Un BSD doit accompagner chaque sortie de type réglementé.</p>
+        </div>
+        <div class="scene-r">
+          <div class="scene-dn">
+            <div class="dn">${dt.dn}</div>
+            <div class="dd">${dt.dd}</div>
+            <div class="dm">${dt.dm}</div>
+          </div>
+          <button class="scene-act" id="btnDecAdd">${ic.add}Nouvelle sortie</button>
+        </div>
       </div>
-      <div class="block">
-        <div class="block-h"><span class="block-ttl">Contrats & procédures</span></div>
-        <div class="field">
-          <label class="field-lbl">Contrat enlèvement biodéchets</label>
-          <input type="text" value="${escH(d.contrats.enlevement||'')}" data-dec-contr="enlevement" placeholder="Nom du prestataire + référence">
+
+      <div class="sstrip">
+        <div class="sstat"><span class="sstat-k">Sorties</span><span class="sstat-v">${d.lignes.length}</span></div>
+        <div class="sstat"><span class="sstat-k">BSD requis</span><span class="sstat-v">${nbBsdReq}</span></div>
+        <div class="sstat"><span class="sstat-k">BSD OK</span><span class="sstat-v ok">${nbBsdOk}</span></div>
+        <div class="sstat"><span class="sstat-k">BSD manquant</span><span class="sstat-v ${nbBsdNC>0?'ko':''}">${nbBsdNC}</span></div>
+      </div>
+
+      <div class="tgrp">
+        <div class="tgrp-h">
+          <span class="tgrp-ico">${ic.file || ic.chk}</span>
+          <div class="tgrp-t">
+            <div class="tgrp-ttl">Contrats & procédures de collecte</div>
+            <div class="tgrp-sub">À renseigner une fois pour le reste de l'année</div>
+          </div>
         </div>
-        <div class="field">
-          <label class="field-lbl">DSD (Déclaration Suivi Déchets)</label>
-          <input type="text" value="${escH(d.contrats.dsd||'')}" data-dec-contr="dsd" placeholder="N° DSD / référence">
-        </div>
-        <div class="field">
-          <label class="field-lbl">Stockage temporaire</label>
-          <input type="text" value="${escH(d.contrats.stockage||'')}" data-dec-contr="stockage" placeholder="Local poubelles fermé, hors flux alimentaire">
+        <div style="padding:16px 18px">
+          <div class="field">
+            <label class="field-lbl">Contrat enlèvement biodéchets</label>
+            <input type="text" value="${escH(d.contrats.enlevement||'')}" data-dec-contr="enlevement" placeholder="Nom du prestataire + référence">
+          </div>
+          <div class="field">
+            <label class="field-lbl">DSD (Déclaration Suivi Déchets)</label>
+            <input type="text" value="${escH(d.contrats.dsd||'')}" data-dec-contr="dsd" placeholder="N° DSD / référence">
+          </div>
+          <div class="field" style="margin-bottom:0">
+            <label class="field-lbl">Stockage temporaire</label>
+            <input type="text" value="${escH(d.contrats.stockage||'')}" data-dec-contr="stockage" placeholder="Local poubelles fermé, hors flux alimentaire">
+          </div>
         </div>
       </div>
-      <div class="block-h" style="margin:12px 0 10px"><span class="block-ttl">Sorties enregistrées</span>
-        <button class="btn-ghost" id="btnDecAdd" style="padding:6px 12px">${ic.add}Ajouter une sortie</button>
+
+      <div class="sect-head">
+        <div class="sect-ttl">Sorties enregistrées <em>· ${d.lignes.length}</em></div>
+        <button class="sect-link" id="btnDecAdd">${ic.add}Nouvelle sortie</button>
       </div>
       ${d.lignes.length ? d.lignes.map(row).join('') : `
-        <div class="block block-flat" style="padding:16px;text-align:center">
-          <div class="field-hint">Aucune sortie enregistrée.</div>
+        <div class="block" style="padding:40px 24px;text-align:center">
+          <div style="width:52px;height:52px;border-radius:14px;background:var(--primary-soft);color:var(--primary);display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px;border:1px solid var(--primary-tint)">${ic.trash || ic.close}</div>
+          <div style="font-family:var(--font-display);font-size:16px;font-weight:700;letter-spacing:-.025em;margin-bottom:4px">Aucune sortie enregistrée</div>
+          <div class="field-hint" style="margin:0 0 14px">Ajoutez une sortie à chaque enlèvement.</div>
+          <button class="btn-ghost" id="btnDecAdd" style="padding:9px 16px">${ic.add}Nouvelle sortie</button>
         </div>`}
       ${sigBlock('dechets.obs','dechets.sig')}
       <button class="btn-primary" data-valider="dechets" style="margin-top:12px">${ic.chk}Valider le registre déchets</button>
@@ -4987,17 +5068,46 @@ button[style*="background:#b91c1c"]{color:#fff!important}
         </div>
       `;
     };
-    return sh('Module · Restauration collective', 'Plats témoins') + `
-      <div class="field-hint" style="margin-bottom:12px">
-        Obligatoire en restauration collective : conserver un échantillon
-        de ≥ 100 g par plat servi, à +3 °C, pendant 5 jours.
+    const now0 = new Date(new Date().setHours(0,0,0,0));
+    const nbEnCours = p.lots.filter(l => {
+      const cons = l.conservation ? new Date(l.conservation) : null;
+      return cons && cons >= now0;
+    }).length;
+    const nbExp = p.lots.filter(l => {
+      const cons = l.conservation ? new Date(l.conservation) : null;
+      return cons && cons < now0;
+    }).length;
+    const dt = getDateFR();
+    return `
+      <div class="scene">
+        <div class="scene-l">
+          <span class="scene-eye">Restauration collective</span>
+          <h1 class="scene-h">Plats témoins<br><em>5 jours à +3 °C.</em></h1>
+          <p class="scene-sub">Obligatoire en restauration collective : conservez ≥ 100 g par plat servi, à +3 °C, pendant 5 jours après le service.</p>
+        </div>
+        <div class="scene-r">
+          <div class="scene-dn">
+            <div class="dn">${dt.dn}</div>
+            <div class="dd">${dt.dd}</div>
+            <div class="dm">${dt.dm}</div>
+          </div>
+          <button class="scene-act" id="btnPtAdd">${ic.add}Nouveau prélèvement</button>
+        </div>
       </div>
-      <div class="block-h" style="margin:0 0 10px"><span class="block-ttl">Plats témoins du jour</span>
-        <button class="btn-ghost" id="btnPtAdd" style="padding:6px 12px">${ic.add}Ajouter un plat témoin</button>
+
+      <div class="sstrip">
+        <div class="sstat"><span class="sstat-k">Témoins stockés</span><span class="sstat-v">${p.lots.length}</span></div>
+        <div class="sstat"><span class="sstat-k">En conservation</span><span class="sstat-v ok">${nbEnCours}</span></div>
+        <div class="sstat"><span class="sstat-k">À retirer</span><span class="sstat-v ${nbExp>0?'warn':''}">${nbExp}</span></div>
+        <div class="sstat"><span class="sstat-k">Seuil minimum</span><span class="sstat-v" style="font-size:15px">≥ 100 g</span></div>
       </div>
+
       ${p.lots.length ? p.lots.map(row).join('') : `
-        <div class="block block-flat" style="padding:16px;text-align:center">
-          <div class="field-hint">Aucun plat témoin encore. Ajoutez vos prélèvements.</div>
+        <div class="block" style="padding:40px 24px;text-align:center">
+          <div style="width:52px;height:52px;border-radius:14px;background:var(--primary-soft);color:var(--primary);display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px;border:1px solid var(--primary-tint)">${ic.flask || ic.add}</div>
+          <div style="font-family:var(--font-display);font-size:16px;font-weight:700;letter-spacing:-.025em;margin-bottom:4px">Aucun plat témoin</div>
+          <div class="field-hint" style="margin:0 0 14px">Ajoutez vos prélèvements pour les 5 jours de conservation.</div>
+          <button class="btn-ghost" id="btnPtAdd" style="padding:9px 16px">${ic.add}Nouveau prélèvement</button>
         </div>`}
       ${sigBlock('platTemoin.obs','platTemoin.sig')}
       <button class="btn-primary" data-valider="platTemoin" style="margin-top:12px">${ic.chk}Valider les plats témoins</button>
@@ -5046,17 +5156,47 @@ button[style*="background:#b91c1c"]{color:#fff!important}
         </div>
       `;
     };
-    return sh('Module · Restauration collective', 'Liaison chaude / froide') + `
-      <div class="field-hint" style="margin-bottom:12px">
-        Toute liaison chaude doit rester ≥ 63 °C jusqu'au service.
-        Liaison froide : ≤ 3 °C en sortie de cuisson, ≤ 10 °C en service.
+    const nbOk = l.lignes.filter(x => {
+      const tS = parseFloat(x.tSortie), tA = parseFloat(x.tArrivee);
+      const chaude = (x.type || 'chaude') === 'chaude';
+      return !isNaN(tS) && !isNaN(tA) && (chaude ? (tS >= 63 && tA >= 63) : (tS <= 3 && tA <= 10));
+    }).length;
+    const nbKo = l.lignes.filter(x => {
+      const tS = parseFloat(x.tSortie), tA = parseFloat(x.tArrivee);
+      const chaude = (x.type || 'chaude') === 'chaude';
+      return (!isNaN(tS) && !isNaN(tA)) && !(chaude ? (tS >= 63 && tA >= 63) : (tS <= 3 && tA <= 10));
+    }).length;
+    const dt = getDateFR();
+    return `
+      <div class="scene">
+        <div class="scene-l">
+          <span class="scene-eye">Restauration collective</span>
+          <h1 class="scene-h">Liaison chaude / froide<br><em>chaîne thermique.</em></h1>
+          <p class="scene-sub">Liaison chaude : ≥ 63 °C de la sortie cuisson jusqu'au service. Liaison froide : ≤ 3 °C en sortie, ≤ 10 °C au service. T° relevées aux deux bouts.</p>
+        </div>
+        <div class="scene-r">
+          <div class="scene-dn">
+            <div class="dn">${dt.dn}</div>
+            <div class="dd">${dt.dd}</div>
+            <div class="dm">${dt.dm}</div>
+          </div>
+          <button class="scene-act" id="btnLiAdd">${ic.add}Nouvelle liaison</button>
+        </div>
       </div>
-      <div class="block-h" style="margin:0 0 10px"><span class="block-ttl">Lignes de liaison du jour</span>
-        <button class="btn-ghost" id="btnLiAdd" style="padding:6px 12px">${ic.add}Ajouter une ligne</button>
+
+      <div class="sstrip">
+        <div class="sstat"><span class="sstat-k">Lignes</span><span class="sstat-v">${l.lignes.length}</span></div>
+        <div class="sstat"><span class="sstat-k">Conformes</span><span class="sstat-v ok">${nbOk}</span></div>
+        <div class="sstat"><span class="sstat-k">NC</span><span class="sstat-v ${nbKo>0?'ko':''}">${nbKo}</span></div>
+        <div class="sstat"><span class="sstat-k">Seuils</span><span class="sstat-v" style="font-size:14px">63/3/10</span></div>
       </div>
+
       ${l.lignes.length ? l.lignes.map(row).join('') : `
-        <div class="block block-flat" style="padding:16px;text-align:center">
-          <div class="field-hint">Aucune liaison enregistrée.</div>
+        <div class="block" style="padding:40px 24px;text-align:center">
+          <div style="width:52px;height:52px;border-radius:14px;background:var(--primary-soft);color:var(--primary);display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px;border:1px solid var(--primary-tint)">${ic.thermo}</div>
+          <div style="font-family:var(--font-display);font-size:16px;font-weight:700;letter-spacing:-.025em;margin-bottom:4px">Aucune liaison enregistrée</div>
+          <div class="field-hint" style="margin:0 0 14px">Ajoutez votre première ligne de liaison.</div>
+          <button class="btn-ghost" id="btnLiAdd" style="padding:9px 16px">${ic.add}Nouvelle liaison</button>
         </div>`}
       ${sigBlock('liaison.obs','liaison.sig')}
       <button class="btn-primary" data-valider="liaison" style="margin-top:12px">${ic.chk}Valider les liaisons</button>
@@ -5091,18 +5231,39 @@ button[style*="background:#b91c1c"]{color:#fff!important}
       </div>
     `;
     const total = c.lignes.reduce((s, j) => s + (parseInt(j.nb)||0), 0);
-    return sh('Module · Restauration collective', 'Registre des convives') + `
-      <div class="field-hint" style="margin-bottom:12px">
-        Tracer chaque jour le nombre de convives servis, le menu et les allergènes signalés.
-      </div>
-      <div class="block block-flat" style="margin-bottom:12px">
-        <div class="block-h"><span class="block-ttl">Cumul : ${total} convive${total>1?'s':''}</span>
-          <button class="btn-ghost" id="btnCvAdd" style="padding:6px 12px">${ic.add}Ajouter une journée</button>
+    const avg = c.lignes.length ? Math.round(total / c.lignes.length) : 0;
+    const nbAllerg = c.lignes.filter(j => j.allergenes && j.allergenes.trim()).length;
+    const dt = getDateFR();
+    return `
+      <div class="scene">
+        <div class="scene-l">
+          <span class="scene-eye">Restauration collective</span>
+          <h1 class="scene-h">Registre des convives<br><em>& menus servis.</em></h1>
+          <p class="scene-sub">Tracez chaque jour le nombre de convives servis, le menu complet et les allergènes signalés par le service.</p>
+        </div>
+        <div class="scene-r">
+          <div class="scene-dn">
+            <div class="dn">Total</div>
+            <div class="dd">${total}</div>
+            <div class="dm">convives</div>
+          </div>
+          <button class="scene-act" id="btnCvAdd">${ic.add}Nouvelle journée</button>
         </div>
       </div>
+
+      <div class="sstrip">
+        <div class="sstat"><span class="sstat-k">Journées</span><span class="sstat-v">${c.lignes.length}</span></div>
+        <div class="sstat"><span class="sstat-k">Convives totaux</span><span class="sstat-v ok">${total}</span></div>
+        <div class="sstat"><span class="sstat-k">Moyenne</span><span class="sstat-v">${avg}</span></div>
+        <div class="sstat"><span class="sstat-k">Allergènes signalés</span><span class="sstat-v ${nbAllerg>0?'warn':''}">${nbAllerg}</span></div>
+      </div>
+
       ${c.lignes.length ? c.lignes.map(row).join('') : `
-        <div class="block block-flat" style="padding:16px;text-align:center">
-          <div class="field-hint">Aucune journée encore. Ajoutez vos services.</div>
+        <div class="block" style="padding:40px 24px;text-align:center">
+          <div style="width:52px;height:52px;border-radius:14px;background:var(--primary-soft);color:var(--primary);display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px;border:1px solid var(--primary-tint)">${ic.users}</div>
+          <div style="font-family:var(--font-display);font-size:16px;font-weight:700;letter-spacing:-.025em;margin-bottom:4px">Aucune journée enregistrée</div>
+          <div class="field-hint" style="margin:0 0 14px">Ajoutez vos services pour commencer le registre.</div>
+          <button class="btn-ghost" id="btnCvAdd" style="padding:9px 16px">${ic.add}Nouvelle journée</button>
         </div>`}
       ${sigBlock('convives.obs','convives.sig')}
       <button class="btn-primary" data-valider="convives" style="margin-top:12px">${ic.chk}Valider le registre</button>
