@@ -274,36 +274,43 @@ body.motion-reduced .density-toggle,body.motion-reduced .density-toggle *{transi
 .field-hint svg:not([width]),.sect-link svg:not([width]),.scene-eye svg:not([width]){width:14px;height:14px;flex-shrink:0;vertical-align:middle}
 @media (max-width:640px){.density-toggle span{display:none}.density-toggle{padding:7px 9px}}
 
-/* ===== Fabrice point 1 : parcours "Démarrer ma journée" ===== */
-.journee-cta{position:relative;width:100%;display:flex;align-items:center;gap:16px;padding:18px 20px;background:linear-gradient(135deg,var(--primary) 0%,var(--primary-deep) 100%);color:#fff;border:none;border-radius:18px;margin-bottom:18px;text-align:left;cursor:pointer;transition:transform .22s cubic-bezier(.22,1,.36,1),box-shadow .22s;box-shadow:0 14px 28px -10px oklch(0.5 0.1 170 / 45%),inset 0 1px 0 rgba(255,255,255,.14);overflow:hidden;isolation:isolate}
-.journee-cta::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at top right,rgba(255,255,255,.18) 0%,transparent 55%);opacity:.9;pointer-events:none;z-index:-1}
-.journee-cta:hover{transform:translateY(-2px);box-shadow:0 20px 38px -10px oklch(0.5 0.1 170 / 55%),inset 0 1px 0 rgba(255,255,255,.18)}
+/* ===== Fabrice point 1 : parcours "Démarrer ma journée", design Noor =====
+   Hiérarchie : la journee-cta n'est pas un bouton de validation, c'est un
+   lancement de session. Elle doit se distinguer de btn-primary : fond ink
+   sombre (nuit tombée ou matin encore froid) avec accent primary, pas un
+   gradient primary-primary qui copie btn-primary. */
+.journee-cta{position:relative;width:100%;display:flex;align-items:center;gap:16px;padding:18px 20px;background:linear-gradient(135deg,var(--ink) 0%,#1a2e22 100%);color:#fff;border:none;border-radius:18px;margin-bottom:18px;text-align:left;cursor:pointer;transition:transform .22s cubic-bezier(.22,1,.36,1),box-shadow .22s;box-shadow:0 18px 32px -14px rgba(13,27,20,.4),inset 0 1px 0 rgba(255,255,255,.08);overflow:hidden;isolation:isolate}
+.journee-cta::before{content:"";position:absolute;top:-30%;right:-20%;width:60%;height:200%;background:radial-gradient(circle at center,oklch(0.6 0.12 170 / 35%) 0%,transparent 55%);pointer-events:none;z-index:-1}
+.journee-cta:hover{transform:translateY(-2px);box-shadow:0 24px 42px -14px rgba(13,27,20,.5),inset 0 1px 0 rgba(255,255,255,.12)}
 .journee-cta:active{transform:scale(.995) translateY(-1px)}
-.journee-cta-ico{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.18);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;color:#fff}
+.journee-cta-ico{width:46px;height:46px;border-radius:13px;background:var(--primary);color:#fff;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 10px 20px -6px oklch(0.5 0.12 170 / 55%)}
 .journee-cta-ico svg{width:22px;height:22px;stroke-width:1.9}
 .journee-cta-txt{flex:1;min-width:0}
-.journee-cta-eye{font-family:var(--font-mono);font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.75);margin-bottom:3px}
-.journee-cta-h{font-family:var(--font-display);font-size:19px;font-weight:700;letter-spacing:-.025em;line-height:1.15}
-.journee-cta-sub{font-family:var(--font-mono);font-size:11px;color:rgba(255,255,255,.75);letter-spacing:.02em;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.journee-cta-arr{color:rgba(255,255,255,.85);flex-shrink:0}
-.journee-cta-arr svg{width:20px;height:20px;stroke-width:2.2}
+.journee-cta-eye{font-family:var(--font-mono);font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:oklch(0.78 0.08 170);margin-bottom:5px}
+.journee-cta-h{font-family:var(--font-display);font-size:20px;font-weight:700;letter-spacing:-.028em;line-height:1.1}
+.journee-cta-sub{font-family:var(--font-mono);font-size:10.5px;color:rgba(255,255,255,.55);letter-spacing:.02em;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.journee-cta-arr{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.08);color:#fff;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform .22s cubic-bezier(.22,1,.36,1),background .18s}
+.journee-cta:hover .journee-cta-arr{background:var(--primary);transform:translateX(3px)}
+.journee-cta-arr svg{width:13px;height:13px;stroke-width:2.6;margin-left:1px}
 body.density-compact .journee-cta{padding:14px 16px;margin-bottom:14px}
 body.density-compact .journee-cta-h{font-size:17px}
 
-/* Bannière de progression du flow journée. */
-.journee-bar{position:sticky;top:60px;z-index:30;display:flex;align-items:center;gap:12px;padding:12px 18px;background:linear-gradient(135deg,var(--primary) 0%,var(--primary-deep) 100%);color:#fff;border-radius:14px;margin-bottom:16px;box-shadow:0 10px 24px -10px oklch(0.5 0.1 170 / 45%)}
-.journee-bar-step{font-family:var(--font-mono);font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.8);background:rgba(255,255,255,.15);padding:5px 9px;border-radius:6px;flex-shrink:0}
-.journee-bar-ttl{flex:1;min-width:0;font-family:var(--font-display);font-size:14.5px;font-weight:700;letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.journee-bar-dots{display:inline-flex;gap:5px;flex-shrink:0}
-.journee-bar-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3);transition:all .25s cubic-bezier(.22,1,.36,1)}
-.journee-bar-dot.done{background:#fff}
-.journee-bar-dot.now{background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.3)}
-.journee-bar-quit{font-family:var(--font-mono);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.85);background:transparent;border:1px solid rgba(255,255,255,.3);border-radius:6px;padding:5px 10px;transition:all .15s;flex-shrink:0}
-.journee-bar-quit:hover{background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.5)}
+/* Bannière de progression : plus discrète, pas en gradient, au ras du topbar. */
+.journee-bar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;padding:11px 16px;background:var(--ink);color:#fff;border-radius:12px;margin-bottom:16px;box-shadow:0 10px 24px -10px rgba(13,27,20,.3)}
+.journee-bar-step{font-family:var(--font-mono);font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:oklch(0.78 0.08 170);background:rgba(255,255,255,.08);padding:4px 8px;border-radius:5px;flex-shrink:0}
+.journee-bar-ttl{flex:1;min-width:0;font-family:var(--font-display);font-size:14px;font-weight:600;letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.journee-bar-dots{display:inline-flex;gap:4px;flex-shrink:0}
+.journee-bar-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.22);transition:all .25s cubic-bezier(.22,1,.36,1)}
+.journee-bar-dot.done{background:var(--primary)}
+.journee-bar-dot.now{background:#fff;transform:scale(1.4)}
+.journee-bar-quit{font-family:var(--font-mono);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.65);background:transparent;border:1px solid rgba(255,255,255,.15);border-radius:6px;padding:4px 9px;transition:all .15s;flex-shrink:0}
+.journee-bar-quit:hover{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.3)}
 
-/* Modal fin de journée. */
-.journee-end{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(13,27,20,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);animation:screen-in .25s cubic-bezier(.22,1,.36,1)}
-.journee-end-card{background:var(--surface);border-radius:22px;padding:32px 28px;max-width:420px;width:90%;text-align:center;box-shadow:0 30px 80px -20px rgba(0,0,0,.4)}
+/* Modal fin de journée : trap focus + Escape + reduced-motion propre. */
+@keyframes journee-end-pop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+.journee-end{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(13,27,20,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);animation:screen-in .22s cubic-bezier(.22,1,.36,1)}
+body.motion-reduced .journee-end,body.motion-reduced .journee-end-card{animation:none}
+.journee-end-card{background:var(--surface);border-radius:22px;padding:32px 28px;max-width:420px;width:100%;text-align:center;box-shadow:0 30px 80px -20px rgba(0,0,0,.4);animation:journee-end-pop .3s cubic-bezier(.22,1,.36,1)}
 .journee-end-ico{width:72px;height:72px;margin:0 auto 18px;border-radius:50%;background:var(--primary);color:#fff;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 14px 28px -10px oklch(0.5 0.1 170 / 45%)}
 .journee-end-ico svg{width:36px;height:36px;stroke-width:3}
 .journee-end-eye{font-family:var(--font-mono);font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-mute);margin-bottom:6px}
@@ -311,6 +318,7 @@ body.density-compact .journee-cta-h{font-size:17px}
 .journee-end-sub{font-family:var(--font-body);font-size:14.5px;color:var(--ink-soft);line-height:1.5;margin-bottom:22px}
 .journee-end-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 22px;background:var(--primary);color:#fff;border-radius:12px;font-family:var(--font-display);font-size:14px;font-weight:700;letter-spacing:-.015em;transition:all .18s;box-shadow:0 10px 24px -8px oklch(0.5 0.1 170 / 45%)}
 .journee-end-btn:hover{background:var(--primary-deep);transform:translateY(-1px)}
+.journee-end-btn svg{width:14px;height:14px;stroke-width:2.6}
 
 /* ===== Point 8 Noor : focus-visible global pour navigation clavier WCAG 2.2 =====
    Ring primary visible uniquement en navigation clavier (focus-visible),
@@ -2058,6 +2066,9 @@ button[style*="background:#b91c1c"]{color:#fff!important}
   }
 
   const ic = {
+    sunrise: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v6"/><path d="m4.93 10.93 1.41 1.41"/><path d="M2 18h2"/><path d="M20 18h2"/><path d="m19.07 10.93-1.41 1.41"/><path d="M22 22H2"/><path d="m8 6 4-4 4 4"/><path d="M16 18a4 4 0 0 0-8 0"/></svg>',
+    moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>',
+    play: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>',
     thermo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></svg>',
     hand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M11 14h1v4"/><path d="M15.33 14 18 20H6l2.67-6"/><circle cx="12" cy="7" r="5"/></svg>',
     spray: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="m21 3-8 8"/><path d="M8 21H3v-5"/><path d="m3 21 8-8"/><path d="M7 7 4 4"/><path d="m20 20-3-3"/></svg>',
@@ -2334,14 +2345,14 @@ button[style*="background:#b91c1c"]{color:#fff!important}
         </div>
       </div>
 
-      <button class="journee-cta" data-journee-start="${_matin?'matin':'soir'}">
-        <span class="journee-cta-ico">${ic.thermo}</span>
+      <button class="journee-cta" data-journee-start="${_matin?'matin':'soir'}" aria-label="Démarrer ma journée, ${_parcoursTtl}">
+        <span class="journee-cta-ico">${_matin?ic.sunrise:ic.moon}</span>
         <div class="journee-cta-txt">
           <div class="journee-cta-eye">${_parcoursTtl}</div>
           <div class="journee-cta-h">Démarrer ma journée</div>
           <div class="journee-cta-sub">${_parcours.map(s=>s.lbl).join(' · ')}</div>
         </div>
-        <span class="journee-cta-arr">${ic.arrR}</span>
+        <span class="journee-cta-arr">${ic.play}</span>
       </button>
 
       <div class="cockpit">
@@ -7574,15 +7585,29 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
   function journeeEndModal(){
     const n = document.createElement('div');
     n.className = 'journee-end';
+    n.setAttribute('role', 'dialog');
+    n.setAttribute('aria-modal', 'true');
+    n.setAttribute('aria-labelledby', 'je-h');
     n.innerHTML = `
       <div class="journee-end-card">
         <div class="journee-end-ico">${ic.chk}</div>
         <div class="journee-end-eye">Routine bouclée</div>
-        <div class="journee-end-h">Journée validée</div>
+        <div class="journee-end-h" id="je-h">Journée validée</div>
         <div class="journee-end-sub">Toutes les étapes de la routine sont enregistrées. Le registre est à jour.</div>
         <button class="journee-end-btn" data-journee-end-close>Retour au Cockpit ${ic.arrR}</button>
       </div>`;
     document.body.appendChild(n);
+    const btn = n.querySelector('.journee-end-btn');
+    if (btn) btn.focus();
+    const onKey = (ev) => {
+      if (ev.key === 'Escape'){ n.remove(); document.removeEventListener('keydown', onKey); go('home'); }
+      if (ev.key === 'Tab'){ ev.preventDefault(); if (btn) btn.focus(); }
+    };
+    document.addEventListener('keydown', onKey);
+    /* Click en dehors de la card ferme aussi. */
+    n.addEventListener('click', (ev) => {
+      if (ev.target === n){ n.remove(); document.removeEventListener('keydown', onKey); go('home'); }
+    });
   }
   /* Restauration du flow journée depuis localStorage. */
   try {
