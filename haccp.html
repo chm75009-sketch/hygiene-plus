@@ -1860,7 +1860,17 @@ button[style*="background:#b91c1c"]{color:#fff!important}
     gauge: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>',
     grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>',
     clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>',
-    chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M7 16V9"/><path d="M11 16v-4"/><path d="M15 16V7"/><path d="M19 16V11"/></svg>'
+    chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M7 16V9"/><path d="M11 16v-4"/><path d="M15 16V7"/><path d="M19 16V11"/></svg>',
+    close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+    mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 1 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>',
+    fire: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>',
+    snowflake: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="22"/><line x1="4" y1="7" x2="20" y2="17"/><line x1="4" y1="17" x2="20" y2="7"/><polyline points="12 4 9 7 12 10"/><polyline points="12 14 9 17 12 20"/><polyline points="4 9 8 12 4 15"/><polyline points="20 9 16 12 20 15"/></svg>',
+    truck: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="5" width="15" height="12" rx="1"/><path d="M16 9h4l3 4v4h-7"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>',
+    flask: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v4l5 11a2 2 0 0 1-1.8 3H4.8A2 2 0 0 1 3 18l5-11V3z"/><line x1="9" y1="3" x2="15" y2="3"/></svg>',
+    printer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>',
+    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M5 6l1 14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-14"/></svg>',
+    flag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>'
   };
 
   function navData(){
@@ -3721,25 +3731,41 @@ button[style*="background:#b91c1c"]{color:#fff!important}
         </div>
       `;
     };
-    return sh('Pilotage', 'Non-conformités') + `
-      <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr)">
-        <div class="kpi"><div class="microlabel kpi-eye-m">Critiques</div><div class="kpi-num-m" style="color:#b91c1c">${grav.crit}</div><div class="kpi-sub-m">rouge</div></div>
-        <div class="kpi"><div class="microlabel kpi-eye-m">Majeures</div><div class="kpi-num-m" style="color:#f97316">${grav.maj}</div><div class="kpi-sub-m">orange</div></div>
-        <div class="kpi"><div class="microlabel kpi-eye-m">Mineures</div><div class="kpi-num-m" style="color:#f59e0b">${grav.min}</div><div class="kpi-sub-m">jaune</div></div>
+    const total = grav.crit + grav.maj + grav.min;
+    const dt = getDateFR();
+    return `
+      <div class="scene">
+        <div class="scene-l">
+          <span class="scene-eye">Pilotage</span>
+          <h1 class="scene-h">Non-conformités<br><em>& actions correctives.</em></h1>
+          <p class="scene-sub">Centralisez toutes les NC détectées automatiquement par les modules de relevé et tracez vos actions correctives jusqu'à clôture.</p>
+        </div>
+        <div class="scene-r">
+          <div class="scene-dn" style="background:${grav.crit>0?'var(--crit-soft)':(total>0?'#fef3c7':'var(--primary-soft)')};border-color:${grav.crit>0?'#fecaca':(total>0?'#fde68a':'var(--primary-tint)')}">
+            <div class="dn" style="color:${grav.crit>0?'var(--crit)':(total>0?'var(--warn)':'var(--primary)')}">Ouvertes</div>
+            <div class="dd" style="color:${grav.crit>0?'var(--crit)':(total>0?'var(--warn)':'var(--primary)')}">${total}</div>
+            <div class="dm" style="color:${grav.crit>0?'var(--crit)':(total>0?'var(--warn)':'var(--primary)')}">NC actives</div>
+          </div>
+          <button class="scene-act" id="btnNCAdd">${ic.add}NC manuelle</button>
+        </div>
       </div>
 
-      <div class="field-hint" style="margin:10px 0 14px">Les NC générées automatiquement par les autres modules apparaissent ci-dessous en temps réel. Ajoutez une NC manuellement si nécessaire.</div>
+      <div class="sstrip">
+        <div class="sstat"><span class="sstat-k">Critiques</span><span class="sstat-v ${grav.crit>0?'ko':''}">${grav.crit}</span></div>
+        <div class="sstat"><span class="sstat-k">Majeures</span><span class="sstat-v" style="${grav.maj>0?'color:#f97316':''}">${grav.maj}</span></div>
+        <div class="sstat"><span class="sstat-k">Mineures</span><span class="sstat-v ${grav.min>0?'warn':''}">${grav.min}</span></div>
+        <div class="sstat"><span class="sstat-k">Date</span><span class="sstat-v" style="font-size:13px">${dt.dd} ${dt.dm.slice(0,3)}</span></div>
+      </div>
 
-      ${ouvertes.length ? `
-        <div class="group-head"><span class="group-dot gold"></span><span class="group-ttl">À traiter · 7 derniers jours</span></div>
-        ${ouvertes.map(r => `
-          <div class="nc-row">
-            <div class="nc-ico">${ic.warn}</div>
-            <div class="nc-body"><div class="nc-ttl">${escH(r.module || 'Contrôle')}</div><div class="nc-sub">${fmtAgoFR(r.date_controle)} · signataire ${escH((r.contenu && (r.contenu.signataire||r.contenu.signe)) || '—')}</div></div>
-          </div>
-        `).join('')}
-      ` : `
-        <div class="group-head"><span class="group-dot"></span><span class="group-ttl">À traiter · 7 derniers jours</span></div>
+      <div class="sect-head">
+        <div class="sect-ttl">À traiter <em>· 7 derniers jours</em></div>
+      </div>
+      ${ouvertes.length ? ouvertes.map(r => `
+        <div class="nc-row warn" style="margin-bottom:8px">
+          <div class="nc-ico">${ic.warn}</div>
+          <div class="nc-body"><div class="nc-ttl">${escH(r.module || 'Contrôle')}</div><div class="nc-sub">${fmtAgoFR(r.date_controle)} · signataire ${escH((r.contenu && (r.contenu.signataire||r.contenu.signe)) || '—')}</div></div>
+        </div>
+      `).join('') : `
         <div class="nc-row ok">
           <div class="nc-ico">${ic.chk}</div>
           <div class="nc-body"><div class="nc-ttl">Aucune NC sur les 7 derniers jours</div><div class="nc-sub">Tous les relevés sont conformes.</div></div>
@@ -3747,11 +3773,14 @@ button[style*="background:#b91c1c"]{color:#fff!important}
       `}
 
       ${(state.ncManuelles||[]).length ? `
-        <div class="group-head"><span class="group-dot gold"></span><span class="group-ttl">NC manuelles</span></div>
+        <div class="sect-head" style="margin-top:16px">
+          <div class="sect-ttl">NC manuelles <em>· ${(state.ncManuelles||[]).length}</em></div>
+          <button class="sect-link" id="btnNCAdd">${ic.add}Nouvelle NC</button>
+        </div>
         ${(state.ncManuelles||[]).map(ncRow).join('')}
-      ` : ''}
-
-      <button class="btn-ghost" id="btnNCAdd" style="margin-top:8px;width:100%;justify-content:center">${ic.add}Ajouter une NC manuellement</button>
+      ` : `
+        <button class="btn-ghost" id="btnNCAdd" style="margin-top:12px;width:100%;justify-content:center;padding:12px">${ic.add}Ajouter une NC manuellement</button>
+      `}
 
       <!-- Bloc TIAC - Toxi-Infection Alimentaire Collective -->
       <div class="block" style="margin-top:18px;border-left:4px solid #b91c1c">
@@ -4431,16 +4460,33 @@ button[style*="background:#b91c1c"]{color:#fff!important}
       `;
     };
     const nbOk = docs.filter(d => d.fait).length;
-    return sh('Module · Pilotage', 'Documents obligatoires') + `
-      <div class="field-hint" style="margin-bottom:12px">
-        Revue mensuelle des documents à présenter en inspection.
-        La pastille rouge s'allume si une échéance est dépassée.
-      </div>
-      <div class="block block-flat" style="margin-bottom:12px">
-        <div class="block-h"><span class="block-ttl">Progression · ${nbOk}/${docs.length} vérifiés</span>
-          <button class="btn-ghost" id="btnDocsAdd" style="padding:6px 12px">${ic.add}Ajouter un document</button>
+    const nbExp = docs.filter(d => d.date && new Date(d.date) < today).length;
+    const nbSoon = docs.filter(d => d.date && new Date(d.date) >= today && ((new Date(d.date) - today)/86400000 < 30)).length;
+    const dt = getDateFR();
+    return `
+      <div class="scene">
+        <div class="scene-l">
+          <span class="scene-eye">Pilotage</span>
+          <h1 class="scene-h">Documents obligatoires<br><em>& coffre-fort.</em></h1>
+          <p class="scene-sub">Revue mensuelle de tous les documents à présenter en inspection : DUER, PMS, analyses, attestations. Un coffre-fort numérique par document pour tout avoir sous la main.</p>
+        </div>
+        <div class="scene-r">
+          <div class="scene-dn" style="background:${nbExp>0?'var(--crit-soft)':(nbSoon>0?'#fef3c7':'var(--primary-soft)')};border-color:${nbExp>0?'#fecaca':(nbSoon>0?'#fde68a':'var(--primary-tint)')}">
+            <div class="dn" style="color:${nbExp>0?'var(--crit)':(nbSoon>0?'var(--warn)':'var(--primary)')}">Validés</div>
+            <div class="dd" style="color:${nbExp>0?'var(--crit)':(nbSoon>0?'var(--warn)':'var(--primary)')}">${nbOk}/${docs.length}</div>
+            <div class="dm" style="color:${nbExp>0?'var(--crit)':(nbSoon>0?'var(--warn)':'var(--primary)')}">documents</div>
+          </div>
+          <button class="scene-act" id="btnDocsAdd">${ic.add}Nouveau document</button>
         </div>
       </div>
+
+      <div class="sstrip">
+        <div class="sstat"><span class="sstat-k">Total</span><span class="sstat-v">${docs.length}</span></div>
+        <div class="sstat"><span class="sstat-k">Vérifiés</span><span class="sstat-v ok">${nbOk}</span></div>
+        <div class="sstat"><span class="sstat-k">Expirent &lt; 30 j</span><span class="sstat-v ${nbSoon>0?'warn':''}">${nbSoon}</span></div>
+        <div class="sstat"><span class="sstat-k">Expirés</span><span class="sstat-v ${nbExp>0?'ko':''}">${nbExp}</span></div>
+      </div>
+
       ${docs.map(row).join('')}
       ${sigBlock('docsObs','docsSig')}
       <button class="btn-primary" data-valider="docs" style="margin-top:12px">${ic.chk}Valider la revue documents</button>
@@ -4944,93 +4990,160 @@ button[style*="background:#b91c1c"]{color:#fff!important}
     if (!n.mode) n.mode = 'prestataire'; /* 'prestataire' ou 'diy' */
     const fmtOctets = (x) => x > 1048576 ? (x/1048576).toFixed(1)+' Mo' : (x/1024).toFixed(0)+' Ko';
     const fichiersNui = _coffreCache['nuisibles_docs'] || [];
-    const chk = (key, lbl) => {
+    const chk = (key, lbl, hint) => {
       const v = n.items[key] || '';
       return `
-        <div class="field" style="margin-bottom:10px">
-          <div class="field-lbl" style="margin-bottom:6px">${escH(lbl)}</div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap">
-            <button class="${v==='ok'?'btn-primary':'btn-ghost'}" data-nui-set="${key}.ok" style="padding:8px 14px">RAS</button>
-            <button class="${v==='bad'?'btn-primary':'btn-ghost'}" data-nui-set="${key}.bad" style="padding:8px 14px;${v==='bad'?'background:#b91c1c':''}">Présence détectée → NC</button>
+        <div class="chkln">
+          <div class="chkln-l">
+            <div class="chkln-lbl">${escH(lbl)}</div>
+            ${hint ? `<div class="chkln-hint">${escH(hint)}</div>` : ''}
+          </div>
+          <div class="seg">
+            <button class="${v==='ok'?'on':''}" data-nui-set="${key}.ok">RAS</button>
+            <button class="ko ${v==='bad'?'on':''}" data-nui-set="${key}.bad">NC</button>
           </div>
         </div>
       `;
     };
-    return sh('Module · Pilotage', 'Suivi des nuisibles') + `
-      <div class="field-hint" style="margin-bottom:12px">
-        Les passages et contrôles internes se tracent ici. Le prestataire 3D agréé est obligatoire pour la restauration commerciale.
-      </div>
-      <div class="block">
-        <div class="block-h"><span class="block-ttl">Mode de gestion</span></div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <button class="${n.mode==='prestataire'?'btn-primary':'btn-ghost'}" data-nui-mode="prestataire" style="padding:10px 14px">Prestataire 3D agréé</button>
-          <button class="${n.mode==='diy'?'btn-primary':'btn-ghost'}" data-nui-mode="diy" style="padding:10px 14px">Gestion interne (DIY)</button>
+    const items = ['visite','appats','traces','ouvertures','stockage'];
+    const nbOk = items.filter(k => (n.items[k]||'')==='ok').length;
+    const nbKo = items.filter(k => (n.items[k]||'')==='bad').length;
+    const dt = getDateFR();
+    const proch = n.prochaineVisite ? new Date(n.prochaineVisite) : null;
+    const jMin = proch ? Math.round((proch - new Date().setHours(0,0,0,0))/86400000) : null;
+    return `
+      <div class="scene">
+        <div class="scene-l">
+          <span class="scene-eye">Pilotage</span>
+          <h1 class="scene-h">Suivi des nuisibles<br><em>& contrat 3D.</em></h1>
+          <p class="scene-sub">Prestataire 3D agréé obligatoire en restauration commerciale. Les contrôles internes quotidiens se tracent ici, ainsi que les rapports de visite.</p>
+        </div>
+        <div class="scene-r">
+          <div class="scene-dn" style="background:${jMin!==null?(jMin<0?'var(--crit-soft)':(jMin<=7?'#fef3c7':'var(--primary-soft)')):'var(--surface)'};border-color:${jMin!==null?(jMin<0?'#fecaca':(jMin<=7?'#fde68a':'var(--primary-tint)')):'var(--line)'}">
+            <div class="dn" style="color:${jMin!==null?(jMin<0?'var(--crit)':(jMin<=7?'var(--warn)':'var(--primary)')):'var(--ink-mute)'}">Prochaine</div>
+            <div class="dd" style="color:${jMin!==null?(jMin<0?'var(--crit)':(jMin<=7?'var(--warn)':'var(--primary)')):'var(--ink)'};font-size:${jMin!==null?'28px':'20px'}">${jMin!==null?(jMin>=0?'J-'+jMin:'J+'+Math.abs(jMin)):'—'}</div>
+            <div class="dm" style="color:${jMin!==null?(jMin<0?'var(--crit)':(jMin<=7?'var(--warn)':'var(--primary)')):'var(--ink-mute)'}">${jMin!==null?'visite':'à planifier'}</div>
+          </div>
         </div>
       </div>
+
+      <div class="sstrip">
+        <div class="sstat"><span class="sstat-k">Contrôles OK</span><span class="sstat-v ok">${nbOk}</span></div>
+        <div class="sstat"><span class="sstat-k">Alertes</span><span class="sstat-v ${nbKo>0?'ko':''}">${nbKo}</span></div>
+        <div class="sstat"><span class="sstat-k">Rapports 3D</span><span class="sstat-v">${fichiersNui.length}</span></div>
+        <div class="sstat"><span class="sstat-k">Mode</span><span class="sstat-v" style="font-size:13px">${n.mode==='prestataire'?'Prestataire':'Interne'}</span></div>
+      </div>
+
+      <div class="tgrp">
+        <div class="tgrp-h">
+          <span class="tgrp-ico">${ic.bolt || ic.chk}</span>
+          <div class="tgrp-t">
+            <div class="tgrp-ttl">Mode de gestion</div>
+            <div class="tgrp-sub">Prestataire 3D agréé (obligatoire) ou gestion interne</div>
+          </div>
+        </div>
+        <div style="padding:16px 18px">
+          <div class="seg" style="width:100%">
+            <button class="${n.mode==='prestataire'?'on':''}" data-nui-mode="prestataire" style="flex:1">Prestataire 3D agréé</button>
+            <button class="${n.mode==='diy'?'on':''}" data-nui-mode="diy" style="flex:1">Gestion interne</button>
+          </div>
+        </div>
+      </div>
+
       ${n.mode==='prestataire' ? `
-        <div class="block" style="margin-top:12px">
-          <div class="block-h"><span class="block-ttl">Contrat 3D</span></div>
-          <div class="field">
-            <label class="field-lbl">Prestataire (nom + société)</label>
-            <input type="text" value="${escH(n.prestataire||'')}" data-nui="prestataire" placeholder="Rentokil, ASPI, APIA…">
-          </div>
-          <div class="field-row">
-            <div class="field">
-              <label class="field-lbl">Dernière visite</label>
-              <input type="date" value="${escH(n.derniereVisite||'')}" data-nui="derniereVisite">
-            </div>
-            <div class="field">
-              <label class="field-lbl">Prochaine visite</label>
-              <input type="date" value="${escH(n.prochaineVisite||'')}" data-nui="prochaineVisite">
+        <div class="tgrp">
+          <div class="tgrp-h">
+            <span class="tgrp-ico">${ic.file || ic.chk}</span>
+            <div class="tgrp-t">
+              <div class="tgrp-ttl">Contrat 3D et visites</div>
+              <div class="tgrp-sub">Prestataire agréé, calendrier, rapports</div>
             </div>
           </div>
-          <div class="block block-flat" style="margin-top:10px;background:var(--surface-sunk)">
-            <div class="block-h">
-              <span class="block-ttl" style="font-size:12px">Documents prestataire · ${fichiersNui.length} pièce${fichiersNui.length>1?'s':''}</span>
-              <label class="btn-ghost" style="padding:6px 12px;cursor:pointer">
-                ${ic.add}Téléverser contrat ou rapport
-                <input type="file" accept="image/*,application/pdf" data-coffre-add="nuisibles_docs" style="display:none">
-              </label>
+          <div style="padding:16px 18px">
+            <div class="field">
+              <label class="field-lbl">Prestataire (nom + société)</label>
+              <input type="text" value="${escH(n.prestataire||'')}" data-nui="prestataire" placeholder="Rentokil, ASPI, APIA…">
             </div>
-            ${fichiersNui.length ? `
-              <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">
-                ${fichiersNui.map(f => `
-                  <div style="display:flex;align-items:center;gap:8px;padding:6px 10px;background:#fff;border-radius:8px;border:1px solid var(--line)">
-                    <span style="width:24px;height:24px;border-radius:5px;background:${/pdf/i.test(f.mime||'')?'#fef2f2':'#eff6ff'};color:${/pdf/i.test(f.mime||'')?'#b91c1c':'#1d4ed8'};display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;font-family:var(--font-mono)">${/pdf/i.test(f.mime||'')?'PDF':'IMG'}</span>
-                    <div style="flex:1;min-width:0">
-                      <div style="font-weight:600;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escH(f.nom||'')}</div>
-                      <div class="field-hint" style="margin:0;font-size:11px">${fmtOctets(f.taille||0)}</div>
-                    </div>
-                    <button class="btn-ghost" data-coffre-view="${f.id}" style="padding:4px 8px;font-size:11px">Voir</button>
-                    <button class="btn-ghost" data-coffre-del="${f.id}" style="padding:4px 8px;font-weight:700">✕</button>
-                  </div>
-                `).join('')}
+            <div class="field-row">
+              <div class="field">
+                <label class="field-lbl">Dernière visite</label>
+                <input type="date" value="${escH(n.derniereVisite||'')}" data-nui="derniereVisite">
               </div>
-            ` : `<div class="field-hint" style="margin-top:6px;font-size:11px">Aucun document. Téléversez le contrat annuel 3D et les derniers rapports de visite.</div>`}
+              <div class="field">
+                <label class="field-lbl">Prochaine visite</label>
+                <input type="date" value="${escH(n.prochaineVisite||'')}" data-nui="prochaineVisite">
+              </div>
+            </div>
+            <div class="nc-row" style="background:var(--surface-sunk);border-color:var(--line);flex-direction:column;align-items:stretch;gap:10px">
+              <div style="display:flex;align-items:center;gap:10px">
+                <span class="nc-ico" style="background:var(--primary-soft);color:var(--primary);border-color:var(--primary-tint)">${ic.file || ic.add}</span>
+                <div style="flex:1">
+                  <div class="nc-ttl" style="color:var(--ink)">Documents prestataire</div>
+                  <div class="nc-sub">${fichiersNui.length} pièce${fichiersNui.length>1?'s':''} jointe${fichiersNui.length>1?'s':''}</div>
+                </div>
+                <label class="btn-ghost" style="padding:7px 12px;cursor:pointer;font-size:12px;margin:0">
+                  ${ic.add}Téléverser
+                  <input type="file" accept="image/*,application/pdf" data-coffre-add="nuisibles_docs" style="display:none">
+                </label>
+              </div>
+              ${fichiersNui.length ? `
+                <div style="display:flex;flex-direction:column;gap:6px">
+                  ${fichiersNui.map(f => `
+                    <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--surface);border-radius:8px;border:1px solid var(--line)">
+                      <span style="width:24px;height:24px;border-radius:5px;background:${/pdf/i.test(f.mime||'')?'#fef2f2':'#eff6ff'};color:${/pdf/i.test(f.mime||'')?'#b91c1c':'#1d4ed8'};display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;font-family:var(--font-mono)">${/pdf/i.test(f.mime||'')?'PDF':'IMG'}</span>
+                      <div style="flex:1;min-width:0">
+                        <div style="font-weight:600;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escH(f.nom||'')}</div>
+                        <div class="field-hint" style="margin:0;font-size:11px">${fmtOctets(f.taille||0)}</div>
+                      </div>
+                      <button class="btn-ghost" data-coffre-view="${f.id}" style="padding:4px 10px;font-size:11px">Voir</button>
+                      <button class="icon-btn" data-coffre-del="${f.id}" title="Supprimer" style="color:var(--ink-mute);width:28px;height:28px">${ic.close || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'}</button>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : `<div class="field-hint" style="margin:0;font-size:11.5px">Téléversez le contrat annuel 3D et les derniers rapports de visite.</div>`}
+            </div>
           </div>
         </div>
       ` : `
-        <div class="block" style="margin-top:12px">
-          <div class="block-h"><span class="block-ttl">Gestion interne</span></div>
-          <div class="field-hint" style="margin-bottom:10px">Attention : en restauration commerciale, un contrat 3D agréé reste obligatoire. Ce mode convient à la restauration privée ou aux établissements qui gèrent eux-mêmes leurs appâts.</div>
-          <div class="field">
-            <label class="field-lbl">Produits / appâts utilisés</label>
-            <input type="text" value="${escH(n.produits||'')}" data-nui="produits" placeholder="Référence, matière active, agrément">
+        <div class="tgrp warn">
+          <div class="tgrp-h">
+            <span class="tgrp-ico">${ic.warn}</span>
+            <div class="tgrp-t">
+              <div class="tgrp-ttl">Gestion interne</div>
+              <div class="tgrp-sub">Contrat 3D agréé obligatoire en restauration commerciale</div>
+            </div>
           </div>
-          <div class="field">
-            <label class="field-lbl">Fréquence de contrôle</label>
-            <input type="text" value="${escH(n.frequence||'')}" data-nui="frequence" placeholder="Hebdomadaire, bimensuelle…">
+          <div style="padding:16px 18px">
+            <div class="field">
+              <label class="field-lbl">Produits / appâts utilisés</label>
+              <input type="text" value="${escH(n.produits||'')}" data-nui="produits" placeholder="Référence, matière active, agrément">
+            </div>
+            <div class="field" style="margin-bottom:0">
+              <label class="field-lbl">Fréquence de contrôle</label>
+              <input type="text" value="${escH(n.frequence||'')}" data-nui="frequence" placeholder="Hebdomadaire, bimensuelle…">
+            </div>
           </div>
         </div>
       `}
-      <div class="block" style="margin-top:12px">
-        <div class="block-h"><span class="block-ttl">Contrôle interne quotidien</span></div>
-        ${chk('visite','Plan de pose des appâts respecté')}
-        ${chk('appats','Appâts intacts et non consommés')}
-        ${chk('traces','Absence de traces (rongeurs, insectes)')}
-        ${chk('ouvertures','Ouvertures bouchées (siphon, portes)')}
-        ${chk('stockage','Stockage des denrées surélevé et fermé')}
+
+      <div class="tgrp ${nbKo>0?'warn':''}">
+        <div class="tgrp-h">
+          <span class="tgrp-ico">${ic.shield || ic.chk}</span>
+          <div class="tgrp-t">
+            <div class="tgrp-ttl">Contrôle interne quotidien</div>
+            <div class="tgrp-sub">Appâts, traces, ouvertures, stockage</div>
+          </div>
+          <span class="tgrp-stat ${nbKo>0?'ko':(nbOk===items.length?'ok':'')}">${nbOk}/${items.length}</span>
+        </div>
+        <div class="tgrp-body">
+          ${chk('visite','Plan de pose des appâts respecté','Vérifier postes et numérotation')}
+          ${chk('appats','Appâts intacts et non consommés','Signaler toute consommation')}
+          ${chk('traces','Absence de traces','Rongeurs, insectes, déjections')}
+          ${chk('ouvertures','Ouvertures bouchées','Siphon, portes, fissures')}
+          ${chk('stockage','Stockage denrées surélevé','Palette, fermeture hermétique')}
+        </div>
       </div>
+
       ${photoBlock('nuisibles.photos', 'Photos (appâts, traces, scellés)')}
       ${sigBlock('nuisibles.obs','nuisibles.sig')}
       <button class="btn-primary" data-valider="nuisibles" style="margin-top:12px">${ic.chk}Valider le contrôle nuisibles</button>
