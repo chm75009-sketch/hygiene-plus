@@ -2581,14 +2581,17 @@ button[style*="background:#b91c1c"]{color:#fff!important}
     if (!Array.isArray(r.produits)) r.produits = [];
     if (!Array.isArray(r.compartiments)) r.compartiments = [];
 
-    const vehChk = (key, lbl) => {
+    const vehChk = (key, lbl, hint) => {
       const v = r.veh[key] || '';
       return `
-        <div class="field" style="margin-bottom:10px">
-          <div class="field-lbl" style="margin-bottom:6px">${escH(lbl)}</div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap">
-            <button class="${v==='ok'?'btn-primary':'btn-ghost'}" data-rec-veh="${key}.ok" style="padding:8px 14px">Conforme</button>
-            <button class="${v==='bad'?'btn-primary':'btn-ghost'}" data-rec-veh="${key}.bad" style="padding:8px 14px;${v==='bad'?'background:#b91c1c':''}">Non conforme</button>
+        <div class="chkln">
+          <div class="chkln-l">
+            <div class="chkln-lbl">${escH(lbl)}</div>
+            ${hint ? `<div class="chkln-hint">${escH(hint)}</div>` : ''}
+          </div>
+          <div class="seg">
+            <button class="${v==='ok'?'on':''}" data-rec-veh="${key}.ok">OK</button>
+            <button class="ko ${v==='bad'?'on':''}" data-rec-veh="${key}.bad">NC</button>
           </div>
         </div>
       `;
@@ -2712,58 +2715,115 @@ button[style*="background:#b91c1c"]{color:#fff!important}
       `;
     };
 
-    return sh("Module · Selon l'activité", 'Réception & traçabilité') + `
-      <div class="block">
-        <div class="field">
-          <label class="field-lbl">Fournisseur</label>
-          <input type="text" placeholder="Metro, Pomona, Transgourmet…" value="${escH(r.fournisseur||'')}" data-rec="fournisseur" list="dlFourn">
+    const nbVehOk = ['hygiene','tempRespect','emballages'].filter(k => r.veh[k] === 'ok').length;
+    const nbVehNC = ['hygiene','tempRespect','emballages'].filter(k => r.veh[k] === 'bad').length;
+    const dt = getDateFR();
+    return `
+      <div class="scene">
+        <div class="scene-l">
+          <span class="scene-eye">Selon l'activité</span>
+          <h1 class="scene-h">Réception<br><em>& traçabilité du BL.</em></h1>
+          <p class="scene-sub">Identifiez la livraison, contrôlez véhicule et compartiments, tracez chaque produit avec sa T° et son lot pour la traçabilité descendante.</p>
         </div>
-        <div class="field-row">
-          <div class="field">
-            <label class="field-lbl">N° bon de livraison</label>
-            <input type="text" placeholder="BL-2026-…" value="${escH(r.bl||'')}" data-rec="bl">
-          </div>
-          <div class="field">
-            <label class="field-lbl">Heure arrivée</label>
-            <input type="time" value="${escH(r.heure||'')}" data-rec="heure">
+        <div class="scene-r">
+          <div class="scene-dn">
+            <div class="dn">${dt.dn}</div>
+            <div class="dd">${dt.dd}</div>
+            <div class="dm">${dt.dm}</div>
           </div>
         </div>
       </div>
-      <div class="block">
-        <div class="block-h"><span class="block-ttl">Contrôle véhicule & livreur</span></div>
-        ${vehChk('hygiene','Hygiène des compartiments')}
-        ${vehChk('tempRespect','Températures de transport respectées')}
-        ${vehChk('emballages','Emballages intacts & propres')}
+
+      <div class="sstrip">
+        <div class="sstat"><span class="sstat-k">BL</span><span class="sstat-v" style="font-size:14px">${r.bl?escH(r.bl):'—'}</span></div>
+        <div class="sstat"><span class="sstat-k">Fournisseur</span><span class="sstat-v" style="font-size:14px">${r.fournisseur?escH(r.fournisseur.substring(0,20)):'—'}</span></div>
+        <div class="sstat"><span class="sstat-k">Produits</span><span class="sstat-v">${r.produits.length}</span></div>
+        <div class="sstat"><span class="sstat-k">Véhicule</span><span class="sstat-v ${nbVehNC>0?'ko':(nbVehOk===3?'ok':'')}">${nbVehOk}/3</span></div>
       </div>
-      <div class="block">
-        <div class="block-h">
-          <span class="block-ttl">Compartiments camion · T° relevées</span>
-          ${state.modeDetaille ? `<button class="btn-ghost" id="btnRecCompAdd" style="padding:6px 12px">${ic.add}Ajouter un compartiment</button>` : ''}
+
+      <div class="tgrp">
+        <div class="tgrp-h">
+          <span class="tgrp-ico">${ic.truck || ic.package || ic.chk}</span>
+          <div class="tgrp-t">
+            <div class="tgrp-ttl">1. Identifier la livraison</div>
+            <div class="tgrp-sub">Fournisseur, BL, heure d'arrivée</div>
+          </div>
         </div>
-        ${state.modeDetaille
-          ? `<div class="field-hint" style="margin-bottom:8px">Camion mono ou multi-compartiments : ajoutez un compartiment par zone (positif, négatif, chaud, sec) et notez la T° affichée.</div>
-             ${r.compartiments.length ? r.compartiments.map(compartRow).join('') : `
-               <div class="field-row">
-                 <div class="field">
-                   <label class="field-lbl">T° véhicule (°C) · compartiment unique</label>
-                   <input type="number" step="0.5" value="${r.temp}" data-rec="temp">
-                 </div>
-               </div>`}`
-          : `<div class="field-row">
-               <div class="field">
+        <div style="padding:16px 18px">
+          <div class="field">
+            <label class="field-lbl">Fournisseur</label>
+            <input type="text" placeholder="Metro, Pomona, Transgourmet…" value="${escH(r.fournisseur||'')}" data-rec="fournisseur" list="dlFourn">
+          </div>
+          <div class="field-row" style="margin-bottom:0">
+            <div class="field" style="margin-bottom:0">
+              <label class="field-lbl">N° bon de livraison</label>
+              <input type="text" placeholder="BL-2026-…" value="${escH(r.bl||'')}" data-rec="bl">
+            </div>
+            <div class="field" style="margin-bottom:0">
+              <label class="field-lbl">Heure arrivée</label>
+              <input type="time" value="${escH(r.heure||'')}" data-rec="heure">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tgrp ${nbVehNC>0?'warn':''}">
+        <div class="tgrp-h">
+          <span class="tgrp-ico">${ic.shield || ic.chk}</span>
+          <div class="tgrp-t">
+            <div class="tgrp-ttl">2. Contrôler véhicule & livreur</div>
+            <div class="tgrp-sub">Hygiène, T° de transport, emballages</div>
+          </div>
+          <span class="tgrp-stat ${nbVehNC>0?'ko':(nbVehOk===3?'ok':'')}">${nbVehOk}/3 OK</span>
+        </div>
+        <div class="tgrp-body">
+          ${vehChk('hygiene','Hygiène des compartiments','Propres, sans débris, sans odeur')}
+          ${vehChk('tempRespect','T° de transport respectées','Chaîne du froid maintenue')}
+          ${vehChk('emballages','Emballages intacts & propres','Pas de perforation, pas de givre excessif')}
+        </div>
+      </div>
+
+      <div class="tgrp">
+        <div class="tgrp-h">
+          <span class="tgrp-ico">${ic.thermo}</span>
+          <div class="tgrp-t">
+            <div class="tgrp-ttl">3. Relever les T° du camion</div>
+            <div class="tgrp-sub">${state.modeDetaille?'Un compartiment par zone (positif, négatif, chaud, sec)':'Activez le mode détaillé pour plusieurs compartiments'}</div>
+          </div>
+          ${state.modeDetaille ? `<button class="btn-ghost" id="btnRecCompAdd" style="padding:7px 12px;font-size:12px">${ic.add}Compartiment</button>` : ''}
+        </div>
+        <div style="padding:16px 18px">
+          ${state.modeDetaille
+            ? (r.compartiments.length ? r.compartiments.map(compartRow).join('') : `
+              <div class="field" style="margin-bottom:0">
+                <label class="field-lbl">T° véhicule (°C) · compartiment unique</label>
+                <input type="number" step="0.5" value="${r.temp}" data-rec="temp">
+              </div>`)
+            : `<div class="field" style="margin-bottom:0">
                  <label class="field-lbl">T° véhicule (°C)</label>
-                 <input type="number" step="0.5" value="${r.temp}" data-rec="temp">
-                 <div class="field-hint">Activez le Mode détaillé pour relever plusieurs compartiments.</div>
-               </div>
-             </div>`}
+                 <input type="number" step="0.5" value="${r.temp}" data-rec="temp"
+                        style="font-family:var(--font-mono);font-weight:700;font-size:20px;letter-spacing:-.03em">
+               </div>`}
+        </div>
       </div>
-      <div class="block-h" style="margin:12px 0 6px"><span class="block-ttl">Produits reçus</span>
-        <button class="btn-ghost" id="btnRecProdAdd" style="padding:6px 12px">${ic.add}Ajouter un produit</button>
+
+      <div class="tgrp">
+        <div class="tgrp-h">
+          <span class="tgrp-ico">${ic.package || ic.add}</span>
+          <div class="tgrp-t">
+            <div class="tgrp-ttl">4. Tracer les produits reçus</div>
+            <div class="tgrp-sub">Lot, DLC, T°, catégorie pour chaque ligne du BL</div>
+          </div>
+          <button class="btn-ghost" id="btnRecProdAdd" style="padding:7px 12px;font-size:12px">${ic.add}Produit</button>
+        </div>
+        <div style="padding:16px 18px">
+          ${r.produits.length ? r.produits.map(produitRow).join('') : `
+            <div style="padding:20px;text-align:center;background:var(--surface-sunk);border-radius:12px">
+              <div class="field-hint" style="margin:0">Aucun produit encore. Ajoutez vos lignes de livraison.</div>
+            </div>`}
+        </div>
       </div>
-      ${r.produits.length ? r.produits.map(produitRow).join('') : `
-        <div class="block block-flat" style="padding:16px;text-align:center">
-          <div class="field-hint">Aucun produit encore. Ajoutez vos lignes de livraison.</div>
-        </div>`}
+
       ${photoBlock('reception.photos', 'Photos bon de livraison / produits')}
       ${sigBlock('reception.obs','reception.sig')}
       <datalist id="dlProduits">
@@ -4172,77 +4232,117 @@ button[style*="background:#b91c1c"]{color:#fff!important}
       const dlcPrim = l.dlcPrimaire || '';
       const alertDlc = dlc && (new Date(dlc) < new Date(new Date().setHours(0,0,0,0)));
       const alertClamp = dlc && dlcPrim && (new Date(dlc) > new Date(dlcPrim));
+      const bientot = dlc && !alertDlc && ((new Date(dlc) - new Date().setHours(0,0,0,0)) < 86400000 * 2);
+      const hdBg = (alertDlc || alertClamp) ? 'var(--crit)' : (bientot ? 'var(--warn)' : (dlc ? 'var(--primary)' : 'var(--surface-soft)'));
+      const hdFg = dlc ? '#fff' : 'var(--ink)';
+      const stLbl = alertDlc ? 'DLC dépassée' : (alertClamp ? 'Au-delà fabricant' : (bientot ? 'J-1' : (dlc ? 'Valide' : 'À dater')));
       return `
-        <div class="block" style="margin-bottom:10px">
-          <div class="block-h">
+        <div class="block" style="padding:0;overflow:hidden;margin-bottom:12px">
+          <div style="display:flex;align-items:center;gap:12px;padding:14px 18px;background:${hdBg};color:${hdFg}">
+            <span style="width:34px;height:34px;border-radius:10px;background:${dlc?'rgba(255,255,255,.18)':'var(--primary-soft)'};color:${dlc?'#fff':'var(--primary)'};display:inline-flex;align-items:center;justify-content:center;flex-shrink:0">${ic.tag || ic.add}</span>
             <input type="text" value="${escH(l.produit||'')}" data-et="${l.id}" data-etk="produit"
                    placeholder="Produit interne (soupe, mayonnaise maison…)"
-                   style="flex:1;border:none;background:transparent;font-weight:700;font-size:15px;padding:0">
-            <span class="conform ${alertDlc||alertClamp?'ko':(dlc?'ok':'')}" style="${!dlc?'opacity:.4':''}">${alertDlc?'DLC dépassée':(alertClamp?'Au-delà fabricant':(dlc?'Valide':'En attente'))}</span>
-            <button class="btn-ghost" data-et-del="${l.id}" style="padding:6px 10px;font-weight:700;margin-left:8px">✕</button>
+                   style="flex:1;min-width:0;border:none;background:transparent;font-family:var(--font-display);font-weight:700;font-size:15.5px;letter-spacing:-.025em;color:${hdFg};padding:0">
+            <span class="conform" style="background:${dlc?'rgba(255,255,255,.18)':'var(--surface-sunk)'};color:${dlc?'#fff':'var(--ink-mute)'};border-color:${dlc?'rgba(255,255,255,.25)':'var(--line)'};font-weight:700">${stLbl}</span>
+            <button class="icon-btn" data-et-del="${l.id}" title="Supprimer" style="background:${dlc?'rgba(255,255,255,.12)':'var(--surface)'};border-color:${dlc?'rgba(255,255,255,.2)':'var(--line)'};color:${dlc?'#fff':'var(--ink-mute)'}">${ic.close || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'}</button>
           </div>
-          <div class="field-row">
-            <div class="field">
-              <label class="field-lbl">Date de préparation</label>
-              <input type="date" value="${escH(prep)}" data-et="${l.id}" data-etk="prepare">
+          <div style="padding:18px">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:12px">
+              <div class="field" style="margin-bottom:0">
+                <label class="field-lbl">Préparation</label>
+                <input type="date" value="${escH(prep)}" data-et="${l.id}" data-etk="prepare">
+              </div>
+              <div class="field" style="margin-bottom:0">
+                <label class="field-lbl">DLC fabricant</label>
+                <input type="date" value="${escH(dlcPrim)}" data-et="${l.id}" data-etk="dlcPrimaire">
+              </div>
+              <div class="field" style="margin-bottom:0">
+                <label class="field-lbl">DLC interne</label>
+                <input type="date" value="${escH(dlc)}" data-et="${l.id}" data-etk="dlc" ${dlcPrim?`max="${escH(dlcPrim)}"`:''}
+                       style="font-weight:700;color:${alertDlc||alertClamp?'var(--crit)':'var(--ink)'}">
+              </div>
+              <div class="field" style="margin-bottom:0">
+                <label class="field-lbl">N° de lot</label>
+                <input type="text" value="${escH(l.lot||'')}" data-et="${l.id}" data-etk="lot" placeholder="Interne">
+              </div>
             </div>
-            <div class="field">
-              <label class="field-lbl">DLC fabricant (primaire)</label>
-              <input type="date" value="${escH(dlcPrim)}" data-et="${l.id}" data-etk="dlcPrimaire" placeholder="Celle du produit d'origine">
-              <div class="field-hint">Date imprimée sur l'emballage d'origine. La DLC interne sera plafonnée à cette date.</div>
+            ${alertClamp?`<div class="field-hint" style="color:var(--crit);margin-bottom:10px;font-family:var(--font-mono);font-weight:600">DLC interne > DLC fabricant (${escH(dlcPrim)}). Elle sera plafonnée.</div>`:''}
+            <div class="field-row" style="margin-bottom:0">
+              <div class="field" style="margin-bottom:0">
+                <label class="field-lbl">Conservation</label>
+                <select data-et="${l.id}" data-etk="conservation">
+                  <option value="">— Sélectionner —</option>
+                  <option ${l.conservation==='Froid positif (0 à +4 °C)'?'selected':''}>Froid positif (0 à +4 °C)</option>
+                  <option ${l.conservation==='Froid négatif (−18 °C)'?'selected':''}>Froid négatif (−18 °C)</option>
+                  <option ${l.conservation==='Ambiant sec'?'selected':''}>Ambiant sec</option>
+                  <option ${l.conservation==='Chaud (≥ 63 °C)'?'selected':''}>Chaud (≥ 63 °C)</option>
+                </select>
+              </div>
+              <div class="field" style="margin-bottom:0">
+                <label class="field-lbl">Allergènes</label>
+                <input type="text" value="${escH(l.allergenes||'')}" data-et="${l.id}" data-etk="allergenes" placeholder="Gluten, œufs, lait, coque…">
+              </div>
             </div>
-            <div class="field">
-              <label class="field-lbl">DLC interne / DLUO</label>
-              <input type="date" value="${escH(dlc)}" data-et="${l.id}" data-etk="dlc" ${dlcPrim?`max="${escH(dlcPrim)}"`:''}>
-              ${alertClamp?`<div class="field-hint" style="color:#b91c1c">DLC interne au-delà de la DLC fabricant (${escH(dlcPrim)}). Clamp au prochain changement.</div>`:''}
-            </div>
-            <div class="field">
-              <label class="field-lbl">N° de lot</label>
-              <input type="text" value="${escH(l.lot||'')}" data-et="${l.id}" data-etk="lot" placeholder="Interne">
-            </div>
-          </div>
-          <div class="field">
-            <label class="field-lbl">Conservation</label>
-            <select data-et="${l.id}" data-etk="conservation">
-              <option value="">— Sélectionner —</option>
-              <option ${l.conservation==='Froid positif (0 à +4 °C)'?'selected':''}>Froid positif (0 à +4 °C)</option>
-              <option ${l.conservation==='Froid négatif (−18 °C)'?'selected':''}>Froid négatif (−18 °C)</option>
-              <option ${l.conservation==='Ambiant sec'?'selected':''}>Ambiant sec</option>
-              <option ${l.conservation==='Chaud (≥ 63 °C)'?'selected':''}>Chaud (≥ 63 °C)</option>
-            </select>
-          </div>
-          <div class="field">
-            <label class="field-lbl">Allergènes présents</label>
-            <input type="text" value="${escH(l.allergenes||'')}" data-et="${l.id}" data-etk="allergenes" placeholder="Gluten, œufs, lait, fruits à coque…">
           </div>
         </div>
       `;
     };
 
-    return sh("Module · Selon l'activité", 'Étiquetage interne & DLC') + `
-      <div class="field-hint" style="margin-bottom:12px">
-        Toute préparation interne doit porter une étiquette : produit, date de préparation,
-        DLC, lot et allergènes. L'alerte s'allume si la DLC est dépassée.
+    const now0 = new Date(new Date().setHours(0,0,0,0));
+    const nbOk = lots.filter(l => l.dlc && new Date(l.dlc) >= now0 && (!l.dlcPrimaire || new Date(l.dlc) <= new Date(l.dlcPrimaire))).length;
+    const nbKo = lots.filter(l => l.dlc && (new Date(l.dlc) < now0 || (l.dlcPrimaire && new Date(l.dlc) > new Date(l.dlcPrimaire)))).length;
+    const nbSoon = lots.filter(l => l.dlc && new Date(l.dlc) >= now0 && ((new Date(l.dlc) - now0) < 86400000 * 2)).length;
+    const dt = getDateFR();
+    return `
+      <div class="scene">
+        <div class="scene-l">
+          <span class="scene-eye">Selon l'activité</span>
+          <h1 class="scene-h">Étiquetage interne<br><em>& DLC maîtrisées.</em></h1>
+          <p class="scene-sub">Chaque préparation interne porte son étiquette : produit, date de préparation, DLC, lot, conservation, allergènes. L'alerte s'allume si la DLC est dépassée ou au-delà du fabricant.</p>
+        </div>
+        <div class="scene-r">
+          <div class="scene-dn">
+            <div class="dn">${dt.dn}</div>
+            <div class="dd">${dt.dd}</div>
+            <div class="dm">${dt.dm}</div>
+          </div>
+          <button class="scene-act" id="btnEtiqAdd">${ic.add}Nouvelle étiquette</button>
+        </div>
       </div>
-      <div class="block-h" style="margin:0 0 10px"><span class="block-ttl">Étiquettes du jour</span>
-        <button class="btn-ghost" id="btnEtiqAdd" style="padding:6px 12px">${ic.add}Ajouter une étiquette</button>
+
+      <div class="sstrip">
+        <div class="sstat"><span class="sstat-k">Étiquettes</span><span class="sstat-v">${lots.length}</span></div>
+        <div class="sstat"><span class="sstat-k">Valides</span><span class="sstat-v ok">${nbOk}</span></div>
+        <div class="sstat"><span class="sstat-k">Expirent &lt; 48 h</span><span class="sstat-v ${nbSoon>0?'warn':''}">${nbSoon}</span></div>
+        <div class="sstat"><span class="sstat-k">En alerte</span><span class="sstat-v ${nbKo>0?'ko':''}">${nbKo}</span></div>
       </div>
+
       ${lots.length ? lots.map(row).join('') : `
-        <div class="block block-flat" style="padding:16px;text-align:center">
-          <div class="field-hint">Aucune étiquette encore. Ajoutez vos préparations internes.</div>
+        <div class="block" style="padding:40px 24px;text-align:center">
+          <div style="width:52px;height:52px;border-radius:14px;background:var(--primary-soft);color:var(--primary);display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px;border:1px solid var(--primary-tint)">${ic.tag||ic.add}</div>
+          <div style="font-family:var(--font-display);font-size:16px;font-weight:700;letter-spacing:-.025em;margin-bottom:4px">Aucune étiquette encore</div>
+          <div class="field-hint" style="margin:0 0 14px">Ajoutez vos préparations internes pour imprimer le support.</div>
+          <button class="btn-ghost" id="btnEtiqAdd" style="padding:9px 16px">${ic.add}Nouvelle étiquette</button>
         </div>`}
 
       ${lots.length ? `
-        <div class="block" style="margin-top:12px">
-          <div class="block-h"><span class="block-ttl">Imprimer la planche d'étiquettes</span></div>
-          <div class="field-hint" style="margin-bottom:10px">Choisissez le format de votre support. Le navigateur ouvre la boîte d'impression : imprimante papier ou rouleau Brother/Dymo.</div>
-          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px">
-            <button class="btn-ghost" data-etiq-print="a4-21" style="padding:10px 12px;justify-content:flex-start">A4 · 21 étiquettes 63,5 × 38,1 mm</button>
-            <button class="btn-ghost" data-etiq-print="a4-14" style="padding:10px 12px;justify-content:flex-start">A4 · 14 étiquettes 99 × 38,1 mm</button>
-            <button class="btn-ghost" data-etiq-print="a4-24" style="padding:10px 12px;justify-content:flex-start">A4 · 24 étiquettes 70 × 37 mm</button>
-            <button class="btn-ghost" data-etiq-print="a4-65" style="padding:10px 12px;justify-content:flex-start">A4 · 65 étiquettes 38 × 21 mm</button>
-            <button class="btn-ghost" data-etiq-print="rouleau-brother" style="padding:10px 12px;justify-content:flex-start">Rouleau Brother DK · 62 × 29 mm</button>
-            <button class="btn-ghost" data-etiq-print="rouleau-dymo" style="padding:10px 12px;justify-content:flex-start">Rouleau Dymo · 89 × 36 mm</button>
+        <div class="tgrp" style="margin-top:14px">
+          <div class="tgrp-h">
+            <span class="tgrp-ico">${ic.printer || ic.add}</span>
+            <div class="tgrp-t">
+              <div class="tgrp-ttl">Imprimer la planche d'étiquettes</div>
+              <div class="tgrp-sub">Choix du format : A4 ou rouleau</div>
+            </div>
+          </div>
+          <div style="padding:14px 18px">
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px">
+              <button class="btn-ghost" data-etiq-print="a4-21" style="padding:11px 14px;justify-content:flex-start">A4 · 21 étiquettes 63,5 × 38,1 mm</button>
+              <button class="btn-ghost" data-etiq-print="a4-14" style="padding:11px 14px;justify-content:flex-start">A4 · 14 étiquettes 99 × 38,1 mm</button>
+              <button class="btn-ghost" data-etiq-print="a4-24" style="padding:11px 14px;justify-content:flex-start">A4 · 24 étiquettes 70 × 37 mm</button>
+              <button class="btn-ghost" data-etiq-print="a4-65" style="padding:11px 14px;justify-content:flex-start">A4 · 65 étiquettes 38 × 21 mm</button>
+              <button class="btn-ghost" data-etiq-print="rouleau-brother" style="padding:11px 14px;justify-content:flex-start">Rouleau Brother DK · 62 × 29 mm</button>
+              <button class="btn-ghost" data-etiq-print="rouleau-dymo" style="padding:11px 14px;justify-content:flex-start">Rouleau Dymo · 89 × 36 mm</button>
+            </div>
           </div>
         </div>
       ` : ''}
