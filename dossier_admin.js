@@ -52,7 +52,8 @@
         ['Licence et permis d\'exploitation', ''],
         ['Contrats nuisibles et biodéchets', ''],
         ['Affichages obligatoires', '16 affiches prêtes à imprimer, une par fichier', 'affichages'],
-        ['Expert-comptable', 'Lettre de mission, courriers, résiliation']
+        ['Expert-comptable', 'Lettre de mission, courriers, résiliation'],
+        ['Vidéoprotection (autorisation préfectorale)', 'Cerfa 13806*04, pièces jointes, récépissé et arrêté du préfet']
       ] },
     { id: 'echeances', ico: '⏰', titre: 'Échéances', sous: 'Alertes automatiques',
       rub: [
@@ -1583,6 +1584,7 @@
   function devinerType(nomFichier) {
     var n = ' ' + sansAccent(nomFichier) + ' ';
     var R = [
+      [/videoprotection|video protection|videosurveillance|13806/, 'declarations', 'Vidéoprotection (autorisation préfectorale)'],
       [/declaration (nominative|prealable d.emploi)|prefecture/, 'personnel', 'Déclaration à la préfecture (étudiant étranger)'],
       [/ (dpae|due) |declaration prealable|embauche/, 'personnel', 'Déclaration d\'embauche (DPAE)'],
       [/avenant/, 'personnel', 'Avenant'],
