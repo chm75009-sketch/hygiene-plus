@@ -24,3 +24,12 @@
   tester uniquement avec des comptes de test (jamais BLU BLU), et toute modification SQL
   (tables, fonctions, règles RLS) touche AUSSI le site client → la signaler clairement
   avant de la proposer, et la rendre compatible avec le code de l'original.
+
+# Client BLU BLU — coordonnées officielles (à utiliser dans tous les documents)
+
+- BLU BLU, SAS au capital de 1 000 €, enseigne « Blu Blu Sidi Bou »
+- 56 boulevard Clémenceau, 95240 Cormeilles-en-Parisis
+- SIRET 942 107 491 00014 — RCS Pontoise 942 107 491 — APE 5610C
+- Président : Nadhir HADDAD
+- **Téléphone du restaurant : 09 86 58 41 61**
+- **Mail du restaurant : blublusidibouparis@gmail.com**
