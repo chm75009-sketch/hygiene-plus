@@ -1602,8 +1602,10 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
 .jend-head-prog-l > span{display:block;height:100%;background:var(--primary);border-radius:999px;transition:width .5s cubic-bezier(.22,1,.36,1)}
 .jend-head-prog-dots{display:flex;justify-content:space-between;margin-top:12px;gap:4px}
 .jend-head-prog-d{display:flex;flex-direction:column;align-items:center;gap:5px;flex:1;cursor:pointer;background:none;border:none;padding:0;font-family:inherit;min-width:0}
-.jend-head-prog-d-c{width:22px;height:22px;border-radius:50%;background:#fff;border:1.5px solid var(--cal-neutral-300);display:inline-flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:10.5px;font-weight:700;color:var(--ink-mute);transition:all .25s var(--cal-ease)}
-.jend-head-prog-d-c svg{width:11px;height:11px;stroke-width:3;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.jend-head-prog-d-c{position:relative;width:24px;height:24px;border-radius:50%;background:#fff;border:1.5px solid var(--cal-neutral-300);font-family:var(--font-display);font-size:11px;font-weight:700;color:var(--ink-mute);transition:all .25s var(--cal-ease);flex-shrink:0}
+.jend-head-prog-d-c span,.jend-head-prog-d-c svg{position:absolute;top:0;left:0;right:0;bottom:0;margin:auto;display:inline-flex;align-items:center;justify-content:center}
+.jend-head-prog-d-c span{line-height:1}
+.jend-head-prog-d-c svg{width:12px;height:12px;stroke-width:3;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;opacity:0;pointer-events:none}
 .jend-head-prog-d.is-done .jend-head-prog-d-c{background:var(--primary);border-color:var(--primary);color:#fff}
 .jend-head-prog-d.is-done .jend-head-prog-d-c svg{opacity:1}
 .jend-head-prog-d.is-done .jend-head-prog-d-c span{display:none}
@@ -1720,12 +1722,14 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
 .jend-proof-ttl{font-family:var(--font-display);font-size:15px;font-weight:700;letter-spacing:-.02em;color:var(--ink);line-height:1.2}
 .jend-proof-sub{font-size:12px;color:var(--ink-mute);line-height:1.4;max-width:460px}
 .jend-proof-sub b{color:var(--ink);font-weight:600}
-.jend-proof-add{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:16px 20px;background:linear-gradient(135deg,var(--primary),var(--primary-deep));color:#fff;border:none;border-radius:13px;font-family:var(--font-display);font-size:15px;font-weight:700;cursor:pointer;letter-spacing:-.02em;transition:all .22s var(--cal-ease);box-shadow:0 10px 22px -8px oklch(0.5 0.1 170 / 45%);margin-bottom:12px;position:relative;overflow:hidden;font-family:inherit}
-.jend-proof-add::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,transparent 0%,rgba(255,255,255,.14) 50%,transparent 100%);transform:translateX(-100%);transition:transform .6s}
-.jend-proof-add:hover::after{transform:translateX(100%)}
-.jend-proof-add:hover{transform:translateY(-1px);box-shadow:0 14px 28px -8px oklch(0.5 0.1 170 / 55%)}
-.jend-proof-add svg{width:20px;height:20px;stroke-width:2;flex-shrink:0}
-.jend-proof-add-eye{font-family:var(--font-mono);font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#fff;opacity:.72;display:block;margin-top:2px;line-height:1}
+.jend-proof-add{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:12px;font-family:var(--font-display);font-size:14px;font-weight:700;cursor:pointer;letter-spacing:-.02em;transition:all .18s;margin-bottom:12px;text-align:left;font-family:inherit}
+.jend-proof-add:hover{border-color:var(--primary);background:var(--primary-soft)}
+.jend-proof-add-ic{width:36px;height:36px;border-radius:10px;background:var(--primary);color:#fff;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform .18s}
+.jend-proof-add:hover .jend-proof-add-ic{transform:scale(1.05)}
+.jend-proof-add svg{width:17px;height:17px;stroke-width:2;flex-shrink:0;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.jend-proof-add-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;line-height:1.15}
+.jend-proof-add-eye{font-family:var(--font-mono);font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-mute)}
+.jend-proof-add-arr{color:var(--ink-mute);font-size:16px;flex-shrink:0}
 .jend-proof-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
 .jend-proof-tile{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#fff;border:1px solid var(--line)}
 .jend-proof-tile img{width:100%;height:100%;object-fit:cover;display:block}
@@ -3687,8 +3691,14 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
           <div class="jend-proof-sub"><b>Obligatoire :</b> 1 à 3 photos prises en direct pour prouver que le ménage est fait. Pas de photos de la galerie.</div>
         </div>
         <button type="button" class="jend-proof-add" data-cam-open="menage-fin" data-cam-target="jend">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-          <span>${photosMenage.length ? 'Prendre une autre photo' : 'Prendre une photo en direct'}<span class="jend-proof-add-eye">${photosMenage.length ? photosMenage.length + ' déjà envoyée' + (photosMenage.length>1?'s':'') : 'Caméra uniquement'}</span></span>
+          <span class="jend-proof-add-ic">
+            <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          </span>
+          <span class="jend-proof-add-txt">
+            <span>${photosMenage.length ? 'Prendre une autre photo' : 'Prendre une photo en direct'}</span>
+            <span class="jend-proof-add-eye">${photosMenage.length ? photosMenage.length + ' déjà envoyée' + (photosMenage.length>1?'s':'') : 'Caméra uniquement, pas de galerie'}</span>
+          </span>
+          <span class="jend-proof-add-arr">›</span>
         </button>
         ${photosMenage.length ? `
         <div class="jend-proof-grid">
@@ -5715,8 +5725,14 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
               <div class="jend-proof-sub"><b>Obligatoire :</b> photos prises en direct depuis la cuisine, pas de photos de la galerie. Stockées dans le dossier du restaurant, visibles à l'inspection DDPP.</div>
             </div>
             <button type="button" class="jend-proof-add" data-cam-open="${moment}" data-cam-target="net">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-              <span>${list.length ? 'Prendre une autre photo' : 'Prendre une photo en direct'}<span class="jend-proof-add-eye">${list.length ? list.length + ' déjà envoyée' + (list.length>1?'s':'') : 'Caméra uniquement'}</span></span>
+              <span class="jend-proof-add-ic">
+                <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              </span>
+              <span class="jend-proof-add-txt">
+                <span>${list.length ? 'Prendre une autre photo' : 'Prendre une photo en direct'}</span>
+                <span class="jend-proof-add-eye">${list.length ? list.length + ' déjà envoyée' + (list.length>1?'s':'') : 'Caméra uniquement, pas de galerie'}</span>
+              </span>
+              <span class="jend-proof-add-arr">›</span>
             </button>
             ${list.length ? `
             <div class="jend-proof-grid">
