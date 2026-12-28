@@ -723,6 +723,45 @@ body.density-compact .block-ttl{font-size:14.5px}
 .jauge-zone{position:absolute;top:0;bottom:0;background:var(--primary-tint);border-left:2px solid var(--primary);border-right:2px solid var(--primary)}
 .jauge-point{position:absolute;top:-4px;width:17px;height:17px;border-radius:50%;background:#fff;border:3px solid var(--primary);box-shadow:0 2px 8px oklch(0.5 0.1 170 / 40%);transition:left .4s cubic-bezier(.22,1,.36,1);margin-left:-8.5px}
 
+/* Thermometres : carte compacte avec petit SVG a gauche, nom au milieu,
+   saisie a droite. Mise a jour visuelle en temps reel sans re-render. */
+.therm-card{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:14px;padding:14px 16px;background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:8px;transition:border-color .2s,box-shadow .2s}
+.therm-card.ok{border-left:3px solid var(--primary)}
+.therm-card.ko{border-left:3px solid #dc2626;background:linear-gradient(135deg,#fef2f2 0%,#fff 50%)}
+.therm-card.wait{border-left:3px solid var(--cal-neutral-300)}
+.therm-left{display:flex;align-items:center;justify-content:center}
+.therm-svg{display:block;flex-shrink:0}
+.therm-fill,.therm-bulb{transition:y .3s,height .3s,fill .3s}
+.therm-mid{min-width:0;display:flex;flex-direction:column;gap:3px}
+.therm-nom{border:none;background:transparent;font-family:var(--font-display);font-weight:700;font-size:15px;letter-spacing:-.025em;color:var(--ink);padding:0;width:100%;outline:none}
+.therm-nom:focus{outline:none;border-bottom:1px dashed var(--primary)}
+.therm-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.therm-badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-family:var(--font-mono);font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.therm-badge.ok{background:var(--primary-soft);color:var(--primary-deep);border:1px solid var(--primary-tint)}
+.therm-badge.ko{background:#fef2f2;color:#991b1b;border:1px solid #fecaca}
+.therm-badge.wait{background:var(--surface-soft);color:var(--ink-mute);border:1px solid var(--line)}
+.therm-seuil{font-family:var(--font-mono);font-size:10.5px;color:var(--ink-mute);letter-spacing:.03em}
+.therm-right{display:flex;align-items:center;gap:8px}
+.therm-field{display:inline-flex;align-items:center;gap:4px;background:var(--surface-soft);border:1.5px solid var(--line);border-radius:11px;padding:5px 11px 5px 13px;transition:border-color .18s}
+.therm-field:focus-within{border-color:var(--primary);background:#fff;box-shadow:0 0 0 3px var(--primary-soft)}
+.therm-input{border:none;background:transparent;width:60px;font-family:var(--font-mono);font-weight:700;font-size:22px;color:var(--ink);letter-spacing:-.04em;outline:none;padding:0;text-align:right}
+.therm-input::-webkit-outer-spin-button,.therm-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.therm-input[type=number]{-moz-appearance:textfield}
+.therm-unit{font-family:var(--font-mono);font-size:12.5px;color:var(--ink-mute);font-weight:600}
+.therm-actions{display:inline-flex;gap:4px}
+.therm-ic{width:32px;height:32px;background:var(--surface-soft);border:1px solid var(--line);border-radius:9px;color:var(--ink-soft);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:all .14s}
+.therm-ic:hover{background:#fff;color:var(--ink);border-color:var(--cal-neutral-300)}
+.therm-ic svg{width:15px;height:15px;stroke-width:2;fill:none;stroke:currentColor}
+.therm-footer{grid-column:1 / -1}
+.therm-footer:empty{display:none}
+.therm-settings{grid-column:1 / -1;background:var(--surface-soft);border:1px dashed var(--line);border-radius:11px;padding:12px;margin-top:4px}
+.therm-settings-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+@media (max-width:640px){
+  .therm-card{grid-template-columns:38px 1fr;gap:10px;padding:12px}
+  .therm-right{grid-column:1 / -1;justify-content:flex-end;padding-top:4px;border-top:1px dashed var(--line);margin-top:6px}
+  .therm-nom{font-size:14.5px}
+}
+
 .check-row{display:flex;align-items:center;gap:16px;padding:15px 22px;border-bottom:1px solid var(--line-soft);transition:background .15s;width:100%;text-align:left}
 .check-row:last-child{border-bottom:none}
 .check-row:hover{background:var(--surface-soft)}
@@ -4741,7 +4780,12 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
     const nbKo = enc.filter(e => statutEnc(e).ko).length;
     const nbAtt = enc.length - nbOk - nbKo;
     const pctFait = enc.length ? Math.round((nbOk + nbKo) / enc.length * 100) : 0;
-    /* Carte d'enceinte compacte, pensée pour tap direct en cuisine. */
+    /* Carte d'enceinte compacte avec petit thermometre SVG en direct.
+       La mise a jour visuelle du mercure, du badge et de la couleur se
+       fait SANS render() au fil de la frappe : les elements ont des ids
+       cibles et le handler les touche directement. Un render() final
+       intervient uniquement au blur (pour afficher le bloc NC si hors
+       seuil). Fini le refresh de la page a chaque chiffre. */
     const cardFor = (e) => {
       const st = statutEnc(e);
       const { seuil, congel, v, hasVal, ok, ko } = st;
@@ -4749,51 +4793,41 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
       const typeOpts = TYPES_ENCEINTES.map(t => `<option value="${t.val}" ${e.type===t.val?'selected':''}>${escH(t.label)}</option>`).join('');
       const causeOpts = CAUSES_NC_TEMP.map(c => `<option ${nc.cause===c?'selected':''}>${escH(c)}</option>`).join('');
       const actionOpts = ACTIONS_NC_TEMP.map(a => `<option ${nc.action===a?'selected':''}>${escH(a)}</option>`).join('');
-      const seuilLbl = congel ? (seuil + ' °C max') : ('0 à +' + seuil + ' °C');
+      const seuilLbl = congel ? ('≤ ' + seuil + ' °C') : ('0 à +' + seuil + ' °C');
       const minScale = congel ? seuil - 10 : Math.min(-2, seuil - 8);
       const maxScale = congel ? seuil + 4  : seuil + 6;
-      const pctPos = hasVal ? Math.max(0, Math.min(100, ((v - minScale) / (maxScale - minScale)) * 100)) : 50;
-      const zoneFrom = congel ? 0 : (((0 - minScale) / (maxScale - minScale)) * 100);
-      const zoneTo   = ((seuil - minScale) / (maxScale - minScale)) * 100;
-      const dotCls = !hasVal ? '' : (ok ? '' : 'warn');
-      const hdBg = !hasVal ? 'var(--surface)' : (ok ? 'var(--primary)' : 'var(--crit)');
-      const hdFg = !hasVal ? 'var(--ink)'    : '#fff';
+      /* Mercure thermometre : y de 4 (plein) a 44 (vide). */
+      const tempFillH = hasVal ? Math.max(2, Math.min(40, ((v - minScale) / (maxScale - minScale)) * 40)) : 0;
+      const tempFillY = hasVal ? 44 - tempFillH : 44;
+      const col = !hasVal ? '#cbd5e1' : (ok ? 'oklch(0.5 0.1 170)' : '#dc2626');
       const open = state._tempOpen && state._tempOpen[e.id];
+      const badgeTxt = !hasVal ? 'À relever' : (ok ? 'Conforme' : 'Hors seuil');
+      const badgeCls = !hasVal ? 'wait' : (ok ? 'ok' : 'ko');
       return `
-        <div class="block" style="padding:0;overflow:hidden;margin-bottom:12px" data-enc-row="${e.id}">
-          <div style="padding:14px 18px;background:${hdBg};color:${hdFg};display:flex;align-items:center;gap:12px">
-            <span style="width:36px;height:36px;border-radius:11px;background:${hasVal?'rgba(255,255,255,.18)':'var(--primary-soft)'};color:${hasVal?'#fff':'var(--primary)'};display:inline-flex;align-items:center;justify-content:center;flex-shrink:0">${ic.thermo}</span>
-            <div style="flex:1;min-width:0">
-              <input data-enc-nom="${e.id}" value="${escH(e.nom||'')}" placeholder="Nom de l'enceinte"
-                     style="width:100%;border:none;background:transparent;font-family:var(--font-display);font-weight:700;font-size:15.5px;letter-spacing:-.025em;color:${hdFg};padding:0" />
-              <div class="num" style="font-size:10.5px;opacity:.75;margin-top:2px;letter-spacing:.06em;text-transform:uppercase">${escH(seuilLbl)}</div>
-            </div>
-            <span class="conform" style="background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.25)">${ok?'Conforme':(ko?'Hors seuil':'À relever')}</span>
-            <button class="icon-btn" data-enc-toggle="${e.id}" title="Paramètres" style="background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2);color:#fff">${ic.cog}</button>
+        <div class="therm-card ${badgeCls}" data-enc-row="${e.id}">
+          <div class="therm-left">
+            <svg class="therm-svg" width="30" height="64" viewBox="0 0 30 64">
+              <rect x="12" y="4" width="6" height="40" rx="3" fill="#e5e7eb"/>
+              <circle cx="15" cy="52" r="8" fill="#e5e7eb"/>
+              <rect class="therm-fill" id="thermo-fill-${e.id}" x="13" y="${tempFillY.toFixed(1)}" width="4" height="${tempFillH.toFixed(1)}" rx="2" fill="${col}"/>
+              <circle class="therm-bulb" id="thermo-bulb-${e.id}" cx="15" cy="52" r="6" fill="${col}"/>
+            </svg>
           </div>
-          <div style="padding:18px">
-            <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">
-              <div style="flex:1;min-width:0">
-                <div class="microlabel" style="margin-bottom:6px">Température relevée</div>
-                <div style="display:flex;align-items:center;gap:10px">
-                  <input type="number" step="0.1" value="${hasVal?v:''}" data-temp-in="${e.id}" placeholder="—"
-                         style="flex:1;min-width:0;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 14px;font-family:var(--font-mono);font-weight:700;font-size:28px;color:var(--ink);letter-spacing:-.045em;text-align:left">
-                  <span style="font-family:var(--font-mono);font-size:14px;color:var(--ink-mute)">°C</span>
-                  <button class="icon-btn" data-voice-temp="${e.id}" title="Dicter la T°">${ic.mic || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 1 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>'}</button>
-                </div>
-              </div>
+          <div class="therm-mid">
+            <input class="therm-nom" data-enc-nom="${e.id}" value="${escH(e.nom||'')}" placeholder="Nom de l'enceinte">
+            <div class="therm-meta"><span id="thermo-badge-${e.id}" class="therm-badge ${badgeCls}">${badgeTxt}</span><span class="therm-seuil">Cible ${escH(seuilLbl)}</span></div>
+          </div>
+          <div class="therm-right">
+            <div class="therm-field">
+              <input type="number" step="0.1" value="${hasVal?v:''}" data-temp-in="${e.id}" placeholder="—" inputmode="decimal" class="therm-input">
+              <span class="therm-unit">°C</span>
             </div>
-            <div class="jauge-wrap" style="padding:0;margin:0 0 4px">
-              <div class="jauge-top">
-                <span class="num">${minScale} °C</span>
-                <span class="num" style="color:var(--primary-ink)">Zone conforme : ${congel?'≤':'0 à +'} ${seuil} °C</span>
-                <span class="num">+${maxScale} °C</span>
-              </div>
-              <div class="jauge">
-                <div class="jauge-zone" style="left:${zoneFrom.toFixed(1)}%;width:${(zoneTo-zoneFrom).toFixed(1)}%"></div>
-                ${hasVal ? `<div class="jauge-point" style="left:${pctPos.toFixed(1)}%;${ko?'border-color:var(--crit);background:#fff':''}"></div>` : ''}
-              </div>
+            <div class="therm-actions">
+              <button class="therm-ic" data-voice-temp="${e.id}" title="Dicter la T°">${ic.mic || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 1 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>'}</button>
+              <button class="therm-ic" data-enc-toggle="${e.id}" title="Paramètres">${ic.cog}</button>
             </div>
+          </div>
+          <div class="therm-footer" id="thermo-nc-${e.id}">
             ${ko ? `
               <div class="nc-row danger" style="margin-top:14px;flex-direction:column;align-items:stretch">
                 <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
@@ -4819,25 +4853,25 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
                 </div>
               </div>
             ` : ''}
-            ${open ? `
-              <div class="block block-flat" style="background:var(--surface-sunk);margin:14px 0 0;padding:14px">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-                  <span class="microlabel">Paramètres de l'enceinte</span>
-                  <button class="icon-btn" data-enc-del="${e.id}" title="Supprimer l'enceinte" style="background:var(--crit-soft);border-color:#fecaca;color:var(--crit)">${ic.close || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'}</button>
+          </div>
+          ${open ? `
+            <div class="therm-settings">
+              <div class="therm-settings-h">
+                <span class="microlabel">Paramètres de l'enceinte</span>
+                <button class="icon-btn" data-enc-del="${e.id}" title="Supprimer" style="background:var(--crit-soft);border-color:#fecaca;color:var(--crit)">${ic.close || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'}</button>
+              </div>
+              <div class="field-row">
+                <div class="field" style="margin-bottom:0;flex:2">
+                  <label class="field-lbl">Type d'enceinte</label>
+                  <select data-enc-type="${e.id}">${typeOpts}</select>
                 </div>
-                <div class="field-row">
-                  <div class="field" style="margin-bottom:0;flex:2">
-                    <label class="field-lbl">Type d'enceinte</label>
-                    <select data-enc-type="${e.id}">${typeOpts}</select>
-                  </div>
-                  <div class="field" style="margin-bottom:0">
-                    <label class="field-lbl">Seuil (°C)</label>
-                    <input type="number" step="0.5" value="${seuil}" data-enc-seuil="${e.id}">
-                  </div>
+                <div class="field" style="margin-bottom:0">
+                  <label class="field-lbl">Seuil (°C)</label>
+                  <input type="number" step="0.5" value="${seuil}" data-enc-seuil="${e.id}">
                 </div>
               </div>
-            ` : ''}
-          </div>
+            </div>
+          ` : ''}
         </div>
       `;
     };
@@ -11748,6 +11782,14 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
 
   /* Coffre-fort : upload PDF ou image réel (stocké dans IndexedDB). */
   document.addEventListener('change', e => {
+    /* Temperature relevee : au blur / Enter, on fait un render() complet
+       pour afficher le bloc NC quand la valeur est hors seuil. Pendant
+       la frappe, aucun render n a lieu (voir handler input). */
+    const tChg = e.target.closest('[data-temp-in]');
+    if (tChg){
+      render();
+      return;
+    }
     const cfAdd = e.target.closest('[data-coffre-add]');
     if (cfAdd){
       const cle = cfAdd.dataset.coffreAdd;
@@ -12149,7 +12191,41 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
       const id = tIn.dataset.tempIn;
       const v = parseFloat(String(tIn.value).replace(',', '.'));
       state.temps[id] = isNaN(v) ? undefined : v;
-      render();
+      /* Pas de render() ici (le re-render perd le focus et donne
+         l impression d un rafraichissement de page). Au lieu de ca,
+         MAJ CIBLEE du thermometre, du badge, de la bordure. Un render
+         complet aura lieu au blur (handler change plus bas). */
+      try {
+        const enc = (state.enceintes || []).find(x => x.id === id);
+        if (enc){
+          const seuil = (typeof enc.seuil === 'number') ? enc.seuil : 4;
+          const congel = seuil <= 0 || /congel|négative/i.test(enc.type||'');
+          const hasVal = !isNaN(v);
+          const ok = hasVal && (congel ? v <= seuil : (v >= 0 && v <= seuil));
+          const ko = hasVal && !ok;
+          const minScale = congel ? seuil - 10 : Math.min(-2, seuil - 8);
+          const maxScale = congel ? seuil + 4  : seuil + 6;
+          const h = hasVal ? Math.max(2, Math.min(40, ((v - minScale) / (maxScale - minScale)) * 40)) : 0;
+          const y = hasVal ? 44 - h : 44;
+          const col = !hasVal ? '#cbd5e1' : (ok ? 'oklch(0.5 0.1 170)' : '#dc2626');
+          const fill = document.getElementById('thermo-fill-' + id);
+          const bulb = document.getElementById('thermo-bulb-' + id);
+          const badge = document.getElementById('thermo-badge-' + id);
+          if (fill){ fill.setAttribute('y', y.toFixed(1)); fill.setAttribute('height', h.toFixed(1)); fill.setAttribute('fill', col); }
+          if (bulb){ bulb.setAttribute('fill', col); }
+          if (badge){
+            const txt = !hasVal ? 'À relever' : (ok ? 'Conforme' : 'Hors seuil');
+            const cls = !hasVal ? 'wait' : (ok ? 'ok' : 'ko');
+            badge.textContent = txt;
+            badge.className = 'therm-badge ' + cls;
+          }
+          const card = tIn.closest('.therm-card');
+          if (card){
+            card.classList.remove('ok', 'ko', 'wait');
+            card.classList.add(!hasVal ? 'wait' : (ok ? 'ok' : 'ko'));
+          }
+        }
+      } catch(_){}
     }
     const nCau = e.target.closest('[data-nc-cause]');
     if (nCau){ const id = nCau.dataset.ncCause; state.tempNC[id] = state.tempNC[id] || {}; state.tempNC[id].cause = nCau.value; }
