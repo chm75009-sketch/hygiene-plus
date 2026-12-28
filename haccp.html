@@ -1776,13 +1776,18 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
           .eq('module', '__enceintes_config__')
           .order('date_controle', { ascending: false })
           .limit(1);
-        if (cfg && cfg.data && cfg.data[0] && Array.isArray(cfg.data[0].contenu && cfg.data[0].contenu.enceintes)) {
+        if (cfg && cfg.data && cfg.data[0] && Array.isArray(cfg.data[0].contenu && cfg.data[0].contenu.enceintes) && cfg.data[0].contenu.enceintes.length > 0) {
           state.enceintes = cfg.data[0].contenu.enceintes.map((e, i) => ({
             id: 'e' + i,
             nom: (e.nom || '').replace(/^️\s*/,'').trim() || ('Enceinte ' + (i+1)),
             type: e.type || '',
             seuil: typeof e.seuil === 'number' ? e.seuil : parseFloat(e.seuil) || 4
           }));
+        } else {
+          /* Fix nouveau compte : vider les enceintes residuelles si la base
+             est vide pour ce code_client, pour ne pas afficher le parc d un
+             autre compte ouvert avant sur ce navigateur. */
+          state.enceintes = [];
         }
         const lastT = await supa
           .from('controles_haccp')
@@ -1804,7 +1809,11 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
           });
         }
       } catch(_){}
-      /* Équipe réelle depuis __equipe_registre__. */
+      /* Équipe réelle depuis __equipe_registre__.
+         Fix bug nouveau compte : si Supabase ne renvoie aucune equipe pour
+         ce code_client, on VIDE state.equipe explicitement — sinon le nouveau
+         compte voyait l equipe residuelle du compte precedent ouvert sur le
+         meme navigateur. */
       try {
         const eq = await supa
           .from('controles_haccp')
@@ -1813,14 +1822,16 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
           .eq('module', '__equipe_registre__')
           .order('date_controle', { ascending: false })
           .limit(1);
-        if (eq && eq.data && eq.data[0] && Array.isArray(eq.data[0].contenu && eq.data[0].contenu.equipe)) {
+        if (eq && eq.data && eq.data[0] && Array.isArray(eq.data[0].contenu && eq.data[0].contenu.equipe) && eq.data[0].contenu.equipe.length > 0) {
           state.equipe = eq.data[0].contenu.equipe.map(m => {
             const nom = ((m.prenom||'') + ' ' + (m.nom||'')).trim();
             const ini = nom.split(/\s+/).map(w=>w[0]).filter(Boolean).slice(0,2).join('').toUpperCase() || '?';
             return { id: m.id || ('m'+Math.random().toString(36).slice(2,8)), nom, role: m.role || '—', ini, cl: feedAvaFor(nom).cls };
           });
+        } else {
+          state.equipe = [];
         }
-      } catch(_){}
+      } catch(_){ state.equipe = state.equipe || []; }
       /* Fenêtre 30 jours : tous les contrôles métier (hors mémos __xxx__) pour heatmap + historique + rapports + NC. */
       try {
         const start30 = new Date(); start30.setHours(0,0,0,0); start30.setDate(start30.getDate() - 29);
