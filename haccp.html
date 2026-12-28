@@ -1656,6 +1656,26 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
 .jend-back-btn:hover{color:var(--ink);border-color:var(--cal-neutral-300)}
 .jend-back-btn svg{width:14px;height:14px;stroke-width:2;fill:none;stroke:currentColor}
 
+/* Step 1 : selection operateur. Grille de cards claires avec avatar. */
+.jend-ops{display:flex;flex-direction:column;gap:8px}
+.jend-op{display:flex;align-items:center;gap:12px;padding:12px 14px;background:#fff;border:1.5px solid var(--line);border-radius:13px;cursor:pointer;text-align:left;width:100%;transition:all .22s var(--cal-ease);font-family:inherit;color:var(--ink)}
+.jend-op:hover{border-color:var(--cal-neutral-300);transform:translateY(-1px);box-shadow:0 4px 10px -3px rgba(17,24,39,.08)}
+.jend-op.on{background:linear-gradient(135deg,oklch(0.5 0.1 170 / 8%) 0%,#fff 60%);border-color:oklch(0.5 0.1 170 / 40%);box-shadow:0 4px 12px -3px oklch(0.5 0.1 170 / 20%)}
+.jend-op-av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#312e81,#6d28d9);color:#fff;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;font-family:var(--font-display);font-size:14px;font-weight:700;letter-spacing:.02em}
+.jend-op.on .jend-op-av{background:linear-gradient(135deg,var(--primary),var(--primary-deep))}
+.jend-op-t{flex:1;min-width:0}
+.jend-op-n{font-family:var(--font-display);font-size:14.5px;font-weight:700;letter-spacing:-.02em;color:var(--ink);line-height:1.2}
+.jend-op-r{font-size:11.5px;color:var(--ink-mute);line-height:1.3;margin-top:2px}
+.jend-op-ck{width:26px;height:26px;border-radius:50%;background:#fff;border:1.5px solid var(--cal-neutral-300);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .22s}
+.jend-op-ck svg{width:14px;height:14px;stroke-width:3;fill:none;stroke:#fff;opacity:0;stroke-linecap:round;stroke-linejoin:round}
+.jend-op.on .jend-op-ck{background:var(--primary);border-color:var(--primary);transform:scale(1.05)}
+.jend-op.on .jend-op-ck svg{opacity:1}
+
+.jend-empty{text-align:center;padding:24px 16px;background:linear-gradient(180deg,#fef3c7 0%,#fff 100%);border:1px dashed #fde68a;border-radius:13px}
+.jend-empty-h{font-family:var(--font-display);font-size:15px;font-weight:700;color:#92400e;letter-spacing:-.02em;margin-bottom:6px}
+.jend-empty-s{font-size:12.5px;color:#78350f;line-height:1.4}
+.jend-empty-s b{font-weight:700}
+
 /* =========================================================
    Terminer ma journee : parcours ludique de fermeture.
    Fabrice : chaque geste doit avoir sa duree pour que le salarie
@@ -3177,10 +3197,42 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
      Lecture seule state.taches pour marquer les etapes faites.
      Ouvre chaque module, puis signature finale via fermeture.
      ========================================================= */
+  /* Persistance de la routine de fermeture : tout dans localStorage sous
+     hp_journee_end, remis a zero des qu on change de jour. Comme ca un
+     refresh du navigateur garde l operateur choisi, les cases cochees,
+     les OK/KO equipements, le pas courant et l etat finished. */
+  function jendLoad(){
+    try {
+      const raw = localStorage.getItem('hp_journee_end');
+      if (!raw) return;
+      const o = JSON.parse(raw);
+      const today = new Date().toISOString().slice(0,10);
+      if (o.dateISO !== today){ localStorage.removeItem('hp_journee_end'); return; }
+      state.jendStep     = o.step || 1;
+      state.jendData     = o.data || {};
+      state.jendOperator = o.operator || null;
+      state.jendFinished = !!o.finished;
+      state.jendSignedAt = o.signedAt || null;
+    } catch(_){}
+  }
+  function jendSave(){
+    try {
+      localStorage.setItem('hp_journee_end', JSON.stringify({
+        dateISO: new Date().toISOString().slice(0,10),
+        step: state.jendStep || 1,
+        data: state.jendData || {},
+        operator: state.jendOperator || null,
+        finished: !!state.jendFinished,
+        signedAt: state.jendSignedAt || null
+      }));
+    } catch(_){}
+  }
+
   function screenJourneeEnd(){
-    /* Wizard 4 etapes au style jstart : menage, froid, huiles, signature.
-       Contenu integre (checkboxes / pastilles OK-NC), pas de redirection
-       vers les modules. Adapte au materiel reellement configure. */
+    /* Wizard 5 etapes : Qui ferme, Menage, Froid, Huiles, Signer.
+       Contenu integre, pas de redirection. Adapte au materiel reel.
+       Persistance locale au fil des clics via jendSave(). */
+    jendLoad();
     state.jendData = state.jendData || {};
     const D = state.jendData;
     D.netZones = D.netZones || {};
@@ -3229,8 +3281,8 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
     const arrL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>';
     const arrR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>';
 
-    const step = Math.max(1, Math.min(4, parseInt(state.jendStep) || 1));
-    const totalSteps = 4;
+    const step = Math.max(1, Math.min(5, parseInt(state.jendStep) || 1));
+    const totalSteps = 5;
     const pct = Math.round(step / totalSteps * 100);
 
     /* Comptages pour afficher les sous-titres et le resume. */
@@ -3241,17 +3293,48 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
     const nbHuileKo = huiles.filter(b => D.huiles[b.id] === 'ko').length;
     const nbSecuOk  = secuItems.filter(s => D.secu[s.k]).length;
 
+    const equipe = Array.isArray(state.equipe) ? state.equipe : [];
+
     /* Peut-on passer a l etape suivante ? */
-    const canNext = (step === 1) ? true
-                  : (step === 2) ? (enc.length === 0 || enc.every(e => D.froid[e.id]))
-                  : (step === 3) ? (huiles.length === 0 || huiles.every(b => D.huiles[b.id]))
+    const canNext = (step === 1) ? !!state.jendOperator
+                  : (step === 2) ? true
+                  : (step === 3) ? (enc.length === 0 || enc.every(e => D.froid[e.id]))
+                  : (step === 4) ? (huiles.length === 0 || huiles.every(b => D.huiles[b.id]))
                   :                (nbSecuOk === secuItems.length);
 
-    const nextLbl = step < 4
-      ? (step === 1 ? "J'ai fini le ménage" : step === 2 ? 'Froid vérifié' : 'Huiles vérifiées')
+    const nextLbl = step < 5
+      ? (step === 1 ? "C'est moi, on y va" : step === 2 ? "J'ai fini le ménage" : step === 3 ? 'Froid vérifié' : 'Huiles vérifiées')
       : (canNext ? 'Je signe ma fermeture' : 'Cochez toute la sécurité');
 
-    const pane = (step === 1) ? `
+    /* Etape 1 : qui ferme la cuisine. Si pas d equipe, message explicite. */
+    const paneOperator = equipe.length ? `
+      <div class="jend-sect-sub" style="margin:-10px 0 14px">Sélectionnez la personne qui signe la fermeture de ce soir.</div>
+      <div class="jend-ops">
+        ${equipe.map(m => {
+          const sel = state.jendOperator && state.jendOperator.id === m.id;
+          const nom = (m.nom || m.prenom || 'Opérateur').trim();
+          const initiales = nom.split(/\s+/).map(s => s[0]).filter(Boolean).slice(0,2).join('').toUpperCase();
+          const role = (m.role || '').trim();
+          return `
+            <button type="button" class="jend-op ${sel?'on':''}" data-jend-op="${m.id}">
+              <span class="jend-op-av">${initiales || '·'}</span>
+              <div class="jend-op-t">
+                <div class="jend-op-n">${escH(nom)}</div>
+                ${role ? '<div class="jend-op-r">'+escH(role)+'</div>' : ''}
+              </div>
+              <span class="jend-op-ck">${chk}</span>
+            </button>`;
+        }).join('')}
+      </div>
+    ` : `
+      <div class="jend-empty">
+        <div class="jend-empty-h">Aucun membre d'équipe enregistré</div>
+        <div class="jend-empty-s">Ajoutez au moins une personne dans <b>Mon équipe</b> pour pouvoir signer une fermeture.</div>
+        <button class="btn-primary" style="margin-top:12px" data-go="team">Aller à Mon équipe</button>
+      </div>
+    `;
+
+    const paneMenage = `
       <div class="jend-sect-sub" style="margin:-10px 0 14px">Cochez chaque zone au fur et à mesure. ${nbZonesOk} / ${zones.length} fait${nbZonesOk>1?'s':''}.</div>
       <div class="jend-check">
         ${zones.map(z => `
@@ -3261,9 +3344,9 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
             <div class="jend-ck-t"><div class="jend-ck-lbl">${escH(z.lbl)}</div><div class="jend-ck-sub">${escH(z.sub)}</div></div>
           </button>`).join('')}
       </div>
-    ` : (step === 2) ? (
-      enc.length ? `
-      <div class="jend-sect-sub" style="margin:-10px 0 14px">Pour chaque équipement, tapez <b>OK</b> si la T° est bonne, <b>Problème</b> sinon. Une NC sera créée automatiquement.</div>
+    `;
+    const paneFroid = enc.length ? `
+      <div class="jend-sect-sub" style="margin:-10px 0 14px">Pour chaque équipement, tapez <b>OK</b> si la T° est bonne, <b>Problème</b> sinon.</div>
       <div class="jend-eq">
         ${enc.map(e => {
           const neg = (e.type === 'negative') || (typeof e.seuil === 'number' && e.seuil < 0);
@@ -3271,9 +3354,10 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
           const vTxt= v === null ? '—' : (v % 1 === 0 ? String(v) : v.toFixed(1));
           const seuilTxt = (e.seuil < 0 ? '≤ ' : '≤ +') + (typeof e.seuil === 'number' ? e.seuil : (neg?-18:4)) + ' °C';
           const state1 = D.froid[e.id];
+          const stClass = state1 === 'ok' ? 'has-ok' : state1 === 'ko' ? 'has-ko' : '';
           return `
-            <div class="jend-eq-r">
-              <span class="jend-eq-ic">${neg ? ic2.snow : ic2.thermo}</span>
+            <div class="jend-eq-r ${stClass}">
+              <span class="jend-eq-ic ${neg?'neg':''}">${neg ? ic2.snow : ic2.thermo}</span>
               <div class="jend-eq-t"><div class="jend-eq-n">${escH(e.nom)}</div><div class="jend-eq-s">${vTxt} °C · cible ${seuilTxt}</div></div>
               <span class="jend-eq-btns">
                 <button type="button" class="jend-eq-btn ${state1==='ok'?'on-ok':''}" data-jend-eq="froid:${e.id}:ok">OK</button>
@@ -3282,9 +3366,8 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
             </div>`;
         }).join('')}
       </div>` : `
-      <div class="jend-sect-sub" style="margin:-10px 0 0">Aucune enceinte configurée. Vous pouvez passer à l'étape suivante.</div>`
-    ) : (step === 3) ? (
-      huiles.length ? `
+      <div class="jend-sect-sub" style="margin:-10px 0 0">Aucune enceinte configurée. Vous pouvez passer à l'étape suivante.</div>`;
+    const paneHuiles = huiles.length ? `
       <div class="jend-sect-sub" style="margin:-10px 0 14px">Pour chaque bac, <b>OK</b> si TPM ≤ 24 %, sinon <b>À changer</b>.</div>
       <div class="jend-eq">
         ${huiles.map((b, i) => {
@@ -3292,9 +3375,10 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
           const pTxt = isNaN(tpm) ? '—' : Math.round(tpm);
           const nom  = (b.nom || ('Bac n°' + (i+1))).trim();
           const state2 = D.huiles[b.id];
+          const stClass = state2 === 'ok' ? 'has-ok' : state2 === 'ko' ? 'has-ko' : '';
           return `
-            <div class="jend-eq-r">
-              <span class="jend-eq-ic">${ic2.drop}</span>
+            <div class="jend-eq-r ${stClass}">
+              <span class="jend-eq-ic huile">${ic2.drop}</span>
               <div class="jend-eq-t"><div class="jend-eq-n">${escH(nom)}</div><div class="jend-eq-s">TPM ${pTxt} % · seuil 24 %</div></div>
               <span class="jend-eq-btns">
                 <button type="button" class="jend-eq-btn ${state2==='ok'?'on-ok':''}" data-jend-eq="huiles:${b.id}:ok">OK</button>
@@ -3303,10 +3387,26 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
             </div>`;
         }).join('')}
       </div>` : `
-      <div class="jend-sect-sub" style="margin:-10px 0 0">Pas de bac à huile enregistré. Passez à l'étape suivante.</div>`
-    ) : /* Step 4 : signature avec résumé + texte motivant. */ `
+      <div class="jend-sect-sub" style="margin:-10px 0 0">Pas de bac à huile enregistré. Passez à l'étape suivante.</div>`;
+    const opNomDisplay = state.jendOperator ? escH((state.jendOperator.nom || state.jendOperator.prenom || 'Opérateur').trim()) : 'Opérateur';
+    const heureSign = state.jendSignedAt
+      ? new Date(state.jendSignedAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})
+      : new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+    const paneSign = state.jendFinished ? `
+      <div class="jend-love">
+        <div class="jend-confetti">${Array.from({length:22}).map((_,i)=>`<span style="left:${(i*4.5)%100}%;animation-delay:${(i%7)*.12}s"></span>`).join('')}</div>
+        <span class="jend-love-eye">Fermeture signée · ${new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</span>
+        <h1 class="jend-love-h">Bravo ${opNomDisplay.split(' ')[0]},<br><em>bonne soirée.</em></h1>
+        <p class="jend-love-s">Tu as bouclé ta journée comme un pro. <b>${nbZonesOk} zones</b> nettoyées, <b>${nbFroidOk + nbHuileOk + nbSecuOk} contrôles</b> signés, tout est horodaté et versé au <b>Pack DDPP</b>. Tu peux partir tranquille, ta cuisine est propre, sûre et prête à repartir demain.</p>
+        <div class="jend-love-sig">Signé ${opNomDisplay} · ${heureSign}</div>
+      </div>
+      <div style="text-align:center;margin-top:14px">
+        <button class="btn-primary" style="padding:12px 24px" data-back>Retour au Cockpit</button>
+      </div>
+    ` : `
       <div class="jend-sum">
         <div class="jend-sum-eye">Récap de votre journée</div>
+        <div class="jend-sum-row"><span class="jend-sum-k">Opérateur</span><span class="jend-sum-v">${opNomDisplay}</span></div>
         <div class="jend-sum-row"><span class="jend-sum-k">Ménage</span><span class="jend-sum-v"><b>${nbZonesOk}</b> / ${zones.length} zone${zones.length>1?'s':''} nettoyée${nbZonesOk>1?'s':''}</span></div>
         <div class="jend-sum-row"><span class="jend-sum-k">Froid</span><span class="jend-sum-v">${enc.length ? '<b>'+nbFroidOk+'</b> OK · <b>'+nbFroidKo+'</b> alerte'+(nbFroidKo>1?'s':'') : 'pas d\'équipement'}</span></div>
         <div class="jend-sum-row"><span class="jend-sum-k">Huiles</span><span class="jend-sum-v">${huiles.length ? '<b>'+nbHuileOk+'</b> OK · <b>'+nbHuileKo+'</b> à changer' : 'pas de bac'}</span></div>
@@ -3322,9 +3422,15 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
           </button>`).join('')}
       </div>
     `;
+    const pane = step === 1 ? paneOperator
+              : step === 2 ? paneMenage
+              : step === 3 ? paneFroid
+              : step === 4 ? paneHuiles
+              :              paneSign;
 
-    const titles = ['Je nettoie', 'Je contrôle le froid', 'Je vérifie les huiles', 'Je ferme et je signe'];
+    const titles = ['Qui ferme ce soir ?', 'Je nettoie', 'Je contrôle le froid', 'Je vérifie les huiles', 'Je ferme et je signe'];
     const subs   = [
+      'Un tap sur ton nom pour commencer la routine de fermeture.',
       'Tout ce qui sert au service doit être propre pour demain.',
       'Dernier passage sur les enceintes avant de partir.',
       'TPM et filtrage pour que vos friteuses durent.',
@@ -3333,12 +3439,17 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
     /* Encouragement contextuel qui change selon l etape et l avancement. */
     const cheerFor = () => {
       if (step === 1){
-        if (nbZonesOk === 0) return "On commence doucement, coche la première zone 😉";
+        if (!equipe.length) return "Ajoute d'abord ton équipe pour pouvoir signer";
+        if (!state.jendOperator) return "Un tap sur la bonne personne et c'est parti";
+        return `Salut <b>${escH((state.jendOperator.nom||'').split(' ')[0] || 'toi')}</b>, prêt·e à fermer ?`;
+      }
+      if (step === 2){
+        if (nbZonesOk === 0) return "On commence doucement, coche la première zone";
         if (nbZonesOk < zones.length / 2) return `Déjà <b>${nbZonesOk} zone${nbZonesOk>1?'s':''}</b> de faite${nbZonesOk>1?'s':''}, bon rythme`;
         if (nbZonesOk < zones.length) return `Plus que <b>${zones.length-nbZonesOk}</b> zone${zones.length-nbZonesOk>1?'s':''} et t'as fini le ménage`;
         return "Nickel, la cuisine brille. Passe à la suite";
       }
-      if (step === 2){
+      if (step === 3){
         if (!enc.length) return "Pas d'enceintes configurées, passe à la suite";
         const rest = enc.length - (nbFroidOk + nbFroidKo);
         if (rest === enc.length) return "Un petit tour sur chaque frigo et on avance";
@@ -3346,34 +3457,18 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
         if (nbFroidKo > 0) return `<b>${nbFroidKo}</b> alerte${nbFroidKo>1?'s':''} notée${nbFroidKo>1?'s':''}, on continue`;
         return "Froid tout bon, on passe aux huiles";
       }
-      if (step === 3){
+      if (step === 4){
         if (!huiles.length) return "Pas de bac à huile, étape suivante";
         const rest = huiles.length - (nbHuileOk + nbHuileKo);
         if (rest > 0) return `Encore <b>${rest}</b> bac${rest>1?'s':''} à vérifier`;
         return "Huiles vérifiées, direction la signature";
       }
+      if (state.jendFinished) return "Journée bouclée, merci pour ton sérieux";
       const rest = secuItems.length - nbSecuOk;
       if (rest === secuItems.length) return "Dernière ligne droite : la sécurité avant de fermer";
       if (rest > 0) return `Plus que <b>${rest}</b> point${rest>1?'s':''} sécurité et tu peux signer`;
-      return "Tout est bon, tu peux signer et rentrer chez toi 🌙";
+      return "Tout est bon, tu peux signer et rentrer chez toi";
     };
-
-    if (state.jendFinished){
-      return `
-        <div class="jend-wrap">
-          <button class="jend-back-btn" data-back>${arrL}Cockpit</button>
-          <div class="jend-love">
-            <div class="jend-confetti">${Array.from({length:22}).map((_,i)=>`<span style="left:${(i*4.5)%100}%;animation-delay:${(i%7)*.12}s"></span>`).join('')}</div>
-            <span class="jend-love-eye">Fermeture signée · ${new Date().toLocaleDateString('fr-FR',{weekday:'long'})}</span>
-            <h1 class="jend-love-h">Bravo,<br><em>bonne soirée.</em></h1>
-            <p class="jend-love-s">Tu as bouclé ta journée comme un pro. <b>${nbZonesOk} zones</b> nettoyées, <b>${nbFroidOk + nbHuileOk + nbSecuOk} contrôles</b> signés, tout est horodaté et versé au Pack DDPP. Tu peux partir tranquille, ta cuisine est propre, sûre et prête à repartir demain.</p>
-            <div class="jend-love-sig">Signé ${escH((state.journeeFlow && state.journeeFlow.operator && state.journeeFlow.operator.nom) || readPrenom() || 'Opérateur')} · ${new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</div>
-          </div>
-          <div style="text-align:center">
-            <button class="btn-primary" style="padding:12px 24px" data-back>Retour au Cockpit</button>
-          </div>
-        </div>`;
-    }
 
     const moon = '<svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
     const sparkle = '<svg viewBox="0 0 24 24"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></svg>';
@@ -3389,19 +3484,19 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
           <div class="jend-head-row">
             <span class="jend-head-moon">${moon}</span>
             <div class="jend-head-t">
-              <span class="jend-head-eye">Routine de fermeture · ${pct} %</span>
-              <h1 class="jend-head-h">${greet}, on<br>ferme la cuisine.</h1>
-              <p class="jend-head-s">Quatre étapes rapides, un tap par geste. On termine ensemble en <b>${12 - (step-1)*3} min</b>.</p>
+              <span class="jend-head-eye">Routine de fermeture · ${state.jendFinished ? 'signée' : pct + ' %'}</span>
+              <h1 class="jend-head-h">${state.jendFinished ? 'Journée<br><em>bouclée.</em>' : greet + ', on<br>ferme la cuisine.'}</h1>
+              <p class="jend-head-s">${state.jendFinished ? 'Ta fermeture est signée, on se retrouve demain.' : 'Cinq étapes rapides, un tap par geste. On termine ensemble en <b>' + Math.max(1, 15 - (step-1)*3) + ' min</b>.'}</p>
             </div>
           </div>
           <div class="jend-head-prog">
-            <div class="jend-head-prog-l"><span style="width:${pct}%"></span></div>
+            <div class="jend-head-prog-l"><span style="width:${state.jendFinished ? 100 : pct}%"></span></div>
             <div class="jend-head-prog-dots">
-              ${[1,2,3,4].map(i => {
-                const done = i < step; const active = i === step;
+              ${[1,2,3,4,5].map(i => {
+                const done = state.jendFinished || i < step; const active = !state.jendFinished && i === step;
                 return `<button type="button" class="jend-head-prog-d ${done?'is-done':''} ${active?'is-active':''}" data-jend-nav="goto:${i}">
                   <span class="jend-head-prog-d-c"><span>${i}</span>${chk}</span>
-                  <span class="jend-head-prog-d-l">${['Ménage','Froid','Huiles','Signer'][i-1]}</span>
+                  <span class="jend-head-prog-d-l">${['Qui','Ménage','Froid','Huiles','Signer'][i-1]}</span>
                 </button>`;
               }).join('')}
             </div>
@@ -3424,10 +3519,11 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
           ${pane}
         </section>
 
+        ${state.jendFinished ? '' : `
         <div class="jend-foot">
           ${step > 1 ? `<button type="button" class="jend-foot-prev" data-jend-nav="prev">${arrL}Précédent</button>` : ''}
-          <button type="button" class="jend-foot-next ${step===4?'is-final':''}" data-jend-nav="next" ${canNext?'':'disabled'}>${nextLbl}${arrR}</button>
-        </div>
+          <button type="button" class="jend-foot-next ${step===5?'is-final':''}" data-jend-nav="next" ${canNext?'':'disabled'}>${nextLbl}${arrR}</button>
+        </div>`}
       </div>
     `;
   }
@@ -10321,13 +10417,23 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
       setupTmDel.closest('.setup-tm')?.remove();
       return;
     }
-    /* Terminer ma journee : si on vient de signer et qu on reclique sur
-       le hero-cta journeeEnd, on recommence le wizard a l etape 1. */
-    const goJend = e.target.closest('[data-go="journeeEnd"]');
-    if (goJend && state.jendFinished){
-      state.jendFinished = false;
-      state.jendStep = 1;
-      state.jendData = {};
+    /* Terminer ma journee : si la journee d hier etait signee et qu on
+       entre sur journeeEnd aujourd hui, jendLoad() a deja remis a zero
+       (dateISO change). Pour un re-clic en journee signee du jour, on
+       laisse le screen afficher le message bouclee. */
+    /* Terminer ma journee : selection de l operateur (step 1). */
+    const jendOp = e.target.closest('[data-jend-op]');
+    if (jendOp){
+      e.stopPropagation();
+      const id = jendOp.getAttribute('data-jend-op');
+      const eq = Array.isArray(state.equipe) ? state.equipe : [];
+      const m = eq.find(x => x.id === id);
+      if (m){
+        state.jendOperator = { id: m.id, nom: m.nom || '', prenom: (m.nom||'').split(' ')[0] || '', role: m.role || '' };
+        jendSave();
+        render();
+      }
+      return;
     }
     /* Terminer ma journee : toggle case a cocher (menage, securite). */
     const jendCk = e.target.closest('[data-jend-check]');
@@ -10342,6 +10448,7 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
         state.jendData.secu = state.jendData.secu || {};
         state.jendData.secu[k] = !state.jendData.secu[k];
       }
+      jendSave();
       render();
       return;
     }
@@ -10358,6 +10465,7 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
         state.jendData.huiles = state.jendData.huiles || {};
         state.jendData.huiles[id] = (state.jendData.huiles[id] === val) ? null : val;
       }
+      jendSave();
       render();
       return;
     }
@@ -10371,18 +10479,20 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
         state.jendStep = Math.max(1, state.jendStep - 1);
       } else if (dir && dir.indexOf('goto:') === 0){
         const n = parseInt(dir.slice(5), 10);
-        if (n >= 1 && n <= 4) state.jendStep = n;
+        if (n >= 1 && n <= 5) state.jendStep = n;
       } else {
-        if (state.jendStep >= 4){
+        if (state.jendStep >= 5){
           /* Signature finale : marque la fermeture faite et flag l ecran de fin. */
           state.taches = state.taches || {};
           state.taches.ferm = true;
           state.jendFinished = true;
+          state.jendSignedAt = Date.now();
           try { if (typeof toast === 'function') toast('Fermeture signée · bonne soirée'); } catch(_){}
         } else {
-          state.jendStep = Math.min(4, state.jendStep + 1);
+          state.jendStep = Math.min(5, state.jendStep + 1);
         }
       }
+      jendSave();
       render();
       return;
     }
