@@ -1676,6 +1676,20 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
 .jend-op.on .jend-op-ck{background:var(--primary);border-color:var(--primary);transform:scale(1.05)}
 .jend-op.on .jend-op-ck svg{opacity:1}
 
+.jend-proof{margin-top:18px;padding:16px;background:var(--surface-soft);border:1px solid var(--line);border-radius:13px}
+.jend-proof-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+.jend-proof-ttl{font-family:var(--font-display);font-size:14px;font-weight:700;letter-spacing:-.02em;color:var(--ink);line-height:1.2}
+.jend-proof-sub{font-size:11.5px;color:var(--ink-mute);line-height:1.35;margin-top:3px;max-width:380px}
+.jend-proof-add{display:inline-flex;align-items:center;gap:7px;padding:9px 13px;background:var(--ink);color:#fff;border-radius:10px;font-family:var(--font-display);font-size:12.5px;font-weight:700;cursor:pointer;letter-spacing:-.015em;transition:all .18s;flex-shrink:0;white-space:nowrap}
+.jend-proof-add:hover{background:#000}
+.jend-proof-add svg{width:14px;height:14px;stroke-width:2;flex-shrink:0}
+.jend-proof-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.jend-proof-tile{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#fff;border:1px solid var(--line)}
+.jend-proof-tile img{width:100%;height:100%;object-fit:cover;display:block}
+.jend-proof-del{position:absolute;top:4px;right:4px;width:22px;height:22px;background:rgba(0,0,0,.6);color:#fff;border:none;border-radius:50%;cursor:pointer;font-size:14px;font-weight:700;line-height:1;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.jend-proof-del:hover{background:#dc2626}
+.jend-proof-busy{font-family:var(--font-mono);font-size:11px;color:var(--ink-mute);padding:8px 0;text-align:center}
+
 .jend-empty{text-align:center;padding:24px 16px;background:var(--surface-soft);border:1px dashed var(--line);border-radius:13px}
 .jend-empty-h{font-family:var(--font-display);font-size:15px;font-weight:700;color:var(--ink);letter-spacing:-.02em;margin-bottom:6px}
 .jend-empty-s{font-size:12.5px;color:var(--ink-mute);line-height:1.4;margin-bottom:12px}
@@ -2722,6 +2736,52 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
     return true;
   }
 
+  /* Upload d une photo de preuve menage vers Supabase Storage.
+     Bucket existant "haccp-photos" (deja en place pour Nomos / BLU BLU,
+     pas de migration a creer). Path =
+     {etab_id}/menage/{dateISO}/{moment}_{timestamp}.jpg
+     La racine par etab_id isole chaque restaurant : c est le "dossier
+     du createur du compte" demande. Compression jpeg 1280px max, q 0.8. */
+  async function uploadMenagePhoto(file, moment){
+    const supa = window.__NOMOS_SUPABASE__;
+    const etabId = localStorage.getItem('haccp_etab_id');
+    if (!supa || !etabId || !file) return null;
+    try {
+      /* Compression cote navigateur avant upload. */
+      const blob = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const MAX = 1280;
+            let w = img.width, h = img.height;
+            if (w > MAX || h > MAX){
+              const r = Math.min(MAX/w, MAX/h);
+              w = Math.round(w*r); h = Math.round(h*r);
+            }
+            const c = document.createElement('canvas');
+            c.width = w; c.height = h;
+            c.getContext('2d').drawImage(img, 0, 0, w, h);
+            c.toBlob(b => b ? resolve(b) : reject(new Error('blob')), 'image/jpeg', 0.8);
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+      const dateISO = new Date().toISOString().slice(0,10);
+      const ts = Date.now();
+      const path = `${encodeURIComponent(String(etabId))}/menage/${dateISO}/${moment}_${ts}.jpg`;
+      const { error } = await supa.storage.from('haccp-photos').upload(path, blob, {
+        cacheControl: '3600', upsert: false, contentType: 'image/jpeg'
+      });
+      if (error){ console.warn('uploadMenagePhoto', error); return null; }
+      const { data: pub } = supa.storage.from('haccp-photos').getPublicUrl(path);
+      return { path, url: (pub && pub.publicUrl) || null, ts, moment };
+    } catch (e){ console.warn('uploadMenagePhoto ex', e); return null; }
+  }
+
   /* Trace officielle du debut et de la fin de journee dans controles_haccp.
      Modules dedies "Debut de journee" et "Fin de journee" avec contenu
      riche (operateur, parcours, heure, horodatage). Lus par l historique
@@ -2767,6 +2827,7 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
       const nbFroidKo = detFroid.filter(x => x.verdict === 'ko').length;
       const nbHuileKo = detHuile.filter(x => x.verdict === 'ko').length;
       const nbSecuOk  = detSecu.filter(x => x.fait).length;
+      const photos = Array.isArray(D.photosMenage) ? D.photosMenage.map(p => ({ path:p.path, url:p.url, ts:p.ts })) : [];
       const payload = {
         module: 'Fin de journée',
         contenu: {
@@ -2774,7 +2835,7 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
           signe: sig, signataire: sig,
           signaturePrenom: pren, signatureNom: nom,
           operateur: { id: (operator && operator.id) || null, nom: sig, role: (operator && operator.role) || '' },
-          menage:   { total: detNet.length,   ok: nbZonesOk, detail: detNet },
+          menage:   { total: detNet.length,   ok: nbZonesOk, detail: detNet, photos },
           froid:    { total: detFroid.length, ko: nbFroidKo, detail: detFroid },
           huiles:   { total: detHuile.length, ko: nbHuileKo, detail: detHuile },
           securite: { total: detSecu.length,  ok: nbSecuOk,  detail: detSecu },
@@ -3287,6 +3348,15 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
         state.taches = Object.assign({}, state.taches || {}, o.taches);
       }
     } catch(_){}
+    /* Idem pour les preuves photo menage de la journee. */
+    try {
+      const raw2 = localStorage.getItem('hp_net_photos');
+      if (!raw2) return;
+      const o2 = JSON.parse(raw2);
+      const today2 = new Date().toISOString().slice(0,10);
+      if (o2.dateISO !== today2){ localStorage.removeItem('hp_net_photos'); return; }
+      if (Array.isArray(o2.photos)) state.netPhotos = o2.photos;
+    } catch(_){}
   }
   function tachesSave(){
     try {
@@ -3446,6 +3516,7 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
       </div>
     `;
 
+    const photosMenage = Array.isArray(D.photosMenage) ? D.photosMenage : [];
     const paneMenage = `
       <div class="jend-sect-sub" style="margin:-10px 0 14px">Cochez chaque zone au fur et à mesure. ${nbZonesOk} / ${zones.length} fait${nbZonesOk>1?'s':''}.</div>
       <div class="jend-check">
@@ -3455,6 +3526,27 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
             <span class="jend-ck-ico">${ic2[z.ic] || ic2.spray}</span>
             <div class="jend-ck-t"><div class="jend-ck-lbl">${escH(z.lbl)}</div><div class="jend-ck-sub">${escH(z.sub)}</div></div>
           </button>`).join('')}
+      </div>
+      <div class="jend-proof">
+        <div class="jend-proof-h">
+          <div>
+            <div class="jend-proof-ttl">Photos de preuve</div>
+            <div class="jend-proof-sub">1 à 3 photos pour prouver que le ménage est fait. Stockées dans le dossier du restaurant.</div>
+          </div>
+          <label class="jend-proof-add">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            <span>${photosMenage.length ? 'Ajouter' : 'Prendre une photo'}</span>
+            <input type="file" accept="image/*" capture="environment" data-jend-photo="menage-fin" style="display:none">
+          </label>
+        </div>
+        ${photosMenage.length ? `
+        <div class="jend-proof-grid">
+          ${photosMenage.map((p, i) => `
+            <div class="jend-proof-tile">
+              <img src="${escH(p.url)}" alt="Preuve ${i+1}">
+              <button type="button" class="jend-proof-del" data-jend-photo-del="menage:${i}" aria-label="Supprimer">×</button>
+            </div>`).join('')}
+        </div>` : ''}
       </div>
     `;
     const paneFroid = enc.length ? `
@@ -5464,7 +5556,36 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
 
       ${ncPanel}
 
-      ${photoBlock('netPhotos', 'Photos zones nettoyées')}
+      ${(() => {
+        /* Preuves photo ménage stockées en ligne (bucket haccp-photos,
+           dossier etab_id). La source de vérité DDPP est ici, le
+           photoBlock legacy ci-dessous reste pour compat navigateur. */
+        const list = Array.isArray(state.netPhotos) ? state.netPhotos : [];
+        const moment = soir ? 'menage-fin' : 'menage-debut';
+        return `
+          <div class="jend-proof" style="margin-top:12px">
+            <div class="jend-proof-h">
+              <div>
+                <div class="jend-proof-ttl">Preuves photo ${soir ? 'du soir' : 'du matin'}</div>
+                <div class="jend-proof-sub">Stockées dans le dossier du restaurant. Visibles à l'inspection DDPP.</div>
+              </div>
+              <label class="jend-proof-add">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                <span>${list.length ? 'Ajouter' : 'Prendre une photo'}</span>
+                <input type="file" accept="image/*" capture="environment" data-net-photo="${moment}" style="display:none">
+              </label>
+            </div>
+            ${list.length ? `
+            <div class="jend-proof-grid">
+              ${list.map((p, i) => `
+                <div class="jend-proof-tile">
+                  <img src="${escH(p.url || '')}" alt="Preuve ${i+1}">
+                  <button type="button" class="jend-proof-del" data-jend-photo-del="net:${i}" aria-label="Supprimer">×</button>
+                </div>`).join('')}
+            </div>` : ''}
+          </div>`;
+      })()}
+
       ${sigBlock('netObs','netSig')}
       <button class="btn-primary" data-valider="${soir?'net-ferm':'net-ouv'}" style="margin-top:12px">${ic.chk}Valider le nettoyage</button>
     `;
@@ -10561,6 +10682,32 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
        entre sur journeeEnd aujourd hui, jendLoad() a deja remis a zero
        (dateISO change). Pour un re-clic en journee signee du jour, on
        laisse le screen afficher le message bouclee. */
+    /* Terminer / Demarrer : supprimer une photo de preuve menage. */
+    const jendPhotoDel = e.target.closest('[data-jend-photo-del]');
+    if (jendPhotoDel){
+      e.stopPropagation();
+      const [cat, idxStr] = (jendPhotoDel.getAttribute('data-jend-photo-del') || '').split(':');
+      const idx = parseInt(idxStr, 10);
+      if (cat === 'menage' && Array.isArray(state.jendData && state.jendData.photosMenage) && idx >= 0){
+        const removed = state.jendData.photosMenage.splice(idx, 1)[0];
+        jendSave();
+        /* Suppression distante best effort, ignoree en cas d echec. */
+        if (removed && removed.path){
+          const supa = window.__NOMOS_SUPABASE__;
+          if (supa) { supa.storage.from('haccp-photos').remove([removed.path]).catch(() => {}); }
+        }
+        render();
+      } else if (cat === 'net' && Array.isArray(state.netPhotos) && idx >= 0){
+        const removed = state.netPhotos.splice(idx, 1)[0];
+        try { localStorage.setItem('hp_net_photos', JSON.stringify({ dateISO: new Date().toISOString().slice(0,10), photos: state.netPhotos })); } catch(_){}
+        if (removed && removed.path){
+          const supa = window.__NOMOS_SUPABASE__;
+          if (supa) { supa.storage.from('haccp-photos').remove([removed.path]).catch(() => {}); }
+        }
+        render();
+      }
+      return;
+    }
     /* Terminer ma journee : selection de l operateur (step 1). */
     const jendOp = e.target.closest('[data-jend-op]');
     if (jendOp){
@@ -11658,6 +11805,43 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
 
   /* Photos : upload. Compresse en jpeg base64 pour tenir dans Supabase (contenu jsonb). */
   document.addEventListener('change', e => {
+    /* Preuve menage (Terminer / Demarrer) : upload vers Storage. */
+    const jendPhoto = e.target.closest('[data-jend-photo]');
+    if (jendPhoto){
+      const moment = jendPhoto.getAttribute('data-jend-photo') || 'menage';
+      const file = jendPhoto.files && jendPhoto.files[0];
+      if (!file){ return; }
+      toast('Envoi de la photo...');
+      uploadMenagePhoto(file, moment).then(res => {
+        if (!res){ toast('Upload impossible'); return; }
+        state.jendData = state.jendData || {};
+        state.jendData.photosMenage = Array.isArray(state.jendData.photosMenage) ? state.jendData.photosMenage : [];
+        state.jendData.photosMenage.push(res);
+        jendSave();
+        render();
+        toast('Photo enregistrée');
+      });
+      jendPhoto.value = '';
+      return;
+    }
+    /* Preuve menage dans screenNettoyage : upload idem. */
+    const netPhoto = e.target.closest('[data-net-photo]');
+    if (netPhoto){
+      const moment = netPhoto.getAttribute('data-net-photo') || 'menage-matin';
+      const file = netPhoto.files && netPhoto.files[0];
+      if (!file){ return; }
+      toast('Envoi de la photo...');
+      uploadMenagePhoto(file, moment).then(res => {
+        if (!res){ toast('Upload impossible'); return; }
+        state.netPhotos = Array.isArray(state.netPhotos) ? state.netPhotos : [];
+        state.netPhotos.push(res);
+        try { localStorage.setItem('hp_net_photos', JSON.stringify({ dateISO: new Date().toISOString().slice(0,10), photos: state.netPhotos })); } catch(_){}
+        render();
+        toast('Photo enregistrée');
+      });
+      netPhoto.value = '';
+      return;
+    }
     const phAdd = e.target.closest('[data-g-photo-add]');
     if (phAdd){
       const path = phAdd.dataset.gPhotoAdd;
