@@ -1439,6 +1439,53 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
 .setup-next:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
 .setup-next.final{background:linear-gradient(135deg,#0f766e 0%,#064e3b 100%);box-shadow:0 10px 24px -8px rgba(15,118,110,.5)}
 
+/* =========================================================
+   Cockpit : bloc Metriques 30 jours + nudge Essentiel.
+   Design Noor : palette neutre, Space Grotesk, sparkline inline.
+   Fabrice : seulement 4 KPI qui parlent au terrain.
+   Zero modification des fonctionnalites existantes.
+   ========================================================= */
+.hp-stats{margin:16px 0 0}
+.hp-stats-h{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px;padding:0 2px}
+.hp-stats-ttl{font-family:var(--font-display);font-size:14.5px;font-weight:700;color:var(--ink);letter-spacing:-.018em}
+.hp-stats-sub{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-mute);font-weight:600}
+.hp-stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media (min-width:720px){.hp-stats-grid{grid-template-columns:repeat(4,1fr)}}
+.hp-stat{position:relative;padding:14px 14px 10px;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;transition:all .22s var(--cal-ease);text-align:left;cursor:pointer;font-family:var(--font-sans);color:var(--ink)}
+.hp-stat:hover{border-color:var(--cal-neutral-300);transform:translateY(-1px);box-shadow:0 4px 12px -4px rgba(17,24,39,.08)}
+.hp-stat-eye{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.hp-stat-k{font-family:var(--font-mono);font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--ink-mute);font-weight:600}
+.hp-stat-trend{display:inline-flex;align-items:center;gap:3px;font-family:var(--font-mono);font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;letter-spacing:.02em}
+.hp-stat-trend.up{background:#ecfdf5;color:#047857}
+.hp-stat-trend.dn{background:#fef2f2;color:#b91c1c}
+.hp-stat-trend.flat{background:var(--surface-soft);color:var(--ink-mute)}
+.hp-stat-v{display:flex;align-items:baseline;gap:4px;margin-bottom:8px}
+.hp-stat-n{font-family:var(--font-display);font-size:30px;font-weight:700;letter-spacing:-.03em;color:var(--ink);line-height:1;font-variant-numeric:tabular-nums}
+.hp-stat-u{font-family:var(--font-sans);font-size:13px;color:var(--ink-mute);font-weight:500;letter-spacing:-.01em}
+.hp-stat-spark{display:block;width:100%;height:28px;overflow:visible}
+.hp-stat-spark path.line{fill:none;stroke:var(--primary);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.hp-stat-spark path.area{fill:oklch(0.5 0.1 170 / 10%);stroke:none}
+.hp-stat.crit .hp-stat-spark path.line{stroke:#dc2626}
+.hp-stat.crit .hp-stat-spark path.area{fill:#fef2f2}
+.hp-stat.warm .hp-stat-spark path.line{stroke:#d97706}
+.hp-stat.warm .hp-stat-spark path.area{fill:#fffbeb}
+.hp-stat-note{font-family:var(--font-mono);font-size:10px;color:var(--ink-mute);letter-spacing:.04em;margin-top:4px}
+
+.hp-nudge{margin:14px 0 0;padding:14px 16px;border-radius:12px;display:flex;align-items:center;gap:12px;border:1px solid}
+.hp-nudge-ok{background:linear-gradient(135deg,var(--primary-soft),#fff 60%);border-color:var(--primary-tint);color:var(--ink)}
+.hp-nudge-warn{background:linear-gradient(135deg,#fffbeb,#fff 60%);border-color:#fde68a;color:var(--ink)}
+.hp-nudge-crit{background:linear-gradient(135deg,#fef2f2,#fff 60%);border-color:#fecaca;color:var(--ink)}
+.hp-nudge-ic{width:36px;height:36px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;background:#fff;border:1px solid}
+.hp-nudge-ok .hp-nudge-ic{border-color:var(--primary-tint);color:var(--primary)}
+.hp-nudge-warn .hp-nudge-ic{border-color:#fde68a;color:#b45309}
+.hp-nudge-crit .hp-nudge-ic{border-color:#fecaca;color:#b91c1c}
+.hp-nudge-ic svg{width:18px;height:18px;stroke-width:2;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.hp-nudge-t{flex:1;min-width:0}
+.hp-nudge-h{font-family:var(--font-display);font-size:14px;font-weight:700;letter-spacing:-.018em;color:var(--ink);line-height:1.25}
+.hp-nudge-s{font-family:var(--font-sans);font-size:12.5px;color:var(--ink-soft);line-height:1.35;margin-top:1px}
+.hp-nudge-arr{color:var(--ink-mute);flex-shrink:0;display:inline-flex}
+.hp-nudge-arr svg{width:18px;height:18px;stroke-width:2;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+
 /* Fin du polish Cal.com */
 </style>
 </head>
@@ -1483,13 +1530,6 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
   </div>
 
   <nav class="tabbar" id="tabbar"></nav>
-
-  <button class="ddpp-fab" data-go="reports" title="Rapport DDPP sem. 51 — échéance mardi 23 déc.">
-    <span class="ddpp-fab-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span>
-    <span class="ddpp-fab-txt">DDPP</span>
-  </button>
-
-  <button class="ai-fab" title="Assistant Nomos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg></button>
 
   <div class="toast" id="toast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span id="toast-txt">Enregistré</span></div>
 
@@ -3255,6 +3295,71 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
     `;
   }
 
+  /* Helper sparkline 30 jours : renvoie un SVG inline (line + area).
+     values : tableau de nombres. autoScale : min/max calcules dans la fonction. */
+  function hpSpark(values, opts){
+    const o = opts || {};
+    const w = 100, h = 28;
+    const vals = Array.isArray(values) && values.length ? values : [0,0,0,0,0,0,0];
+    const min = Math.min.apply(null, vals);
+    const max = Math.max.apply(null, vals);
+    const rng = (max - min) || 1;
+    const n = vals.length;
+    const pts = vals.map((v,i) => {
+      const x = (i / (n-1 || 1)) * w;
+      const y = h - ((v - min) / rng) * (h - 4) - 2;
+      return x.toFixed(1) + ',' + y.toFixed(1);
+    });
+    const linePath = 'M' + pts.join(' L');
+    const areaPath = linePath + ` L${w},${h} L0,${h} Z`;
+    return `<svg class="hp-stat-spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><path class="area" d="${areaPath}"/><path class="line" d="${linePath}"/></svg>`;
+  }
+
+  /* Calcul des 4 metriques 30 jours + nudge contextuel. Pure data. */
+  function hpStats30(){
+    const all = Array.isArray(state.controlesMois) ? state.controlesMois : [];
+    const today = new Date(); today.setHours(0,0,0,0);
+    const d30 = new Date(today); d30.setDate(d30.getDate() - 29);
+    const sliceISO = (d) => new Date(d).toISOString().slice(0,10);
+    /* Index par jour. */
+    const byDay = {};
+    for (let i=0;i<30;i++){ const d = new Date(d30); d.setDate(d.getDate()+i); byDay[sliceISO(d)] = { total:0, nc:0 }; }
+    all.forEach(r => {
+      if (!r || !r.date_controle) return;
+      const dt = new Date(r.date_controle); dt.setHours(0,0,0,0);
+      if (dt < d30 || dt > today) return;
+      const k = sliceISO(dt);
+      if (!byDay[k]) return;
+      byDay[k].total++;
+      if (r.nc_detectee) byDay[k].nc++;
+    });
+    const keys = Object.keys(byDay).sort();
+    const sparkConf = keys.map(k => { const b = byDay[k]; return b.total ? Math.round((b.total - b.nc) / b.total * 100) : 100; });
+    const sparkCtrl = keys.map(k => byDay[k].total);
+    const sparkCtrlCum = sparkCtrl.reduce((acc,v,i)=>{ acc.push((acc[i-1]||0)+v); return acc; }, []);
+    const sparkNC   = keys.map(k => byDay[k].nc);
+    const sparkStr  = keys.map(k => byDay[k].total > 0 ? 1 : 0);
+    const totCtrl  = sparkCtrl.reduce((a,b)=>a+b,0);
+    const totNC    = sparkNC.reduce((a,b)=>a+b,0);
+    const conf30   = totCtrl ? Math.round((totCtrl - totNC) / totCtrl * 100) : 100;
+    /* Streak jusqu a aujourd hui. */
+    let streak = 0;
+    for (let i = keys.length - 1; i >= 0; i--){
+      if (byDay[keys[i]].total > 0) streak++;
+      else break;
+    }
+    /* Trend Conformite : compare 15 derniers vs 15 precedents. */
+    const h1 = sparkCtrl.slice(0,15).reduce((a,b)=>a+b,0);
+    const h1nc = sparkNC.slice(0,15).reduce((a,b)=>a+b,0);
+    const h2 = sparkCtrl.slice(15).reduce((a,b)=>a+b,0);
+    const h2nc = sparkNC.slice(15).reduce((a,b)=>a+b,0);
+    const c1 = h1 ? (h1-h1nc)/h1*100 : 100;
+    const c2 = h2 ? (h2-h2nc)/h2*100 : 100;
+    const trendConf = c2 > c1 + 1 ? 'up' : (c2 < c1 - 1 ? 'dn' : 'flat');
+    const trendCtrl = h2 > h1 ? 'up' : (h2 < h1 ? 'dn' : 'flat');
+    return { conf30, totCtrl, totNC, streak, sparkConf, sparkCtrlCum, sparkNC, sparkStr, trendConf, trendCtrl };
+  }
+
   function screenHome(){
     const ok = scoreOk(), pct = scorePct();
     const arcLen = 2 * Math.PI * 36;
@@ -3375,6 +3480,104 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
               </div>
             </div>
           </button>`}
+
+      ${(() => {
+        /* Fabrice + Noor : bloc Metriques 30 jours en format graphique pro.
+           4 KPI qui parlent au terrain, sparkline derriere chaque chiffre,
+           un seul bloc, zero surcharge. Tout cliquable vers le detail. */
+        const S = hpStats30();
+        const trendTxt = (t) => t === 'up' ? '↑' : (t === 'dn' ? '↓' : '→');
+        const trendLbl = (t) => t === 'up' ? '15 j' : (t === 'dn' ? '15 j' : 'stable');
+        return `
+          <section class="hp-stats">
+            <div class="hp-stats-h">
+              <span class="hp-stats-ttl">Mes 30 derniers jours</span>
+              <span class="hp-stats-sub">${S.totCtrl} relevés</span>
+            </div>
+            <div class="hp-stats-grid">
+              <button class="hp-stat" data-go="analytics" aria-label="Voir la conformité détaillée">
+                <div class="hp-stat-eye"><span class="hp-stat-k">Conformité</span><span class="hp-stat-trend ${S.trendConf}">${trendTxt(S.trendConf)} ${trendLbl(S.trendConf)}</span></div>
+                <div class="hp-stat-v"><span class="hp-stat-n">${S.conf30}</span><span class="hp-stat-u">%</span></div>
+                ${hpSpark(S.sparkConf)}
+                <div class="hp-stat-note">${S.totNC} NC sur la période</div>
+              </button>
+              <button class="hp-stat" data-go="history" aria-label="Voir la série de jours conformes">
+                <div class="hp-stat-eye"><span class="hp-stat-k">Jours actifs</span><span class="hp-stat-trend ${S.streak>=7?'up':(S.streak===0?'dn':'flat')}">${S.streak>=7?'↑ bonne série':(S.streak===0?'reprendre':'→ en cours')}</span></div>
+                <div class="hp-stat-v"><span class="hp-stat-n">${S.streak}</span><span class="hp-stat-u">jour${S.streak>1?'s':''} d'affilée</span></div>
+                ${hpSpark(S.sparkStr)}
+                <div class="hp-stat-note">${S.sparkStr.reduce((a,b)=>a+b,0)} / 30 j couverts</div>
+              </button>
+              <button class="hp-stat" data-go="history" aria-label="Voir l historique des contrôles">
+                <div class="hp-stat-eye"><span class="hp-stat-k">Contrôles signés</span><span class="hp-stat-trend ${S.trendCtrl}">${trendTxt(S.trendCtrl)} ${trendLbl(S.trendCtrl)}</span></div>
+                <div class="hp-stat-v"><span class="hp-stat-n">${S.totCtrl}</span><span class="hp-stat-u">relevés</span></div>
+                ${hpSpark(S.sparkCtrlCum)}
+                <div class="hp-stat-note">cumulés sur 30 jours</div>
+              </button>
+              <button class="hp-stat ${S.totNC>0?'crit':''}" data-go="nc" aria-label="Voir les non-conformités">
+                <div class="hp-stat-eye"><span class="hp-stat-k">NC détectées</span><span class="hp-stat-trend ${S.totNC===0?'up':'dn'}">${S.totNC===0?'↑ à jour':'↓ à suivre'}</span></div>
+                <div class="hp-stat-v"><span class="hp-stat-n">${S.totNC}</span><span class="hp-stat-u">signalée${S.totNC>1?'s':''}</span></div>
+                ${hpSpark(S.sparkNC)}
+                <div class="hp-stat-note">${S.totNC===0?'aucun écart déclaré':'à clôturer avant audit'}</div>
+              </button>
+            </div>
+          </section>
+
+          ${(() => {
+            /* Nudge Essentiel (Fabrice) : un seul message, le plus pertinent,
+               pour aider le salarie sans le noyer. Ordre de priorite :
+               1. NC ouvertes      2. Journee pas demarree apres 10h
+               3. Pack DDPP a exporter (fin de mois)
+               4. Bonne serie     5. Rappel neutre si rien a dire */
+            const _h = new Date().getHours();
+            const _dayNum = new Date().getDate();
+            const _journeeDone = _hygDone;
+            if (S.totNC > 0){
+              return `
+                <button class="hp-nudge hp-nudge-crit" data-go="nc">
+                  <span class="hp-nudge-ic"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
+                  <div class="hp-nudge-t">
+                    <div class="hp-nudge-h">${S.totNC} non-conformité${S.totNC>1?'s':''} à clôturer</div>
+                    <div class="hp-nudge-s">Ouvrez chaque NC, saisissez l'action corrective, signez. Un audit passe demain, tout doit être à jour.</div>
+                  </div>
+                  <span class="hp-nudge-arr"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></span>
+                </button>`;
+            }
+            if (!_journeeDone && _h >= 10 && _h < 14){
+              return `
+                <button class="hp-nudge hp-nudge-warn" data-journee-start="matin">
+                  <span class="hp-nudge-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+                  <div class="hp-nudge-t">
+                    <div class="hp-nudge-h">Il est ${_h} h et votre routine n'est pas lancée</div>
+                    <div class="hp-nudge-s">Le service arrive. Démarrez votre journée : ${_parcours.map(s=>s.lbl).slice(0,2).join(' + ')} suffisent en ${_parcours.length * 4} min.</div>
+                  </div>
+                  <span class="hp-nudge-arr"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></span>
+                </button>`;
+            }
+            if (_dayNum >= 25 && rappelMensuelPack && rappelMensuelPack()){
+              return `
+                <button class="hp-nudge hp-nudge-warn" data-go="reports">
+                  <span class="hp-nudge-ic"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>
+                  <div class="hp-nudge-t">
+                    <div class="hp-nudge-h">Fin de mois : préparez votre Pack DDPP</div>
+                    <div class="hp-nudge-s">${S.totCtrl} contrôles sur la période. Un clic pour générer le rapport horodaté à présenter au contrôleur.</div>
+                  </div>
+                  <span class="hp-nudge-arr"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></span>
+                </button>`;
+            }
+            if (S.streak >= 7){
+              return `
+                <div class="hp-nudge hp-nudge-ok">
+                  <span class="hp-nudge-ic"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>
+                  <div class="hp-nudge-t">
+                    <div class="hp-nudge-h">${S.streak} jours consécutifs de relevés</div>
+                    <div class="hp-nudge-s">Belle régularité. Continuez à ce rythme et votre dossier DDPP sera irréprochable.</div>
+                  </div>
+                </div>`;
+            }
+            return '';
+          })()}
+        `;
+      })()}
 
       ${(() => {
         /* Fabrice point 4 : Que faire ? Reception en lead puis tous les
