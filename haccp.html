@@ -1265,12 +1265,18 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
 }
 @media (max-width:640px){.hp-quick-grid{grid-template-columns:repeat(2,1fr);gap:7px}}
 .hp-q{
-  display:flex;flex-direction:column;align-items:flex-start;gap:6px;
+  display:flex;flex-direction:column;align-items:flex-start;gap:4px;
   background:var(--cal-neutral-50);
   border:1px solid var(--cal-neutral-100);
-  border-radius:12px;padding:12px 12px 11px;
+  border-radius:12px;padding:13px 14px 12px;
   text-align:left;cursor:pointer;
   transition:transform .18s var(--cal-ease),border-color .18s,background .18s,box-shadow .18s;
+}
+.hp-q-eye{
+  font-family:var(--font-mono);font-size:9.5px;font-weight:700;
+  letter-spacing:.11em;text-transform:uppercase;
+  color:var(--cal-neutral-500);line-height:1.2;
+  margin-top:4px;
 }
 .hp-q:hover{
   background:#fff;
@@ -1294,14 +1300,16 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
 .hp-q-ic-crit{background:#fef2f2;color:#991b1b;border-color:#fecaca}
 .hp-q-ic-teal{background:#f0fdfa;color:#0f766e;border-color:#99f6e4}
 .hp-q-lbl{
-  font-family:var(--font-display);font-size:13.5px;font-weight:700;
-  letter-spacing:-.018em;color:var(--ink);line-height:1.2;
+  font-family:var(--font-display);font-size:14px;font-weight:700;
+  letter-spacing:-.022em;color:var(--ink);line-height:1.2;
+  margin-top:1px;
 }
 .hp-q-sub{
-  font-family:var(--font-sans);font-size:11.5px;font-weight:500;
-  color:var(--cal-neutral-500);line-height:1.3;
-  display:flex;align-items:center;gap:4px;
+  font-family:var(--font-sans);font-size:12px;font-weight:500;
+  color:var(--cal-neutral-500);line-height:1.35;
+  margin-top:2px;
 }
+.hp-q-sub .hp-q-dot{margin-right:2px}
 .hp-q-dot{
   color:var(--crit);font-size:9px;line-height:1;
   animation:hp-pulse 1.8s ease-in-out infinite;
@@ -2951,43 +2959,51 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
             <div class="hp-quick-grid">
               <button class="hp-q" data-go="cuisson" aria-label="Contrôler une cuisson">
                 <span class="hp-q-ic hp-q-ic-red">${ic.fire||ic.flame||ic.thermo}</span>
-                <span class="hp-q-lbl">Cuissons</span>
-                <span class="hp-q-sub">Sonde · ≥ 63 °C</span>
+                <span class="hp-q-eye">Plat chaud à risque</span>
+                <span class="hp-q-lbl">Je sors un plat cuit ?</span>
+                <span class="hp-q-sub">Sonde à cœur · ≥ 63 °C au centre</span>
               </button>
               <button class="hp-q" data-go="huiles" aria-label="Contrôler les huiles de friture">
                 <span class="hp-q-ic hp-q-ic-amber">${ic.droplet||ic.chk}</span>
-                <span class="hp-q-lbl">Huiles friture</span>
-                <span class="hp-q-sub">T° + TPM polaire</span>
+                <span class="hp-q-eye">Avant chaque service</span>
+                <span class="hp-q-lbl">L'huile fonce ou mousse ?</span>
+                <span class="hp-q-sub">T° bain + test polaire TPM</span>
               </button>
               <button class="hp-q" data-go="etiquetage" aria-label="Gérer étiquettes et DLC">
                 <span class="hp-q-ic hp-q-ic-blue">${ic.tag||ic.chk}</span>
-                <span class="hp-q-lbl">Étiquettes</span>
-                <span class="hp-q-sub">${_dlcDemain>0 ? '<b class="hp-q-dot">●</b> '+_dlcDemain+' DLC J-1' : 'Internes · traçabilité'}</span>
+                <span class="hp-q-eye">Ouverture · préparation</span>
+                <span class="hp-q-lbl">J'ouvre un produit ?</span>
+                <span class="hp-q-sub">${_dlcDemain>0 ? '<b class="hp-q-dot">●</b> '+_dlcDemain+' DLC expirent demain' : 'Étiquette interne + DLC posée'}</span>
               </button>
               <button class="hp-q" data-go="refroid" aria-label="Enregistrer un refroidissement">
                 <span class="hp-q-ic hp-q-ic-teal">${ic.thermo||ic.chk}</span>
-                <span class="hp-q-lbl">Refroidissement</span>
-                <span class="hp-q-sub">63° → 10° · 2 h</span>
+                <span class="hp-q-eye">Après cuisson · avant frigo</span>
+                <span class="hp-q-lbl">Je refroidis un plat ?</span>
+                <span class="hp-q-sub">De 63 °C à ≤ 10 °C en moins de 2 h</span>
               </button>
               <button class="hp-q" data-go="platTemoin" aria-label="Enregistrer un plat témoin">
                 <span class="hp-q-ic hp-q-ic-blue">${ic.flask||ic.beaker||ic.chk}</span>
-                <span class="hp-q-lbl">Plats témoins</span>
-                <span class="hp-q-sub">${_ptJeter>0 ? '<b class="hp-q-dot">●</b> '+_ptJeter+' à jeter' : '≥ 100 g · 5 j'}</span>
+                <span class="hp-q-eye">Collectivité · chaque service</span>
+                <span class="hp-q-lbl">Je sers aujourd'hui ?</span>
+                <span class="hp-q-sub">${_ptJeter>0 ? '<b class="hp-q-dot">●</b> '+_ptJeter+' témoin'+(_ptJeter>1?'s':'')+' à jeter (J+5)' : '100 g filmés · garder 5 j à +3 °C'}</span>
               </button>
               <button class="hp-q" data-go="liaison" aria-label="Enregistrer une liaison chaude ou froide">
                 <span class="hp-q-ic hp-q-ic-red">${ic.flame||ic.thermo}</span>
-                <span class="hp-q-lbl">Liaison</span>
-                <span class="hp-q-sub">Chaude · froide</span>
+                <span class="hp-q-eye">Transport · livraison</span>
+                <span class="hp-q-lbl">Un plat part à l'extérieur ?</span>
+                <span class="hp-q-sub">T° au départ et à l'arrivée</span>
               </button>
               <button class="hp-q" data-go="pertes" aria-label="Enregistrer une perte produit">
                 <span class="hp-q-ic hp-q-ic-neutral">${ic.trash||ic.close}</span>
-                <span class="hp-q-lbl">Perte</span>
-                <span class="hp-q-sub">DLC · casse · retour</span>
+                <span class="hp-q-eye">DLC · casse · retour froid</span>
+                <span class="hp-q-lbl">Je jette un produit ?</span>
+                <span class="hp-q-sub">Noter pour la traçabilité et le coût</span>
               </button>
               <button class="hp-q" data-go="nc" aria-label="Signaler une non-conformité">
                 <span class="hp-q-ic hp-q-ic-crit">${ic.warn||ic.flag}</span>
-                <span class="hp-q-lbl">Signaler</span>
-                <span class="hp-q-sub">${_ncOuvAff>0 ? '<b class="hp-q-dot">●</b> '+_ncOuvAff+' ouverte'+(_ncOuvAff>1?'s':'') : 'Problème · panne'}</span>
+                <span class="hp-q-eye">Panne · blessure · problème</span>
+                <span class="hp-q-lbl">Quelque chose cloche ?</span>
+                <span class="hp-q-sub">${_ncOuvAff>0 ? '<b class="hp-q-dot">●</b> '+_ncOuvAff+' NC ouverte'+(_ncOuvAff>1?'s':'')+' à suivre' : "Signaler et documenter l'action corrective"}</span>
               </button>
             </div>
           </div>
