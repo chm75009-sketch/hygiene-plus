@@ -1946,6 +1946,36 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
     } catch(e){ return false; }
   }
 
+  /* Persistance de l equipe dans controles_haccp / __equipe_registre__.
+     Format equipe = [{id, prenom, nom, role, photo}] : meme format que script.js
+     (base partagee avec BLU BLU production, la compatibilite est obligatoire). */
+  async function saveEquipeCloud(){
+    try {
+      const supa = window.__NOMOS_SUPABASE__;
+      const etabId = localStorage.getItem('haccp_etab_id');
+      if (!supa || !etabId) return false;
+      const equipeCloud = (state.equipe || []).map(m => {
+        const full = String(m.nom || '').trim();
+        const parts = full.split(/\s+/);
+        const prenom = parts.shift() || '';
+        const nom    = parts.join(' ');
+        return { id: m.id || ('m'+Date.now()), prenom, nom, role: m.role || '', photo: m.photo || '' };
+      });
+      const payload = {
+        code_client: String(etabId),
+        module: '__equipe_registre__',
+        contenu: { equipe: equipeCloud, maj: Date.now() },
+        nc_detectee: false,
+        date_controle: new Date().toISOString()
+      };
+      const { error } = await supa.from('controles_haccp').insert([payload]);
+      /* Miroir localStorage pour que script.js lise la meme version. */
+      try { localStorage.setItem('haccp_equipe', JSON.stringify(equipeCloud)); } catch(_){}
+      try { localStorage.setItem('haccp_equipe_maj', String(Date.now())); } catch(_){}
+      return !error;
+    } catch(e){ return false; }
+  }
+
   async function saveTemperatures(){
     try {
       const supa = window.__NOMOS_SUPABASE__;
@@ -10194,6 +10224,7 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
         const ini = ((parts[0]||'').charAt(0) + (parts[1]||'').charAt(0)).toUpperCase() || '??';
         const cls = ['','','v3','v4','v5'][(state.equipe||[]).length % 5];
         (state.equipe = state.equipe || []).push({ id:'m'+Date.now(), nom:nom.trim(), role:role.trim(), ini, cl:cls, photo:'' });
+        saveEquipeCloud();
         render();
       }
       return;
@@ -10201,8 +10232,19 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
     const eqDel = e.target.closest('[data-eq-del]');
     if (eqDel){
       e.stopPropagation();
-      if (confirm('Retirer ce membre de l\'équipe ?')){
-        state.equipe.splice(parseInt(eqDel.dataset.eqDel, 10), 1);
+      const idx = parseInt(eqDel.dataset.eqDel, 10);
+      const victim = (state.equipe||[])[idx];
+      const label  = victim && victim.nom ? '« ' + victim.nom + ' »' : 'ce membre';
+      if (confirm('Supprimer définitivement ' + label + ' de l\'équipe ?\n\nCette suppression est enregistrée en base, le membre ne reviendra pas au prochain chargement.')){
+        state.equipe.splice(idx, 1);
+        /* Si on supprimait l intervenant du jour, on le remet a zero. */
+        if (state.intervenant && victim && state.intervenant.full === victim.nom){
+          state.intervenant = { prenom:'', nom:'', photo:'', full:'' };
+        }
+        saveEquipeCloud().then(ok => {
+          if (ok) { try { toast('Membre supprimé'); } catch(_){} }
+          else    { try { toast('Supprimé localement — réseau indisponible'); } catch(_){} }
+        });
         render();
       }
       return;
