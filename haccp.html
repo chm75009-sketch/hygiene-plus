@@ -1352,6 +1352,93 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
 .hero-cta-end .hero-cta-dot.on{background:#fcd34d!important;box-shadow:0 0 8px rgba(252,211,77,.6)!important}
 .hero-cta-end:hover{box-shadow:0 26px 54px -18px rgba(146,64,14,.65),inset 0 1px 0 rgba(255,255,255,.14)!important}
 
+/* =========================================================
+   Wizard Setup premiere connexion (screenSetup).
+   100% additif, ne reutilise que les champs state existants.
+   ========================================================= */
+.setup-shell{max-width:720px;margin:-26px auto 0;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 4px 12px -4px rgba(13,27,20,.06);min-height:calc(100vh - 28px);display:flex;flex-direction:column}
+.setup-head{padding:16px 20px 12px;border-bottom:1px solid var(--line-soft);background:#fff;display:flex;flex-direction:column;gap:12px}
+.setup-eye{display:flex;align-items:center;justify-content:space-between}
+.setup-brand{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-display);font-size:13.5px;font-weight:700;color:var(--ink);letter-spacing:-.01em}
+.setup-brand-m{width:22px;height:22px;background:var(--ink);color:#fff;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:11px}
+.setup-count{font-family:var(--font-mono);font-size:10.5px;font-weight:600;letter-spacing:.1em;color:var(--ink-mute);text-transform:uppercase}
+.setup-dots{display:flex;gap:4px}
+.setup-dot{flex:1;height:4px;border-radius:999px;background:var(--cal-neutral-200);transition:all .3s var(--cal-ease)}
+.setup-dot.on{background:var(--primary)}
+.setup-dot.cur{background:var(--primary);box-shadow:0 0 0 2px #fff,0 0 0 4px var(--primary-tint)}
+.setup-body{flex:1;padding:22px 20px 8px;overflow-y:auto}
+.setup-step{display:none}
+.setup-step.on{display:block;animation:setup-slide .32s var(--cal-ease)}
+@keyframes setup-slide{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:translateX(0)}}
+.setup-title{font-size:24px;font-weight:700;letter-spacing:-.028em;color:var(--ink);margin-bottom:4px;line-height:1.15;font-family:var(--font-display)}
+.setup-sub{font-size:14px;color:var(--ink-soft);margin-bottom:22px;line-height:1.5}
+.setup-sub b{color:var(--ink);font-weight:600}
+.setup-field{margin-bottom:14px}
+.setup-field label{display:flex;align-items:center;gap:6px;font-family:var(--font-display);font-size:12.5px;font-weight:700;color:var(--ink);letter-spacing:-.01em;margin-bottom:6px}
+.setup-field label .muted{color:var(--ink-mute);font-weight:500;margin-left:4px;font-size:11.5px;font-family:var(--font-mono);letter-spacing:.06em}
+.setup-field input,.setup-field select{width:100%;padding:11px 12px;background:#fff;border:1px solid var(--line);border-radius:10px;font-family:var(--font-sans);font-size:14px;color:var(--ink);transition:all .14s;letter-spacing:-.003em}
+.setup-field input:focus,.setup-field select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+.setup-row-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:420px){.setup-row-2{grid-template-columns:1fr}}
+.setup-jobs{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media (max-width:420px){.setup-jobs{grid-template-columns:1fr}}
+.setup-job{display:flex;align-items:center;gap:12px;padding:14px;background:#fff;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;transition:all .18s var(--cal-ease);text-align:left;position:relative;font-family:var(--font-sans);color:var(--ink)}
+.setup-job:hover{border-color:var(--cal-neutral-300);transform:translateY(-1px);box-shadow:0 2px 6px -2px rgba(17,24,39,.08)}
+.setup-job.on{border-color:var(--primary);background:var(--primary-soft);box-shadow:0 0 0 3px oklch(0.5 0.1 170 / 12%)}
+.setup-job.on::after{content:"";position:absolute;top:10px;right:10px;width:16px;height:16px;border-radius:50%;background:var(--primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E") center/10px no-repeat}
+.setup-job-ic{width:36px;height:36px;border-radius:9px;background:var(--surface-soft);color:var(--ink-soft);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid var(--line)}
+.setup-job-ic svg{width:18px;height:18px;stroke-width:1.8;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.setup-job.on .setup-job-ic{background:var(--primary);color:#fff;border-color:var(--primary)}
+.setup-job-t{flex:1;min-width:0}
+.setup-job-n{font-family:var(--font-display);font-size:13.5px;font-weight:700;letter-spacing:-.018em;color:var(--ink);line-height:1.2}
+.setup-job-s{font-size:11.5px;color:var(--ink-mute);margin-top:2px;line-height:1.3;font-family:var(--font-mono);letter-spacing:.02em}
+.setup-equip-list{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.setup-equip{display:flex;align-items:center;gap:12px;padding:12px 14px;background:#fff;border:1px solid var(--line);border-radius:11px;transition:all .18s var(--cal-ease)}
+.setup-equip.off{opacity:.55;background:var(--surface-soft)}
+.setup-equip-ic{width:38px;height:38px;border-radius:10px;background:#eff6ff;color:#1e40af;border:1px solid #bfdbfe;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.setup-equip-ic.neg{background:#f0fdf4;color:#15803d;border-color:#bbf7d0}
+.setup-equip-ic.fry{background:#fffbeb;color:#92400e;border-color:#fde68a}
+.setup-equip-ic.oven{background:#fef2f2;color:#991b1b;border-color:#fecaca}
+.setup-equip-ic svg{width:19px;height:19px;stroke-width:1.75;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.setup-equip-t{flex:1;min-width:0}
+.setup-equip-n{font-family:var(--font-display);font-size:14px;font-weight:700;letter-spacing:-.018em;color:var(--ink);line-height:1.2}
+.setup-equip-s{font-size:11.5px;color:var(--ink-mute);font-family:var(--font-mono);letter-spacing:.03em;margin-top:2px}
+.setup-qty{display:inline-flex;align-items:center;gap:6px;background:var(--surface-soft);border:1px solid var(--line);border-radius:8px;padding:3px 4px}
+.setup-qty-b{width:22px;height:22px;border-radius:5px;background:#fff;border:1px solid var(--line);color:var(--ink-soft);display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;transition:all .14s;font-family:inherit}
+.setup-qty-b:hover{background:var(--primary-soft);border-color:var(--primary);color:var(--primary)}
+.setup-qty-v{font-family:var(--font-mono);font-size:12.5px;font-weight:700;color:var(--ink);min-width:16px;text-align:center}
+.setup-add-form{display:flex;gap:8px;margin-bottom:12px}
+.setup-add-form input{flex:1;padding:11px 12px;background:#fff;border:1px solid var(--line);border-radius:10px;font-family:var(--font-sans);font-size:14px;color:var(--ink)}
+.setup-add-form input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+.setup-add-form select{padding:11px 12px;background:#fff;border:1px solid var(--line);border-radius:10px;font-family:var(--font-sans);font-size:14px;color:var(--ink);min-width:110px}
+.setup-add-btn{padding:0 14px;background:var(--ink);color:#fff;border-radius:10px;font-family:var(--font-display);font-size:13.5px;font-weight:700;border:none;cursor:pointer}
+.setup-team{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.setup-tm{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 10px;background:#fff;border:1px solid var(--line);border-radius:11px}
+.setup-tm-ava{width:38px;height:38px;border-radius:50%;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:13px;font-weight:700;letter-spacing:-.02em;flex-shrink:0;background:linear-gradient(135deg,var(--primary),var(--primary-deep))}
+.setup-tm-ava.v2{background:linear-gradient(135deg,#7c3aed,#5b21b6)}
+.setup-tm-ava.v3{background:linear-gradient(135deg,#0891b2,#155e75)}
+.setup-tm-ava.v4{background:linear-gradient(135deg,#ea580c,#9a3412)}
+.setup-tm-ava.v5{background:linear-gradient(135deg,#be123c,#881337)}
+.setup-tm-t{flex:1;min-width:0}
+.setup-tm-n{font-family:var(--font-display);font-size:13.5px;font-weight:700;letter-spacing:-.018em;color:var(--ink);line-height:1.2}
+.setup-tm-r{font-size:11.5px;color:var(--ink-mute);font-family:var(--font-mono);letter-spacing:.03em;margin-top:2px}
+.setup-tm-x{width:28px;height:28px;border-radius:7px;background:transparent;color:var(--ink-mute);border:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:all .14s;font-size:18px;font-family:inherit}
+.setup-tm-x:hover{background:#fef2f2;color:#dc2626}
+.setup-recap{background:linear-gradient(135deg,var(--primary-soft) 0%,#fff 60%);border:1px solid var(--primary-tint);border-radius:14px;padding:20px;margin-bottom:12px}
+.setup-recap-eye{font-family:var(--font-mono);font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--primary);margin-bottom:6px}
+.setup-recap-h{font-size:22px;font-weight:700;letter-spacing:-.028em;color:var(--ink);margin-bottom:14px;line-height:1.15;font-family:var(--font-display)}
+.setup-recap-r{display:flex;align-items:baseline;gap:10px;padding-bottom:9px;border-bottom:1px dashed var(--line);margin-bottom:9px}
+.setup-recap-r:last-child{border-bottom:none;padding-bottom:0;margin-bottom:0}
+.setup-recap-k{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-mute);font-weight:600;min-width:110px}
+.setup-recap-v{font-family:var(--font-sans);font-size:14px;font-weight:600;color:var(--ink);flex:1}
+.setup-foot{padding:14px 20px;border-top:1px solid var(--line-soft);background:#fff;display:flex;align-items:center;gap:10px;position:sticky;bottom:0}
+.setup-back{padding:11px 14px;background:transparent;color:var(--ink-soft);font-family:var(--font-display);font-size:13.5px;font-weight:600;border-radius:9px;transition:all .14s;border:none;cursor:pointer}
+.setup-back:hover{color:var(--ink);background:var(--surface-soft)}
+.setup-next{flex:1;background:linear-gradient(135deg,var(--primary),var(--primary-deep));color:#fff;padding:13px 20px;border-radius:11px;font-family:var(--font-display);font-size:14.5px;font-weight:700;letter-spacing:-.018em;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 10px 24px -8px oklch(0.5 0.1 170 / 45%);transition:all .22s var(--cal-ease);border:none;cursor:pointer}
+.setup-next:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 14px 30px -8px oklch(0.5 0.1 170 / 55%)}
+.setup-next:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+.setup-next.final{background:linear-gradient(135deg,#0f766e 0%,#064e3b 100%);box-shadow:0 10px 24px -8px rgba(15,118,110,.5)}
+
 /* Fin du polish Cal.com */
 </style>
 </head>
@@ -2807,6 +2894,324 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
           </button>
         </div>
       </div>`;
+  }
+
+  /* =========================================================
+     screenSetup : Wizard de premiere connexion.
+     100% additif. Lit/ecrit uniquement les champs state deja
+     utilises par l app (haccp_etab, state.enceintes, state.equipe).
+     Flag hp_setup_done en localStorage. Aucune migration SQL.
+     ========================================================= */
+  const SETUP_PROFILS = {
+    resto:  { frigos:{'cf-pos':2,'cf-neg':1,'vitrine':0,'armoire':1}, fry:{'frit-std':2,'frit-dp':0,'four':1,'grill':1}, nom:'Restaurant traditionnel', mods:12 },
+    fast:   { frigos:{'cf-pos':2,'cf-neg':1,'vitrine':1,'armoire':2}, fry:{'frit-std':3,'frit-dp':1,'four':1,'grill':1}, nom:'Fast-food / Burger', mods:11 },
+    boul:   { frigos:{'cf-pos':2,'cf-neg':1,'vitrine':2,'armoire':1}, fry:{'frit-std':0,'frit-dp':0,'four':2,'grill':0}, nom:'Boulangerie-Pâtisserie', mods:9 },
+    poiss:  { frigos:{'cf-pos':2,'cf-neg':1,'vitrine':2,'armoire':0}, fry:{'frit-std':0,'frit-dp':0,'four':0,'grill':0}, nom:'Poissonnerie', mods:8 },
+    pizz:   { frigos:{'cf-pos':1,'cf-neg':1,'vitrine':0,'armoire':1}, fry:{'frit-std':0,'frit-dp':0,'four':1,'grill':0}, nom:'Pizzeria', mods:10 },
+    snack:  { frigos:{'cf-pos':1,'cf-neg':0,'vitrine':1,'armoire':1}, fry:{'frit-std':1,'frit-dp':0,'four':1,'grill':1}, nom:'Snack / Sandwicherie', mods:10 },
+    cant:   { frigos:{'cf-pos':3,'cf-neg':2,'vitrine':0,'armoire':2}, fry:{'frit-std':1,'frit-dp':0,'four':2,'grill':1}, nom:'Cuisine collective', mods:14 },
+    trait:  { frigos:{'cf-pos':2,'cf-neg':2,'vitrine':0,'armoire':1}, fry:{'frit-std':0,'frit-dp':0,'four':2,'grill':1}, nom:'Traiteur', mods:13 },
+    truck:  { frigos:{'cf-pos':1,'cf-neg':0,'vitrine':0,'armoire':1}, fry:{'frit-std':1,'frit-dp':0,'four':0,'grill':1}, nom:'Food-truck', mods:9 },
+    glace:  { frigos:{'cf-pos':1,'cf-neg':2,'vitrine':2,'armoire':0}, fry:{'frit-std':0,'frit-dp':0,'four':0,'grill':0}, nom:'Glacier', mods:7 }
+  };
+  const SETUP_JOBS_ICONS = {
+    resto: '<svg viewBox="0 0 24 24"><path d="M7 2v20M11 6v16M15 2v6a3 3 0 0 0 3 3v11"/></svg>',
+    fast:  '<svg viewBox="0 0 24 24"><path d="M4 11h16a1 1 0 0 1 1 1v1a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5v-1a1 1 0 0 1 1-1z"/><path d="M4 11c0-3.3 3.6-6 8-6s8 2.7 8 6"/><path d="M3 22h18"/></svg>',
+    boul:  '<svg viewBox="0 0 24 24"><path d="M12 3C8 3 5 6 5 9c0 1.5.7 2.8 1.8 3.7L4 20h16l-2.8-7.3C18.3 11.8 19 10.5 19 9c0-3-3-6-7-6z"/><path d="M9 11v3M12 11v4M15 11v3"/></svg>',
+    poiss: '<svg viewBox="0 0 24 24"><path d="M6 12c3-5 9-5 12 0-3 5-9 5-12 0z"/><path d="M18 12l4-3v6l-4-3z"/><circle cx="10" cy="12" r="0.8" fill="currentColor"/></svg>',
+    pizz:  '<svg viewBox="0 0 24 24"><path d="M12 2L2 20h20L12 2z"/><circle cx="12" cy="14" r="1.2" fill="currentColor"/><circle cx="9" cy="17" r="1.2" fill="currentColor"/><circle cx="15" cy="17" r="1.2" fill="currentColor"/></svg>',
+    snack: '<svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5-9 5-9-5z"/><path d="M3 8v3l9 5 9-5V8"/><path d="M3 13v3l9 5 9-5v-3"/></svg>',
+    cant:  '<svg viewBox="0 0 24 24"><path d="M3 11h18v2a7 7 0 0 1-7 7h-4a7 7 0 0 1-7-7v-2z"/><path d="M8 7l1-2M12 7l1-2M16 7l1-2"/><path d="M3 20h18"/></svg>',
+    trait: '<svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="12" rx="2"/><path d="M8 7V5a4 4 0 0 1 8 0v2"/><path d="M3 13h18"/></svg>',
+    truck: '<svg viewBox="0 0 24 24"><rect x="1" y="7" width="13" height="10" rx="1"/><path d="M14 10h4l3 3v4h-7z"/><circle cx="6" cy="18.5" r="1.8"/><circle cx="18" cy="18.5" r="1.8"/></svg>',
+    glace: '<svg viewBox="0 0 24 24"><path d="M8 11a4 4 0 1 1 8 0"/><path d="M6 11h12l-6 11z"/><path d="M9 14h6"/></svg>'
+  };
+  const SETUP_EQUIP_ICONS = {
+    cold:    '<svg viewBox="0 0 24 24"><path d="M12 2v20M4 6l16 12M4 18L20 6"/><path d="M12 6l-3 3M12 6l3 3M12 18l-3-3M12 18l3-3"/></svg>',
+    vitrine: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 14h18"/></svg>',
+    armoire: '<svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 2v20"/><circle cx="9" cy="8" r="0.8" fill="currentColor"/><circle cx="15" cy="8" r="0.8" fill="currentColor"/></svg>',
+    fry:     '<svg viewBox="0 0 24 24"><path d="M4 11h16v2a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6v-2z"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+    oven:    '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/><circle cx="7" cy="7" r="0.8" fill="currentColor"/><circle cx="11" cy="7" r="0.8" fill="currentColor"/><path d="M8 15h8"/></svg>',
+    grill:   '<svg viewBox="0 0 24 24"><path d="M3 8h18M3 12h18M3 16h18"/><path d="M3 20h18L19 8H5L3 20z"/></svg>'
+  };
+
+  function readSetupEtab(){
+    try { const raw = localStorage.getItem('haccp_etab'); const p = raw ? JSON.parse(raw) : {}; return (p && typeof p === 'object') ? p : { nom: raw || '' }; } catch(_) { return {}; }
+  }
+
+  function setupSetQty(shell, listKey, eqKey, v){
+    const row = shell.querySelector('[data-setup-list="'+listKey+'"] [data-setup-eq="'+eqKey+'"]');
+    if (!row) return;
+    const vEl = row.querySelector('.setup-qty-v');
+    if (vEl) vEl.textContent = v;
+    row.classList.toggle('off', v === 0);
+  }
+
+  function setupGoTo(shell, n){
+    const steps = Array.from(shell.querySelectorAll('.setup-step'));
+    steps.forEach(s => s.classList.toggle('on', parseInt(s.dataset.setupStep,10) === n));
+    shell.querySelectorAll('[data-setup-dot]').forEach(d => {
+      const k = parseInt(d.dataset.setupDot,10);
+      d.classList.toggle('on', k < n);
+      d.classList.toggle('cur', k === n);
+    });
+    const numEl = shell.querySelector('[data-setup-num]'); if (numEl) numEl.textContent = n;
+    const back = shell.querySelector('[data-setup-back]'); if (back) back.style.visibility = n > 1 ? 'visible' : 'hidden';
+    const next = shell.querySelector('[data-setup-next]');
+    const txt  = shell.querySelector('[data-setup-next-txt]');
+    next.classList.remove('final');
+    if (n === 1) txt.textContent = "Valider l'identité";
+    else if (n === 2){ txt.textContent = 'Choisir mon métier'; next.disabled = !shell.dataset.setupPickedJob; }
+    else if (n === 3) txt.textContent = 'Valider mes frigos';
+    else if (n === 4) txt.textContent = 'Valider mes cuissons';
+    else if (n === 5) txt.textContent = 'Voir le récap';
+    else if (n === 6){ txt.textContent = "C'est parti →"; next.classList.add('final'); }
+    if (n !== 2) next.disabled = false;
+    if (n === 6) setupRefreshRecap(shell);
+  }
+
+  function setupRefreshRecap(shell){
+    const f = (k) => (shell.querySelector('[data-setup-f="'+k+'"]')?.value || '').trim();
+    const prof = SETUP_PROFILS[shell.dataset.setupPickedJob] || { nom:'Établissement', mods:10 };
+    const nom = f('nom') || 'Établissement';
+    shell.querySelector('[data-setup-recap-title]').textContent = nom + ' · ' + prof.nom;
+    shell.querySelector('[data-setup-recap-adr]').textContent = f('adresse') || '—';
+    const siret = f('siret').replace(/\s+/g,'');
+    shell.querySelector('[data-setup-recap-siret]').textContent = siret ? siret.replace(/(\d{3})(\d{3})(\d{3})(\d{5})/,'$1 $2 $3 $4') : '—';
+    const sumQty = (listKey) => Array.from(shell.querySelectorAll('[data-setup-list="'+listKey+'"] .setup-qty-v')).reduce((s,v)=>s+(parseInt(v.textContent)||0),0);
+    const cntFrigos = sumQty('frigo');
+    shell.querySelector('[data-setup-recap-frigos]').textContent = cntFrigos + ' équipement' + (cntFrigos>1?'s':'') + ' froid';
+    const gv = (eq) => parseInt(shell.querySelector('[data-setup-list="cuisson"] [data-setup-eq="'+eq+'"] .setup-qty-v')?.textContent || '0', 10);
+    const totFry = gv('frit-std') + gv('frit-dp');
+    const four = gv('four'); const grill = gv('grill');
+    const bits = [];
+    if (totFry) bits.push(totFry + ' friteuse' + (totFry>1?'s':''));
+    if (four)   bits.push(four   + ' four'     + (four>1?'s':''));
+    if (grill)  bits.push(grill  + ' grill');
+    shell.querySelector('[data-setup-recap-fry]').textContent = bits.length ? bits.join(' · ') : 'Pas de cuisson à chaud';
+    const tmRows = shell.querySelectorAll('[data-setup-team] .setup-tm');
+    const cntTeam = tmRows.length;
+    const first = tmRows[0]?.querySelector('.setup-tm-n')?.textContent || '';
+    shell.querySelector('[data-setup-recap-team]').textContent = cntTeam + ' personne' + (cntTeam>1?'s':'') + (first ? ' ('+first+(cntTeam>1?' et '+(cntTeam-1)+' autre'+(cntTeam>2?'s':'')+')':')') : '');
+    shell.querySelector('[data-setup-recap-mods]').textContent = prof.mods + ' modules HACCP adaptés';
+  }
+
+  function setupCommit(shell){
+    try {
+      /* 1. Identite etablissement : ecriture localStorage.haccp_etab, meme format que readEtabNom. */
+      const f = (k) => (shell.querySelector('[data-setup-f="'+k+'"]')?.value || '').trim();
+      const prev = readSetupEtab();
+      const job  = shell.dataset.setupPickedJob || '';
+      const prof = SETUP_PROFILS[job] || null;
+      const etab = Object.assign({}, prev, {
+        nom:      f('nom')      || prev.nom      || '',
+        enseigne: f('enseigne') || prev.enseigne || '',
+        adresse:  f('adresse')  || prev.adresse  || '',
+        siret:    f('siret')    || prev.siret    || '',
+        ape:      f('ape')      || prev.ape      || '',
+        tel:      f('tel')      || prev.tel      || '',
+        mail:     f('mail')     || prev.mail     || '',
+        profil:   job,
+        profilNom: prof ? prof.nom : ''
+      });
+      try { localStorage.setItem('haccp_etab', JSON.stringify(etab)); } catch(_){}
+
+      /* 2. Frigos : ajoute dans state.enceintes si vide, format existant {id,nom,type,seuil}. */
+      state.enceintes = Array.isArray(state.enceintes) ? state.enceintes : [];
+      if (state.enceintes.length === 0){
+        const defs = [
+          { key:'cf-pos',  base:'Chambre froide positive', type:'positive', seuil:3 },
+          { key:'cf-neg',  base:'Chambre froide négative', type:'negative', seuil:-18 },
+          { key:'vitrine', base:'Vitrine réfrigérée',       type:'positive', seuil:4 },
+          { key:'armoire', base:'Armoire réfrigérée',       type:'positive', seuil:3 }
+        ];
+        defs.forEach(def => {
+          const v = parseInt(shell.querySelector('[data-setup-list="frigo"] [data-setup-eq="'+def.key+'"] .setup-qty-v')?.textContent || '0', 10);
+          for (let i = 0; i < v; i++){
+            state.enceintes.push({ id:'e'+Date.now()+Math.random().toString(36).slice(2,6), nom: def.base + (v>1?' '+(i+1):''), type: def.type, seuil: def.seuil });
+          }
+        });
+      }
+
+      /* 3. Cuissons : stockage dans etab.config_haccp.equipements (additif, lisible par les modules a leur rythme). */
+      const eqCount = (list, k) => parseInt(shell.querySelector('[data-setup-list="'+list+'"] [data-setup-eq="'+k+'"] .setup-qty-v')?.textContent || '0', 10);
+      etab.config_haccp = {
+        profil: job,
+        setupDoneAt: new Date().toISOString(),
+        equipements: {
+          friteuseStd:  eqCount('cuisson','frit-std'),
+          friteuseDP:   eqCount('cuisson','frit-dp'),
+          four:         eqCount('cuisson','four'),
+          grill:        eqCount('cuisson','grill')
+        }
+      };
+      try { localStorage.setItem('haccp_etab', JSON.stringify(etab)); } catch(_){}
+
+      /* 4. Equipe : ajoute dans state.equipe si nouveaux noms, format existant {id,nom,role,ini,cl,photo}. */
+      state.equipe = Array.isArray(state.equipe) ? state.equipe : [];
+      const tmRows = shell.querySelectorAll('[data-setup-team] .setup-tm');
+      tmRows.forEach((r, idx) => {
+        const nom  = (r.querySelector('.setup-tm-n')?.textContent || '').trim();
+        const role = (r.querySelector('.setup-tm-r')?.textContent || '').trim();
+        if (!nom) return;
+        if (state.equipe.some(m => (m.nom||'').toLowerCase() === nom.toLowerCase())) return;
+        const parts = nom.split(/\s+/);
+        const ini = ((parts[0]||'').charAt(0) + (parts[1]||'').charAt(0)).toUpperCase() || '??';
+        const cls = ['','v2','v3','v4','v5'][(state.equipe.length + idx) % 5];
+        state.equipe.push({ id:'m'+Date.now()+idx, nom, role, ini, cl:cls, photo:'' });
+      });
+
+      /* 5. Flag anti-reouverture. */
+      try { localStorage.setItem('hp_setup_done', '1'); } catch(_){}
+      try { if (typeof toast === 'function') toast('Mise en place enregistrée'); } catch(_){}
+      go('home');
+    } catch(err){
+      console.error('[setup] commit error', err);
+      try { if (typeof toast === 'function') toast('Erreur à l\'enregistrement, réessayez'); } catch(_){}
+    }
+  }
+
+  function screenSetup(){
+    const etab = readSetupEtab();
+    const jobs = [
+      {k:'resto', n:'Restaurant traditionnel', s:'Cuisine complète · friteuse · fours'},
+      {k:'fast',  n:'Fast-food / Burger',       s:'Friteuses · grill · DLC courtes'},
+      {k:'boul',  n:'Boulangerie-Pâtisserie',   s:'Four · pousse · labo pâtisserie'},
+      {k:'poiss', n:'Poissonnerie',             s:'Vitrine · froid positif / négatif'},
+      {k:'pizz',  n:'Pizzeria',                 s:'Four pizza · bac à pâte · froid'},
+      {k:'snack', n:'Snack / Sandwicherie',     s:'Plans froids · four convection'},
+      {k:'cant',  n:'Cuisine collective',       s:'Liaison · plats témoins · cellule'},
+      {k:'trait', n:'Traiteur',                 s:'Transport · liaison · témoins'},
+      {k:'truck', n:'Food-truck',               s:'Plancha · friteuse · mini-frigo'},
+      {k:'glace', n:'Glacier',                  s:'Sorbetière · vitrine congélation'}
+    ];
+    const eqLine = (key, cls, nom, sub, def) => `
+      <div class="setup-equip ${def===0?'off':''}" data-setup-eq="${key}">
+        <span class="setup-equip-ic ${cls}">${SETUP_EQUIP_ICONS[cls] || SETUP_EQUIP_ICONS.cold}</span>
+        <div class="setup-equip-t"><div class="setup-equip-n">${escH(nom)}</div><div class="setup-equip-s">${escH(sub)}</div></div>
+        <div class="setup-qty">
+          <button type="button" class="setup-qty-b" data-setup-qty="minus">−</button>
+          <span class="setup-qty-v">${def}</span>
+          <button type="button" class="setup-qty-b" data-setup-qty="plus">+</button>
+        </div>
+      </div>`;
+    const prenom = readPrenom() || '';
+    const ini = prenom ? prenom.charAt(0).toUpperCase() : '?';
+    return `
+      <div class="setup-shell">
+        <header class="setup-head">
+          <div class="setup-eye">
+            <div class="setup-brand"><span class="setup-brand-m">H</span>Hygiène+ · Mise en place</div>
+            <div class="setup-count"><span data-setup-num>1</span> / 6</div>
+          </div>
+          <div class="setup-dots">
+            ${[1,2,3,4,5,6].map(i => `<span class="setup-dot ${i===1?'cur':''}" data-setup-dot="${i}"></span>`).join('')}
+          </div>
+        </header>
+
+        <main class="setup-body">
+
+          <section class="setup-step on" data-setup-step="1">
+            <h2 class="setup-title">Votre établissement</h2>
+            <p class="setup-sub">On pré-remplit avec ce qu'on a. Vous complétez juste ce qui manque. <b>Nom et adresse apparaissent sur vos PDF DDPP</b>.</p>
+            <div class="setup-field">
+              <label>Nom commercial <span class="muted">· obligatoire</span></label>
+              <input type="text" data-setup-f="nom" placeholder="Ex. BLU BLU Sidi Bou" value="${escH(etab.nom||'')}">
+            </div>
+            <div class="setup-field">
+              <label>Enseigne / nom d'usage</label>
+              <input type="text" data-setup-f="enseigne" placeholder="Ex. Blu Blu Sidi Bou" value="${escH(etab.enseigne||'')}">
+            </div>
+            <div class="setup-field">
+              <label>Adresse complète</label>
+              <input type="text" data-setup-f="adresse" placeholder="N° + rue + CP + ville" value="${escH(etab.adresse||'')}">
+            </div>
+            <div class="setup-row-2">
+              <div class="setup-field"><label>SIRET</label><input type="text" data-setup-f="siret" placeholder="14 chiffres" value="${escH(etab.siret||'')}" inputmode="numeric"></div>
+              <div class="setup-field"><label>Code APE</label><input type="text" data-setup-f="ape" placeholder="5610C" value="${escH(etab.ape||'')}"></div>
+            </div>
+            <div class="setup-row-2">
+              <div class="setup-field"><label>Téléphone</label><input type="tel" data-setup-f="tel" placeholder="09 86 58 41 61" value="${escH(etab.tel||'')}"></div>
+              <div class="setup-field"><label>E-mail</label><input type="email" data-setup-f="mail" placeholder="contact@..." value="${escH(etab.mail||'')}"></div>
+            </div>
+          </section>
+
+          <section class="setup-step" data-setup-step="2">
+            <h2 class="setup-title">Quel est votre métier ?</h2>
+            <p class="setup-sub">On adapte l'app : <b>un boulanger n'a pas de Cuisson, un poissonnier pas d'Huiles</b>.</p>
+            <div class="setup-jobs">
+              ${jobs.map(j => `
+                <button type="button" class="setup-job" data-setup-job="${j.k}">
+                  <span class="setup-job-ic">${SETUP_JOBS_ICONS[j.k]||''}</span>
+                  <div class="setup-job-t"><div class="setup-job-n">${escH(j.n)}</div><div class="setup-job-s">${escH(j.s)}</div></div>
+                </button>`).join('')}
+            </div>
+          </section>
+
+          <section class="setup-step" data-setup-step="3">
+            <h2 class="setup-title">Vos frigos et chambres froides</h2>
+            <p class="setup-sub">Pré-rempli selon votre métier. Ajustez avec <b>+</b> et <b>−</b>. Chacun sera listé dans le module <b>Températures</b>.</p>
+            <div class="setup-equip-list" data-setup-list="frigo">
+              ${eqLine('cf-pos', 'cold',    'Chambre froide positive', '0 à +3 °C · produits frais', 2)}
+              ${eqLine('cf-neg', 'neg',     'Chambre froide négative', '−18 °C · surgelés', 1)}
+              ${eqLine('vitrine','cold',    'Vitrine réfrigérée',      '+4 °C · service', 0)}
+              ${eqLine('armoire','armoire', 'Armoire réfrigérée cuisine', '+3 °C · mise en place', 1)}
+            </div>
+          </section>
+
+          <section class="setup-step" data-setup-step="4">
+            <h2 class="setup-title">Friteuses, fours et grills</h2>
+            <p class="setup-sub">Nécessaire pour le contrôle <b>TPM polaire</b>. Laissez à 0 si vous n'avez pas.</p>
+            <div class="setup-equip-list" data-setup-list="cuisson">
+              ${eqLine('frit-std','fry',  'Friteuse standard',       '8 à 12 L · 170 à 190 °C', 2)}
+              ${eqLine('frit-dp', 'fry',  'Friteuse double panier',  '15 L et + · usage intensif', 0)}
+              ${eqLine('four',    'oven', 'Four de cuisson',         'Mixte · convection · vapeur', 1)}
+              ${eqLine('grill',   'oven', 'Plancha / Grill',         'Plaque · gril', 1)}
+            </div>
+          </section>
+
+          <section class="setup-step" data-setup-step="5">
+            <h2 class="setup-title">Votre équipe</h2>
+            <p class="setup-sub">Les personnes qui vont signer les relevés. Vous pouvez en ajouter plus tard dans <b>Équipe</b>.</p>
+            <div class="setup-add-form">
+              <input type="text" data-setup-tm-name placeholder="Prénom + nom">
+              <select data-setup-tm-role>
+                <option>Cuisinier·ère</option><option>Chef·fe</option><option>Commis</option>
+                <option>Plongeur·se</option><option>Serveur·se</option><option>Pâtissier·ère</option>
+                <option>Boulanger·ère</option><option>Poissonnier·ère</option><option>Autre</option>
+              </select>
+              <button type="button" class="setup-add-btn" data-setup-tm-add>Ajouter</button>
+            </div>
+            <div class="setup-team" data-setup-team>
+              ${prenom ? `<div class="setup-tm"><span class="setup-tm-ava">${escH(ini)}</span><div class="setup-tm-t"><div class="setup-tm-n">${escH(prenom)}</div><div class="setup-tm-r">Vous · chef·fe</div></div></div>` : ''}
+            </div>
+            <p style="font-size:12.5px;color:var(--ink-mute);text-align:center;margin-top:12px">Minimum 1 personne · Idéal 3 à 5</p>
+          </section>
+
+          <section class="setup-step" data-setup-step="6">
+            <h2 class="setup-title">Prêt·e ?</h2>
+            <p class="setup-sub">Récap rapide, puis on vous emmène au Cockpit pour votre premier <b>Démarrer ma journée</b>.</p>
+            <div class="setup-recap" data-setup-recap>
+              <div class="setup-recap-eye">Votre configuration</div>
+              <div class="setup-recap-h" data-setup-recap-title>Établissement · métier</div>
+              <div class="setup-recap-r"><span class="setup-recap-k">Adresse</span><span class="setup-recap-v" data-setup-recap-adr>—</span></div>
+              <div class="setup-recap-r"><span class="setup-recap-k">SIRET</span><span class="setup-recap-v" data-setup-recap-siret>—</span></div>
+              <div class="setup-recap-r"><span class="setup-recap-k">Frigos</span><span class="setup-recap-v" data-setup-recap-frigos>—</span></div>
+              <div class="setup-recap-r"><span class="setup-recap-k">Cuisson</span><span class="setup-recap-v" data-setup-recap-fry>—</span></div>
+              <div class="setup-recap-r"><span class="setup-recap-k">Équipe</span><span class="setup-recap-v" data-setup-recap-team>—</span></div>
+              <div class="setup-recap-r"><span class="setup-recap-k">Modules</span><span class="setup-recap-v" data-setup-recap-mods>—</span></div>
+            </div>
+            <p style="font-size:13px;color:var(--ink-soft);text-align:center;margin-top:16px;line-height:1.5">Tout est sauvegardé en base <b>au moment du « C'est parti »</b>. Modifications possibles plus tard dans <b>Paramètres</b>.</p>
+          </section>
+
+        </main>
+
+        <footer class="setup-foot">
+          <button type="button" class="setup-back" data-setup-back style="visibility:hidden">← Retour</button>
+          <button type="button" class="setup-next" data-setup-next><span data-setup-next-txt>Valider l'identité</span></button>
+        </footer>
+      </div>
+    `;
   }
 
   function screenHome(){
@@ -4746,8 +5151,14 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
     const nbEnceintes = (Array.isArray(state.enceintes) && state.enceintes.length) || 0;
     const nbCapteurs = (Array.isArray(state.capteurs) && state.capteurs.length) || 0;
     const etabSub = etabSiret ? etabNom + ' · SIRET ' + etabSiret : (etabSecteur ? etabNom + ' · ' + etabSecteur : etabNom);
+    const setupDone = (() => { try { return localStorage.getItem('hp_setup_done') === '1'; } catch(_){ return false; } })();
     return sh('Système', 'Réglages') + `
       <div class="set-grp">
+        <button class="set-row" data-setup-relaunch>
+          <span class="set-ico">${ic.cog}</span>
+          <span class="set-body"><div class="set-ttl">Mise en place guidée</div><div class="set-sub">${setupDone ? 'Relancer le wizard · métier, frigos, équipe' : 'Configurer votre établissement en 6 étapes'}</div></span>
+          <span class="set-arr">${ic.arrR}</span>
+        </button>
         ${setRow(ic.brief, 'Établissement', escH(etabSub))}
         ${setRow(ic.users, 'Mon équipe', nbEquipe ? nbEquipe + ' membre' + (nbEquipe>1?'s':'') + ' · gestion des rôles' : 'Aucun membre enregistré', 'equipe')}
         ${setRow(ic.thermo, 'Enceintes', nbEnceintes ? nbEnceintes + ' enceinte' + (nbEnceintes>1?'s':'') + ' configurée' + (nbEnceintes>1?'s':'') : 'Aucune enceinte configurée')}
@@ -7911,7 +8322,7 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
   }
 
   const SCREENS = {
-    home: screenHome, journeeStart: screenJourneeStart, modules: screenModules,
+    home: screenHome, setup: screenSetup, journeeStart: screenJourneeStart, modules: screenModules,
     temperatures: screenTemperatures, receptions: screenReceptions,
     hygiene: screenHygiene, nettoyage: screenNettoyage, cuisson: screenCuisson,
     huiles: screenHuiles, etiquetage: screenEtiquetage, documents: screenDocuments,
@@ -8890,6 +9301,89 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
       render();
       return;
     }
+    /* =========================================================
+       Handlers Setup wizard : navigation, selection, saisies et
+       validation finale. Zero reecriture des fonctions existantes.
+       ========================================================= */
+    const setupNext = e.target.closest('[data-setup-next]');
+    if (setupNext){
+      e.stopPropagation();
+      const shell = setupNext.closest('.setup-shell'); if (!shell) return;
+      const cur = parseInt(shell.querySelector('.setup-step.on')?.dataset.setupStep || '1', 10);
+      if (cur < 6){
+        setupGoTo(shell, cur + 1);
+      } else {
+        setupCommit(shell);
+      }
+      return;
+    }
+    const setupBack = e.target.closest('[data-setup-back]');
+    if (setupBack){
+      e.stopPropagation();
+      const shell = setupBack.closest('.setup-shell'); if (!shell) return;
+      const cur = parseInt(shell.querySelector('.setup-step.on')?.dataset.setupStep || '1', 10);
+      if (cur > 1) setupGoTo(shell, cur - 1);
+      return;
+    }
+    const setupJob = e.target.closest('[data-setup-job]');
+    if (setupJob){
+      e.stopPropagation();
+      const shell = setupJob.closest('.setup-shell'); if (!shell) return;
+      shell.querySelectorAll('[data-setup-job]').forEach(x => x.classList.toggle('on', x === setupJob));
+      const prof = SETUP_PROFILS[setupJob.dataset.setupJob];
+      if (prof){
+        Object.entries(prof.frigos).forEach(([k,v]) => setupSetQty(shell, 'frigo', k, v));
+        Object.entries(prof.fry).forEach(([k,v]) => setupSetQty(shell, 'cuisson', k, v));
+      }
+      shell.dataset.setupPickedJob = setupJob.dataset.setupJob;
+      shell.querySelector('[data-setup-next]').disabled = false;
+      return;
+    }
+    const setupQty = e.target.closest('[data-setup-qty]');
+    if (setupQty){
+      e.stopPropagation();
+      const row = setupQty.closest('.setup-equip'); if (!row) return;
+      const v = row.querySelector('.setup-qty-v');
+      let n = parseInt(v.textContent) || 0;
+      n = setupQty.dataset.setupQty === 'minus' ? Math.max(0, n-1) : Math.min(99, n+1);
+      v.textContent = n;
+      row.classList.toggle('off', n === 0);
+      return;
+    }
+    const setupTmAdd = e.target.closest('[data-setup-tm-add]');
+    if (setupTmAdd){
+      e.stopPropagation();
+      const shell = setupTmAdd.closest('.setup-shell'); if (!shell) return;
+      const inp = shell.querySelector('[data-setup-tm-name]');
+      const sel = shell.querySelector('[data-setup-tm-role]');
+      const name = (inp.value||'').trim();
+      if (!name) return;
+      const role = sel.value || '';
+      const list = shell.querySelector('[data-setup-team]');
+      const parts = name.split(/\s+/);
+      const ini = ((parts[0]||'').charAt(0) + (parts[1]||'').charAt(0)).toUpperCase() || '??';
+      const cls = ['','v2','v3','v4','v5'][list.children.length % 5];
+      const row = document.createElement('div');
+      row.className = 'setup-tm';
+      row.innerHTML = '<span class="setup-tm-ava '+cls+'">'+escH(ini)+'</span><div class="setup-tm-t"><div class="setup-tm-n">'+escH(name)+'</div><div class="setup-tm-r">'+escH(role)+'</div></div><button type="button" class="setup-tm-x" data-setup-tm-del>×</button>';
+      list.appendChild(row);
+      inp.value = '';
+      return;
+    }
+    const setupTmDel = e.target.closest('[data-setup-tm-del]');
+    if (setupTmDel){
+      e.stopPropagation();
+      setupTmDel.closest('.setup-tm')?.remove();
+      return;
+    }
+    const setupRelaunch = e.target.closest('[data-setup-relaunch]');
+    if (setupRelaunch){
+      e.stopPropagation();
+      try { localStorage.removeItem('hp_setup_done'); } catch(_){}
+      go('setup');
+      return;
+    }
+
     /* Fabrice v3 point 1 : clic Démarrer ma journée depuis le Cockpit ouvre l ecran de preparation. */
     const jStart = e.target.closest('[data-journee-start]');
     if (jStart){
