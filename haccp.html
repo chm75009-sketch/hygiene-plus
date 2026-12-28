@@ -2743,8 +2743,8 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
     const h = new Date().getHours();
     const matin = h < 14;
     const parcours = matin
-      ? [ { k:'nettoyage', lbl:'Nettoyage du matin', ic: ic.spray, sub:'8 zones' }, { k:'temperatures', lbl:'Températures', ic: ic.thermo, sub:'Enceintes' }, { k:'hygiene', lbl:"Hygiène équipe", ic: ic.hand, sub:'Tenue · mains' } ]
-      : [ { k:'temperatures', lbl:'Températures', ic: ic.thermo, sub:'Enceintes' }, { k:'nettoyage', lbl:'Nettoyage du soir', ic: ic.spray, sub:'Zones service' }, { k:'fermeture', lbl:'Contrôle fermeture', ic: ic.lock, sub:'Check-list' } ];
+      ? [ { k:'nettoyage', lbl:'Nettoyage du matin', ic: ic.spray, sub:'8 zones' }, { k:'temperatures', lbl:'Températures', ic: ic.thermo, sub:'Enceintes' }, { k:'hygiene', lbl:"Hygiène équipe", ic: ic.hand, sub:'Tenue · mains' }, { k:'huiles', lbl:'Huiles de friture', ic: (ic.droplet||ic.chk), sub:'Avant service · TPM' } ]
+      : [ { k:'temperatures', lbl:'Températures', ic: ic.thermo, sub:'Enceintes' }, { k:'huiles', lbl:'Huiles de friture', ic: (ic.droplet||ic.chk), sub:'Après service · TPM' }, { k:'nettoyage', lbl:'Nettoyage du soir', ic: ic.spray, sub:'Zones service' }, { k:'fermeture', lbl:'Contrôle fermeture', ic: ic.lock, sub:'Check-list' } ];
     const equipe = Array.isArray(state.equipe) ? state.equipe : [];
     const selId = (state.journeeDraft && state.journeeDraft.opId) || '';
     const dt = getDateFR();
@@ -2861,11 +2861,12 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
     const _h = new Date().getHours();
     const _matin = _h < 14;
     const _parcours = _matin
-      ? [ { k:'nettoyage', lbl:'Nettoyage du matin' }, { k:'temperatures', lbl:'Températures' }, { k:'hygiene', lbl:"Hygiène de l'équipe" } ]
-      : [ { k:'temperatures', lbl:'Températures' }, { k:'nettoyage', lbl:'Nettoyage du soir' }, { k:'fermeture', lbl:'Contrôle de fermeture' } ];
-    const _parcoursTtl = _matin ? 'Routine du matin · 3 étapes' : 'Routine du soir · 3 étapes';
-    /* Timer hygiene du jour, calcule aussi dispo pour la hero-cta. */
-    const _slotsHyg = _matin ? ['net-ouv','temp','hyg'] : ['temp','net-ferm','ferm'];
+      ? [ { k:'nettoyage', lbl:'Nettoyage du matin' }, { k:'temperatures', lbl:'Températures' }, { k:'hygiene', lbl:"Hygiène de l'équipe" }, { k:'huiles', lbl:'Huiles de friture' } ]
+      : [ { k:'temperatures', lbl:'Températures' }, { k:'huiles', lbl:'Huiles de friture' }, { k:'nettoyage', lbl:'Nettoyage du soir' }, { k:'fermeture', lbl:'Contrôle de fermeture' } ];
+    const _parcoursTtl = _matin ? 'Routine du matin · 4 étapes' : 'Routine du soir · 4 étapes';
+    /* Timer hygiene du jour, calcule aussi dispo pour la hero-cta.
+       Fabrice : controle huiles obligatoire chaque jour, inclus au parcours. */
+    const _slotsHyg = _matin ? ['net-ouv','temp','hyg','huiles'] : ['temp','huiles','net-ferm','ferm'];
     const _resteHyg = _slotsHyg.filter(s => !state.taches[s]).length;
     const _minHyg = _resteHyg * 4;
     const _hygDone = _resteHyg === 0;
@@ -8919,8 +8920,8 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
       const prenom = parts.shift() || '';
       const nom = parts.join(' ');
       const steps = kind === 'matin'
-        ? [ { k:'nettoyage', lbl:'Nettoyage du matin' }, { k:'temperatures', lbl:'Températures' }, { k:'hygiene', lbl:"Hygiène de l'équipe" } ]
-        : [ { k:'temperatures', lbl:'Températures' }, { k:'nettoyage', lbl:'Nettoyage du soir' }, { k:'fermeture', lbl:'Contrôle de fermeture' } ];
+        ? [ { k:'nettoyage', lbl:'Nettoyage du matin' }, { k:'temperatures', lbl:'Températures' }, { k:'hygiene', lbl:"Hygiène de l'équipe" }, { k:'huiles', lbl:'Huiles de friture' } ]
+        : [ { k:'temperatures', lbl:'Températures' }, { k:'huiles', lbl:'Huiles de friture' }, { k:'nettoyage', lbl:'Nettoyage du soir' }, { k:'fermeture', lbl:'Contrôle de fermeture' } ];
       state.journeeFlow = {
         active:true, kind, steps, index:0, startedAt: Date.now(),
         operator: { id: op.id, nom: op.nom, role: op.role || '', prenom, nomFamille: nom },
