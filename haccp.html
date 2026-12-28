@@ -1715,19 +1715,50 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
 .jend-op.on .jend-op-ck{background:var(--primary);border-color:var(--primary);transform:scale(1.05)}
 .jend-op.on .jend-op-ck svg{opacity:1}
 
-.jend-proof{margin-top:18px;padding:16px;background:var(--surface-soft);border:1px solid var(--line);border-radius:13px}
-.jend-proof-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
-.jend-proof-ttl{font-family:var(--font-display);font-size:14px;font-weight:700;letter-spacing:-.02em;color:var(--ink);line-height:1.2}
-.jend-proof-sub{font-size:11.5px;color:var(--ink-mute);line-height:1.35;margin-top:3px;max-width:380px}
-.jend-proof-add{display:inline-flex;align-items:center;gap:7px;padding:9px 13px;background:var(--ink);color:#fff;border-radius:10px;font-family:var(--font-display);font-size:12.5px;font-weight:700;cursor:pointer;letter-spacing:-.015em;transition:all .18s;flex-shrink:0;white-space:nowrap}
-.jend-proof-add:hover{background:#000}
-.jend-proof-add svg{width:14px;height:14px;stroke-width:2;flex-shrink:0}
+.jend-proof{margin-top:18px;padding:18px;background:linear-gradient(180deg,#fff 0%,#fafaf9 100%);border:1px solid var(--line);border-radius:14px}
+.jend-proof-h{display:flex;flex-direction:column;gap:4px;margin-bottom:14px}
+.jend-proof-ttl{font-family:var(--font-display);font-size:15px;font-weight:700;letter-spacing:-.02em;color:var(--ink);line-height:1.2}
+.jend-proof-sub{font-size:12px;color:var(--ink-mute);line-height:1.4;max-width:460px}
+.jend-proof-sub b{color:var(--ink);font-weight:600}
+.jend-proof-add{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:16px 20px;background:linear-gradient(135deg,var(--primary),var(--primary-deep));color:#fff;border:none;border-radius:13px;font-family:var(--font-display);font-size:15px;font-weight:700;cursor:pointer;letter-spacing:-.02em;transition:all .22s var(--cal-ease);box-shadow:0 10px 22px -8px oklch(0.5 0.1 170 / 45%);margin-bottom:12px;position:relative;overflow:hidden;font-family:inherit}
+.jend-proof-add::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,transparent 0%,rgba(255,255,255,.14) 50%,transparent 100%);transform:translateX(-100%);transition:transform .6s}
+.jend-proof-add:hover::after{transform:translateX(100%)}
+.jend-proof-add:hover{transform:translateY(-1px);box-shadow:0 14px 28px -8px oklch(0.5 0.1 170 / 55%)}
+.jend-proof-add svg{width:20px;height:20px;stroke-width:2;flex-shrink:0}
+.jend-proof-add-eye{font-family:var(--font-mono);font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#fff;opacity:.72;display:block;margin-top:2px;line-height:1}
 .jend-proof-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
 .jend-proof-tile{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#fff;border:1px solid var(--line)}
 .jend-proof-tile img{width:100%;height:100%;object-fit:cover;display:block}
 .jend-proof-del{position:absolute;top:4px;right:4px;width:22px;height:22px;background:rgba(0,0,0,.6);color:#fff;border:none;border-radius:50%;cursor:pointer;font-size:14px;font-weight:700;line-height:1;display:inline-flex;align-items:center;justify-content:center;padding:0}
 .jend-proof-del:hover{background:#dc2626}
 .jend-proof-busy{font-family:var(--font-mono);font-size:11px;color:var(--ink-mute);padding:8px 0;text-align:center}
+
+/* Overlay camera plein ecran : flux video live, bouton capture ronde
+   en bas. Pas d input file : impossible de choisir une image existante. */
+.cam-overlay{position:fixed;inset:0;z-index:9999;background:#000;display:flex;flex-direction:column;animation:cam-in .2s ease-out}
+@keyframes cam-in{from{opacity:0}to{opacity:1}}
+.cam-header{position:absolute;top:0;left:0;right:0;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;z-index:2;background:linear-gradient(180deg,rgba(0,0,0,.65) 0%,transparent 100%);padding-top:calc(16px + env(safe-area-inset-top,0px))}
+.cam-close{width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.2);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;font-weight:700;line-height:1;padding:0;font-family:inherit}
+.cam-close svg{width:18px;height:18px;stroke-width:2.4;fill:none;stroke:currentColor}
+.cam-title{font-family:var(--font-display);font-size:14.5px;font-weight:700;letter-spacing:-.02em;color:#fff;text-align:center;flex:1}
+.cam-live-dot{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;background:rgba(220,38,38,.9);border-radius:999px;font-family:var(--font-mono);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#fff}
+.cam-live-dot::before{content:"";width:6px;height:6px;border-radius:50%;background:#fff;animation:cam-pulse 1.4s infinite}
+@keyframes cam-pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.cam-video{flex:1;width:100%;height:100%;object-fit:cover;background:#000}
+.cam-canvas{display:none}
+.cam-foot{position:absolute;bottom:0;left:0;right:0;padding:28px 20px calc(32px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:center;gap:28px;z-index:2;background:linear-gradient(0deg,rgba(0,0,0,.72) 0%,transparent 100%)}
+.cam-shutter{width:72px;height:72px;border-radius:50%;background:#fff;border:4px solid rgba(255,255,255,.3);cursor:pointer;position:relative;padding:0;transition:transform .15s}
+.cam-shutter::before{content:"";position:absolute;inset:4px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 2px rgba(0,0,0,.08)}
+.cam-shutter:hover{transform:scale(1.04)}
+.cam-shutter:active::before{background:#f1f5f9}
+.cam-flip{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.cam-flip svg{width:18px;height:18px;stroke-width:2;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.cam-error{color:#fff;text-align:center;padding:40px 24px;margin:auto;max-width:360px;font-family:var(--font-body);font-size:14px;line-height:1.5}
+.cam-error-h{font-family:var(--font-display);font-size:18px;font-weight:700;margin-bottom:10px;color:#fff}
+.cam-error-btn{display:inline-block;margin-top:16px;padding:10px 20px;background:#fff;color:#000;border:none;border-radius:10px;font-family:var(--font-display);font-weight:700;cursor:pointer;font-family:inherit}
+.cam-busy{color:#fff;text-align:center;font-family:var(--font-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin:auto}
+.cam-busy::after{content:"";display:inline-block;width:14px;height:14px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:cam-spin 1s linear infinite;margin-left:10px;vertical-align:middle}
+@keyframes cam-spin{to{transform:rotate(360deg)}}
 
 .jend-empty{text-align:center;padding:24px 16px;background:var(--surface-soft);border:1px dashed var(--line);border-radius:13px}
 .jend-empty-h{font-family:var(--font-display);font-size:15px;font-weight:700;color:var(--ink);letter-spacing:-.02em;margin-bottom:6px}
@@ -2775,6 +2806,90 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
     return true;
   }
 
+  /* Overlay camera plein ecran : flux video live + bouton capture.
+     Interdit la selection d une photo existante (pas d input file).
+     callback(blob) est appele avec le blob jpeg capture, ou null si
+     annule. Fallback iOS Safari < 11 ou refus de permission : message
+     clair et appel du callback avec null. */
+  function openCamera(targetLabel){
+    return new Promise((resolve) => {
+      let stream = null;
+      let facingMode = 'environment';
+      const overlay = document.createElement('div');
+      overlay.className = 'cam-overlay';
+      const closeSvg = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+      const flipSvg  = '<svg viewBox="0 0 24 24"><path d="M3 2v6h6M21 12A9 9 0 0 0 6 5.3L3 8"/><path d="M21 22v-6h-6M3 12a9 9 0 0 0 15 6.7l3-2.7"/></svg>';
+      overlay.innerHTML = `
+        <div class="cam-header">
+          <button type="button" class="cam-close" aria-label="Fermer">${closeSvg}</button>
+          <div class="cam-title">${targetLabel || 'Prendre la photo'}</div>
+          <span class="cam-live-dot">En direct</span>
+        </div>
+        <video class="cam-video" autoplay playsinline muted></video>
+        <canvas class="cam-canvas"></canvas>
+        <div class="cam-foot">
+          <div style="width:44px"></div>
+          <button type="button" class="cam-shutter" aria-label="Capturer"></button>
+          <button type="button" class="cam-flip" aria-label="Changer de caméra">${flipSvg}</button>
+        </div>
+      `;
+      document.body.appendChild(overlay);
+      const video    = overlay.querySelector('.cam-video');
+      const canvas   = overlay.querySelector('.cam-canvas');
+      const btnShut  = overlay.querySelector('.cam-shutter');
+      const btnClose = overlay.querySelector('.cam-close');
+      const btnFlip  = overlay.querySelector('.cam-flip');
+
+      const cleanup = () => {
+        try { if (stream){ stream.getTracks().forEach(t => t.stop()); } } catch(_){}
+        try { overlay.remove(); } catch(_){}
+      };
+      const showError = (msg) => {
+        overlay.innerHTML = `
+          <div class="cam-header"><button type="button" class="cam-close" aria-label="Fermer">${closeSvg}</button><div class="cam-title">Caméra indisponible</div><span style="width:38px"></span></div>
+          <div class="cam-error">
+            <div class="cam-error-h">Autorisation refusée</div>
+            <div>${msg}</div>
+            <button type="button" class="cam-error-btn">Fermer</button>
+          </div>`;
+        overlay.querySelector('.cam-close').addEventListener('click', () => { cleanup(); resolve(null); });
+        overlay.querySelector('.cam-error-btn').addEventListener('click', () => { cleanup(); resolve(null); });
+      };
+
+      const startStream = async () => {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+          showError("Votre navigateur ne gère pas l'accès à la caméra. Ouvrez l'application sur un téléphone récent.");
+          return;
+        }
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: facingMode }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+            audio: false
+          });
+          video.srcObject = stream;
+        } catch (err) {
+          showError("Autorisez l'accès à la caméra dans les paramètres du navigateur, puis réessayez. Les photos doivent être prises en direct.");
+        }
+      };
+
+      btnClose.addEventListener('click', () => { cleanup(); resolve(null); });
+      btnFlip.addEventListener('click', async () => {
+        facingMode = facingMode === 'environment' ? 'user' : 'environment';
+        try { if (stream){ stream.getTracks().forEach(t => t.stop()); } } catch(_){}
+        await startStream();
+      });
+      btnShut.addEventListener('click', () => {
+        if (!video.videoWidth){ toast('Caméra pas encore prête'); return; }
+        const w = video.videoWidth, h = video.videoHeight;
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(video, 0, 0, w, h);
+        canvas.toBlob((blob) => { cleanup(); resolve(blob || null); }, 'image/jpeg', 0.88);
+      });
+
+      startStream();
+    });
+  }
+
   /* Upload d une photo de preuve menage vers Supabase Storage.
      Bucket existant "haccp-photos" (deja en place pour Nomos / BLU BLU,
      pas de migration a creer). Path =
@@ -3568,16 +3683,13 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
       </div>
       <div class="jend-proof">
         <div class="jend-proof-h">
-          <div>
-            <div class="jend-proof-ttl">Photos de preuve</div>
-            <div class="jend-proof-sub">1 à 3 photos pour prouver que le ménage est fait. Stockées dans le dossier du restaurant.</div>
-          </div>
-          <label class="jend-proof-add">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-            <span>${photosMenage.length ? 'Ajouter' : 'Prendre une photo'}</span>
-            <input type="file" accept="image/*" capture="environment" data-jend-photo="menage-fin" style="display:none">
-          </label>
+          <div class="jend-proof-ttl">Photos de preuve du ménage</div>
+          <div class="jend-proof-sub"><b>Obligatoire :</b> 1 à 3 photos prises en direct pour prouver que le ménage est fait. Pas de photos de la galerie.</div>
         </div>
+        <button type="button" class="jend-proof-add" data-cam-open="menage-fin" data-cam-target="jend">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          <span>${photosMenage.length ? 'Prendre une autre photo' : 'Prendre une photo en direct'}<span class="jend-proof-add-eye">${photosMenage.length ? photosMenage.length + ' déjà envoyée' + (photosMenage.length>1?'s':'') : 'Caméra uniquement'}</span></span>
+        </button>
         ${photosMenage.length ? `
         <div class="jend-proof-grid">
           ${photosMenage.map((p, i) => `
@@ -5599,16 +5711,13 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
         return `
           <div class="jend-proof" style="margin-top:12px">
             <div class="jend-proof-h">
-              <div>
-                <div class="jend-proof-ttl">Preuves photo ${soir ? 'du soir' : 'du matin'}</div>
-                <div class="jend-proof-sub">Stockées dans le dossier du restaurant. Visibles à l'inspection DDPP.</div>
-              </div>
-              <label class="jend-proof-add">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-                <span>${list.length ? 'Ajouter' : 'Prendre une photo'}</span>
-                <input type="file" accept="image/*" capture="environment" data-net-photo="${moment}" style="display:none">
-              </label>
+              <div class="jend-proof-ttl">Preuves photo du ménage ${soir ? 'du soir' : 'du matin'}</div>
+              <div class="jend-proof-sub"><b>Obligatoire :</b> photos prises en direct depuis la cuisine, pas de photos de la galerie. Stockées dans le dossier du restaurant, visibles à l'inspection DDPP.</div>
             </div>
+            <button type="button" class="jend-proof-add" data-cam-open="${moment}" data-cam-target="net">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              <span>${list.length ? 'Prendre une autre photo' : 'Prendre une photo en direct'}<span class="jend-proof-add-eye">${list.length ? list.length + ' déjà envoyée' + (list.length>1?'s':'') : 'Caméra uniquement'}</span></span>
+            </button>
             ${list.length ? `
             <div class="jend-proof-grid">
               ${list.map((p, i) => `
@@ -10716,6 +10825,38 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
        entre sur journeeEnd aujourd hui, jendLoad() a deja remis a zero
        (dateISO change). Pour un re-clic en journee signee du jour, on
        laisse le screen afficher le message bouclee. */
+    /* Preuve menage : ouvre l overlay camera plein ecran, capture une photo
+       EN DIRECT (pas d acces galerie), upload vers Supabase Storage puis
+       stocke le path dans l etat correspondant. */
+    const camOpen = e.target.closest('[data-cam-open]');
+    if (camOpen){
+      e.stopPropagation();
+      const moment = camOpen.getAttribute('data-cam-open') || 'menage';
+      const target = camOpen.getAttribute('data-cam-target') || 'jend';
+      const lbl = moment.indexOf('matin') >= 0 || moment.indexOf('debut') >= 0
+        ? 'Ménage du matin · photo de preuve'
+        : 'Ménage du soir · photo de preuve';
+      openCamera(lbl).then(blob => {
+        if (!blob){ return; }
+        toast('Envoi de la photo...');
+        uploadMenagePhoto(blob, moment).then(res => {
+          if (!res){ toast('Upload impossible'); return; }
+          if (target === 'net'){
+            state.netPhotos = Array.isArray(state.netPhotos) ? state.netPhotos : [];
+            state.netPhotos.push(res);
+            try { localStorage.setItem('hp_net_photos', JSON.stringify({ dateISO: new Date().toISOString().slice(0,10), photos: state.netPhotos })); } catch(_){}
+          } else {
+            state.jendData = state.jendData || {};
+            state.jendData.photosMenage = Array.isArray(state.jendData.photosMenage) ? state.jendData.photosMenage : [];
+            state.jendData.photosMenage.push(res);
+            jendSave();
+          }
+          render();
+          toast('Photo enregistrée');
+        });
+      });
+      return;
+    }
     /* Terminer / Demarrer : supprimer une photo de preuve menage. */
     const jendPhotoDel = e.target.closest('[data-jend-photo-del]');
     if (jendPhotoDel){
