@@ -304,6 +304,57 @@ body.motion-reduced .alrt-bar{animation:none}
 body.density-compact .alrt-bar{padding:11px 14px;margin-bottom:12px}
 body.density-compact .alrt-h{font-size:13.5px}
 
+/* ===== Ecran Demarrer ma journee : choix operateur + apercu + lancement ===== */
+.jstart{position:relative;max-width:720px;margin:0 auto;padding-top:10px}
+.jstart-back{position:absolute;top:0;left:0;z-index:2}
+.jstart-head{padding:40px 0 28px;text-align:left}
+.jstart-eye{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;background:var(--primary-soft);color:var(--primary-ink);border:1px solid var(--primary-tint);border-radius:999px;font-family:var(--font-mono);font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:14px}
+.jstart-h{font-family:var(--font-display);font-size:clamp(32px,4.8vw,44px);font-weight:700;letter-spacing:-.035em;line-height:1.05;color:var(--ink);margin-bottom:8px}
+.jstart-dt{font-family:var(--font-body);font-size:15.5px;color:var(--ink-soft);font-weight:500}
+
+.jstart-sect{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px 24px;margin-bottom:16px;box-shadow:var(--shadow-xs)}
+.jstart-sect-h{display:flex;align-items:flex-start;gap:14px;margin-bottom:18px}
+.jstart-sect-num{width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:14px;font-weight:700;flex-shrink:0}
+.jstart-sect-ttl{font-family:var(--font-display);font-size:16px;font-weight:700;letter-spacing:-.02em;color:var(--ink);line-height:1.3}
+.jstart-sect-sub{font-family:var(--font-body);font-size:13px;color:var(--ink-soft);margin-top:2px;line-height:1.4}
+
+/* Grille avatars operateur, inspire Linear / Notion : carre doux, selected en primary. */
+.jstart-ava-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media (min-width:640px){.jstart-ava-grid{grid-template-columns:repeat(3,1fr)}}
+.jstart-ava-card{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 10px;background:var(--surface-sunk);border:1.5px solid var(--line);border-radius:14px;text-align:center;cursor:pointer;transition:all .18s}
+.jstart-ava-card:hover{border-color:var(--primary-tint);background:var(--surface);transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+.jstart-ava-card.is-sel{background:var(--primary-soft);border-color:var(--primary);box-shadow:0 10px 24px -12px oklch(0.5 0.1 170 / 45%)}
+.jstart-ava-card.is-sel::before{content:"✓";position:absolute;top:8px;right:8px;width:18px;height:18px;border-radius:50%;background:var(--primary);color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.jstart-ava-card{position:relative}
+.jstart-ava{width:52px;height:52px;border-radius:14px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:700;font-size:16px;color:#fff;letter-spacing:-.025em;overflow:hidden}
+.jstart-ava-img{width:52px;height:52px;border-radius:14px;object-fit:cover}
+.jstart-ava-nom{font-family:var(--font-display);font-size:13.5px;font-weight:700;color:var(--ink);letter-spacing:-.015em;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jstart-ava-role{font-family:var(--font-mono);font-size:10px;color:var(--ink-mute);letter-spacing:.04em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jstart-ava-card.is-sel .jstart-ava-nom{color:var(--primary-ink)}
+.jstart-empty{text-align:center;padding:24px 12px}
+.jstart-empty-h{font-family:var(--font-display);font-size:15px;font-weight:700;color:var(--ink)}
+.jstart-empty-sub{font-family:var(--font-body);font-size:13.5px;color:var(--ink-soft);margin-top:4px}
+
+/* Parcours en etapes, chaque etape en ligne avec numero + icone + libelle + durée. */
+.jstart-steps{display:flex;flex-direction:column;gap:8px;list-style:none;padding:0;margin:0}
+.jstart-step{display:flex;align-items:center;gap:14px;padding:12px 14px;background:var(--surface-sunk);border:1px solid var(--line);border-radius:12px}
+.jstart-step-num{width:24px;height:24px;border-radius:50%;background:var(--primary);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:11px;font-weight:700;flex-shrink:0}
+.jstart-step-ico{width:36px;height:36px;border-radius:10px;background:var(--surface);border:1px solid var(--line);color:var(--primary);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.jstart-step-ico svg{width:17px;height:17px;stroke-width:1.8}
+.jstart-step-t{flex:1;min-width:0}
+.jstart-step-lbl{font-family:var(--font-display);font-size:14px;font-weight:700;color:var(--ink);letter-spacing:-.015em}
+.jstart-step-sub{font-family:var(--font-mono);font-size:10.5px;color:var(--ink-mute);letter-spacing:.04em;margin-top:2px}
+.jstart-step-min{font-family:var(--font-mono);font-size:10.5px;font-weight:700;color:var(--ink-mute);letter-spacing:.06em;flex-shrink:0}
+
+/* Actions : annuler + lancer */
+.jstart-actions{display:flex;gap:12px;margin-top:8px;padding:16px 0 32px;position:sticky;bottom:0;background:linear-gradient(180deg,transparent 0%,var(--bg) 40%)}
+.jstart-cancel{flex:0 0 auto;padding:14px 22px;background:var(--surface);border:1px solid var(--line);color:var(--ink-soft);border-radius:12px;font-family:var(--font-display);font-size:14px;font-weight:700;letter-spacing:-.015em;transition:all .18s;box-shadow:var(--shadow-xs)}
+.jstart-cancel:hover{color:var(--ink);border-color:var(--ink-mute)}
+.jstart-go{flex:1;padding:16px 22px;background:var(--primary);color:#fff;border:none;border-radius:12px;font-family:var(--font-display);font-size:14.5px;font-weight:700;letter-spacing:-.015em;display:inline-flex;align-items:center;justify-content:center;gap:10px;transition:all .22s cubic-bezier(.22,1,.36,1);box-shadow:0 14px 28px -10px oklch(0.5 0.1 170 / 45%)}
+.jstart-go:hover:not(.is-off):not([disabled]){background:var(--primary-deep);transform:translateY(-1px);box-shadow:0 18px 34px -10px oklch(0.5 0.1 170 / 55%)}
+.jstart-go.is-off,.jstart-go[disabled]{background:var(--line);color:var(--ink-mute);box-shadow:none;cursor:not-allowed}
+.jstart-go svg{width:13px;height:13px;stroke-width:2.6;fill:currentColor;stroke:currentColor}
+
 /* ===== Topline Cockpit : prenom + date + timer en UNE ligne compacte ===== */
 .hp-topline{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
 .hp-topline-l{display:inline-flex;align-items:center;gap:10px;min-width:0}
@@ -977,9 +1028,7 @@ button[style*="background:#b91c1c"]{color:#fff!important}
         </div>
         <p class="topbar-ttl" id="topbar-ttl">Cockpit</p>
         <div class="topbar-actions">
-          <button class="density-toggle" id="btnDensity" title="Alterner confort / compact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg><span id="btnDensityLbl">Confort</span></button>
           <button class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg><span class="num" style="font-weight:700">96</span></button>
-          <button class="icon-btn" title="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326z"/></svg><span class="badge"></span></button>
           <button class="icon-btn" data-go="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="4"/><path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg></button>
           <button class="icon-btn" id="burger" style="display:none" title="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>
         </div>
@@ -2331,6 +2380,78 @@ button[style*="background:#b91c1c"]{color:#fff!important}
     const start = new Date(end); start.setDate(start.getDate()-29);
     const fmt = d => d.toLocaleDateString('fr-FR', { day:'numeric', month:'short' });
     return { line1: `${conformes} jours conformes · ${partiels} partiels · ${ncs} NC · ${manques} sans relevé`, line2: `${fmt(start)} → ${fmt(end)}` };
+  }
+
+  /* Fabrice v3 point 1 : ecran de lancement Demarrer ma journee.
+     Choix de l operateur + date + apercu du parcours, puis bouton Lancer. */
+  function screenJourneeStart(){
+    const h = new Date().getHours();
+    const matin = h < 14;
+    const parcours = matin
+      ? [ { k:'nettoyage', lbl:'Nettoyage du matin', ic: ic.spray, sub:'8 zones' }, { k:'temperatures', lbl:'Températures', ic: ic.thermo, sub:'Enceintes' }, { k:'hygiene', lbl:"Hygiène équipe", ic: ic.hand, sub:'Tenue · mains' } ]
+      : [ { k:'temperatures', lbl:'Températures', ic: ic.thermo, sub:'Enceintes' }, { k:'nettoyage', lbl:'Nettoyage du soir', ic: ic.spray, sub:'Zones service' }, { k:'fermeture', lbl:'Contrôle fermeture', ic: ic.lock, sub:'Check-list' } ];
+    const equipe = Array.isArray(state.equipe) ? state.equipe : [];
+    const selId = (state.journeeDraft && state.journeeDraft.opId) || '';
+    const dt = getDateFR();
+    const dtLong = new Date().toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+    const avaColors = ['','v2','v3','v4','v5'];
+    const peopleCards = equipe.length ? equipe.map((m, i) => {
+      const cls = m.cl || avaColors[i % avaColors.length];
+      const sel = selId === m.id ? ' is-sel' : '';
+      const ini = m.ini || ((m.nom||'?').split(/\s+/).map(x => x.charAt(0)).join('').toUpperCase().slice(0,2));
+      const img = m.photo ? `<img class="jstart-ava-img" src="${escH(m.photo)}" alt="">` : '';
+      return `<button class="jstart-ava-card${sel}" data-jstart-pick="${escH(m.id)}">
+        <span class="jstart-ava ava ${cls}">${img || escH(ini)}</span>
+        <span class="jstart-ava-nom">${escH(m.nom||'Sans nom')}</span>
+        <span class="jstart-ava-role">${escH(m.role||'Opérateur')}</span>
+      </button>`;
+    }).join('') : `<div class="jstart-empty">
+        <div class="jstart-empty-h">Aucun membre d'équipe</div>
+        <div class="jstart-empty-sub">Ajoutez votre équipe pour signer les relevés.</div>
+        <button class="btn-ghost" data-go="equipe" style="margin-top:12px">${ic.add || ''}Gérer l'équipe</button>
+      </div>`;
+    const canStart = !!selId;
+    return `
+      <div class="jstart">
+        <button class="jstart-back" data-back title="Retour">${ic.arrL}</button>
+
+        <div class="jstart-head">
+          <span class="jstart-eye">${matin ? 'Routine du matin' : 'Routine du soir'}</span>
+          <h1 class="jstart-h">Démarrer la journée</h1>
+          <p class="jstart-dt">${dtLong.charAt(0).toUpperCase()+dtLong.slice(1)}</p>
+        </div>
+
+        <div class="jstart-sect">
+          <div class="jstart-sect-h">
+            <span class="jstart-sect-num">1</span>
+            <div><div class="jstart-sect-ttl">Qui démarre la journée ?</div><div class="jstart-sect-sub">Cette personne signe les relevés de cette routine.</div></div>
+          </div>
+          <div class="jstart-ava-grid">${peopleCards}</div>
+        </div>
+
+        <div class="jstart-sect">
+          <div class="jstart-sect-h">
+            <span class="jstart-sect-num">2</span>
+            <div><div class="jstart-sect-ttl">Parcours · ${parcours.length} étapes · ${parcours.length * 4} min</div><div class="jstart-sect-sub">Enchaînement automatique après chaque validation.</div></div>
+          </div>
+          <ol class="jstart-steps">
+            ${parcours.map((s, i) => `
+              <li class="jstart-step">
+                <span class="jstart-step-num">${i+1}</span>
+                <span class="jstart-step-ico">${s.ic}</span>
+                <div class="jstart-step-t"><div class="jstart-step-lbl">${s.lbl}</div><div class="jstart-step-sub">${s.sub}</div></div>
+                <span class="jstart-step-min">4 min</span>
+              </li>`).join('')}
+          </ol>
+        </div>
+
+        <div class="jstart-actions">
+          <button class="jstart-cancel" data-back>Annuler</button>
+          <button class="jstart-go ${canStart?'':'is-off'}" data-jstart-launch="${matin?'matin':'soir'}" ${canStart?'':'disabled'}>
+            ${canStart ? `Je lance la routine ${ic.play}` : 'Choisissez un opérateur'}
+          </button>
+        </div>
+      </div>`;
   }
 
   function screenHome(){
@@ -7627,7 +7748,7 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
   }
 
   const SCREENS = {
-    home: screenHome, modules: screenModules,
+    home: screenHome, journeeStart: screenJourneeStart, modules: screenModules,
     temperatures: screenTemperatures, receptions: screenReceptions,
     hygiene: screenHygiene, nettoyage: screenNettoyage, cuisson: screenCuisson,
     huiles: screenHuiles, etiquetage: screenEtiquetage, documents: screenDocuments,
@@ -7723,6 +7844,32 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
         </div>
         <span class="alrt-arr">${ic.arrR}</span>
       </button>`;
+  }
+
+  /* Fabrice v3 point 1 : pre-remplir toutes les signatures avec l operateur choisi. */
+  function applyOperatorToAllSigs(prenom, nom){
+    const bind = (obj) => { if (obj && typeof obj === 'object'){ obj.prenom = prenom; obj.nom = nom; } };
+    bind(state.tempSig);
+    bind(state.hygSig);
+    bind(state.netSig);
+    if (state.cuisson) bind(state.cuisson.sig);
+    if (state.liaison) bind(state.liaison.sig);
+    if (state.platTemoin) bind(state.platTemoin.sig);
+    if (state.refroid) bind(state.refroid.sig);
+    bind(state.recSig);
+    bind(state.huilesSig);
+    bind(state.etiqSig);
+    bind(state.docsSig);
+    bind(state.fermSig);
+    bind(state.ncSig);
+    bind(state.pertesSig);
+    bind(state.dechetsSig);
+    bind(state.nuisiblesSig);
+    bind(state.microbioSig);
+    bind(state.affichageSig);
+    bind(state.auditsSig);
+    bind(state.allergenesSig);
+    bind(state.convivesSig);
   }
 
   /* Fabrice point 1 : parcours Démarrer ma journée, avance et fin. */
@@ -8580,16 +8727,48 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
       render();
       return;
     }
-    /* Fabrice point 1 : lancer le parcours Démarrer ma journée. */
+    /* Fabrice v3 point 1 : clic Démarrer ma journée depuis le Cockpit ouvre l ecran de preparation. */
     const jStart = e.target.closest('[data-journee-start]');
     if (jStart){
       e.stopPropagation();
-      const kind = jStart.dataset.journeeStart;
+      state.journeeDraft = state.journeeDraft || {};
+      state.journeeDraft.kind = jStart.dataset.journeeStart;
+      go('journeeStart');
+      return;
+    }
+    /* Selection d un operateur dans l ecran de preparation. */
+    const jPick = e.target.closest('[data-jstart-pick]');
+    if (jPick){
+      e.stopPropagation();
+      state.journeeDraft = state.journeeDraft || {};
+      state.journeeDraft.opId = jPick.dataset.jstartPick;
+      render();
+      return;
+    }
+    /* Lancement effectif du parcours apres selection. */
+    const jLaunch = e.target.closest('[data-jstart-launch]');
+    if (jLaunch){
+      e.stopPropagation();
+      const kind = jLaunch.dataset.jstartLaunch;
+      const opId = state.journeeDraft && state.journeeDraft.opId;
+      const op = (Array.isArray(state.equipe) ? state.equipe : []).find(m => m.id === opId);
+      if (!op){ toast('Choisissez un opérateur'); return; }
+      const parts = (op.nom||'').trim().split(/\s+/);
+      const prenom = parts.shift() || '';
+      const nom = parts.join(' ');
       const steps = kind === 'matin'
         ? [ { k:'nettoyage', lbl:'Nettoyage du matin' }, { k:'temperatures', lbl:'Températures' }, { k:'hygiene', lbl:"Hygiène de l'équipe" } ]
         : [ { k:'temperatures', lbl:'Températures' }, { k:'nettoyage', lbl:'Nettoyage du soir' }, { k:'fermeture', lbl:'Contrôle de fermeture' } ];
-      state.journeeFlow = { active:true, kind, steps, index:0, startedAt: Date.now() };
+      state.journeeFlow = {
+        active:true, kind, steps, index:0, startedAt: Date.now(),
+        operator: { id: op.id, nom: op.nom, role: op.role || '', prenom, nomFamille: nom },
+        dateISO: new Date().toISOString().slice(0,10)
+      };
       try { localStorage.setItem('hp_journee', JSON.stringify(state.journeeFlow)); } catch(_){}
+      /* Pre-remplir les signatures des modules avec l operateur choisi. */
+      try {
+        applyOperatorToAllSigs(prenom, nom);
+      } catch(_){}
       go(steps[0].k);
       return;
     }
