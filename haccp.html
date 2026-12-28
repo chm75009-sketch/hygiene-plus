@@ -5501,16 +5501,36 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
           <span class="set-body"><div class="set-ttl">Mise en place guidée</div><div class="set-sub">${setupDone ? 'Relancer le wizard · métier, frigos, équipe' : 'Configurer votre établissement en 6 étapes'}</div></span>
           <span class="set-arr">${ic.arrR}</span>
         </button>
-        ${setRow(ic.brief, 'Établissement', escH(etabSub))}
+        <button class="set-row" data-setup-relaunch>
+          <span class="set-ico">${ic.brief}</span>
+          <span class="set-body"><div class="set-ttl">Établissement</div><div class="set-sub">${escH(etabSub)}</div></span>
+          <span class="set-arr">${ic.arrR}</span>
+        </button>
         ${setRow(ic.users, 'Mon équipe', nbEquipe ? nbEquipe + ' membre' + (nbEquipe>1?'s':'') + ' · gestion des rôles' : 'Aucun membre enregistré', 'equipe')}
-        ${setRow(ic.thermo, 'Enceintes', nbEnceintes ? nbEnceintes + ' enceinte' + (nbEnceintes>1?'s':'') + ' configurée' + (nbEnceintes>1?'s':'') : 'Aucune enceinte configurée')}
+        ${setRow(ic.thermo, 'Enceintes', nbEnceintes ? nbEnceintes + ' enceinte' + (nbEnceintes>1?'s':'') + ' configurée' + (nbEnceintes>1?'s':'') : 'Aucune enceinte configurée', 'temperatures')}
         ${setRow(ic.bolt, 'Capteurs connectés', nbCapteurs ? nbCapteurs + ' capteur' + (nbCapteurs>1?'s':'') + ' actif' + (nbCapteurs>1?'s':'') : 'Aucun capteur · brancher UbiBot', 'capteurs')}
-        ${setRow(ic.file, 'Mon abonnement', email ? 'Compte ' + escH(email) : 'Gestion facturation')}
+        <button class="set-row" data-href="mon-abonnement.html">
+          <span class="set-ico">${ic.file}</span>
+          <span class="set-body"><div class="set-ttl">Mon abonnement</div><div class="set-sub">${email ? 'Compte ' + escH(email) + ' · facturation Stripe' : 'Gestion facturation Stripe'}</div></span>
+          <span class="set-arr">${ic.arrR}</span>
+        </button>
       </div>
       <div class="set-grp">
-        ${setRow(ic.bell, 'Notifications', 'Rappels · alertes dérive')}
-        ${setRow(ic.cog, 'Préférences', 'Secteur · fuseau · langue')}
-        ${setRow(ic.shield, 'Sécurité', 'Changer mot de passe · PIN')}
+        <button class="set-row" data-stub="Notifications">
+          <span class="set-ico">${ic.bell}</span>
+          <span class="set-body"><div class="set-ttl">Notifications</div><div class="set-sub">Rappels · alertes dérive · à venir</div></span>
+          <span class="set-arr">${ic.arrR}</span>
+        </button>
+        <button class="set-row" data-stub="Préférences">
+          <span class="set-ico">${ic.cog}</span>
+          <span class="set-body"><div class="set-ttl">Préférences</div><div class="set-sub">Secteur · fuseau · langue · à venir</div></span>
+          <span class="set-arr">${ic.arrR}</span>
+        </button>
+        <button class="set-row" data-stub="Sécurité">
+          <span class="set-ico">${ic.shield}</span>
+          <span class="set-body"><div class="set-ttl">Sécurité</div><div class="set-sub">Changer mot de passe · PIN · à venir</div></span>
+          <span class="set-arr">${ic.arrR}</span>
+        </button>
       </div>
       <div class="set-grp">
         <button class="set-row" id="btnToggleDetaille" style="width:100%">
@@ -9723,6 +9743,24 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
       e.stopPropagation();
       try { localStorage.removeItem('hp_setup_done'); } catch(_){}
       go('setup');
+      return;
+    }
+    /* Navigation externe pour les boutons Reglages qui pointent sur une
+       page du site plutot qu un screen interne (Mon abonnement notamment). */
+    const extHref = e.target.closest('[data-href]');
+    if (extHref){
+      e.stopPropagation();
+      const href = extHref.getAttribute('data-href');
+      if (href) window.location.href = href;
+      return;
+    }
+    /* Stub : boutons Reglages qui ne sont pas encore connectes. Toast
+       plutot que silence, pour l utilisateur. */
+    const stub = e.target.closest('[data-stub]');
+    if (stub){
+      e.stopPropagation();
+      const label = stub.getAttribute('data-stub') || 'Fonctionnalité';
+      try { toast(label + ' : bientôt disponible'); } catch(_){}
       return;
     }
 
