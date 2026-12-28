@@ -2934,6 +2934,16 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
     payload.code_client = String(etabId);
     const { error } = await supa.from('controles_haccp').insert([payload]);
     if (error) { console.warn('insert', error); return false; }
+    /* Hot reload local : la row vient d etre acceptee en base.
+       On la pousse tout de suite dans state.controlesMois pour que
+       le Pack DDPP, le score Inspection et le Journal des journees
+       la voient sans attendre un refetch complet. */
+    try {
+      if (!Array.isArray(state.controlesMois)) state.controlesMois = [];
+      state.controlesMois.unshift(payload);
+      try { paintInspectionBadge(); } catch(_){}
+      if (typeof render === 'function') render();
+    } catch(_){}
     return true;
   }
 
