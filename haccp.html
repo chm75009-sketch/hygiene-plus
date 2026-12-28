@@ -1004,6 +1004,174 @@ button[style*="background:#b91c1c"]{color:#fff!important}
 .sheet-x{width:34px;height:34px;border-radius:9px;color:var(--ink-soft);display:inline-flex;align-items:center;justify-content:center;transition:all .15s}
 .sheet-x:hover{background:var(--surface-soft);color:var(--ink)}
 .sheet-x svg{width:18px;height:18px;stroke-width:1.75}
+
+/* =========================================================
+   POLISH CAL.COM
+   Couche additive uniquement. Zero changement de structure ou
+   de fonctionnalite. Touche aux hovers, focus, transitions,
+   codes couleur de statut, raccourcis clavier et details fins.
+   ========================================================= */
+
+/* Palette neutres Cal pour subtils */
+:root{
+  --cal-neutral-25:#fcfcfd;
+  --cal-neutral-50:#f9fafb;
+  --cal-neutral-100:#f3f4f6;
+  --cal-neutral-200:#e5e7eb;
+  --cal-neutral-300:#d1d5db;
+  --cal-neutral-500:#6b7280;
+  --cal-neutral-700:#374151;
+  --cal-neutral-900:#111827;
+  --cal-ring:0 0 0 2px #fff,0 0 0 4px oklch(0.5 0.1 170 / 45%);
+  --cal-ring-neutral:0 0 0 2px #fff,0 0 0 4px rgba(17,24,39,.18);
+  --cal-ease:cubic-bezier(.2,.6,.2,1);
+}
+
+/* Focus visible accessible facon Cal partout */
+button:focus-visible,
+a:focus-visible,
+[role="button"]:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible{
+  outline:none;
+  box-shadow:var(--cal-ring);
+  border-radius:9px;
+}
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible{border-radius:10px}
+
+/* Transitions globales plus fluides */
+.chip,.btn-primary,.btn-ghost,.ztile,.ztile-act button,.tgrp,.alrt-bar,
+.cal-cta,.dub-btn,.plan-btn,.feed-row,.member-card,.jstart-ava-card,
+.jstart-go,.jstart-cancel{
+  transition-timing-function:var(--cal-ease);
+}
+
+/* Chip legerement plus serre et avec etat hover Cal */
+.chip{
+  padding:.35rem .7rem;
+  font-size:.74rem;
+  letter-spacing:-.005em;
+  border-radius:8px;
+  box-shadow:0 1px 0 rgba(13,27,20,.03);
+}
+.chip:hover{
+  border-color:oklch(0.5 0.1 170 / 35%);
+  background:oklch(0.5 0.1 170 / 12%);
+}
+
+/* Boutons secondaires plus propres (Cal : fond blanc, border subtile, hover gris) */
+.btn-ghost{
+  border-color:var(--cal-neutral-200);
+  background:#fff;
+  color:var(--cal-neutral-700);
+  box-shadow:0 1px 2px rgba(17,24,39,.04);
+  border-radius:10px;
+}
+.btn-ghost:hover{
+  background:var(--cal-neutral-50);
+  color:var(--cal-neutral-900);
+  border-color:var(--cal-neutral-300);
+  transform:translateY(-1px);
+}
+
+/* Boutons primaires : garder le gradient mais hover plus subtil facon Cal */
+.btn-primary:hover{
+  transform:translateY(-1px);
+  box-shadow:0 18px 32px -12px oklch(0.5 0.1 170 / 55%),inset 0 1px 0 rgba(255,255,255,.14);
+}
+.btn-primary:active{transform:translateY(0)}
+
+/* Badges de statut Cal : pills colorees compactes */
+.hp-badge{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:3px 9px;border-radius:6px;
+  font-family:var(--font-sans);font-size:11.5px;font-weight:600;
+  letter-spacing:-.005em;line-height:1.3;
+  background:var(--cal-neutral-100);color:var(--cal-neutral-700);
+  border:1px solid transparent;
+}
+.hp-badge.is-ok{background:#ecfdf5;color:#065f46}
+.hp-badge.is-warn{background:#fef3c7;color:#92400e}
+.hp-badge.is-crit{background:#fef2f2;color:#991b1b}
+.hp-badge.is-info{background:#eff6ff;color:#1e40af}
+.hp-badge.is-neutral{background:var(--cal-neutral-100);color:var(--cal-neutral-700)}
+.hp-badge::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.75}
+
+/* Raccourcis clavier facon Cal : ⌘K */
+.hp-kbd{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:18px;height:18px;padding:0 5px;
+  background:#fff;border:1px solid var(--cal-neutral-200);
+  border-radius:4px;
+  font-family:var(--font-mono);font-size:10px;font-weight:600;
+  color:var(--cal-neutral-500);letter-spacing:0;line-height:1;
+  box-shadow:0 1px 0 var(--cal-neutral-200);
+}
+
+/* Lift subtil sur les cards de modules et tiles */
+.ztile:hover{
+  box-shadow:0 2px 4px rgba(17,24,39,.04),0 8px 16px -4px rgba(17,24,39,.08);
+}
+.member-card{transition:transform .18s var(--cal-ease),border-color .18s,box-shadow .18s}
+.member-card:hover{
+  transform:translateY(-1px);
+  box-shadow:0 2px 4px rgba(17,24,39,.04),0 6px 12px -2px rgba(17,24,39,.06);
+}
+
+/* Separateurs plus fins et hover plus subtils dans les listes */
+.feed-row{border-bottom-color:var(--cal-neutral-100)}
+.feed-row:hover{background:var(--cal-neutral-25)}
+
+/* Alertes en bannieres plus Cal : border-left accent, pas de gradient brutal */
+.alrt-bar{
+  border:1px solid var(--cal-neutral-200);
+  border-left:3px solid transparent;
+  background:#fff;
+  box-shadow:0 1px 2px rgba(17,24,39,.03);
+}
+.alrt-bar.is-warn{border-left-color:#d97706;background:linear-gradient(90deg,#fffbeb 0%,#fff 60%)}
+.alrt-bar.is-crit{border-left-color:#dc2626;background:linear-gradient(90deg,#fef2f2 0%,#fff 60%)}
+.alrt-bar.is-info{border-left-color:#2563eb;background:linear-gradient(90deg,#eff6ff 0%,#fff 60%)}
+.alrt-bar:hover{transform:translateY(-1px);box-shadow:0 4px 10px -2px rgba(17,24,39,.08)}
+
+/* Petits boutons OK/NC des tuiles : etat press accessible */
+.ztile-act button:focus-visible{box-shadow:var(--cal-ring)}
+.ztile-act button.ok-on:focus-visible,
+.ztile-act button.ko-on:focus-visible{box-shadow:0 0 0 2px #fff,0 0 0 4px rgba(17,24,39,.3)}
+
+/* Jstart : avatars + cards avec focus accessible */
+.jstart-ava-card:focus-visible{box-shadow:var(--cal-ring);border-color:var(--primary)}
+.jstart-go:focus-visible{box-shadow:var(--cal-ring)}
+
+/* Scrollbar plus fine facon Cal */
+*::-webkit-scrollbar{width:10px;height:10px}
+*::-webkit-scrollbar-track{background:transparent}
+*::-webkit-scrollbar-thumb{background:var(--cal-neutral-200);border-radius:999px;border:2px solid transparent;background-clip:padding-box}
+*::-webkit-scrollbar-thumb:hover{background:var(--cal-neutral-300);background-clip:padding-box;border:2px solid transparent}
+
+/* Inputs plus propres facon Cal : fond blanc, border subtile, ring accent au focus */
+input[type="text"],input[type="number"],input[type="email"],
+input[type="tel"],input[type="date"],input[type="time"],
+input[type="search"],textarea,select{
+  transition:border-color .15s var(--cal-ease),box-shadow .15s var(--cal-ease),background .15s;
+}
+input[type="text"]:hover,input[type="number"]:hover,input[type="email"]:hover,
+input[type="tel"]:hover,input[type="search"]:hover,textarea:hover,select:hover{
+  border-color:var(--cal-neutral-300);
+}
+
+/* Liens inline plus Cal : souligne subtile */
+a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
+  text-decoration-color:currentColor;
+}
+
+/* Typo : numeros tabulaires partout ou on a .num */
+.num{font-variant-numeric:tabular-nums}
+
+/* Fin du polish Cal.com */
 </style>
 </head>
 <body>
