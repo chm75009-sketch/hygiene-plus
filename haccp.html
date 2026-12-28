@@ -723,6 +723,21 @@ body.density-compact .block-ttl{font-size:14.5px}
 .jauge-zone{position:absolute;top:0;bottom:0;background:var(--primary-tint);border-left:2px solid var(--primary);border-right:2px solid var(--primary)}
 .jauge-point{position:absolute;top:-4px;width:17px;height:17px;border-radius:50%;background:#fff;border:3px solid var(--primary);box-shadow:0 2px 8px oklch(0.5 0.1 170 / 40%);transition:left .4s cubic-bezier(.22,1,.36,1);margin-left:-8.5px}
 
+/* Journal des journees signees : grouppage par jour + rows horodatees. */
+.jrn-list{display:flex;flex-direction:column;gap:14px}
+.jrn-day{}
+.jrn-day-h{font-family:var(--font-mono);font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-mute);margin-bottom:8px;padding-left:2px}
+.jrn-row{display:flex;align-items:center;gap:12px;padding:12px 14px;background:#fff;border:1px solid var(--line);border-radius:11px;margin-bottom:6px}
+.jrn-row:last-child{margin-bottom:0}
+.jrn-ic{width:32px;height:32px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.jrn-ic.is-deb{background:var(--primary-soft);color:var(--primary-deep);border:1px solid var(--primary-tint)}
+.jrn-ic.is-fin{background:#eff6ff;color:#1e40af;border:1px solid #bfdbfe}
+.jrn-body{flex:1;min-width:0}
+.jrn-t{display:flex;align-items:baseline;gap:8px;font-family:var(--font-display);font-size:13.5px;letter-spacing:-.015em;color:var(--ink);line-height:1.2}
+.jrn-t b{font-weight:700}
+.jrn-h{font-family:var(--font-mono);font-size:11.5px;font-weight:700;color:var(--ink-mute);letter-spacing:.02em;margin-left:auto}
+.jrn-s{font-size:11.5px;color:var(--ink-mute);margin-top:2px;line-height:1.3}
+
 /* Bouclier Inspection : chip avec couleur selon le vrai score. */
 .insp-badge{cursor:pointer;transition:all .22s var(--cal-ease)}
 .insp-badge svg{width:15px;height:15px;stroke-width:1.9}
@@ -2260,6 +2275,8 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
   /* Mappe un module Supabase au slot de tâche du cockpit (temp/hyg/net-ouv/…). */
   function moduleToSlot(mod){
     const m = (mod || '').toLowerCase();
+    if (/début de journée|debut de journee/.test(m)) return 'jrn-deb';
+    if (/fin de journée|fin de journee/.test(m)) return 'jrn-fin';
     if (/températur|temperatur|relevé températur/.test(m)) return 'temp';
     if (/hygiène|hygiene/.test(m)) return 'hyg';
     if (/fermeture/.test(m)) return 'net-ferm';
@@ -6283,6 +6300,8 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
     const count = slot => semaine.filter(r => moduleToSlot(r.module) === slot).length;
     const ncIn = slot => semaine.some(r => moduleToSlot(r.module) === slot && r.nc_detectee);
     const mods = [
+      { slot:'jrn-deb', k:'Ouvertures de journée', min:1 },
+      { slot:'jrn-fin', k:'Fermetures de journée', min:1 },
       { slot:'temp',    k:'T° enceintes',        min:1 },
       { slot:'rec',     k:'Réceptions',          min:0 },
       { slot:'hyg',     k:'Hygiène équipe',      min:1 },
@@ -6315,6 +6334,68 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
           `;
         }).join('')}
       </div>
+
+      ${(() => {
+        /* Journal des journees signees : liste horodatee des Debut /
+           Fin de journee des 14 derniers jours, pour le chef. Montre
+           date, heure, qui a signe, parcours, et le detail (NC
+           detectees). Vient directement des controles signes. */
+        const d14 = new Date(); d14.setHours(0,0,0,0); d14.setDate(d14.getDate() - 13);
+        const jrns = all.filter(r => {
+          const s = moduleToSlot(r.module);
+          return (s === 'jrn-deb' || s === 'jrn-fin') && new Date(r.date_controle) >= d14;
+        }).sort((a,b) => new Date(b.date_controle) - new Date(a.date_controle));
+        if (!jrns.length){
+          return `
+            <div class="block" style="margin-top:14px">
+              <div class="block-h"><span class="block-ttl">Journal des journées signées</span></div>
+              <div class="field-hint" style="margin:6px 0 0">Aucune signature de Début / Fin de journée sur les 14 derniers jours. Dès qu'une est enregistrée depuis le cockpit, elle apparaît ici avec date, heure et opérateur.</div>
+            </div>`;
+        }
+        /* Groupe par jour (ISO) pour un affichage lisible. */
+        const byDay = {};
+        jrns.forEach(r => {
+          const iso = (r.date_controle||'').slice(0,10);
+          byDay[iso] = byDay[iso] || [];
+          byDay[iso].push(r);
+        });
+        const isoList = Object.keys(byDay).sort().reverse();
+        return `
+          <div class="block" style="margin-top:14px">
+            <div class="block-h"><span class="block-ttl">Journal des journées signées</span><span class="num" style="color:var(--ink-mute);font-size:11px">${jrns.length} signature${jrns.length>1?'s':''} · 14 j</span></div>
+            <div class="jrn-list">
+              ${isoList.map(iso => {
+                const d = new Date(iso + 'T00:00:00');
+                const lbl = d.toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' });
+                return `
+                  <div class="jrn-day">
+                    <div class="jrn-day-h">${escH(lbl.charAt(0).toUpperCase()+lbl.slice(1))}</div>
+                    ${byDay[iso].map(r => {
+                      const slot = moduleToSlot(r.module);
+                      const isDeb = slot === 'jrn-deb';
+                      const dt = new Date(r.date_controle);
+                      const hh = String(dt.getHours()).padStart(2,'0') + ':' + String(dt.getMinutes()).padStart(2,'0');
+                      const c = r.contenu || {};
+                      const who = c.operator || (c.signature && (c.signature.prenom||'') + ' ' + (c.signature.nom||'')).trim() || '—';
+                      const parcours = c.parcours || c.kind || (isDeb ? 'Démarrage' : 'Fermeture');
+                      const nc = r.nc_detectee;
+                      return `
+                        <div class="jrn-row">
+                          <div class="jrn-ic ${isDeb?'is-deb':'is-fin'}">${isDeb?'▶':'■'}</div>
+                          <div class="jrn-body">
+                            <div class="jrn-t"><b>${isDeb?'Démarrer la journée':'Terminer la journée'}</b><span class="jrn-h">${hh}</span></div>
+                            <div class="jrn-s">${escH(who)} · ${escH(parcours)}</div>
+                          </div>
+                          ${nc ? `<span class="conform ko" style="flex-shrink:0">NC</span>` : `<span class="conform ok" style="flex-shrink:0">Signé</span>`}
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>`;
+      })()}
 
       <div class="block" style="margin-top:14px">
         <div class="block-h"><span class="block-ttl">Période à inclure</span></div>
