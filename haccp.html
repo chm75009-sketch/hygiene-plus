@@ -12202,6 +12202,12 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
 
   try { restoreBrouillon(); } catch(_){}
   journalLog('LOGIN', readEtabNom() || '');
+  /* Hydratation sync des taches + routine de fermeture AVANT le premier
+     render : evite le flash "Demarrer ma journee" -> "Bravo bonne soiree"
+     au refresh quand la journee est deja signee. localStorage est synchrone,
+     donc aucun delai, le Cockpit affiche direct le bon hero. */
+  try { tachesLoad(); } catch(_){}
+  try { jendLoad();  } catch(_){}
   render();
   /* Lancement différé pour ne pas bloquer le premier render. */
   setTimeout(() => { try { snapshotQuotidien(); } catch(_){} }, 2000);
