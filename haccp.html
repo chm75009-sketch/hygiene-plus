@@ -1331,6 +1331,19 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
   color:var(--cal-neutral-500);margin-left:2px;
 }
 
+/* Variante Terminer ma journee : hero-cta avec accent amber au lieu de primary.
+   Visuellement different pour signifier la phase cloture. */
+.hero-cta-end{
+  background:linear-gradient(135deg,#78350f 0%,#92400e 60%,#b45309 100%)!important;
+  box-shadow:0 20px 44px -18px rgba(146,64,14,.55),inset 0 1px 0 rgba(255,255,255,.14)!important;
+}
+.hero-cta-end .hero-cta-eye{color:#fcd34d!important}
+.hero-cta-end .hero-cta-badge{background:rgba(252,211,77,.14)!important;color:#fcd34d!important;border-color:rgba(252,211,77,.26)!important}
+.hero-cta-end .hero-cta-play{color:#78350f!important;background:#fff!important}
+.hero-cta-end .hero-cta-dot{background:rgba(255,255,255,.3)!important}
+.hero-cta-end .hero-cta-dot.on{background:#fcd34d!important;box-shadow:0 0 8px rgba(252,211,77,.6)!important}
+.hero-cta-end:hover{box-shadow:0 26px 54px -18px rgba(146,64,14,.65),inset 0 1px 0 rgba(255,255,255,.14)!important}
+
 /* Fin du polish Cal.com */
 </style>
 </head>
@@ -2864,331 +2877,54 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
 
       ${renderAlertesBanner()}
 
-      <button class="hero-cta" data-journee-start="${_matin?'matin':'soir'}" aria-label="Démarrer ma journée, ${_parcoursTtl}">
-        <div class="hero-cta-grain"></div>
-        <div class="hero-cta-top">
-          <span class="hero-cta-eye">${_parcoursTtl}</span>
-          <span class="hero-cta-badge">${_parcours.length} étapes · ${_parcours.length * 4} min</span>
-        </div>
-        <div class="hero-cta-mid">
-          <div class="hero-cta-h">Démarrer ma journée</div>
-          <div class="hero-cta-sub">${_parcours.map(s=>s.lbl).join(' › ')}</div>
-        </div>
-        <div class="hero-cta-foot">
-          <div class="hero-cta-dots">
-            ${_parcours.map((s,i) => `<span class="hero-cta-dot"></span>`).join('')}
-          </div>
-          <div class="hero-cta-go">
-            <span>Lancer</span>
-            <span class="hero-cta-play">${ic.play}</span>
-          </div>
-        </div>
-      </button>
-
-      <div class="cockpit">
-        <div class="score-card">
-          <div class="score-top">
-            <div class="score-top-l">
-              <span class="microlabel">Score du jour</span>
-              <h3>Contrôles obligatoires</h3>
-              <div class="score-sub">${restants} restants · ~${restants * 4} min</div>
+      ${_hygDone
+        ? `<button class="hero-cta hero-cta-end" data-go="fermeture" aria-label="Terminer ma journée, contrôle de fermeture">
+            <div class="hero-cta-grain"></div>
+            <div class="hero-cta-top">
+              <span class="hero-cta-eye">Routine ${_matin?'du matin':'du soir'} OK</span>
+              <span class="hero-cta-badge">Dernière étape · 5 min</span>
             </div>
-            <span class="score-pct">${pct} %</span>
-          </div>
-          <div class="score-row">
-            <div class="score-fig">
-              <span class="score-num">${ok}</span><span class="score-den">/${SCORE_TOTAL}</span>
+            <div class="hero-cta-mid">
+              <div class="hero-cta-h">Terminer ma journée</div>
+              <div class="hero-cta-sub">Contrôle de fermeture : gaz, portes, froid, fenêtres · signature de clôture</div>
             </div>
-            <div class="score-arc">
-              <svg viewBox="0 0 88 88">
-                <circle class="arc-bg" cx="44" cy="44" r="36"/>
-                <circle class="arc-fg" cx="44" cy="44" r="36" stroke-dasharray="${arcLen}" stroke-dashoffset="${arcDash}"/>
-              </svg>
-            </div>
-          </div>
-          <div class="score-foot">
-            <div class="streak">
-              <span class="streak-flame">${ic.flamesm}</span>
-              <span class="streak-txt"><b>${_streakLbl}</b>${_streak>0?' consécutifs conformes':''}</span>
-            </div>
-            <span class="microlabel">${_all.length} contrôles · 30 j</span>
-          </div>
-        </div>
-
-        <button class="next-card" data-go="${nextGo}">
-          <div>
-            <div class="next-eye">Prochain contrôle</div>
-            <div class="next-name">${escH(nextName)}</div>
-            <div class="next-sub">${escH(nextSub)}</div>
-          </div>
-          <div class="next-foot">
-            <span class="next-cta">Commencer ${ic.arrR}</span>
-            <span class="next-ico-big">${ic.play}</span>
-          </div>
-        </button>
-      </div>
-
-      <div class="kpi-row">
-        ${kpiCard('Conformité 7 j', String(_conf7), '%', _conf7>=90?'up':'flat', _sem.length+' relevés', [Math.max(0,_conf7-10),Math.max(0,_conf7-8),Math.max(0,_conf7-6),Math.max(0,_conf7-4),Math.max(0,_conf7-2),_conf7,_conf7])}
-        ${kpiCard('T° moyenne', _tMoy, '°C', 'flat', _temps.length+' pts', _temps.length? _temps.slice(-7) : [4,4,4,4,4,4,4])}
-        ${kpiCard('Contrôles', String(_all.length), '/ 30 j', 'up', 'période', [1,2,3,4,5,6,_all.length].slice(-7))}
-        ${kpiCard('NC ouvertes', String(_ncOuv), '', _ncOuv===0?'dn':'flat', _ncOuv===0?'à jour':'à suivre', [_ncOuv,_ncOuv,_ncOuv,_ncOuv,_ncOuv,_ncOuv,_ncOuv])}
-      </div>
-
-      ${rappelMensuelPack() ? `
-        <div class="block" style="background:#fff7ed;border:1px solid #fed7aa;margin-top:14px">
-          <div class="block-h"><span class="block-ttl" style="color:#9a3412">Sauvegardez vos preuves du mois</span></div>
-          <div class="field-hint" style="margin-bottom:10px;color:var(--ink)">Plus de 30 jours sans Pack DDPP exporté. Téléchargez votre dossier mensuel maintenant pour garder une trace horodatée des contrôles.</div>
-          <button class="btn-primary" data-go="pack" style="padding:8px 14px">${ic.file} Générer le Pack DDPP</button>
-        </div>
-      ` : ''}
-
-      ${(() => {
-        /* Baromètre visuel de la semaine : barre de couverture par module clé. */
-        const BARO_MODS = [
-          { slot:'temp',    k:'T° enceintes',    go:'temperatures', target:7 },
-          { slot:'hyg',     k:'Hygiène équipe',  go:'hygiene',      target:7 },
-          { slot:'net-ouv', k:'Nettoyage',       go:'nettoyage',    target:7 },
-          { slot:'rec',     k:'Réception',       go:'receptions',   target:0 },
-          { slot:'cuis',    k:'Cuisson',         go:'cuisson',      target:0 },
-          { slot:'huiles',  k:'Huiles friture',  go:'huiles',       target:0 },
-          { slot:'docs',    k:'Documents',       go:'documents',    target:1 }
-        ];
-        const countSlot = (s) => _sem.filter(r => moduleToSlot(r.module) === s).length;
-        return `
-          <div class="block" style="margin-top:14px">
-            <div class="block-h">
-              <span class="block-ttl">Baromètre · couverture semaine</span>
-              <span style="display:flex;gap:8px;align-items:center">
-                <span class="field-hint" style="margin:0">${_sem.length} relevé${_sem.length>1?'s':''}</span>
-                <button class="btn-ghost" id="btnDashPrint" title="Exporter le tableau de bord en PDF" style="padding:4px 10px;font-size:11px">${ic.file} PDF</button>
-                <button class="btn-ghost" id="btnDashWord" title="Exporter le tableau de bord en Word (.doc)" style="padding:4px 10px;font-size:11px">${ic.xls} Word</button>
-              </span>
-            </div>
-            ${BARO_MODS.map(m => {
-              const n = countSlot(m.slot);
-              const pctM = m.target > 0 ? Math.min(100, Math.round(n / m.target * 100)) : (n > 0 ? 100 : 0);
-              const ncM = _sem.some(r => moduleToSlot(r.module) === m.slot && r.nc_detectee);
-              const lbl = m.target > 0 ? n + '/' + m.target + ' jours' : (n > 0 ? n + ' relevé' + (n>1?'s':'') : 'À faire');
-              const barCl = ncM ? '#b91c1c' : (pctM >= 100 ? 'var(--primary)' : (pctM >= 50 ? 'var(--primary)' : 'var(--ink-mute)'));
-              return `
-                <div data-go="${m.go}" style="padding:10px 0;cursor:pointer;border-bottom:1px solid var(--line-soft)">
-                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-                    <span style="font-weight:600;font-size:13px">${escH(m.k)}</span>
-                    <span class="conform ${ncM?'ko':(pctM>=100?'ok':'')}" style="${!n?'opacity:.4':''}">${escH(lbl)}</span>
-                  </div>
-                  <div style="height:5px;background:var(--surface-sunk);border-radius:3px;overflow:hidden">
-                    <div style="height:100%;width:${pctM}%;background:${barCl};transition:width .4s"></div>
-                  </div>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        `;
-      })()}
-
-      ${(() => {
-        /* Rappels périodiques opérationnels (étalonnage, grand nettoyage, nuisibles, PMS...). */
-        const perios = perioStatus();
-        const aAfficher = perios.filter(p => p.status === 'retard' || p.status === 'bientot');
-        if (!aAfficher.length) return '';
-        return `
-          <div class="block" style="margin-top:14px">
-            <div class="block-h">
-              <span class="block-ttl">Rappels périodiques</span>
-              <span class="field-hint" style="margin:0">${aAfficher.length} à suivre</span>
-            </div>
-            ${aAfficher.map(p => {
-              const color = p.status === 'retard' ? '#b91c1c' : '#f59e0b';
-              const lbl = p.status === 'retard' ? 'En retard' : 'Bientôt';
-              const info = p.jours === null ? 'Jamais enregistré' : ('Dernier : il y a ' + p.jours + ' j · attendu tous les ' + p.per + ' j');
-              return `
-                <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line-soft)">
-                  <span style="width:8px;height:8px;border-radius:50%;background:${color};flex:0 0 auto"></span>
-                  <div style="flex:1;min-width:0">
-                    <div style="font-weight:600;font-size:13px">${escH(p.lbl)}</div>
-                    <div class="field-hint" style="margin:0;font-size:12px">${escH(info)}</div>
-                  </div>
-                  <span class="conform ${p.status==='retard'?'ko':''}" style="color:${color};border-color:${color}">${lbl}</span>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        `;
-      })()}
-
-      ${(() => {
-        const caps = (Array.isArray(state.capteurs) && state.capteurs.length) ? state.capteurs : [];
-        if (!caps.length) return '';
-        const encs = caps.slice(0,3);
-        const lastTempAt = (() => {
-          const lastT = _all.find(r => /températur/i.test(r.module||''));
-          return lastT ? fmtAgoFR(lastT.date_controle) : 'Pas encore relevé';
-        })();
-        return `<div class="sensors">
-          <div class="sensors-h">
-            <div class="sensors-h-l">
-              <h3>Dernières mesures</h3>
-              <span>${encs.length} enceinte${encs.length>1?'s':''} · ${escH(lastTempAt)}</span>
-            </div>
-            <span class="sensors-live">Historique</span>
-          </div>
-          <div class="sensors-grid">
-            ${encs.map(e => {
-              const congel = (e.seuil <= 0) || /congel/i.test(e.type||'');
-              const v = state.temps[e.id];
-              const ok = (typeof v === 'number') && (congel ? v <= e.seuil : (v >= 0 && v <= e.seuil));
-              const dot = (typeof v !== 'number') ? 'warn' : (ok ? '' : 'crit');
-              const num = (typeof v === 'number') ? v.toFixed(congel?0:1) : '—';
-              const seuil = congel ? 'Seuil : ≤ ' + e.seuil + ' °C' : 'Seuil : 0 → +' + e.seuil + ' °C';
-              return `<div class="sensor"><div class="sensor-top"><div class="sensor-name">${escH(e.nom)}</div><div class="sensor-dot ${dot}"></div></div><div class="sensor-val"><span class="sensor-num">${num}</span><span class="sensor-unit">°C</span></div><div class="sensor-seuil">${seuil}</div></div>`;
-            }).join('')}
-          </div>
-        </div>`;
-      })()}
-
-      <div class="shortcuts">
-        <button class="shortcut brand" data-go="pack">
-          <span class="shortcut-ico">${ic.shield}</span>
-          <div class="shortcut-txt"><div class="shortcut-lbl">Pack DDPP</div><div class="shortcut-sub">Prêt inspection</div></div>
-        </button>
-        <button class="shortcut plain" data-go="dossier">
-          <span class="shortcut-ico">${ic.folder}</span>
-          <div class="shortcut-txt"><div class="shortcut-lbl">Dossier admin</div><div class="shortcut-sub">PIN · documents</div></div>
-        </button>
-        <button class="shortcut plain" data-go="equipe">
-          <span class="shortcut-ico">${ic.users}</span>
-          <div class="shortcut-txt"><div class="shortcut-lbl">Mon équipe</div><div class="shortcut-sub">${(Array.isArray(state.equipe)&&state.equipe.length)||0} membre${(Array.isArray(state.equipe)&&state.equipe.length>1)?'s':''}</div></div>
-        </button>
-        <button class="shortcut plain" data-go="analytics">
-          <span class="shortcut-ico">${ic.trend}</span>
-          <div class="shortcut-txt"><div class="shortcut-lbl">Analyse</div><div class="shortcut-sub">${_all.length} contrôles · 30 j</div></div>
-        </button>
-      </div>
-
-      <div class="sect-head">
-        <div class="sect-ttl"><em>À faire</em> aujourd'hui.</div>
-        <button class="sect-link" data-go="history">Voir tout ${ic.arrR}</button>
-      </div>
-
-      ${(() => {
-        if (!state.homeTab) state.homeTab = 'quot';
-        const tab = state.homeTab;
-        return `
-      <div class="tabs">
-        <button class="tab ${tab==='quot'?'active':''}" data-home-tab="quot">Quotidien</button>
-        <button class="tab ${tab==='per'?'active':''}" data-home-tab="per">Périodique</button>
-        <button class="tab ${tab==='pon'?'active':''}" data-home-tab="pon">Ponctuel</button>
-        <button class="tab ${tab==='pil'?'active':''}" data-home-tab="pil">Pilotage</button>
-      </div>`;
-      })()}
-
-      ${(() => {
-        const nbEnc = (Array.isArray(state.enceintes) && state.enceintes.length) || 0;
-        const nbEq  = (Array.isArray(state.equipe) && state.equipe.length) || 0;
-        const soir = new Date().getHours() >= 14;
-        const metaEnc = nbEnc ? nbEnc + ' enceinte' + (nbEnc>1?'s':'') : 'À configurer';
-        const metaEq  = nbEq  ? nbEq  + ' personne' + (nbEq>1?'s':'')  : 'Tenue · mains · santé';
-        const tab = state.homeTab || 'quot';
-        if (tab === 'quot'){
-          return `
-          <div class="group-head"><span class="group-dot"></span><span class="group-ttl">Chaque jour</span><span class="group-sub">· obligatoires</span></div>
-          <div class="tasks">
-            ${tache('temp', 'Température des enceintes', metaEnc, 'Seuils réglementaires', ic.thermo, 'temperatures')}
-            ${tache('hyg', "Hygiène de l'équipe", metaEq, 'Tenue · mains · santé', ic.hand, 'hygiene')}
-            ${tache(soir ? 'net-ferm' : 'net-ouv', soir ? 'Nettoyage du soir' : 'Nettoyage du matin', soir ? 'Fin de service' : 'Avant ouverture', '8 zones à cocher', ic.spray, 'nettoyage')}
-            ${tache('ferm', 'Contrôle de fermeture', 'Fin de service', 'Check-list obligatoire', ic.lock, 'fermeture')}
-          </div>`;
-        }
-        if (tab === 'per'){
-          return `
-          <div class="group-head"><span class="group-dot gold"></span><span class="group-ttl">Périodique</span><span class="group-sub">· hebdo, mensuel, annuel</span></div>
-          <div class="tasks">
-            ${tache(null, 'Étalonnage des sondes', 'Hebdo · glace 0 °C', 'Écart ≤ 1 °C', ic.thermo, 'etalonnage')}
-            ${tache(null, 'Analyses microbio', 'Semestriel · prestataire', 'Surfaces · plats · mains', ic.file, 'microbio')}
-            ${tache(null, 'Audit interne', 'Trimestriel · auto-éval', "Écarts + plan d'action", ic.shield, 'audits')}
-            ${tache(null, 'Formation personnel', 'Annuel · HACCP 14 h', 'Validité + attestations', ic.users, 'formation')}
-            ${tache(null, 'Matrice allergènes', 'À chaque nouvelle recette', 'INCO · 14 allergènes', ic.warn, 'allergenes')}
-          </div>`;
-        }
-        if (tab === 'pon'){
-          return `
-          <div class="group-head"><span class="group-dot gold"></span><span class="group-ttl">Ponctuel</span><span class="group-sub">· selon l'activité</span></div>
-          <div class="tasks">
-            ${tache('rec', "Réception d'une livraison", 'Fournisseur · BL', 'T° véhicule ≤ 4 °C', ic.package, 'receptions')}
-            ${tache('cuis', "Cuisson d'un plat", 'Sonde à cœur', '≥ 63 °C obligatoire', ic.flame, 'cuisson')}
-            ${tache('huiles', 'Huiles de friture', 'T° + TPM', 'Changement si TPM > 24 %', ic.droplet, 'huiles')}
-            ${tache('etiq', 'Étiquettes & DLC', 'Produits internes', 'Création + traçabilité', ic.tag, 'etiquetage')}
-            ${tache(null, 'Refroidissement rapide', '63 °C → ≤ 10 °C en 2 h', 'Jauge durée obligatoire', ic.thermo, 'refroid')}
-            ${tache(null, 'Plats témoins', '≥ 100 g · 5 jours à +3 °C', 'À conserver pour analyse', ic.flame, 'platTemoin')}
-            ${tache(null, 'Liaison chaude / froide', 'T° sortie + consommation', 'Protocole obligatoire', ic.flame, 'liaison')}
-          </div>`;
-        }
-        /* pil */
-        return `
-          <div class="group-head"><span class="group-dot"></span><span class="group-ttl">Pilotage</span><span class="group-sub">· registres & conformité</span></div>
-          <div class="tasks">
-            ${tache(null, 'Non-conformités', (state.ncJour>0?state.ncJour+" NC aujourd'hui":'Suivi + actions'), 'Journal des écarts', ic.warn, 'nc')}
-            ${tache(null, 'Pertes & invendus', 'Registre quotidien', 'Traçabilité biodéchets', ic.warn, 'pertes')}
-            ${tache(null, 'Déchets & biodéchets', 'Tri + collecteurs agréés', 'Décret 2024 · BSD', ic.file, 'dechets')}
-            ${tache(null, 'Nuisibles', 'Contrat 3D + contrôles', 'Registre passages', ic.shield, 'nuisibles')}
-            ${tache(null, 'Registre convives', 'Menus + allergènes', 'Collectivités · crèches', ic.users, 'convives')}
-            ${tache(null, 'Affichage réglementaire', 'Menus · allergènes · origines', 'Visible en salle', ic.file, 'affichage')}
-            ${tache(null, 'Fournisseurs', 'Annuaire + agréments', 'N° agrément sanitaire', ic.package, 'fournisseurs')}
-            ${tache(null, 'Documents', 'DUER · PMS · formations', 'Coffre-fort réglementaire', ic.file, 'documents')}
-          </div>`;
-      })()}
-
-      <div class="heat-card">
-        <div class="heat-top">
-          <div class="heat-ttl"><h3>Conformité <em>30 derniers jours.</em></h3></div>
-          <div class="heat-legend">
-            Moins
-            <div class="heat-legend-sw"><span style="background:var(--surface-sunk)"></span><span style="background:#a7f3d0"></span><span style="background:#6ee7b7"></span><span style="background:#34d399"></span><span style="background:var(--primary)"></span></div>
-            Plus
-          </div>
-        </div>
-        <div class="heat-grid">${buildHeat()}</div>
-        <div class="heat-foot">
-          <span>${heatFoot().line1}</span>
-          <span>${heatFoot().line2}</span>
-        </div>
-      </div>
-
-      <div class="feed">
-        <div class="feed-h">
-          <h3>Activité équipe · 7 derniers jours</h3>
-          <span class="feed-live">En direct</span>
-        </div>
-        ${(() => {
-          const items = Array.isArray(state.feedItems) ? state.feedItems : [];
-          if (!items.length) {
-            return `<div class="feed-row"><div class="feed-body"><div class="feed-txt act">Aucun contrôle encore enregistré pour cet établissement.</div><div class="feed-time">Les relevés apparaîtront ici dès le premier module validé.</div></div></div>`;
-          }
-          return items.map(r => {
-            const sig = (r && r.contenu && (r.contenu.signataire || r.contenu.prenom || r.contenu.nom)) || '';
-            const ava = feedAvaFor(sig || 'Nomos');
-            const stat = r && r.nc_detectee
-              ? '<span class="feed-stat warn">NC</span>'
-              : '<span class="feed-stat ok">Conforme</span>';
-            return `<div class="feed-row">
-              <div class="feed-ava ${ava.cls}">${ava.ini}</div>
-              <div class="feed-body">
-                <div class="feed-txt">${sig ? '<b>'+escH(sig)+'</b> ' : ''}<span class="act">${escH(r.module || 'Contrôle')}</span></div>
-                <div class="feed-time">${fmtAgoFR(r.date_controle)}</div>
+            <div class="hero-cta-foot">
+              <div class="hero-cta-dots">
+                <span class="hero-cta-dot on"></span>
+                <span class="hero-cta-dot on"></span>
+                <span class="hero-cta-dot on"></span>
               </div>
-              ${stat}
-            </div>`;
-          }).join('');
-        })()}
-      </div>
+              <div class="hero-cta-go">
+                <span>Clôturer</span>
+                <span class="hero-cta-play">${ic.play}</span>
+              </div>
+            </div>
+          </button>`
+        : `<button class="hero-cta" data-journee-start="${_matin?'matin':'soir'}" aria-label="Démarrer ma journée, ${_parcoursTtl}">
+            <div class="hero-cta-grain"></div>
+            <div class="hero-cta-top">
+              <span class="hero-cta-eye">${_parcoursTtl}</span>
+              <span class="hero-cta-badge">${_parcours.length} étapes · ${_parcours.length * 4} min</span>
+            </div>
+            <div class="hero-cta-mid">
+              <div class="hero-cta-h">Démarrer ma journée</div>
+              <div class="hero-cta-sub">${_parcours.map(s=>s.lbl).join(' › ')}</div>
+            </div>
+            <div class="hero-cta-foot">
+              <div class="hero-cta-dots">
+                ${_parcours.map((s,i) => `<span class="hero-cta-dot"></span>`).join('')}
+              </div>
+              <div class="hero-cta-go">
+                <span>Lancer</span>
+                <span class="hero-cta-play">${ic.play}</span>
+              </div>
+            </div>
+          </button>`}
 
       ${(() => {
-        /* Fabrice point 4 : gestes salaries sans quitter le Cockpit.
-           Reception en tete (premier contact produits, risque TIAC maximal
-           si chaine du froid cassee). Les 5 autres gestes suivent par
-           frequence d usage reelle en cuisine. Chaque tuile data-go vers
-           le module existant, zero logique nouvelle. */
+        /* Fabrice point 4 : Que faire ? Reception en lead puis tous les
+           modules Selon l activite en grille. Une seule section sur le
+           Cockpit, zero distraction. Chaque tuile data-go vers son module. */
         const _ncOuvAff  = _ncOuv;
         const _dlcDemain = (state.dlcAlerts && state.dlcAlerts.j1) ? state.dlcAlerts.j1.length : 0;
         const _ptJeter   = (state.platTemoinAlerts && state.platTemoinAlerts.aJeter) ? state.platTemoinAlerts.aJeter.length : 0;
@@ -3196,47 +2932,57 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
           <div class="hp-quick">
             <div class="hp-quick-h">
               <div>
-                <span class="hp-quick-ttl">Les gestes du jour</span>
-                <span class="hp-quick-sub">À portée de main, sans quitter le Cockpit</span>
+                <span class="hp-quick-ttl">Que faire ?</span>
+                <span class="hp-quick-sub">Selon l'activité du jour · un clic, un module</span>
               </div>
-              <span class="hp-quick-hint">6 raccourcis</span>
+              <span class="hp-quick-hint">8 raccourcis</span>
             </div>
 
             <button class="hp-q hp-q-lead" data-go="receptions" aria-label="Enregistrer une réception de livraison">
               <span class="hp-q-ic hp-q-ic-amber hp-q-ic-lg">${ic.truck||ic.box||ic.chk}</span>
               <div class="hp-q-lead-t">
                 <span class="hp-q-lead-eye">Entrée des produits</span>
-                <span class="hp-q-lead-h">Réception de livraison</span>
+                <span class="hp-q-lead-h">Réception d'une livraison</span>
                 <span class="hp-q-lead-s">Bon de livraison, température à cœur, photo. Le premier contrôle qui protège toute la chaîne.</span>
               </div>
               <span class="hp-q-lead-arr">${ic.arrR||'→'}</span>
             </button>
 
             <div class="hp-quick-grid">
-              <button class="hp-q" data-go="temperatures" aria-label="Prendre une température">
-                <span class="hp-q-ic">${ic.thermo}</span>
-                <span class="hp-q-lbl">Température</span>
-                <span class="hp-q-sub">Enceinte · produit</span>
-              </button>
               <button class="hp-q" data-go="cuisson" aria-label="Contrôler une cuisson">
                 <span class="hp-q-ic hp-q-ic-red">${ic.fire||ic.flame||ic.thermo}</span>
-                <span class="hp-q-lbl">Cuisson</span>
-                <span class="hp-q-sub">À cœur · ≥ 63 °C</span>
+                <span class="hp-q-lbl">Cuissons</span>
+                <span class="hp-q-sub">Sonde · ≥ 63 °C</span>
+              </button>
+              <button class="hp-q" data-go="huiles" aria-label="Contrôler les huiles de friture">
+                <span class="hp-q-ic hp-q-ic-amber">${ic.droplet||ic.chk}</span>
+                <span class="hp-q-lbl">Huiles friture</span>
+                <span class="hp-q-sub">T° + TPM polaire</span>
+              </button>
+              <button class="hp-q" data-go="etiquetage" aria-label="Gérer étiquettes et DLC">
+                <span class="hp-q-ic hp-q-ic-blue">${ic.tag||ic.chk}</span>
+                <span class="hp-q-lbl">Étiquettes</span>
+                <span class="hp-q-sub">${_dlcDemain>0 ? '<b class="hp-q-dot">●</b> '+_dlcDemain+' DLC J-1' : 'Internes · traçabilité'}</span>
+              </button>
+              <button class="hp-q" data-go="refroid" aria-label="Enregistrer un refroidissement">
+                <span class="hp-q-ic hp-q-ic-teal">${ic.thermo||ic.chk}</span>
+                <span class="hp-q-lbl">Refroidissement</span>
+                <span class="hp-q-sub">63° → 10° · 2 h</span>
               </button>
               <button class="hp-q" data-go="platTemoin" aria-label="Enregistrer un plat témoin">
                 <span class="hp-q-ic hp-q-ic-blue">${ic.flask||ic.beaker||ic.chk}</span>
-                <span class="hp-q-lbl">Plat témoin</span>
-                <span class="hp-q-sub">${_ptJeter>0 ? '<b class="hp-q-dot">●</b> '+_ptJeter+' à jeter' : 'Service du jour'}</span>
+                <span class="hp-q-lbl">Plats témoins</span>
+                <span class="hp-q-sub">${_ptJeter>0 ? '<b class="hp-q-dot">●</b> '+_ptJeter+' à jeter' : '≥ 100 g · 5 j'}</span>
+              </button>
+              <button class="hp-q" data-go="liaison" aria-label="Enregistrer une liaison chaude ou froide">
+                <span class="hp-q-ic hp-q-ic-red">${ic.flame||ic.thermo}</span>
+                <span class="hp-q-lbl">Liaison</span>
+                <span class="hp-q-sub">Chaude · froide</span>
               </button>
               <button class="hp-q" data-go="pertes" aria-label="Enregistrer une perte produit">
                 <span class="hp-q-ic hp-q-ic-neutral">${ic.trash||ic.close}</span>
                 <span class="hp-q-lbl">Perte</span>
-                <span class="hp-q-sub">${_dlcDemain>0 ? '<b class="hp-q-dot">●</b> '+_dlcDemain+' DLC J-1' : 'DLC · erreur'}</span>
-              </button>
-              <button class="hp-q" data-go="nettoyage" aria-label="Enregistrer un nettoyage">
-                <span class="hp-q-ic hp-q-ic-teal">${ic.spray||ic.chk}</span>
-                <span class="hp-q-lbl">Nettoyage</span>
-                <span class="hp-q-sub">Zones · produits</span>
+                <span class="hp-q-sub">DLC · casse · retour</span>
               </button>
               <button class="hp-q" data-go="nc" aria-label="Signaler une non-conformité">
                 <span class="hp-q-ic hp-q-ic-crit">${ic.warn||ic.flag}</span>
@@ -3244,15 +2990,10 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
                 <span class="hp-q-sub">${_ncOuvAff>0 ? '<b class="hp-q-dot">●</b> '+_ncOuvAff+' ouverte'+(_ncOuvAff>1?'s':'') : 'Problème · panne'}</span>
               </button>
             </div>
-
-            <div class="hp-quick-foot">
-              <div class="hp-quick-stat"><span class="hp-quick-stat-k">Relevés aujourd'hui</span><b class="hp-quick-stat-v">${ok}<em>/${SCORE_TOTAL}</em></b></div>
-              <div class="hp-quick-stat"><span class="hp-quick-stat-k">Conformité 7 j</span><b class="hp-quick-stat-v">${_conf7}<em>%</em></b></div>
-              <div class="hp-quick-stat"><span class="hp-quick-stat-k">Streak</span><b class="hp-quick-stat-v">${_streak}<em>j</em></b></div>
-            </div>
           </div>
         `;
       })()}
+
     `;
   }
 
