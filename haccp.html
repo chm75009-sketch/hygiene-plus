@@ -3663,10 +3663,12 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
         const icThermo = '<svg viewBox="0 0 24 24"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></svg>';
         const icDrop   = '<svg viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>';
         const icFlame  = '<svg viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>';
-        /* Chaque onglet = une definition avec builder de pane. */
+        /* 3 onglets toujours presents (Froid, Friteuses/Huiles, Cuisson).
+           Chacun a son empty state pour inviter a configurer si vide.
+           L utilisatrice peut toujours cliquer et voir le statut reel. */
         const panes = [];
-        if (enc.length){
-          panes.push({ key:'froid', lbl:'Froid', count: enc.length, go:'temperatures', ic: icThermo, build: () => `
+        {
+          panes.push({ key:'froid', lbl:'Froid', count: enc.length, go:'temperatures', ic: icThermo, build: () => enc.length ? `
             <div class="hp-froid-scroll">${enc.map(e => {
               const v = (state.temps && typeof state.temps[e.id] === 'number') ? state.temps[e.id] : null;
               const st = statutFroid(v, e.seuil, e.type);
@@ -3678,13 +3680,14 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
                   <div class="hp-froid-c-n">${escH(e.nom)}</div>
                   <span class="hp-froid-c-s">${st.lbl}</span>
                 </button>`;
-            }).join('')}</div>` });
+            }).join('')}</div>` : `<div class="hp-froid-empty">Aucun équipement froid configuré.<br>Ajoutez vos chambres froides et armoires via la <b>mise en place guidée</b>.</div>` });
         }
-        if (huile.length){
+        {
           /* Label : si le restaurant a des friteuses dans sa config setup
              on affiche Friteuses ; sinon Huiles. */
-          const lblH = (parseInt(etabCfg.friteuseStd||etabCfg.friteuseDP) || 0) > 0 ? 'Friteuses' : 'Huiles';
-          panes.push({ key:'huiles', lbl: lblH, count: huile.length, go:'huiles', ic: icDrop, build: () => `
+          const nbFrit = (parseInt(etabCfg.friteuseStd) || 0) + (parseInt(etabCfg.friteuseDP) || 0);
+          const lblH = nbFrit > 0 ? 'Friteuses' : 'Huiles';
+          panes.push({ key:'huiles', lbl: lblH, count: huile.length, go:'huiles', ic: icDrop, build: () => huile.length ? `
             <div class="hp-froid-scroll">${huile.map((b, i) => {
               const t = parseFloat(b.temp); const p = parseFloat(b.tpm);
               const st = statutHuile(t, p);
@@ -3699,19 +3702,20 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
                   <div class="hp-froid-c-n">${escH(nom)}</div>
                   <span class="hp-froid-c-s">${st.lbl}</span>
                 </button>`;
-            }).join('')}</div>` });
+            }).join('')}</div>` : `<div class="hp-froid-empty">Aucun bac à huile enregistré.<br>Déclarez vos friteuses au <b>setup</b> ou ajoutez-les depuis le module <b>Huiles de friture</b>.</div>` });
         }
-        /* Cuisson : on affiche un placeholder si au moins un four ou grill a
-           ete declare au setup. Chaque equipement = pastille simple avec date
-           du dernier controle de cuisson si dispo. */
-        if (nbCuiss > 0){
+        {
+          /* Cuisson : onglet toujours present. On montre autant de pastilles
+             que de fours/grills declares au setup. Si zero declare, on invite
+             a configurer. Chaque pastille indique le nombre de controles
+             cuisson sur 30 j, et depuis quand date le dernier. */
           const platsAll = Array.isArray(state.controlesMois) ? state.controlesMois.filter(r => /cuisson/i.test(r.module||'')) : [];
           const lastCuis = platsAll[0] ? new Date(platsAll[0].date_controle) : null;
           const lastTxt  = lastCuis ? fmtAgoFR(lastCuis.toISOString()) : 'jamais';
           const items = [];
           for (let i=0; i<nbFour;  i++) items.push({ nom: nbFour>1 ? 'Four '+(i+1) : 'Four',  ic: icFlame });
           for (let i=0; i<nbGrill; i++) items.push({ nom: nbGrill>1 ? 'Plancha '+(i+1) : 'Plancha', ic: icFlame });
-          panes.push({ key:'cuisson', lbl:'Cuisson', count: items.length, go:'cuisson', ic: icFlame, build: () => `
+          panes.push({ key:'cuisson', lbl:'Cuisson', count: items.length, go:'cuisson', ic: icFlame, build: () => items.length ? `
             <div class="hp-froid-scroll">${items.map(it => `
               <button class="hp-froid-c ${lastCuis ? 'ok' : 'warn'}" data-go="cuisson" aria-label="${escH(it.nom)}">
                 <span class="hp-froid-c-ic ic-fry">${it.ic}<span class="hp-froid-c-dot"></span></span>
@@ -3719,31 +3723,17 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
                 <div class="hp-froid-c-vn-sm">30 j</div>
                 <div class="hp-froid-c-n">${escH(it.nom)}</div>
                 <span class="hp-froid-c-s">${lastCuis ? 'dernier '+lastTxt : 'jamais relevé'}</span>
-              </button>`).join('')}</div>` });
-        }
-        /* Aucun equipement nulle part : etat vide. */
-        if (!panes.length){
-          return `
-            <section class="hp-froid">
-              <div class="hp-froid-h">
-                <div class="hp-froid-l"><span class="hp-froid-ttl">État des équipements</span><span class="hp-froid-sub">rien à surveiller</span></div>
-                <button class="hp-froid-link" data-setup-relaunch>Configurer <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
-              </div>
-              <div class="hp-froid-empty">Aucun équipement enregistré pour l'instant.<br>Lancez la <b>mise en place guidée</b> pour ajouter vos frigos, friteuses, fours en 2 min.</div>
-            </section>`;
+              </button>`).join('')}</div>` : `<div class="hp-froid-empty">Aucun four ni plancha configuré.<br>Déclarez-les au <b>setup</b> pour suivre vos cuissons depuis le Cockpit.</div>` });
         }
         /* Fallback onglet si celui en memoire n est plus disponible. */
         let activeKey = state.hpEquTab;
         if (!panes.some(p => p.key === activeKey)) activeKey = panes[0].key;
         state.hpEquTab = activeKey;
         const active = panes.find(p => p.key === activeKey);
-        /* Un seul onglet : pas de toggle, titre direct. */
-        const headerTabs = panes.length > 1
-          ? `<span class="hp-equ-tabs" role="tablist">${panes.map(p => `
+        const headerTabs = `<span class="hp-equ-tabs" role="tablist">${panes.map(p => `
               <button type="button" class="hp-equ-tab ${p.key===activeKey?'on':''}" data-equ-tab="${p.key}" role="tab">
                 ${p.ic}${p.lbl}<span class="hp-equ-tab-c">${p.count}</span>
-              </button>`).join('')}</span>`
-          : `<span class="hp-froid-sub">${active.count} ${active.lbl.toLowerCase()}</span>`;
+              </button>`).join('')}</span>`;
         return `
           <section class="hp-froid">
             <div class="hp-froid-h">
