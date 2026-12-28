@@ -723,6 +723,58 @@ body.density-compact .block-ttl{font-size:14.5px}
 .jauge-zone{position:absolute;top:0;bottom:0;background:var(--primary-tint);border-left:2px solid var(--primary);border-right:2px solid var(--primary)}
 .jauge-point{position:absolute;top:-4px;width:17px;height:17px;border-radius:50%;background:#fff;border:3px solid var(--primary);box-shadow:0 2px 8px oklch(0.5 0.1 170 / 40%);transition:left .4s cubic-bezier(.22,1,.36,1);margin-left:-8.5px}
 
+/* Bouclier Inspection : chip avec couleur selon le vrai score. */
+.insp-badge{cursor:pointer;transition:all .22s var(--cal-ease)}
+.insp-badge svg{width:15px;height:15px;stroke-width:1.9}
+.insp-badge.is-ok{background:var(--primary-soft);color:var(--primary-ink);border-color:var(--primary-tint)}
+.insp-badge.is-ok svg{color:var(--primary)}
+.insp-badge.is-warn{background:#fffbeb;color:#92400e;border-color:#fde68a}
+.insp-badge.is-warn svg{color:#d97706}
+.insp-badge.is-crit{background:#fef2f2;color:#991b1b;border-color:#fecaca}
+.insp-badge.is-crit svg{color:#dc2626}
+.insp-badge:hover{transform:translateY(-1px);box-shadow:0 4px 12px -4px oklch(0.5 0.1 170 / 25%)}
+
+/* Sheet Score Inspection : grid de criteres, grade, verdict. */
+.insp-head{padding:20px 22px 16px}
+.insp-grade{display:flex;align-items:center;gap:16px;margin-bottom:14px}
+.insp-grade-circle{width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;position:relative}
+.insp-grade-circle::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--ic) calc(var(--pct) * 1%),var(--surface-soft) 0)}
+.insp-grade-circle::after{content:"";position:absolute;inset:7px;border-radius:50%;background:#fff}
+.insp-grade-circle span{position:relative;z-index:1;font-family:var(--font-display);font-size:26px;font-weight:700;letter-spacing:-.04em;color:var(--ink)}
+.insp-grade-circle.is-ok   { --ic: oklch(0.5 0.1 170); }
+.insp-grade-circle.is-warn { --ic: #d97706; }
+.insp-grade-circle.is-crit { --ic: #dc2626; }
+.insp-grade-info{min-width:0}
+.insp-grade-k{font-family:var(--font-mono);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin-bottom:4px}
+.insp-grade-v{font-family:var(--font-display);font-size:16.5px;font-weight:700;letter-spacing:-.02em;color:var(--ink);line-height:1.2}
+.insp-grade-v b{font-family:var(--font-mono);font-weight:700}
+.insp-grade-v.is-ok b{color:var(--primary-deep)}
+.insp-grade-v.is-warn b{color:#92400e}
+.insp-grade-v.is-crit b{color:#991b1b}
+.insp-crit{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 22px 14px}
+.insp-crit-c{background:var(--surface-soft);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.insp-crit-l{font-family:var(--font-mono);font-size:9.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-mute);display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.insp-crit-l em{font-style:normal;font-size:11px;letter-spacing:.02em}
+.insp-crit-v{font-family:var(--font-display);font-weight:700;font-size:22px;color:var(--ink);letter-spacing:-.03em;line-height:1}
+.insp-crit-v u{font-family:var(--font-display);font-weight:500;font-size:13px;color:var(--ink-mute);text-decoration:none;margin-left:3px}
+.insp-crit-s{font-family:var(--font-mono);font-size:10px;color:var(--ink-mute);margin-top:4px}
+.insp-crit-b{height:3px;background:var(--surface-sunk);border-radius:999px;margin-top:8px;overflow:hidden}
+.insp-crit-b i{display:block;height:100%;background:var(--primary);border-radius:999px;transition:width .4s var(--cal-ease)}
+.insp-gaps{padding:14px 22px 20px}
+.insp-gaps-h{font-family:var(--font-display);font-size:13px;font-weight:700;letter-spacing:-.02em;color:var(--ink);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.insp-gaps-h::before{content:"";width:5px;height:5px;border-radius:50%;background:#d97706}
+.insp-gap{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;background:#fff;border:1px solid var(--line);border-radius:11px;margin-bottom:8px}
+.insp-gap-pts{background:var(--ink);color:#fff;padding:4px 8px;border-radius:7px;font-family:var(--font-mono);font-weight:700;font-size:11px;letter-spacing:.02em;flex-shrink:0;line-height:1.1}
+.insp-gap-body{flex:1;min-width:0}
+.insp-gap-t{font-family:var(--font-display);font-size:13.5px;font-weight:700;letter-spacing:-.02em;color:var(--ink);margin-bottom:2px}
+.insp-gap-s{font-size:11.5px;color:var(--ink-mute);line-height:1.4}
+.insp-gap-f{font-size:11.5px;color:var(--ink);line-height:1.4;margin-top:4px}
+.insp-gap-f::before{content:"→ ";color:var(--primary);font-weight:700}
+.insp-foot{padding:0 22px 20px;font-size:11.5px;color:var(--ink-mute);line-height:1.5}
+.insp-foot b{color:var(--ink);font-weight:600}
+.insp-ok-note{padding:16px 22px 20px;font-size:12px;color:var(--ink);line-height:1.5;background:var(--primary-soft);margin:0 22px 20px;border-radius:11px;border:1px solid var(--primary-tint)}
+@media(max-width:480px){.insp-crit{grid-template-columns:1fr}}
+
 /* Thermometres : carte compacte avec petit SVG a gauche, nom au milieu,
    saisie a droite. Mise a jour visuelle en temps reel sans re-render. */
 .therm-card{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:14px;padding:14px 16px;background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:8px;transition:border-color .2s,box-shadow .2s}
@@ -1895,7 +1947,7 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
         </div>
         <p class="topbar-ttl" id="topbar-ttl">Cockpit</p>
         <div class="topbar-actions">
-          <button class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg><span class="num" style="font-weight:700">96</span></button>
+          <button class="chip insp-badge is-ok" id="insp-badge" data-insp-open title="Score inspection"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg><span class="num insp-badge-n" style="font-weight:700">—</span></button>
           <button class="icon-btn" data-go="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="4"/><path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg></button>
           <button class="icon-btn" id="burger" style="display:none" title="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>
         </div>
@@ -1942,7 +1994,6 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
     nettoyage: { 'cuis-plan': false, 'cuis-sol': false, 'frigo-ext': false, 'plonge': false, 'poubelle': false, 'salle-tables': false },
     reception: { fournisseur:'', bl:'', temp:4, heure:'', veh:{ hygiene:'', tempRespect:'', emballages:'' }, produits:[], obs:'', sig:{prenom:'',nom:''} },
     cuisson: { plats:[], obs:'', sig:{prenom:'',nom:''} },
-    pack: 42,
     sheetOpen: false,
     /* Températures : état enrichi (causes NC, actions, obs, signature). */
     tempNC: {},            /* enc.id -> { cause, action, resp } */
@@ -2111,6 +2162,64 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
   const scoreOk = () => Object.values(state.taches).filter(v => v).length;
   const scorePct = () => Math.round(scoreOk() * 100 / SCORE_TOTAL);
 
+  /* ---- Score Inspection-ready : vrai calcul concret, pas du bluff.
+     Cible d utilisation : savoir si un controle DDPP demain se passerait
+     bien. 4 criteres mesurables, ponderes :
+       - 40 pts : Conformite 30 j  = (ctrl - nc) / ctrl * 40
+       - 25 pts : Regularite 30 j  = (jours actifs / 30) * 25
+       - 20 pts : Jour du jour     = (slots valides / 9) * 20
+       - 15 pts : NC ouvertes      = max 0, 15 - 3 x NC ouvertes 7j
+     Rend { total, c, r, j, nc, ncCount, grade, color, verdict, gaps }.
+     gaps est la liste des points qui coutent des points, triee par
+     impact decroissant. */
+  function inspectionScore(){
+    const all = Array.isArray(state.controlesMois) ? state.controlesMois : [];
+    const today = new Date(); today.setHours(0,0,0,0);
+    const d30 = new Date(today); d30.setDate(d30.getDate() - 29);
+    const d7  = new Date(today); d7.setDate(d7.getDate() - 6);
+    const in30 = all.filter(r => { const d = new Date(r.date_controle); d.setHours(0,0,0,0); return d >= d30 && d <= today; });
+    const tot30 = in30.length;
+    const nc30  = in30.filter(r => r.nc_detectee).length;
+    const conf30 = tot30 ? (tot30 - nc30) / tot30 : 1;
+    const daysSet = new Set(in30.map(r => (r.date_controle||'').slice(0,10)));
+    const reg = daysSet.size / 30;
+    const jourOk = scoreOk() / SCORE_TOTAL;
+    const ncOuv = in30.filter(r => { const d = new Date(r.date_controle); d.setHours(0,0,0,0); return r.nc_detectee && d >= d7; }).length;
+    const c  = Math.round(conf30 * 40);
+    const r  = Math.round(reg * 25);
+    const j  = Math.round(jourOk * 20);
+    const nc = Math.max(0, 15 - ncOuv * 3);
+    const total = Math.max(0, Math.min(100, c + r + j + nc));
+    let grade, color, verdict;
+    if (total >= 90)      { grade='A'; color='ok';   verdict="Prêt pour un contrôle DDPP"; }
+    else if (total >= 75) { grade='B'; color='ok';   verdict="Bonne tenue, quelques points à surveiller"; }
+    else if (total >= 60) { grade='C'; color='warn'; verdict="Retards à rattraper avant un contrôle"; }
+    else                  { grade='D'; color='crit'; verdict="Situation à risque, inspection difficile"; }
+    const gaps = [];
+    const perdusC = 40 - c;
+    const perdusR = 25 - r;
+    const perdusJ = 20 - j;
+    const perdusN = 15 - nc;
+    if (perdusC > 0) gaps.push({ k:'conf', impact:perdusC, lbl:'Conformité 30 j', desc: tot30 ? `${nc30} NC sur ${tot30} contrôles signés` : 'Aucun contrôle signé sur 30 jours', fix:"Résoudre les NC et éviter les écarts de température / cuisson." });
+    if (perdusR > 0) gaps.push({ k:'reg', impact:perdusR, lbl:'Régularité 30 j', desc: `Seulement ${daysSet.size} jour${daysSet.size>1?'s':''} actif${daysSet.size>1?'s':''} sur 30`, fix:"Signer au moins un contrôle chaque jour d'ouverture." });
+    if (perdusJ > 0) gaps.push({ k:'jour', impact:perdusJ, lbl:'Journée du jour', desc: `${scoreOk()} slot${scoreOk()>1?'s':''} validé${scoreOk()>1?'s':''} sur ${SCORE_TOTAL}`, fix:"Terminer les contrôles du jour (Démarrer / Terminer ma journée)." });
+    if (perdusN > 0) gaps.push({ k:'nc',  impact:perdusN, lbl:'NC ouvertes', desc: `${ncOuv} NC sur les 7 derniers jours`, fix:"Documenter l'action corrective pour chaque NC." });
+    gaps.sort((a,b) => b.impact - a.impact);
+    return { total, c, r, j, nc, ncCount: ncOuv, tot30, nc30, daysActive: daysSet.size, jourOk: scoreOk(), grade, color, verdict, gaps };
+  }
+
+  /* Met a jour le bouclier du topbar : valeur reelle + couleur + grade. */
+  function paintInspectionBadge(){
+    const btn = document.getElementById('insp-badge');
+    if (!btn) return;
+    const s = inspectionScore();
+    const num = btn.querySelector('.insp-badge-n');
+    if (num) num.textContent = String(s.total);
+    btn.classList.remove('is-ok','is-warn','is-crit');
+    btn.classList.add('is-' + s.color);
+    btn.setAttribute('title', s.verdict + ' · note ' + s.grade);
+  }
+
   /* Contexte réel : établissement + prénom + salutation + date, depuis localStorage/Supabase. */
   function readEtabNom(){
     try {
@@ -2268,6 +2377,7 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
           .limit(2000);
         if (h && Array.isArray(h.data)) {
           state.controlesMois = h.data;
+          try { paintInspectionBadge(); } catch(_){}
           const byDay = {};
           h.data.forEach(r => {
             if (!r || !r.date_controle) return;
@@ -2891,6 +3001,87 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
       });
 
       startStream();
+    });
+  }
+
+  /* Modal plein ecran du score Inspection : detail des 4 criteres, grade,
+     verdict, points perdus et correctifs. Toutes les valeurs viennent de
+     inspectionScore(), pas de valeur en dur. */
+  function openInspectionModal(){
+    const s = inspectionScore();
+    const color = s.color;
+    const sheet = document.createElement('div');
+    sheet.className = 'sheet open';
+    sheet.style.zIndex = '9998';
+    const bar = (pts, max) => `<div class="insp-crit-b"><i style="width:${Math.max(4, Math.round(pts/max*100))}%"></i></div>`;
+    const confPct = s.tot30 ? Math.round((s.tot30 - s.nc30) / s.tot30 * 100) : 100;
+    const regPct  = Math.round(s.daysActive / 30 * 100);
+    const jourPct = Math.round(s.jourOk / 9 * 100);
+    const gapsHtml = s.gaps.length ? `
+      <div class="insp-gaps">
+        <div class="insp-gaps-h">Ce qui vous coûte des points</div>
+        ${s.gaps.map(g => `
+          <div class="insp-gap">
+            <span class="insp-gap-pts">−${g.impact}</span>
+            <div class="insp-gap-body">
+              <div class="insp-gap-t">${escH(g.lbl)}</div>
+              <div class="insp-gap-s">${escH(g.desc)}</div>
+              <div class="insp-gap-f">${escH(g.fix)}</div>
+            </div>
+          </div>
+        `).join('')}
+      </div>` : `
+      <div class="insp-ok-note"><b>Rien à rattraper.</b> Les 4 critères sont tenus. Continuez les contrôles quotidiens et la signature des NC pour garder la note.</div>`;
+    sheet.innerHTML = `
+      <div class="sheet-panel" style="max-width:580px">
+        <div class="sheet-head">
+          <div><div class="microlabel" style="color:var(--primary)">Score inspection</div><div style="font-family:var(--font-display);font-size:17px;font-weight:700;letter-spacing:-.022em;margin-top:4px">Prêt pour un contrôle DDPP ?</div></div>
+          <button class="sheet-x" data-insp-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+        </div>
+        <div class="insp-head" style="padding-left:0;padding-right:0">
+          <div class="insp-grade">
+            <div class="insp-grade-circle is-${color}" style="--pct:${s.total}"><span>${s.grade}</span></div>
+            <div class="insp-grade-info">
+              <div class="insp-grade-k">Note sur 100</div>
+              <div class="insp-grade-v is-${color}"><b>${s.total}</b> / 100 — ${escH(s.verdict)}</div>
+            </div>
+          </div>
+        </div>
+        <div class="insp-crit" style="padding-left:0;padding-right:0">
+          <div class="insp-crit-c">
+            <div class="insp-crit-l">Conformité 30 j <em>${s.c} / 40</em></div>
+            <div class="insp-crit-v">${confPct}<u>%</u></div>
+            <div class="insp-crit-s">${s.tot30} contrôle${s.tot30>1?'s':''} · ${s.nc30} NC</div>
+            ${bar(s.c, 40)}
+          </div>
+          <div class="insp-crit-c">
+            <div class="insp-crit-l">Régularité 30 j <em>${s.r} / 25</em></div>
+            <div class="insp-crit-v">${s.daysActive}<u>/30 j</u></div>
+            <div class="insp-crit-s">Jours actifs sur la période</div>
+            ${bar(s.r, 25)}
+          </div>
+          <div class="insp-crit-c">
+            <div class="insp-crit-l">Journée du jour <em>${s.j} / 20</em></div>
+            <div class="insp-crit-v">${s.jourOk}<u>/9</u></div>
+            <div class="insp-crit-s">Slots validés aujourd'hui</div>
+            ${bar(s.j, 20)}
+          </div>
+          <div class="insp-crit-c">
+            <div class="insp-crit-l">NC ouvertes 7 j <em>${s.nc} / 15</em></div>
+            <div class="insp-crit-v">${s.ncCount}<u></u></div>
+            <div class="insp-crit-s">Non-conformités à documenter</div>
+            ${bar(s.nc, 15)}
+          </div>
+        </div>
+        ${gapsHtml}
+        <div class="insp-foot">Calcul en direct depuis la base de contrôles signés. <b>Un contrôle DDPP</b> vérifie vos relevés des 30 derniers jours, les NC résolues et la régularité. Les photos de preuve ménage et les signatures Début / Fin de journée y sont présentées comme pièces justificatives.</div>
+      </div>
+    `;
+    document.body.appendChild(sheet);
+    const close = () => { try { sheet.remove(); } catch(_){} };
+    sheet.addEventListener('click', ev => {
+      if (ev.target === sheet) close();
+      if (ev.target.closest('[data-insp-close]')) close();
     });
   }
 
@@ -10146,6 +10337,8 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
     }
     /* Sauvegarde brouillon des champs modifiés. */
     try { saveBrouillon(); } catch(_){}
+    /* Repaint du bouclier Inspection (score reel). */
+    try { paintInspectionBadge(); } catch(_){}
   }
 
   /* Brouillons automatiques : persiste l'état des modules dans localStorage,
@@ -10841,6 +11034,15 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
        entre sur journeeEnd aujourd hui, jendLoad() a deja remis a zero
        (dateISO change). Pour un re-clic en journee signee du jour, on
        laisse le screen afficher le message bouclee. */
+    /* Bouclier Inspection : ouvre un modal plein ecran avec le detail du
+       calcul. Montre chaque critere, les points perdus et comment les
+       recuperer. Pas de bluff : chaque chiffre est calcule depuis
+       state.controlesMois (Supabase) et state.taches. */
+    const inspOpen = e.target.closest('[data-insp-open]');
+    if (inspOpen){
+      openInspectionModal();
+      return;
+    }
     /* Preuve menage : ouvre l overlay camera plein ecran, capture une photo
        EN DIRECT (pas d acces galerie), upload vers Supabase Storage puis
        stocke le path dans l etat correspondant. */
@@ -11792,7 +11994,6 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
       const slot = valider.dataset.valider;
       state.taches[slot] = true;
       tachesSave();
-      state.pack = Math.min(100, state.pack + 7);
       journalLog('VALIDER', slot);
       const savers = { 'temp': saveTemperatures, 'hyg': saveHygiene, 'net-ouv': () => saveNettoyage('net-ouv'), 'net-ferm': () => saveNettoyage('net-ferm'), 'rec': saveReception, 'cuis': saveCuisson, 'huiles': saveHuiles, 'etiq': saveEtiquetage, 'docs': saveDocuments, 'refroid': saveRefroid, 'pertes': savePertes, 'dechets': saveDechets, 'nuisibles': saveNuisibles, 'platTemoin': savePlatTemoin, 'liaison': saveLiaison, 'convives': saveConvives, 'microbio': saveMicrobio, 'affichage': saveAffichage, 'audits': saveAudits, 'allergenes': saveAllergenes, 'tiac': saveTIAC };
       const fn = savers[slot];
