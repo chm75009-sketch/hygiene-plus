@@ -1521,6 +1521,17 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
 .hp-froid-empty{padding:18px 16px;background:var(--surface-soft);border:1px dashed var(--line);border-radius:12px;text-align:center;font-family:var(--font-sans);color:var(--ink-mute);font-size:13px;line-height:1.45}
 .hp-froid-empty b{color:var(--ink);font-family:var(--font-display);font-weight:700}
 
+/* Onglets equipements (Froid / Huiles) sur le Cockpit. */
+.hp-equ-tabs{display:inline-flex;gap:2px;background:var(--surface-soft);border:1px solid var(--line);border-radius:999px;padding:3px}
+.hp-equ-tab{display:inline-flex;align-items:center;gap:6px;padding:5px 12px 5px 9px;background:transparent;border:none;border-radius:999px;font-family:var(--font-display);font-size:12px;font-weight:600;color:var(--ink-mute);letter-spacing:-.01em;cursor:pointer;transition:all .18s var(--cal-ease);font-family:inherit}
+.hp-equ-tab:hover{color:var(--ink)}
+.hp-equ-tab.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(17,24,39,.08);font-weight:700}
+.hp-equ-tab svg{width:13px;height:13px;stroke-width:1.9;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.hp-equ-tab-c{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 5px;border-radius:999px;background:var(--cal-neutral-200);color:var(--ink-mute);font-family:var(--font-mono);font-size:9.5px;font-weight:700;letter-spacing:0;margin-left:2px}
+.hp-equ-tab.on .hp-equ-tab-c{background:var(--primary);color:#fff}
+.hp-froid-c-ic.ic-fry{background:#fffbeb;color:#92400e;border-color:#fde68a}
+.hp-froid-c-vn-sm{font-family:var(--font-mono);font-size:10.5px;color:var(--ink-mute);font-weight:600;letter-spacing:.04em;margin-top:-2px;margin-bottom:4px}
+
 /* Fin du polish Cal.com */
 </style>
 </head>
@@ -3615,27 +3626,14 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
       })()}
 
       ${(() => {
-        /* Fabrice : Etat du froid en direct, essentiel pour un chef.
-           Chaque enceinte = pastille, derniere T°, statut vert/orange/rouge
-           selon ecart au seuil. Un geste, une info, zero fluff. */
-        const enc = Array.isArray(state.enceintes) ? state.enceintes : [];
-        if (!enc.length){
-          return `
-            <section class="hp-froid">
-              <div class="hp-froid-h">
-                <div class="hp-froid-l">
-                  <span class="hp-froid-ttl">État du froid</span>
-                  <span class="hp-froid-sub">aucun équipement</span>
-                </div>
-                <button class="hp-froid-link" data-go="temperatures">Configurer <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
-              </div>
-              <div class="hp-froid-empty">
-                Aucune chambre froide, armoire ou vitrine configurée.<br>
-                Lancez la <b>mise en place guidée</b> pour ajouter votre parc en 2 min.
-              </div>
-            </section>`;
-        }
-        const statut = (v, seuil, type) => {
+        /* Fabrice + Noor : Etat des equipements avec toggle Froid / Huiles.
+           Un seul bloc qui donne au chef la vue sur ce qui doit etre controle
+           en permanence. Noor : pills toggle inline, pastilles communes. */
+        const enc   = Array.isArray(state.enceintes) ? state.enceintes : [];
+        const huile = Array.isArray(state.huiles) ? state.huiles : [];
+        const tab   = (state.hpEquTab === 'huiles' && huile.length) ? 'huiles' : 'froid';
+        state.hpEquTab = tab;
+        const statutFroid = (v, seuil, type) => {
           if (typeof v !== 'number' || isNaN(v)) return { cls:'warn', lbl:'à relever' };
           const neg = (type === 'negative' || seuil < 0);
           if (neg){
@@ -3647,32 +3645,65 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
           if (v <= seuil + 2)      return { cls:'warn', lbl:'à surveiller' };
           return                          { cls:'crit', lbl:'dérive' };
         };
-        return `
-          <section class="hp-froid">
-            <div class="hp-froid-h">
-              <div class="hp-froid-l">
-                <span class="hp-froid-ttl">État du froid</span>
-                <span class="hp-froid-sub">${enc.length} équipement${enc.length>1?'s':''}</span>
-              </div>
-              <button class="hp-froid-link" data-go="temperatures">Relever <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
-            </div>
-            <div class="hp-froid-scroll">
-              ${enc.map(e => {
+        const statutHuile = (temp, tpm) => {
+          const hasT = !isNaN(temp), hasP = !isNaN(tpm);
+          if (!hasT && !hasP) return { cls:'warn', lbl:'à relever' };
+          if (hasP && tpm > 24) return { cls:'crit', lbl:'à changer' };
+          if (hasT && temp > 175) return { cls:'crit', lbl:'trop chaude' };
+          if (hasP && tpm > 20) return { cls:'warn', lbl:'à surveiller' };
+          if (hasT && temp > 170) return { cls:'warn', lbl:'à surveiller' };
+          return { cls:'ok', lbl:'conforme' };
+        };
+        const icThermo = '<svg viewBox="0 0 24 24"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></svg>';
+        const icDrop   = '<svg viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>';
+        const paneFroid = enc.length
+          ? `<div class="hp-froid-scroll">${enc.map(e => {
                 const v = (state.temps && typeof state.temps[e.id] === 'number') ? state.temps[e.id] : null;
-                const st = statut(v, e.seuil, e.type);
+                const st = statutFroid(v, e.seuil, e.type);
                 const vTxt = v === null ? '—' : (v % 1 === 0 ? String(v) : v.toFixed(1));
                 return `
                   <button class="hp-froid-c ${st.cls}" data-go="temperatures" aria-label="${escH(e.nom)} : ${vTxt} degrés, ${st.lbl}">
-                    <span class="hp-froid-c-ic">
-                      <svg viewBox="0 0 24 24"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></svg>
-                      <span class="hp-froid-c-dot"></span>
-                    </span>
+                    <span class="hp-froid-c-ic">${icThermo}<span class="hp-froid-c-dot"></span></span>
                     <div class="hp-froid-c-v"><span class="hp-froid-c-vn">${vTxt}</span><span class="hp-froid-c-vu">°C</span></div>
                     <div class="hp-froid-c-n">${escH(e.nom)}</div>
                     <span class="hp-froid-c-s">${st.lbl}</span>
                   </button>`;
-              }).join('')}
+              }).join('')}</div>`
+          : `<div class="hp-froid-empty">Aucune chambre froide, armoire ou vitrine configurée.<br>Lancez la <b>mise en place guidée</b> pour ajouter votre parc en 2 min.</div>`;
+        const paneHuiles = huile.length
+          ? `<div class="hp-froid-scroll">${huile.map((b, i) => {
+                const t = parseFloat(b.temp); const p = parseFloat(b.tpm);
+                const st = statutHuile(t, p);
+                const pTxt = isNaN(p) ? '—' : (p % 1 === 0 ? String(p) : p.toFixed(1));
+                const tTxt = isNaN(t) ? '—' : Math.round(t);
+                const nom = (b.nom || ('Bac n°' + (i+1))).trim();
+                return `
+                  <button class="hp-froid-c ${st.cls}" data-go="huiles" aria-label="${escH(nom)} : TPM ${pTxt} pour cent, ${st.lbl}">
+                    <span class="hp-froid-c-ic ic-fry">${icDrop}<span class="hp-froid-c-dot"></span></span>
+                    <div class="hp-froid-c-v"><span class="hp-froid-c-vn">${pTxt}</span><span class="hp-froid-c-vu">%</span></div>
+                    <div class="hp-froid-c-vn-sm">${tTxt} °C</div>
+                    <div class="hp-froid-c-n">${escH(nom)}</div>
+                    <span class="hp-froid-c-s">${st.lbl}</span>
+                  </button>`;
+              }).join('')}</div>`
+          : `<div class="hp-froid-empty">Aucun bac à huile enregistré.<br>Ajoutez vos friteuses depuis le module <b>Huiles de friture</b>.</div>`;
+        return `
+          <section class="hp-froid">
+            <div class="hp-froid-h">
+              <div class="hp-froid-l">
+                <span class="hp-froid-ttl">État des équipements</span>
+                <span class="hp-equ-tabs" role="tablist">
+                  <button class="hp-equ-tab ${tab==='froid'?'on':''}" data-equ-tab="froid" role="tab">
+                    <svg viewBox="0 0 24 24"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></svg>Froid<span class="hp-equ-tab-c">${enc.length}</span>
+                  </button>
+                  <button class="hp-equ-tab ${tab==='huiles'?'on':''}" data-equ-tab="huiles" role="tab" ${huile.length?'':'disabled aria-disabled="true"'}>
+                    <svg viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>Huiles<span class="hp-equ-tab-c">${huile.length}</span>
+                  </button>
+                </span>
+              </div>
+              <button class="hp-froid-link" data-go="${tab==='huiles'?'huiles':'temperatures'}">Relever <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
             </div>
+            ${tab === 'huiles' ? paneHuiles : paneFroid}
           </section>
         `;
       })()}
@@ -9736,6 +9767,14 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
     if (setupTmDel){
       e.stopPropagation();
       setupTmDel.closest('.setup-tm')?.remove();
+      return;
+    }
+    /* Cockpit : toggle entre les onglets equipements (Froid / Huiles). */
+    const equTab = e.target.closest('[data-equ-tab]');
+    if (equTab){
+      e.stopPropagation();
+      state.hpEquTab = equTab.getAttribute('data-equ-tab') === 'huiles' ? 'huiles' : 'froid';
+      render();
       return;
     }
     const setupRelaunch = e.target.closest('[data-setup-relaunch]');
