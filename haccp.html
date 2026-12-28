@@ -1521,6 +1521,77 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
 .hp-froid-empty{padding:18px 16px;background:var(--surface-soft);border:1px dashed var(--line);border-radius:12px;text-align:center;font-family:var(--font-sans);color:var(--ink-mute);font-size:13px;line-height:1.45}
 .hp-froid-empty b{color:var(--ink);font-family:var(--font-display);font-weight:700}
 
+/* =========================================================
+   Terminer ma journee : parcours ludique de fermeture.
+   Fabrice : chaque geste doit avoir sa duree pour que le salarie
+   puisse se chronometrer. Noor : progression circulaire, confetti
+   doux a la fin, bouton tres clair "C est fait".
+   ========================================================= */
+.jend{max-width:640px;margin:-14px auto 0;padding:0 0 32px;animation:jend-in .32s var(--cal-ease)}
+@keyframes jend-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.jend-back{display:inline-flex;align-items:center;gap:6px;padding:7px 11px 7px 8px;background:#fff;border:1px solid var(--line);border-radius:10px;font-family:var(--font-display);font-size:12px;font-weight:600;color:var(--ink-mute);cursor:pointer;margin-bottom:14px}
+.jend-back:hover{color:var(--ink);border-color:var(--cal-neutral-300)}
+.jend-back svg{width:14px;height:14px;stroke-width:2}
+.jend-hero{background:linear-gradient(135deg,#1e293b 0%,#0f172a 60%,#030712 100%);color:#fff;border-radius:18px;padding:24px 22px;margin-bottom:14px;position:relative;overflow:hidden}
+.jend-hero::before{content:"";position:absolute;inset:-40%;background:radial-gradient(circle at 20% 0%, rgba(252,211,77,.14),transparent 55%),radial-gradient(circle at 80% 100%, rgba(167,139,250,.14),transparent 55%);pointer-events:none}
+.jend-hero-eye{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#fcd34d;position:relative}
+.jend-hero-eye::before{content:"";width:5px;height:5px;border-radius:50%;background:#fcd34d;box-shadow:0 0 8px rgba(252,211,77,.7)}
+.jend-hero-h{font-family:var(--font-display);font-size:28px;font-weight:700;letter-spacing:-.028em;line-height:1.1;margin:8px 0 6px;position:relative}
+.jend-hero-h em{font-style:italic;font-weight:600;color:#fcd34d}
+.jend-hero-sub{font-size:13.5px;color:rgba(255,255,255,.7);line-height:1.5;margin:0 0 14px;position:relative}
+.jend-prog-wrap{position:relative;background:rgba(255,255,255,.08);border-radius:999px;height:8px;overflow:hidden}
+.jend-prog{background:linear-gradient(90deg,#fcd34d,#fbbf24);height:100%;border-radius:999px;transition:width .4s cubic-bezier(.22,1,.36,1)}
+.jend-prog-lbl{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;position:relative}
+.jend-prog-n{font-family:var(--font-display);font-size:13.5px;font-weight:700;letter-spacing:-.018em;color:#fff}
+.jend-prog-t{font-family:var(--font-mono);font-size:10.5px;font-weight:600;color:rgba(255,255,255,.58);letter-spacing:.06em}
+.jend-steps{display:flex;flex-direction:column;gap:9px}
+.jend-step{display:flex;align-items:center;gap:13px;padding:14px 16px;background:#fff;border:1.5px solid var(--line);border-radius:14px;cursor:pointer;transition:all .22s var(--cal-ease);font-family:var(--font-sans);color:var(--ink);text-align:left;width:100%}
+.jend-step:hover{border-color:var(--cal-neutral-300);transform:translateY(-1px);box-shadow:0 4px 10px -3px rgba(17,24,39,.08)}
+.jend-step.is-done{background:linear-gradient(135deg,var(--primary-soft) 0%,#fff 70%);border-color:var(--primary-tint)}
+.jend-step.is-done .jend-step-n{background:var(--primary);color:#fff;border-color:var(--primary)}
+.jend-step.is-active{border-color:var(--ink);border-width:2px;box-shadow:0 0 0 3px rgba(17,24,39,.06)}
+.jend-step-n{width:34px;height:34px;border-radius:10px;background:#fff;border:1.5px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:14px;font-weight:700;color:var(--ink-mute);flex-shrink:0;transition:all .22s}
+.jend-step.is-active .jend-step-n{background:var(--ink);color:#fff;border-color:var(--ink)}
+.jend-step-n svg{width:16px;height:16px;stroke-width:2.6}
+.jend-step-t{flex:1;min-width:0}
+.jend-step-ttl{font-family:var(--font-display);font-size:15px;font-weight:700;letter-spacing:-.022em;color:var(--ink);line-height:1.2}
+.jend-step.is-done .jend-step-ttl{color:var(--ink-soft)}
+.jend-step-sub{font-size:12.5px;color:var(--ink-mute);line-height:1.3;margin-top:2px}
+.jend-step-min{font-family:var(--font-mono);font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--ink-mute);background:var(--surface-soft);padding:3px 7px;border-radius:6px;flex-shrink:0}
+.jend-step.is-done .jend-step-min{background:var(--primary);color:#fff}
+.jend-step-arr{color:var(--ink-mute);flex-shrink:0;display:inline-flex}
+.jend-step-arr svg{width:17px;height:17px;stroke-width:2;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+
+.jend-timer{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:14px 0;display:flex;align-items:center;gap:14px}
+.jend-timer-ico{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#fef3c7,#fde68a);color:#92400e;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.jend-timer-ico svg{width:20px;height:20px;stroke-width:1.9;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.jend-timer-t{flex:1;min-width:0}
+.jend-timer-h{font-family:var(--font-display);font-size:13.5px;font-weight:700;letter-spacing:-.018em;color:var(--ink);line-height:1.2}
+.jend-timer-s{font-size:12px;color:var(--ink-mute);line-height:1.3;margin-top:2px}
+.jend-timer-v{font-family:var(--font-mono);font-size:22px;font-weight:700;color:var(--ink);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+
+.jend-sign{background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%);color:#fff;border-radius:16px;padding:18px 20px;margin-top:14px;display:flex;align-items:center;gap:14px;cursor:pointer;border:none;width:100%;font-family:var(--font-sans);text-align:left;transition:transform .22s}
+.jend-sign:hover{transform:translateY(-1px);box-shadow:0 14px 28px -10px rgba(2,6,23,.6)}
+.jend-sign-ico{width:44px;height:44px;border-radius:12px;background:#fcd34d;color:#78350f;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.jend-sign-ico svg{width:22px;height:22px;stroke-width:2.2;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.jend-sign-t{flex:1;min-width:0}
+.jend-sign-h{font-family:var(--font-display);font-size:16px;font-weight:700;letter-spacing:-.022em;line-height:1.2}
+.jend-sign-s{font-size:12.5px;color:rgba(255,255,255,.7);line-height:1.35;margin-top:2px}
+
+.jend-win{background:linear-gradient(135deg,#dcfce7 0%,#fff 60%);border:1px solid #bbf7d0;border-radius:16px;padding:20px 20px;margin-top:14px;text-align:center;position:relative;overflow:hidden}
+.jend-win-ic{width:56px;height:56px;margin:0 auto 10px;border-radius:50%;background:linear-gradient(135deg,#10b981,#059669);color:#fff;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 10px 24px -8px rgba(16,185,129,.5)}
+.jend-win-ic svg{width:28px;height:28px;stroke-width:2.5;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.jend-win-h{font-family:var(--font-display);font-size:22px;font-weight:700;letter-spacing:-.025em;color:#065f46;margin-bottom:4px}
+.jend-win-s{font-size:13px;color:#047857;line-height:1.5}
+
+/* Mini confetti CSS pur. */
+.jend-confetti{position:absolute;pointer-events:none;inset:0;overflow:hidden}
+.jend-confetti span{position:absolute;width:6px;height:10px;background:#fcd34d;top:-20px;animation:jend-fall 2.4s linear forwards}
+.jend-confetti span:nth-child(2n){background:#10b981;width:8px;height:8px;border-radius:50%}
+.jend-confetti span:nth-child(3n){background:#f87171}
+.jend-confetti span:nth-child(5n){background:#60a5fa}
+@keyframes jend-fall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(420px) rotate(720deg);opacity:0}}
+
 /* Pastilles Froid : tag type + seuil + picto adapte. */
 .hp-froid-c{min-height:132px;display:flex;flex-direction:column}
 .hp-froid-c-tag{display:inline-block;font-family:var(--font-mono);font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:2px 6px;border-radius:4px;margin:0 auto 5px}
@@ -2966,12 +3037,102 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
 
   /* Fabrice v3 point 1 : ecran de lancement Demarrer ma journee.
      Choix de l operateur + date + apercu du parcours, puis bouton Lancer. */
+  /* =========================================================
+     screenJourneeEnd : Terminer ma journee, parcours ludique.
+     Lecture seule state.taches pour marquer les etapes faites.
+     Ouvre chaque module, puis signature finale via fermeture.
+     ========================================================= */
+  function screenJourneeEnd(){
+    const dtLong = new Date().toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+    /* 4 etapes de fin de journee : nettoyage profond, verif
+       froid avant fermeture, securite (gaz/portes/alarme), signature. */
+    const steps = [
+      { k:'netEqu', lbl:'Je nettoie mes équipements',
+        sub:'Friteuses filtrées, plancha, four, plans de travail',
+        min:5, go:'nettoyage', slot:null },
+      { k:'froidVerif', lbl:'Je contrôle mon froid',
+        sub:'Toutes les enceintes avant de quitter le resto',
+        min:3, go:'temperatures', slot:'temp' },
+      { k:'secu', lbl:'Je ferme la cuisine',
+        sub:'Gaz, portes, frigos, ventilation, alarme',
+        min:3, go:'fermeture', slot:'ferm' },
+      { k:'sign', lbl:'Je signe ma fermeture',
+        sub:'Clôture officielle de la journée · trace DDPP',
+        min:1, go:'fermeture', slot:'ferm' }
+    ];
+    state.taches = state.taches || {};
+    if (!('netEqu'     in state.taches)) state.taches.netEqu = false;
+    if (!('froidVerif' in state.taches)) state.taches.froidVerif = false;
+    if (!('secu'       in state.taches)) state.taches.secu = false;
+    if (!('sign'       in state.taches)) state.taches.sign = false;
+    const done = steps.filter(s => state.taches[s.k]).length;
+    const total = steps.length;
+    const pct = Math.round(done / total * 100);
+    const minsRest = steps.filter(s => !state.taches[s.k]).reduce((a,b) => a+b.min, 0);
+    const chk = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+    const arr = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>';
+    const activeIdx = steps.findIndex(s => !state.taches[s.k]);
+    const allDone = done === total;
+    return `
+      <div class="jend">
+        <button class="jend-back" data-back>${arr}<span style="transform:scaleX(-1);display:inline-flex">${arr}</span>Cockpit</button>
+
+        <section class="jend-hero">
+          <span class="jend-hero-eye">Fin de journée · ${new Date().toLocaleDateString('fr-FR',{weekday:'long'})}</span>
+          <h1 class="jend-hero-h">Terminer<br><em>ma journée.</em></h1>
+          <p class="jend-hero-sub">${allDone ? 'Tout est bouclé, vous pouvez partir tranquille.' : 'Encore ' + (total - done) + ' geste' + (total-done>1?'s':'') + ' et vous rentrez chez vous.'}</p>
+          <div class="jend-prog-wrap"><div class="jend-prog" style="width:${pct}%"></div></div>
+          <div class="jend-prog-lbl">
+            <span class="jend-prog-n">${done} / ${total} geste${total>1?'s':''} fait${done>1?'s':''}</span>
+            <span class="jend-prog-t">${allDone ? 'bravo' : '≈ ' + minsRest + ' min restantes'}</span>
+          </div>
+        </section>
+
+        ${allDone ? '' : `
+        <div class="jend-timer">
+          <span class="jend-timer-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+          <div class="jend-timer-t">
+            <div class="jend-timer-h">Prochain geste</div>
+            <div class="jend-timer-s">${activeIdx >= 0 ? steps[activeIdx].lbl : '—'}</div>
+          </div>
+          <span class="jend-timer-v">${activeIdx >= 0 ? steps[activeIdx].min : 0}<span style="font-size:11px;color:var(--ink-mute);font-weight:600;margin-left:3px">min</span></span>
+        </div>`}
+
+        <div class="jend-steps">
+          ${steps.map((s, i) => {
+            const isDone = !!state.taches[s.k];
+            const isActive = !isDone && i === activeIdx;
+            return `
+              <button type="button" class="jend-step ${isDone?'is-done':''} ${isActive?'is-active':''}" data-jend-step="${s.k}" data-go="${s.go}" aria-label="${escH(s.lbl)}">
+                <span class="jend-step-n">${isDone ? chk : (i+1)}</span>
+                <div class="jend-step-t">
+                  <div class="jend-step-ttl">${escH(s.lbl)}</div>
+                  <div class="jend-step-sub">${escH(s.sub)}</div>
+                </div>
+                <span class="jend-step-min">${s.min} min</span>
+                ${isDone ? '' : '<span class="jend-step-arr">'+arr+'</span>'}
+              </button>`;
+          }).join('')}
+        </div>
+
+        ${allDone ? `
+        <div class="jend-win">
+          <div class="jend-confetti">${Array.from({length:18}).map((_,i)=>`<span style="left:${(i*5.5)%100}%;animation-delay:${(i%6)*.15}s"></span>`).join('')}</div>
+          <div class="jend-win-ic">${chk}</div>
+          <div class="jend-win-h">Journée bouclée !</div>
+          <div class="jend-win-s">Bonne soirée. Votre rapport de fermeture est signé, horodaté et versé au Pack DDPP.</div>
+          <button class="btn-primary" style="margin-top:14px;padding:11px 20px" data-back>Retour au Cockpit</button>
+        </div>` : ''}
+      </div>
+    `;
+  }
+
   function screenJourneeStart(){
     const h = new Date().getHours();
     const matin = h < 14;
     const parcours = matin
       ? [ { k:'nettoyage', lbl:'Nettoyage du matin', ic: ic.spray, sub:'8 zones' }, { k:'temperatures', lbl:'Températures', ic: ic.thermo, sub:'Enceintes' }, { k:'hygiene', lbl:"Hygiène équipe", ic: ic.hand, sub:'Tenue · mains' }, { k:'huiles', lbl:'Huiles de friture', ic: (ic.droplet||ic.chk), sub:'Avant service · TPM' } ]
-      : [ { k:'temperatures', lbl:'Températures', ic: ic.thermo, sub:'Enceintes' }, { k:'huiles', lbl:'Huiles de friture', ic: (ic.droplet||ic.chk), sub:'Après service · TPM' }, { k:'nettoyage', lbl:'Nettoyage du soir', ic: ic.spray, sub:'Zones service' }, { k:'fermeture', lbl:'Contrôle fermeture', ic: ic.lock, sub:'Check-list' } ];
+      : [ { k:'temperatures', lbl:'Températures', ic: ic.thermo, sub:'Enceintes' }, { k:'huiles', lbl:'Huiles de friture', ic: (ic.droplet||ic.chk), sub:'Après service · TPM' }, { k:'nettoyage', lbl:'Nettoyage du soir', ic: ic.spray, sub:'Zones service' } ];
     const equipe = Array.isArray(state.equipe) ? state.equipe : [];
     const selId = (state.journeeDraft && state.journeeDraft.opId) || '';
     const dt = getDateFR();
@@ -3472,11 +3633,12 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
     const _matin = _h < 14;
     const _parcours = _matin
       ? [ { k:'nettoyage', lbl:'Nettoyage du matin' }, { k:'temperatures', lbl:'Températures' }, { k:'hygiene', lbl:"Hygiène de l'équipe" }, { k:'huiles', lbl:'Huiles de friture' } ]
-      : [ { k:'temperatures', lbl:'Températures' }, { k:'huiles', lbl:'Huiles de friture' }, { k:'nettoyage', lbl:'Nettoyage du soir' }, { k:'fermeture', lbl:'Contrôle de fermeture' } ];
-    const _parcoursTtl = _matin ? 'Routine du matin · 4 étapes' : 'Routine du soir · 4 étapes';
-    /* Timer hygiene du jour, calcule aussi dispo pour la hero-cta.
-       Fabrice : controle huiles obligatoire chaque jour, inclus au parcours. */
-    const _slotsHyg = _matin ? ['net-ouv','temp','hyg','huiles'] : ['temp','huiles','net-ferm','ferm'];
+      : [ { k:'temperatures', lbl:'Températures' }, { k:'huiles', lbl:'Huiles de friture' }, { k:'nettoyage', lbl:'Nettoyage du soir' } ];
+    const _parcoursTtl = _matin ? 'Routine du matin · 4 étapes' : 'Routine du soir · 3 étapes';
+    /* Timer hygiene du jour. Le controle de fermeture n est PAS dans le
+       parcours du soir : il a son propre flux Terminer ma journee qui
+       s ouvre sur le Cockpit une fois la routine du soir bouclee. */
+    const _slotsHyg = _matin ? ['net-ouv','temp','hyg','huiles'] : ['temp','huiles','net-ferm'];
     const _resteHyg = _slotsHyg.filter(s => !state.taches[s]).length;
     const _minHyg = _resteHyg * 4;
     const _hygDone = _resteHyg === 0;
@@ -3497,7 +3659,7 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
       ${renderAlertesBanner()}
 
       ${_hygDone
-        ? `<button class="hero-cta hero-cta-end" data-go="fermeture" aria-label="Terminer ma journée, contrôle de fermeture">
+        ? `<button class="hero-cta hero-cta-end" data-go="journeeEnd" aria-label="Terminer ma journée, parcours de fermeture">
             <div class="hero-cta-grain"></div>
             <div class="hero-cta-top">
               <span class="hero-cta-eye">Routine ${_matin?'du matin':'du soir'} OK</span>
@@ -8800,7 +8962,7 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
   }
 
   const SCREENS = {
-    home: screenHome, setup: screenSetup, journeeStart: screenJourneeStart, modules: screenModules,
+    home: screenHome, setup: screenSetup, journeeStart: screenJourneeStart, journeeEnd: screenJourneeEnd, modules: screenModules,
     temperatures: screenTemperatures, receptions: screenReceptions,
     hygiene: screenHygiene, nettoyage: screenNettoyage, cuisson: screenCuisson,
     huiles: screenHuiles, etiquetage: screenEtiquetage, documents: screenDocuments,
@@ -9854,6 +10016,18 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
       setupTmDel.closest('.setup-tm')?.remove();
       return;
     }
+    /* Terminer ma journee : clic sur une etape la marque comme faite
+       puis la navigation data-go fait son travail vers le module cible. */
+    const jendStep = e.target.closest('[data-jend-step]');
+    if (jendStep){
+      const k = jendStep.getAttribute('data-jend-step');
+      if (k){
+        state.taches = state.taches || {};
+        state.taches[k] = true;
+        /* On laisse data-go effectuer la navigation naturellement. */
+      }
+    }
+
     /* Cockpit : toggle entre les onglets equipements. On accepte tout
        libelle connu (froid, huiles, cuisson, et nouveaux a venir). */
     const equTab = e.target.closest('[data-equ-tab]');
