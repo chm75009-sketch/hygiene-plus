@@ -3381,10 +3381,6 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
     const arrL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>';
     const arrR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>';
 
-    const step = Math.max(1, Math.min(5, parseInt(state.jendStep) || 1));
-    const totalSteps = 5;
-    const pct = Math.round(step / totalSteps * 100);
-
     /* Comptages pour afficher les sous-titres et le resume. */
     const nbZonesOk = zones.filter(z => D.netZones[z.k]).length;
     const nbFroidOk = enc.filter(e => D.froid[e.id] === 'ok').length;
@@ -3395,15 +3391,31 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
 
     const equipe = Array.isArray(state.equipe) ? state.equipe : [];
 
-    /* Peut-on passer a l etape suivante ? */
-    const canNext = (step === 1) ? !!state.jendOperator
-                  : (step === 2) ? true
-                  : (step === 3) ? (enc.length === 0 || enc.every(e => D.froid[e.id]))
-                  : (step === 4) ? (huiles.length === 0 || huiles.every(b => D.huiles[b.id]))
-                  :                (nbSecuOk === secuItems.length);
+    /* Etapes DYNAMIQUES : on ne propose que ce qui existe dans la boutique.
+       Pas d enceintes -> on saute Froid. Pas de bac d huile -> on saute
+       Huiles. L index state.jendStep s adapte automatiquement aux bornes. */
+    const allSteps = [
+      { k:'op',     lbl:'Qui',    ttl:'Qui ferme ce soir ?',  sub:'Un tap sur ton nom pour commencer la routine de fermeture.', nextLbl:"C'est moi, on y va" },
+      { k:'menage', lbl:'Ménage', ttl:'Je nettoie',           sub:'Tout ce qui sert au service doit être propre pour demain.', nextLbl:"J'ai fini le ménage" },
+      { k:'froid',  lbl:'Froid',  ttl:'Je contrôle le froid', sub:'Dernier passage sur les enceintes avant de partir.', nextLbl:'Froid vérifié', skip: enc.length === 0 },
+      { k:'huiles', lbl:'Huiles', ttl:'Je vérifie les huiles',sub:'TPM et filtrage pour que vos friteuses durent.', nextLbl:'Huiles vérifiées', skip: huiles.length === 0 },
+      { k:'sign',   lbl:'Signer', ttl:'Je ferme et je signe', sub:'La sécurité de la cuisine et ta signature de clôture.', nextLbl:'Je signe ma fermeture' }
+    ];
+    const steps = allSteps.filter(s => !s.skip);
+    const totalSteps = steps.length;
+    const step = Math.max(1, Math.min(totalSteps, parseInt(state.jendStep) || 1));
+    const curr = steps[step-1];
+    const pct = Math.round(step / totalSteps * 100);
 
-    const nextLbl = step < 5
-      ? (step === 1 ? "C'est moi, on y va" : step === 2 ? "J'ai fini le ménage" : step === 3 ? 'Froid vérifié' : 'Huiles vérifiées')
+    /* Peut-on passer a l etape suivante ? Par cle d etape courante. */
+    const canNext = curr.k === 'op'     ? !!state.jendOperator
+                  : curr.k === 'menage' ? true
+                  : curr.k === 'froid'  ? enc.every(e => D.froid[e.id])
+                  : curr.k === 'huiles' ? huiles.every(b => D.huiles[b.id])
+                  :                       (nbSecuOk === secuItems.length);
+
+    const nextLbl = step < totalSteps
+      ? curr.nextLbl
       : (canNext ? 'Je signe ma fermeture' : 'Cochez toute la sécurité');
 
     /* Etape 1 : qui ferme la cuisine. Si pas d equipe, message explicite. */
@@ -3521,43 +3533,33 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
           </button>`).join('')}
       </div>
     `;
-    const pane = step === 1 ? paneOperator
-              : step === 2 ? paneMenage
-              : step === 3 ? paneFroid
-              : step === 4 ? paneHuiles
-              :              paneSign;
+    const pane = curr.k === 'op'     ? paneOperator
+              :  curr.k === 'menage' ? paneMenage
+              :  curr.k === 'froid'  ? paneFroid
+              :  curr.k === 'huiles' ? paneHuiles
+              :                        paneSign;
 
-    const titles = ['Qui ferme ce soir ?', 'Je nettoie', 'Je contrôle le froid', 'Je vérifie les huiles', 'Je ferme et je signe'];
-    const subs   = [
-      'Un tap sur ton nom pour commencer la routine de fermeture.',
-      'Tout ce qui sert au service doit être propre pour demain.',
-      'Dernier passage sur les enceintes avant de partir.',
-      'TPM et filtrage pour que vos friteuses durent.',
-      'La sécurité de la cuisine et ta signature de clôture.'
-    ];
-    /* Encouragement contextuel qui change selon l etape et l avancement. */
+    /* Encouragement contextuel par cle d etape courante. */
     const cheerFor = () => {
-      if (step === 1){
+      if (curr.k === 'op'){
         if (!equipe.length) return "Ajoute d'abord ton équipe pour pouvoir signer";
         if (!state.jendOperator) return "Un tap sur la bonne personne et c'est parti";
         return `Salut <b>${escH((state.jendOperator.nom||'').split(' ')[0] || 'toi')}</b>, prêt·e à fermer ?`;
       }
-      if (step === 2){
+      if (curr.k === 'menage'){
         if (nbZonesOk === 0) return "On commence doucement, coche la première zone";
         if (nbZonesOk < zones.length / 2) return `Déjà <b>${nbZonesOk} zone${nbZonesOk>1?'s':''}</b> de faite${nbZonesOk>1?'s':''}, bon rythme`;
         if (nbZonesOk < zones.length) return `Plus que <b>${zones.length-nbZonesOk}</b> zone${zones.length-nbZonesOk>1?'s':''} et t'as fini le ménage`;
         return "Nickel, la cuisine brille. Passe à la suite";
       }
-      if (step === 3){
-        if (!enc.length) return "Pas d'enceintes configurées, passe à la suite";
+      if (curr.k === 'froid'){
         const rest = enc.length - (nbFroidOk + nbFroidKo);
         if (rest === enc.length) return "Un petit tour sur chaque frigo et on avance";
         if (rest > 0) return `Encore <b>${rest}</b> frigo${rest>1?'s':''} à vérifier`;
         if (nbFroidKo > 0) return `<b>${nbFroidKo}</b> alerte${nbFroidKo>1?'s':''} notée${nbFroidKo>1?'s':''}, on continue`;
-        return "Froid tout bon, on passe aux huiles";
+        return "Froid tout bon, on passe à la suite";
       }
-      if (step === 4){
-        if (!huiles.length) return "Pas de bac à huile, étape suivante";
+      if (curr.k === 'huiles'){
         const rest = huiles.length - (nbHuileOk + nbHuileKo);
         if (rest > 0) return `Encore <b>${rest}</b> bac${rest>1?'s':''} à vérifier`;
         return "Huiles vérifiées, direction la signature";
@@ -3578,17 +3580,18 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
             <div class="jend-head-t">
               <span class="jend-head-eye">Routine de fermeture · <b>${state.jendFinished ? 'signée' : pct + ' %'}</b></span>
               <h1 class="jend-head-h">${state.jendFinished ? 'Journée <em>bouclée.</em>' : 'Terminer <em>ma journée.</em>'}</h1>
-              <p class="jend-head-s">${state.jendFinished ? 'Ta fermeture est signée. On se retrouve demain.' : 'Cinq étapes rapides, un tap par geste. ' + Math.max(1, 15 - (step-1)*3) + ' min restantes.'}</p>
+              <p class="jend-head-s">${state.jendFinished ? 'Ta fermeture est signée. On se retrouve demain.' : totalSteps + ' étapes rapides, un tap par geste. ' + Math.max(1, (totalSteps - step + 1) * 3) + ' min restantes.'}</p>
             </div>
           </div>
           <div class="jend-head-prog">
             <div class="jend-head-prog-l"><span style="width:${state.jendFinished ? 100 : pct}%"></span></div>
             <div class="jend-head-prog-dots">
-              ${[1,2,3,4,5].map(i => {
+              ${steps.map((s, idx) => {
+                const i = idx + 1;
                 const done = state.jendFinished || i < step; const active = !state.jendFinished && i === step;
                 return `<button type="button" class="jend-head-prog-d ${done?'is-done':''} ${active?'is-active':''}" data-jend-nav="goto:${i}">
                   <span class="jend-head-prog-d-c"><span>${i}</span>${chk}</span>
-                  <span class="jend-head-prog-d-l">${['Qui','Ménage','Froid','Huiles','Signer'][i-1]}</span>
+                  <span class="jend-head-prog-d-l">${s.lbl}</span>
                 </button>`;
               }).join('')}
             </div>
@@ -3601,8 +3604,8 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
           <div class="jend-sect-h">
             <span class="jend-sect-num">${step}</span>
             <div class="jend-sect-t">
-              <div class="jend-sect-ttl">${titles[step-1]}</div>
-              <div class="jend-sect-sub">${subs[step-1]}</div>
+              <div class="jend-sect-ttl">${curr.ttl}</div>
+              <div class="jend-sect-sub">${curr.sub}</div>
             </div>
           </div>
           ${pane}
@@ -3611,7 +3614,7 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
         ${state.jendFinished ? '' : `
         <div class="jend-foot">
           ${step > 1 ? `<button type="button" class="jend-foot-prev" data-jend-nav="prev">${arrL}Précédent</button>` : ''}
-          <button type="button" class="jend-foot-next ${step===5?'is-final':''}" data-jend-nav="next" ${canNext?'':'disabled'}>${nextLbl}${arrR}</button>
+          <button type="button" class="jend-foot-next ${step===totalSteps?'is-final':''}" data-jend-nav="next" ${canNext?'':'disabled'}>${nextLbl}${arrR}</button>
         </div>`}
       </div>
     `;
@@ -3620,9 +3623,21 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
   function screenJourneeStart(){
     const h = new Date().getHours();
     const matin = h < 14;
-    const parcours = matin
-      ? [ { k:'nettoyage', lbl:'Nettoyage du matin', ic: ic.spray, sub:'8 zones' }, { k:'temperatures', lbl:'Températures', ic: ic.thermo, sub:'Enceintes' }, { k:'hygiene', lbl:"Hygiène équipe", ic: ic.hand, sub:'Tenue · mains' }, { k:'huiles', lbl:'Huiles de friture', ic: (ic.droplet||ic.chk), sub:'Avant service · TPM' } ]
-      : [ { k:'temperatures', lbl:'Températures', ic: ic.thermo, sub:'Enceintes' }, { k:'huiles', lbl:'Huiles de friture', ic: (ic.droplet||ic.chk), sub:'Après service · TPM' }, { k:'nettoyage', lbl:'Nettoyage du soir', ic: ic.spray, sub:'Zones service' } ];
+    const _hasEnc = Array.isArray(state.enceintes) && state.enceintes.length > 0;
+    const _hasHui = Array.isArray(state.huiles)    && state.huiles.length    > 0;
+    const parcoursAll = matin
+      ? [
+          { k:'nettoyage',    lbl:'Nettoyage du matin',  ic: ic.spray,                    sub:'Zones service',       show:true    },
+          { k:'temperatures', lbl:'Températures',        ic: ic.thermo,                   sub:'Enceintes',           show:_hasEnc },
+          { k:'hygiene',      lbl:"Hygiène équipe",      ic: ic.hand,                     sub:'Tenue · mains',       show:true    },
+          { k:'huiles',       lbl:'Huiles de friture',   ic: (ic.droplet||ic.chk),        sub:'Avant service · TPM', show:_hasHui }
+        ]
+      : [
+          { k:'temperatures', lbl:'Températures',        ic: ic.thermo,                   sub:'Enceintes',           show:_hasEnc },
+          { k:'huiles',       lbl:'Huiles de friture',   ic: (ic.droplet||ic.chk),        sub:'Après service · TPM', show:_hasHui },
+          { k:'nettoyage',    lbl:'Nettoyage du soir',   ic: ic.spray,                    sub:'Zones service',       show:true    }
+        ];
+    const parcours = parcoursAll.filter(s => s.show);
     const equipe = Array.isArray(state.equipe) ? state.equipe : [];
     const selId = (state.journeeDraft && state.journeeDraft.opId) || '';
     const dt = getDateFR();
@@ -4118,17 +4133,28 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
     let _streak = 0; const _cur = new Date(); _cur.setHours(0,0,0,0);
     while (_days.has(_cur.toISOString().slice(0,10))) { _streak++; _cur.setDate(_cur.getDate()-1); }
     const _streakLbl = _streak > 0 ? _streak + ' jour' + (_streak>1?'s':'') : 'Reprendre aujourd\'hui';
-    /* Démarrer ma journée : parcours enchaîné selon l'heure. */
+    /* Démarrer ma journée : parcours enchaîné selon l'heure ET le materiel.
+       Si pas d enceintes -> on saute Temperatures. Si pas de bac d huile ->
+       on saute Huiles. Nettoyage et Hygiene equipe restent toujours. */
     const _h = new Date().getHours();
     const _matin = _h < 14;
-    const _parcours = _matin
-      ? [ { k:'nettoyage', lbl:'Nettoyage du matin' }, { k:'temperatures', lbl:'Températures' }, { k:'hygiene', lbl:"Hygiène de l'équipe" }, { k:'huiles', lbl:'Huiles de friture' } ]
-      : [ { k:'temperatures', lbl:'Températures' }, { k:'huiles', lbl:'Huiles de friture' }, { k:'nettoyage', lbl:'Nettoyage du soir' } ];
-    const _parcoursTtl = _matin ? 'Routine du matin · 4 étapes' : 'Routine du soir · 3 étapes';
-    /* Timer hygiene du jour. Le controle de fermeture n est PAS dans le
-       parcours du soir : il a son propre flux Terminer ma journee qui
-       s ouvre sur le Cockpit une fois la routine du soir bouclee. */
-    const _slotsHyg = _matin ? ['net-ouv','temp','hyg','huiles'] : ['temp','huiles','net-ferm'];
+    const _hasEnc  = Array.isArray(state.enceintes) && state.enceintes.length > 0;
+    const _hasHui  = Array.isArray(state.huiles)    && state.huiles.length    > 0;
+    const _parcoursAll = _matin
+      ? [
+          { k:'nettoyage',    lbl:'Nettoyage du matin',    slot:'net-ouv',  show:true   },
+          { k:'temperatures', lbl:'Températures',          slot:'temp',     show:_hasEnc },
+          { k:'hygiene',      lbl:"Hygiène de l'équipe",   slot:'hyg',      show:true   },
+          { k:'huiles',       lbl:'Huiles de friture',     slot:'huiles',   show:_hasHui }
+        ]
+      : [
+          { k:'temperatures', lbl:'Températures',          slot:'temp',     show:_hasEnc },
+          { k:'huiles',       lbl:'Huiles de friture',     slot:'huiles',   show:_hasHui },
+          { k:'nettoyage',    lbl:'Nettoyage du soir',     slot:'net-ferm', show:true   }
+        ];
+    const _parcours = _parcoursAll.filter(s => s.show);
+    const _parcoursTtl = `Routine ${_matin?'du matin':'du soir'} · ${_parcours.length} étape${_parcours.length>1?'s':''}`;
+    const _slotsHyg = _parcours.map(s => s.slot).filter(Boolean);
     const _resteHyg = _slotsHyg.filter(s => !state.taches[s]).length;
     const _minHyg = _resteHyg * 4;
     const _hygDone = _resteHyg === 0;
@@ -10589,13 +10615,17 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
       e.stopPropagation();
       const dir = jendNav.getAttribute('data-jend-nav');
       state.jendStep = state.jendStep || 1;
+      /* Nombre d etapes reel : varie selon le materiel configure. */
+      const encCurBorn    = Array.isArray(state.enceintes) ? state.enceintes : [];
+      const huilesCurBorn = Array.isArray(state.huiles)    ? state.huiles    : [];
+      const totalBorn = 3 + (encCurBorn.length ? 1 : 0) + (huilesCurBorn.length ? 1 : 0);
       if (dir === 'prev'){
         state.jendStep = Math.max(1, state.jendStep - 1);
       } else if (dir && dir.indexOf('goto:') === 0){
         const n = parseInt(dir.slice(5), 10);
-        if (n >= 1 && n <= 5) state.jendStep = n;
+        if (n >= 1 && n <= totalBorn) state.jendStep = n;
       } else {
-        if (state.jendStep >= 5){
+        if (state.jendStep >= totalBorn){
           /* Signature finale : marque la fermeture faite et flag l ecran de fin. */
           state.taches = state.taches || {};
           state.taches.ferm = true;
@@ -10631,7 +10661,7 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
           } catch(_){}
           try { if (typeof toast === 'function') toast('Fermeture signée · bonne soirée'); } catch(_){}
         } else {
-          state.jendStep = Math.min(5, state.jendStep + 1);
+          state.jendStep = Math.min(totalBorn, state.jendStep + 1);
         }
       }
       jendSave();
@@ -10704,9 +10734,24 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
       const parts = (op.nom||'').trim().split(/\s+/);
       const prenom = parts.shift() || '';
       const nom = parts.join(' ');
-      const steps = kind === 'matin'
-        ? [ { k:'nettoyage', lbl:'Nettoyage du matin' }, { k:'temperatures', lbl:'Températures' }, { k:'hygiene', lbl:"Hygiène de l'équipe" }, { k:'huiles', lbl:'Huiles de friture' } ]
-        : [ { k:'temperatures', lbl:'Températures' }, { k:'huiles', lbl:'Huiles de friture' }, { k:'nettoyage', lbl:'Nettoyage du soir' } ];
+      /* Steps DYNAMIQUES selon le materiel. Pas d enceintes -> on saute
+         Temperatures. Pas de bac d huile -> on saute Huiles. */
+      const hasEnc = Array.isArray(state.enceintes) && state.enceintes.length > 0;
+      const hasHui = Array.isArray(state.huiles)    && state.huiles.length    > 0;
+      const stepsAll = kind === 'matin'
+        ? [
+            { k:'nettoyage',    lbl:'Nettoyage du matin',  show:true   },
+            { k:'temperatures', lbl:'Températures',        show:hasEnc },
+            { k:'hygiene',      lbl:"Hygiène de l'équipe", show:true   },
+            { k:'huiles',       lbl:'Huiles de friture',   show:hasHui }
+          ]
+        : [
+            { k:'temperatures', lbl:'Températures',        show:hasEnc },
+            { k:'huiles',       lbl:'Huiles de friture',   show:hasHui },
+            { k:'nettoyage',    lbl:'Nettoyage du soir',   show:true   }
+          ];
+      const steps = stepsAll.filter(s => s.show).map(({ k, lbl }) => ({ k, lbl }));
+      if (!steps.length){ toast('Aucune étape à faire ce matin'); return; }
       state.journeeFlow = {
         active:true, kind, steps, index:0, startedAt: Date.now(),
         operator: { id: op.id, nom: op.nom, role: op.role || '', prenom, nomFamille: nom },
