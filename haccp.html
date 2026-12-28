@@ -1527,43 +1527,55 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
    grise -> active -> verte, cases a cocher pour le menage,
    pastilles OK / NC par equipement, ecran final motivant.
    ========================================================= */
-.jend-wrap{max-width:720px;margin:-10px auto 0;padding:0 0 32px;animation:jend-in .32s var(--cal-ease)}
-@keyframes jend-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+/* Bloc Cockpit : journee signee. Direction art du reste de l app :
+   blanc dominant, vert profond pour accent, pas de dégradés hors
+   maison. */
+.hp-done{position:relative;background:#fff;border:1px solid var(--line);border-left:3px solid var(--primary);border-radius:18px;padding:22px 26px 20px;margin-bottom:28px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04),0 12px 32px -14px rgba(13,27,20,.18)}
+.hp-done-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.hp-done-eye{font-family:var(--font-mono);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-mute)}
+.hp-done-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 11px 5px 9px;background:var(--primary-soft);border:1px solid var(--primary-tint);border-radius:6px;font-family:var(--font-mono);font-size:10.5px;font-weight:700;letter-spacing:.06em;color:var(--primary-deep);text-transform:uppercase}
+.hp-done-badge::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 3px oklch(0.5 0.1 170 / 20%)}
+.hp-done-mid{margin-bottom:16px}
+.hp-done-h{font-family:var(--font-display);font-size:clamp(26px,3.8vw,32px);font-weight:700;letter-spacing:-.03em;line-height:1.1;color:var(--ink);margin:0 0 10px}
+.hp-done-h em{font-style:italic;color:var(--primary);font-weight:600}
+.hp-done-s{font-family:var(--font-body);font-size:14px;color:var(--ink-soft);line-height:1.5;margin:0;max-width:580px}
+.hp-done-s b{color:var(--ink);font-weight:600}
+.hp-done-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:14px;border-top:1px dashed var(--line);flex-wrap:wrap}
+.hp-done-sig{font-family:var(--font-mono);font-size:11px;color:var(--ink-mute);letter-spacing:.04em}
+.hp-done-link{background:none;border:none;color:var(--primary);font-family:var(--font-display);font-size:13px;font-weight:700;letter-spacing:-.015em;cursor:pointer;padding:0;font-family:inherit}
+.hp-done-link:hover{text-decoration:underline;text-underline-offset:3px}
 
-/* Hero chaleureux fin de service, code Lovable : grosse card avec
-   gradient twilight + cheer dynamique + chiffres cles. */
-.jend-head{position:relative;background:linear-gradient(140deg,#1e1b4b 0%,#312e81 45%,#6d28d9 100%);color:#fff;border-radius:22px;padding:22px 22px 24px;margin-bottom:16px;overflow:hidden;box-shadow:0 20px 40px -14px rgba(49,46,129,.45)}
-.jend-head::before{content:"";position:absolute;inset:-30%;background:radial-gradient(circle at 20% 10%, rgba(252,211,77,.22),transparent 45%),radial-gradient(circle at 85% 85%, rgba(236,72,153,.18),transparent 50%);pointer-events:none}
-.jend-head-row{display:flex;align-items:flex-start;gap:14px;position:relative}
-.jend-head-moon{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#fef3c7,#fcd34d);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 0 30px -4px rgba(252,211,77,.55),inset -6px -4px 0 -2px rgba(0,0,0,.08);color:#78350f}
-.jend-head-moon svg{width:24px;height:24px;stroke-width:2;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.jend-wrap{max-width:720px;margin:-10px auto 0;padding:0 0 32px}
+
+/* Hero fermeture : sobre, blanc dominant, dans la direction art
+   du reste de l app. Pas de gradient twilight, pas d emoji lune. */
+.jend-head{position:relative;background:#fff;border:1px solid var(--line);border-left:3px solid var(--primary);border-radius:18px;padding:22px 24px 20px;margin-bottom:14px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 12px 32px -14px rgba(13,27,20,.14)}
+.jend-head-row{display:flex;align-items:flex-start;gap:14px}
 .jend-head-t{flex:1;min-width:0}
-.jend-head-eye{display:inline-block;font-family:var(--font-mono);font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#fcd34d;margin-bottom:6px}
-.jend-head-h{font-family:var(--font-display);font-size:24px;font-weight:700;letter-spacing:-.025em;line-height:1.1;margin:0 0 5px}
-.jend-head-s{font-size:13.5px;color:rgba(255,255,255,.78);line-height:1.45;margin:0}
-.jend-head-s b{color:#fcd34d;font-weight:600}
+.jend-head-eye{display:inline-block;font-family:var(--font-mono);font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-mute);margin-bottom:8px}
+.jend-head-eye b{color:var(--primary);font-weight:700}
+.jend-head-h{font-family:var(--font-display);font-size:clamp(22px,3.4vw,28px);font-weight:700;letter-spacing:-.028em;line-height:1.1;color:var(--ink);margin:0 0 6px}
+.jend-head-h em{font-style:italic;color:var(--primary);font-weight:600}
+.jend-head-s{font-size:13.5px;color:var(--ink-soft);line-height:1.45;margin:0}
+.jend-head-s b{color:var(--ink);font-weight:600}
 .jend-head-prog{position:relative;margin-top:16px}
-.jend-head-prog-l{height:6px;background:rgba(255,255,255,.14);border-radius:999px;overflow:hidden;position:relative}
-.jend-head-prog-l > span{display:block;height:100%;background:linear-gradient(90deg,#fcd34d,#fb923c);border-radius:999px;transition:width .5s cubic-bezier(.22,1,.36,1);box-shadow:0 0 10px rgba(252,211,77,.5)}
-.jend-head-prog-dots{display:flex;justify-content:space-between;margin-top:10px}
-.jend-head-prog-d{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;cursor:pointer;background:none;border:none;padding:0;font-family:inherit}
-.jend-head-prog-d-c{width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.2);display:inline-flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:11px;font-weight:700;color:rgba(255,255,255,.55);transition:all .3s}
-.jend-head-prog-d-c svg{width:12px;height:12px;stroke-width:2.8;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;opacity:0}
-.jend-head-prog-d.is-done .jend-head-prog-d-c{background:#10b981;border-color:#10b981;color:#fff}
+.jend-head-prog-l{height:3px;background:var(--surface-soft);border-radius:999px;overflow:hidden;position:relative}
+.jend-head-prog-l > span{display:block;height:100%;background:var(--primary);border-radius:999px;transition:width .5s cubic-bezier(.22,1,.36,1)}
+.jend-head-prog-dots{display:flex;justify-content:space-between;margin-top:12px;gap:4px}
+.jend-head-prog-d{display:flex;flex-direction:column;align-items:center;gap:5px;flex:1;cursor:pointer;background:none;border:none;padding:0;font-family:inherit;min-width:0}
+.jend-head-prog-d-c{width:22px;height:22px;border-radius:50%;background:#fff;border:1.5px solid var(--cal-neutral-300);display:inline-flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:10.5px;font-weight:700;color:var(--ink-mute);transition:all .25s var(--cal-ease)}
+.jend-head-prog-d-c svg{width:11px;height:11px;stroke-width:3;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.jend-head-prog-d.is-done .jend-head-prog-d-c{background:var(--primary);border-color:var(--primary);color:#fff}
 .jend-head-prog-d.is-done .jend-head-prog-d-c svg{opacity:1}
 .jend-head-prog-d.is-done .jend-head-prog-d-c span{display:none}
-.jend-head-prog-d.is-active .jend-head-prog-d-c{background:#fcd34d;border-color:#fcd34d;color:#78350f;transform:scale(1.15)}
-.jend-head-prog-d-l{font-family:var(--font-mono);font-size:9px;letter-spacing:.07em;text-transform:uppercase;color:rgba(255,255,255,.5);font-weight:600}
-.jend-head-prog-d.is-active .jend-head-prog-d-l{color:#fcd34d}
-.jend-head-prog-d.is-done .jend-head-prog-d-l{color:rgba(16,185,129,.9)}
+.jend-head-prog-d.is-active .jend-head-prog-d-c{background:var(--ink);border-color:var(--ink);color:#fff}
+.jend-head-prog-d-l{font-family:var(--font-mono);font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-mute);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.jend-head-prog-d.is-active .jend-head-prog-d-l{color:var(--ink)}
+.jend-head-prog-d.is-done .jend-head-prog-d-l{color:var(--primary)}
 
-/* Message encourageant qui change selon l avancement. */
-.jend-cheer{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 15px;margin-bottom:14px;display:flex;align-items:center;gap:12px;animation:cheer-in .4s var(--cal-ease)}
-@keyframes cheer-in{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:translateX(0)}}
-.jend-cheer-emoji{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#fef3c7,#fcd34d);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;color:#78350f;font-size:16px}
-.jend-cheer-emoji svg{width:16px;height:16px;stroke-width:2.2;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
-.jend-cheer-t{font-family:var(--font-display);font-size:13.5px;font-weight:600;color:var(--ink);letter-spacing:-.015em;line-height:1.3}
-.jend-cheer-t b{color:var(--primary);font-weight:700}
+/* Ligne d encouragement discrete, meme ton que les hp-topline. */
+.jend-cheer{font-family:var(--font-display);font-size:13px;font-weight:500;color:var(--ink-soft);letter-spacing:-.01em;line-height:1.4;padding:4px 2px 14px;margin:0}
+.jend-cheer b{color:var(--ink);font-weight:700}
 
 /* Volet d etape clair, gradient subtil */
 .jend-sect{background:linear-gradient(180deg,#fff 0%,#fafaf9 100%);border:1px solid var(--line);border-radius:18px;padding:22px 20px;margin-bottom:12px;box-shadow:0 2px 8px -3px rgba(17,24,39,.04)}
@@ -1600,9 +1612,9 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
 .jend-eq-r{display:flex;align-items:center;gap:13px;padding:13px 15px;background:#fff;border:1.5px solid var(--line);border-radius:13px;transition:all .22s}
 .jend-eq-r.has-ok{background:linear-gradient(135deg,oklch(0.5 0.1 170 / 6%) 0%,#fff 60%);border-color:oklch(0.5 0.1 170 / 30%)}
 .jend-eq-r.has-ko{background:linear-gradient(135deg,#fef2f2 0%,#fff 60%);border-color:#fecaca}
-.jend-eq-ic{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#dbeafe,#bfdbfe);color:#1e40af;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid #bfdbfe}
-.jend-eq-ic.neg{background:linear-gradient(135deg,#e0e7ff,#c7d2fe);color:#3730a3;border-color:#c7d2fe}
-.jend-eq-ic.huile{background:linear-gradient(135deg,#fef3c7,#fde68a);color:#92400e;border-color:#fde68a}
+.jend-eq-ic{width:36px;height:36px;border-radius:10px;background:var(--surface-soft);color:var(--ink-soft);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid var(--line)}
+.jend-eq-ic.neg{color:var(--ink)}
+.jend-eq-ic.huile{color:var(--ink-soft)}
 .jend-eq-ic svg{width:17px;height:17px;stroke-width:1.9;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
 .jend-eq-t{flex:1;min-width:0}
 .jend-eq-n{font-family:var(--font-display);font-size:14px;font-weight:700;letter-spacing:-.02em;color:var(--ink);line-height:1.2}
@@ -1611,9 +1623,9 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
 .jend-eq-btn{padding:7px 13px;background:transparent;border:none;border-radius:7px;font-family:var(--font-display);font-size:11.5px;font-weight:700;color:var(--ink-mute);cursor:pointer;letter-spacing:-.01em;transition:all .14s;font-family:inherit;display:inline-flex;align-items:center;gap:4px}
 .jend-eq-btn svg{width:11px;height:11px;stroke-width:3;fill:none;stroke:currentColor;opacity:0;width:0;transition:all .18s}
 .jend-eq-btn:hover{color:var(--ink)}
-.jend-eq-btn.on-ok{background:linear-gradient(135deg,var(--primary),var(--primary-deep));color:#fff;box-shadow:0 2px 6px -1px oklch(0.5 0.1 170 / 45%)}
+.jend-eq-btn.on-ok{background:var(--primary);color:#fff}
 .jend-eq-btn.on-ok svg{opacity:1;width:11px;margin-right:2px}
-.jend-eq-btn.on-ko{background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;box-shadow:0 2px 6px -1px rgba(220,38,38,.45)}
+.jend-eq-btn.on-ko{background:#dc2626;color:#fff}
 
 /* Footer nav : flèches en inline-flex dimensions explicites pour EVITER
    le bug du svg qui prend toute la largeur dispo. */
@@ -1621,37 +1633,30 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
 .jend-foot-prev{padding:13px 16px;background:#fff;border:1px solid var(--line);color:var(--ink-soft);font-family:var(--font-display);font-size:13px;font-weight:600;cursor:pointer;letter-spacing:-.015em;font-family:inherit;border-radius:12px;display:inline-flex;align-items:center;gap:6px;transition:all .18s}
 .jend-foot-prev:hover{background:var(--surface-soft);color:var(--ink);border-color:var(--cal-neutral-300)}
 .jend-foot-prev svg{width:14px;height:14px;stroke-width:2.4;flex-shrink:0;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
-.jend-foot-next{flex:1;background:linear-gradient(135deg,var(--ink),#111827);color:#fff;padding:15px 22px;border-radius:14px;font-family:var(--font-display);font-size:15px;font-weight:700;letter-spacing:-.02em;border:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:all .22s var(--cal-ease);box-shadow:0 10px 22px -8px rgba(13,27,20,.4)}
-.jend-foot-next:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 14px 28px -8px rgba(13,27,20,.5)}
-.jend-foot-next:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
-.jend-foot-next svg{width:15px;height:15px;stroke-width:2.6;flex-shrink:0;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
-.jend-foot-next.is-final{background:linear-gradient(135deg,#f59e0b 0%,#d97706 50%,#b45309 100%);box-shadow:0 12px 28px -8px rgba(245,158,11,.55)}
-.jend-foot-next.is-final:hover:not(:disabled){box-shadow:0 16px 36px -8px rgba(245,158,11,.7)}
+.jend-foot-next{flex:1;background:var(--ink);color:#fff;padding:14px 20px;border-radius:12px;font-family:var(--font-display);font-size:14.5px;font-weight:700;letter-spacing:-.018em;border:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:all .18s}
+.jend-foot-next:hover:not(:disabled){background:#000}
+.jend-foot-next:disabled{opacity:.45;cursor:not-allowed}
+.jend-foot-next svg{width:14px;height:14px;stroke-width:2.6;flex-shrink:0;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.jend-foot-next.is-final{background:var(--primary)}
+.jend-foot-next.is-final:hover:not(:disabled){background:var(--primary-deep)}
 
-.jend-sum{background:linear-gradient(135deg,#f0fdf4 0%,#fff 60%);border:1px solid #bbf7d0;border-radius:14px;padding:18px 20px;margin-bottom:14px}
-.jend-sum-eye{font-family:var(--font-mono);font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#047857;margin-bottom:8px}
-.jend-sum-row{display:flex;align-items:baseline;gap:10px;padding:7px 0;border-bottom:1px dashed #bbf7d0}
+.jend-sum{background:#fff;border:1px solid var(--line);border-left:3px solid var(--primary);border-radius:12px;padding:18px 20px;margin-bottom:14px}
+.jend-sum-eye{font-family:var(--font-mono);font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-mute);margin-bottom:10px}
+.jend-sum-row{display:flex;align-items:baseline;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
 .jend-sum-row:last-child{border-bottom:none}
-.jend-sum-k{font-family:var(--font-mono);font-size:10.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:#047857;min-width:95px}
-.jend-sum-v{font-family:var(--font-sans);font-size:13.5px;font-weight:600;color:#065f46;flex:1}
-.jend-sum-v b{color:#047857}
+.jend-sum-k{font-family:var(--font-mono);font-size:10.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-mute);min-width:95px}
+.jend-sum-v{font-family:var(--font-sans);font-size:13.5px;font-weight:600;color:var(--ink);flex:1}
+.jend-sum-v b{color:var(--primary);font-weight:700}
 
-.jend-love{background:linear-gradient(135deg,#1e293b 0%,#0f172a 100%);color:#fff;border-radius:18px;padding:30px 24px 24px;text-align:center;position:relative;overflow:hidden;margin:14px 0}
-.jend-love::before{content:"";position:absolute;inset:-30%;background:radial-gradient(circle at 20% 10%, rgba(252,211,77,.14),transparent 50%),radial-gradient(circle at 80% 90%, rgba(167,139,250,.14),transparent 50%);pointer-events:none}
-.jend-love-eye{position:relative;font-family:var(--font-mono);font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#fcd34d;margin-bottom:14px;display:inline-flex;align-items:center;gap:6px}
-.jend-love-eye::before{content:"";width:5px;height:5px;border-radius:50%;background:#fcd34d;box-shadow:0 0 8px rgba(252,211,77,.7)}
-.jend-love-h{position:relative;font-family:var(--font-display);font-size:34px;font-weight:700;letter-spacing:-.03em;line-height:1.1;margin-bottom:14px}
-.jend-love-h em{font-style:italic;color:#fcd34d;font-weight:600}
-.jend-love-s{position:relative;font-size:14px;color:rgba(255,255,255,.8);line-height:1.5;max-width:420px;margin:0 auto}
-.jend-love-s b{color:#fcd34d;font-weight:600}
-.jend-love-sig{position:relative;margin-top:22px;padding-top:16px;border-top:1px solid rgba(255,255,255,.1);font-family:var(--font-mono);font-size:10.5px;color:rgba(255,255,255,.55);letter-spacing:.06em}
-
-.jend-confetti{position:absolute;pointer-events:none;inset:0;overflow:hidden}
-.jend-confetti span{position:absolute;width:6px;height:10px;background:#fcd34d;top:-20px;animation:jend-fall 2.4s linear forwards}
-.jend-confetti span:nth-child(2n){background:#10b981;width:8px;height:8px;border-radius:50%}
-.jend-confetti span:nth-child(3n){background:#f87171}
-.jend-confetti span:nth-child(5n){background:#60a5fa}
-@keyframes jend-fall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(500px) rotate(720deg);opacity:0}}
+/* Bloc felicitations epure : meme direction art que le Cockpit. */
+.jend-love{background:#fff;border:1px solid var(--line);border-left:3px solid var(--primary);border-radius:18px;padding:30px 28px 26px;margin:14px 0;box-shadow:0 1px 2px rgba(0,0,0,.04),0 12px 32px -14px rgba(13,27,20,.15)}
+.jend-love-eye{display:inline-flex;align-items:center;gap:7px;font-family:var(--font-mono);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--primary-deep);margin-bottom:14px}
+.jend-love-eye::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 3px oklch(0.5 0.1 170 / 20%)}
+.jend-love-h{font-family:var(--font-display);font-size:clamp(28px,4vw,34px);font-weight:700;letter-spacing:-.032em;line-height:1.1;color:var(--ink);margin:0 0 14px}
+.jend-love-h em{font-style:italic;color:var(--primary);font-weight:600}
+.jend-love-s{font-size:14px;color:var(--ink-soft);line-height:1.55;margin:0 0 20px;max-width:540px}
+.jend-love-s b{color:var(--ink);font-weight:600}
+.jend-love-sig{padding-top:16px;border-top:1px dashed var(--line);font-family:var(--font-mono);font-size:11px;color:var(--ink-mute);letter-spacing:.04em}
 .jend-back-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px 7px 8px;background:#fff;border:1px solid var(--line);border-radius:10px;font-family:var(--font-display);font-size:12px;font-weight:600;color:var(--ink-soft);cursor:pointer;margin-bottom:14px;font-family:inherit}
 .jend-back-btn:hover{color:var(--ink);border-color:var(--cal-neutral-300)}
 .jend-back-btn svg{width:14px;height:14px;stroke-width:2;fill:none;stroke:currentColor}
@@ -1661,8 +1666,8 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
 .jend-op{display:flex;align-items:center;gap:12px;padding:12px 14px;background:#fff;border:1.5px solid var(--line);border-radius:13px;cursor:pointer;text-align:left;width:100%;transition:all .22s var(--cal-ease);font-family:inherit;color:var(--ink)}
 .jend-op:hover{border-color:var(--cal-neutral-300);transform:translateY(-1px);box-shadow:0 4px 10px -3px rgba(17,24,39,.08)}
 .jend-op.on{background:linear-gradient(135deg,oklch(0.5 0.1 170 / 8%) 0%,#fff 60%);border-color:oklch(0.5 0.1 170 / 40%);box-shadow:0 4px 12px -3px oklch(0.5 0.1 170 / 20%)}
-.jend-op-av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#312e81,#6d28d9);color:#fff;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;font-family:var(--font-display);font-size:14px;font-weight:700;letter-spacing:.02em}
-.jend-op.on .jend-op-av{background:linear-gradient(135deg,var(--primary),var(--primary-deep))}
+.jend-op-av{width:40px;height:40px;border-radius:50%;background:var(--ink);color:#fff;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;font-family:var(--font-display);font-size:14px;font-weight:700;letter-spacing:.02em}
+.jend-op.on .jend-op-av{background:var(--primary)}
 .jend-op-t{flex:1;min-width:0}
 .jend-op-n{font-family:var(--font-display);font-size:14.5px;font-weight:700;letter-spacing:-.02em;color:var(--ink);line-height:1.2}
 .jend-op-r{font-size:11.5px;color:var(--ink-mute);line-height:1.3;margin-top:2px}
@@ -1671,10 +1676,10 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
 .jend-op.on .jend-op-ck{background:var(--primary);border-color:var(--primary);transform:scale(1.05)}
 .jend-op.on .jend-op-ck svg{opacity:1}
 
-.jend-empty{text-align:center;padding:24px 16px;background:linear-gradient(180deg,#fef3c7 0%,#fff 100%);border:1px dashed #fde68a;border-radius:13px}
-.jend-empty-h{font-family:var(--font-display);font-size:15px;font-weight:700;color:#92400e;letter-spacing:-.02em;margin-bottom:6px}
-.jend-empty-s{font-size:12.5px;color:#78350f;line-height:1.4}
-.jend-empty-s b{font-weight:700}
+.jend-empty{text-align:center;padding:24px 16px;background:var(--surface-soft);border:1px dashed var(--line);border-radius:13px}
+.jend-empty-h{font-family:var(--font-display);font-size:15px;font-weight:700;color:var(--ink);letter-spacing:-.02em;margin-bottom:6px}
+.jend-empty-s{font-size:12.5px;color:var(--ink-mute);line-height:1.4;margin-bottom:12px}
+.jend-empty-s b{color:var(--ink);font-weight:700}
 
 /* =========================================================
    Terminer ma journee : parcours ludique de fermeture.
@@ -2072,6 +2077,11 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
   async function loadCockpitFromSupabase(){
     try {
       const supa = window.__NOMOS_SUPABASE__;
+      /* Restaure les taches du jour depuis localStorage AVANT le fetch Supabase.
+         Comme ca un refresh garde immediatement l etat (operateur signe,
+         controles cocheS), et le fetch complete avec ce qui existe en base. */
+      tachesLoad();
+      jendLoad();
       if (!supa) return;
       const etabId = localStorage.getItem('haccp_etab_id');
       if (!etabId) return;
@@ -3197,6 +3207,30 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
      Lecture seule state.taches pour marquer les etapes faites.
      Ouvre chaque module, puis signature finale via fermeture.
      ========================================================= */
+  /* Persistance des taches du jour : clef dateISO, reset automatique quand
+     on change de jour. Appele apres chaque validation d etape et au
+     demarrage pour garder un refresh fluide. */
+  function tachesLoad(){
+    try {
+      const raw = localStorage.getItem('hp_taches');
+      if (!raw) return;
+      const o = JSON.parse(raw);
+      const today = new Date().toISOString().slice(0,10);
+      if (o.dateISO !== today){ localStorage.removeItem('hp_taches'); return; }
+      if (o.taches && typeof o.taches === 'object'){
+        state.taches = Object.assign({}, state.taches || {}, o.taches);
+      }
+    } catch(_){}
+  }
+  function tachesSave(){
+    try {
+      localStorage.setItem('hp_taches', JSON.stringify({
+        dateISO: new Date().toISOString().slice(0,10),
+        taches: state.taches || {}
+      }));
+    } catch(_){}
+  }
+
   /* Persistance de la routine de fermeture : tout dans localStorage sous
      hp_journee_end, remis a zero des qu on change de jour. Comme ca un
      refresh du navigateur garde l operateur choisi, les cases cochees,
@@ -3394,13 +3428,12 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
       : new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
     const paneSign = state.jendFinished ? `
       <div class="jend-love">
-        <div class="jend-confetti">${Array.from({length:22}).map((_,i)=>`<span style="left:${(i*4.5)%100}%;animation-delay:${(i%7)*.12}s"></span>`).join('')}</div>
         <span class="jend-love-eye">Fermeture signée · ${new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</span>
-        <h1 class="jend-love-h">Bravo ${opNomDisplay.split(' ')[0]},<br><em>bonne soirée.</em></h1>
-        <p class="jend-love-s">Tu as bouclé ta journée comme un pro. <b>${nbZonesOk} zones</b> nettoyées, <b>${nbFroidOk + nbHuileOk + nbSecuOk} contrôles</b> signés, tout est horodaté et versé au <b>Pack DDPP</b>. Tu peux partir tranquille, ta cuisine est propre, sûre et prête à repartir demain.</p>
-        <div class="jend-love-sig">Signé ${opNomDisplay} · ${heureSign}</div>
+        <h1 class="jend-love-h">Bravo ${escH(opNomDisplay.split(' ')[0])}, <em>bonne soirée.</em></h1>
+        <p class="jend-love-s">Ta cuisine est propre, le froid contrôlé, la fermeture signée. <b>${nbZonesOk} zones</b> nettoyées, <b>${nbFroidOk + nbHuileOk + nbSecuOk} contrôles</b> consignés, tout est horodaté et versé au Pack DDPP. On se retrouve demain.</p>
+        <div class="jend-love-sig">Signé ${escH(opNomDisplay)} · ${heureSign}</div>
       </div>
-      <div style="text-align:center;margin-top:14px">
+      <div style="display:flex;justify-content:flex-end;margin-top:14px">
         <button class="btn-primary" style="padding:12px 24px" data-back>Retour au Cockpit</button>
       </div>
     ` : `
@@ -3470,23 +3503,16 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
       return "Tout est bon, tu peux signer et rentrer chez toi";
     };
 
-    const moon = '<svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
-    const sparkle = '<svg viewBox="0 0 24 24"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></svg>';
-    const greet = (() => {
-      const h = new Date().getHours();
-      if (h < 12) return 'Bonne reprise'; if (h < 18) return 'Belle fin d\'après-midi'; return 'Belle soirée';
-    })();
     return `
       <div class="jend-wrap">
         <button class="jend-back-btn" data-back>${arrL}Cockpit</button>
 
         <header class="jend-head">
           <div class="jend-head-row">
-            <span class="jend-head-moon">${moon}</span>
             <div class="jend-head-t">
-              <span class="jend-head-eye">Routine de fermeture · ${state.jendFinished ? 'signée' : pct + ' %'}</span>
-              <h1 class="jend-head-h">${state.jendFinished ? 'Journée<br><em>bouclée.</em>' : greet + ', on<br>ferme la cuisine.'}</h1>
-              <p class="jend-head-s">${state.jendFinished ? 'Ta fermeture est signée, on se retrouve demain.' : 'Cinq étapes rapides, un tap par geste. On termine ensemble en <b>' + Math.max(1, 15 - (step-1)*3) + ' min</b>.'}</p>
+              <span class="jend-head-eye">Routine de fermeture · <b>${state.jendFinished ? 'signée' : pct + ' %'}</b></span>
+              <h1 class="jend-head-h">${state.jendFinished ? 'Journée <em>bouclée.</em>' : 'Terminer <em>ma journée.</em>'}</h1>
+              <p class="jend-head-s">${state.jendFinished ? 'Ta fermeture est signée. On se retrouve demain.' : 'Cinq étapes rapides, un tap par geste. ' + Math.max(1, 15 - (step-1)*3) + ' min restantes.'}</p>
             </div>
           </div>
           <div class="jend-head-prog">
@@ -3503,10 +3529,7 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
           </div>
         </header>
 
-        <div class="jend-cheer">
-          <span class="jend-cheer-emoji">${sparkle}</span>
-          <div class="jend-cheer-t">${cheerFor()}</div>
-        </div>
+        <p class="jend-cheer">${cheerFor()}</p>
 
         <section class="jend-sect">
           <div class="jend-sect-h">
@@ -4059,7 +4082,32 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
 
       ${renderAlertesBanner()}
 
-      ${_hygDone
+      ${state.jendFinished ? (() => {
+        /* Journee signee pour aujourd hui : on remplace le hero par un bloc
+           felicitations sobre, dans la direction art du reste de l app.
+           Pas de clic requis, le repere "journee bouclee" doit etre lu
+           tout de suite depuis le Cockpit. */
+        const opName = (state.jendOperator && (state.jendOperator.nom || state.jendOperator.prenom)) || 'Opérateur';
+        const prenom = String(opName).split(/\s+/)[0] || 'Opérateur';
+        const heure  = state.jendSignedAt
+          ? new Date(state.jendSignedAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})
+          : '';
+        return `
+          <section class="hp-done">
+            <div class="hp-done-top">
+              <span class="hp-done-eye">Journée du ${new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</span>
+              <span class="hp-done-badge">Signée ${heure ? '· ' + heure : ''}</span>
+            </div>
+            <div class="hp-done-mid">
+              <h2 class="hp-done-h">Bravo ${escH(prenom)},<br><em>bonne soirée.</em></h2>
+              <p class="hp-done-s">Ta cuisine est propre, le froid contrôlé, la fermeture signée. Tout est versé au <b>Pack DDPP</b>. On se retrouve demain pour une nouvelle journée.</p>
+            </div>
+            <div class="hp-done-foot">
+              <span class="hp-done-sig">Signé par ${escH(opName)}</span>
+              <button class="hp-done-link" data-go="journeeEnd">Revoir le détail →</button>
+            </div>
+          </section>`;
+      })() : _hygDone
         ? `<button class="hero-cta hero-cta-end" data-go="journeeEnd" aria-label="Terminer ma journée, parcours de fermeture">
             <div class="hero-cta-grain"></div>
             <div class="hero-cta-top">
@@ -10487,6 +10535,7 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
           state.taches.ferm = true;
           state.jendFinished = true;
           state.jendSignedAt = Date.now();
+          tachesSave();
           try { if (typeof toast === 'function') toast('Fermeture signée · bonne soirée'); } catch(_){}
         } else {
           state.jendStep = Math.min(5, state.jendStep + 1);
@@ -10750,6 +10799,7 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
       e.stopPropagation();
       const k = toggle.dataset.toggle;
       state.taches[k] = !state.taches[k];
+      tachesSave();
       render();
       toast(state.taches[k] ? 'Contrôle validé · +1 au score' : 'Contrôle remis à faire');
       return;
@@ -11263,6 +11313,7 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
       e.stopPropagation();
       const slot = valider.dataset.valider;
       state.taches[slot] = true;
+      tachesSave();
       state.pack = Math.min(100, state.pack + 7);
       journalLog('VALIDER', slot);
       const savers = { 'temp': saveTemperatures, 'hyg': saveHygiene, 'net-ouv': () => saveNettoyage('net-ouv'), 'net-ferm': () => saveNettoyage('net-ferm'), 'rec': saveReception, 'cuis': saveCuisson, 'huiles': saveHuiles, 'etiq': saveEtiquetage, 'docs': saveDocuments, 'refroid': saveRefroid, 'pertes': savePertes, 'dechets': saveDechets, 'nuisibles': saveNuisibles, 'platTemoin': savePlatTemoin, 'liaison': saveLiaison, 'convives': saveConvives, 'microbio': saveMicrobio, 'affichage': saveAffichage, 'audits': saveAudits, 'allergenes': saveAllergenes, 'tiac': saveTIAC };
