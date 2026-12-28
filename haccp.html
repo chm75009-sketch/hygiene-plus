@@ -1521,6 +1521,19 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
 .hp-froid-empty{padding:18px 16px;background:var(--surface-soft);border:1px dashed var(--line);border-radius:12px;text-align:center;font-family:var(--font-sans);color:var(--ink-mute);font-size:13px;line-height:1.45}
 .hp-froid-empty b{color:var(--ink);font-family:var(--font-display);font-weight:700}
 
+/* Pastilles Froid : tag type + seuil + picto adapte. */
+.hp-froid-c{min-height:132px;display:flex;flex-direction:column}
+.hp-froid-c-tag{display:inline-block;font-family:var(--font-mono);font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:2px 6px;border-radius:4px;margin:0 auto 5px}
+.hp-froid-c-tag.pos{background:#dbeafe;color:#1e40af}
+.hp-froid-c-tag.neg{background:#e0e7ff;color:#3730a3}
+.hp-froid-c-tag.vit{background:#fef3c7;color:#92400e}
+.hp-froid-c-tag.arm{background:#dcfce7;color:#166534}
+.hp-froid-c-seuil{font-family:var(--font-mono);font-size:9.5px;color:var(--ink-mute);font-weight:600;letter-spacing:.03em;margin-top:2px;line-height:1.1}
+.hp-froid-c-ic.ic-neg{background:#eef2ff;color:#3730a3;border-color:#c7d2fe}
+.hp-froid-c-ic.ic-vit{background:#fffbeb;color:#92400e;border-color:#fde68a}
+.hp-froid-c-ic.ic-arm{background:#f0fdf4;color:#166534;border-color:#bbf7d0}
+.hp-froid-c-n{min-height:26px}
+
 /* Onglets equipements (Froid / Huiles) sur le Cockpit. */
 .hp-equ-tabs{display:inline-flex;gap:2px;background:var(--surface-soft);border:1px solid var(--line);border-radius:999px;padding:3px}
 .hp-equ-tab{display:inline-flex;align-items:center;gap:6px;padding:5px 12px 5px 9px;background:transparent;border:none;border-radius:999px;font-family:var(--font-display);font-size:12px;font-weight:600;color:var(--ink-mute);letter-spacing:-.01em;cursor:pointer;transition:all .18s var(--cal-ease);font-family:inherit}
@@ -3661,8 +3674,36 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
           return { cls:'ok', lbl:'conforme' };
         };
         const icThermo = '<svg viewBox="0 0 24 24"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></svg>';
+        const icSnow   = '<svg viewBox="0 0 24 24"><path d="M12 2v20M4.22 4.22l15.56 15.56M2 12h20M4.22 19.78L19.78 4.22M8 6l4-4 4 4M8 18l4 4 4-4M6 8l-4 4 4 4M18 8l4 4-4 4"/></svg>';
+        const icVitrine= '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 14h18"/></svg>';
+        const icArmoire= '<svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 2v20"/><circle cx="9" cy="8" r="0.7" fill="currentColor"/></svg>';
         const icDrop   = '<svg viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>';
         const icFlame  = '<svg viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>';
+        /* Cette fonction donne (tag, icone, variante, libelle court,
+           seuil lisible) pour une enceinte, pour que le travailleur
+           identifie son equipement d un coup d oeil. */
+        const descrEnc = (e) => {
+          const nom = (e.nom || '').toLowerCase();
+          const neg = (e.type === 'negative') || (typeof e.seuil === 'number' && e.seuil < 0);
+          const seuil = typeof e.seuil === 'number' ? e.seuil : (neg ? -18 : 4);
+          const seuilTxt = (seuil < 0 ? '≤ ' : '≤ +') + seuil + ' °C';
+          if (/vitrine/.test(nom)) return { tag:'Vitrine',   tagCls:'vit', icCls:'ic-vit', ic: icVitrine, seuilTxt };
+          if (/armoire/.test(nom)) return { tag:'Armoire',   tagCls:'arm', icCls:'ic-arm', ic: icArmoire, seuilTxt };
+          if (neg)                 return { tag:'Froid −',   tagCls:'neg', icCls:'ic-neg', ic: icSnow,    seuilTxt };
+          return                          { tag:'Froid +',   tagCls:'pos', icCls:'',       ic: icThermo,  seuilTxt };
+        };
+        /* Libelle court et explicite : si plusieurs equipements du meme type,
+           on garde le numero ; sinon on donne son appellation. */
+        const nomCourtEnc = (e) => {
+          const raw = (e.nom || '').trim();
+          const m = raw.match(/\d+$/);
+          const base = raw.replace(/\s*\d+\s*$/,'').trim();
+          if (/vitrine/i.test(base)) return m ? 'Vitrine '  + m[0] : 'Vitrine';
+          if (/armoire/i.test(base)) return m ? 'Armoire '  + m[0] : 'Armoire';
+          if (/n[ée]gative/i.test(base))  return m ? 'Chambre −18 n°' + m[0] : 'Chambre −18';
+          if (/positive/i.test(base))     return m ? 'Chambre +3 n°'  + m[0] : 'Chambre +3';
+          return raw || 'Enceinte';
+        };
         /* 3 onglets toujours presents (Froid, Friteuses/Huiles, Cuisson).
            Chacun a son empty state pour inviter a configurer si vide.
            L utilisatrice peut toujours cliquer et voir le statut reel. */
@@ -3673,11 +3714,15 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
               const v = (state.temps && typeof state.temps[e.id] === 'number') ? state.temps[e.id] : null;
               const st = statutFroid(v, e.seuil, e.type);
               const vTxt = v === null ? '—' : (v % 1 === 0 ? String(v) : v.toFixed(1));
+              const d = descrEnc(e);
+              const nomCourt = nomCourtEnc(e);
               return `
-                <button class="hp-froid-c ${st.cls}" data-go="temperatures" aria-label="${escH(e.nom)} : ${vTxt} degrés, ${st.lbl}">
-                  <span class="hp-froid-c-ic">${icThermo}<span class="hp-froid-c-dot"></span></span>
+                <button class="hp-froid-c ${st.cls}" data-go="temperatures" aria-label="${escH(nomCourt)} (${d.tag}, ${d.seuilTxt}) : ${vTxt} degrés, ${st.lbl}">
+                  <span class="hp-froid-c-ic ${d.icCls}">${d.ic}<span class="hp-froid-c-dot"></span></span>
+                  <span class="hp-froid-c-tag ${d.tagCls}">${d.tag}</span>
                   <div class="hp-froid-c-v"><span class="hp-froid-c-vn">${vTxt}</span><span class="hp-froid-c-vu">°C</span></div>
-                  <div class="hp-froid-c-n">${escH(e.nom)}</div>
+                  <div class="hp-froid-c-n">${escH(nomCourt)}</div>
+                  <div class="hp-froid-c-seuil">${d.seuilTxt}</div>
                   <span class="hp-froid-c-s">${st.lbl}</span>
                 </button>`;
             }).join('')}</div>` : `<div class="hp-froid-empty">Aucun équipement froid configuré.<br>Ajoutez vos chambres froides et armoires via la <b>mise en place guidée</b>.</div>` });
