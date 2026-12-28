@@ -2722,6 +2722,72 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
     return true;
   }
 
+  /* Trace officielle du debut et de la fin de journee dans controles_haccp.
+     Modules dedies "Debut de journee" et "Fin de journee" avec contenu
+     riche (operateur, parcours, heure, horodatage). Lus par l historique
+     et l export DDPP. BLU BLU en production n utilise pas ces modules,
+     aucune regression sur son site. */
+  async function logJourneeDebut({ kind, operator, parcours }){
+    try {
+      const now = new Date();
+      const pren = (operator && (operator.prenom || (operator.nom||'').split(' ')[0])) || readPrenom() || '';
+      const nom  = (operator && (operator.nom || '')) || readNom() || '';
+      const sig  = ((pren + ' ' + nom).trim()) || 'Opérateur';
+      const payload = {
+        module: 'Début de journée',
+        contenu: {
+          auto:false, source:'cockpit', pageId:'journee-debut',
+          kind: kind || (new Date().getHours() < 14 ? 'matin' : 'soir'),
+          signe: sig, signataire: sig,
+          signaturePrenom: pren, signatureNom: nom,
+          operateur: { id: (operator && operator.id) || null, nom: sig, role: (operator && operator.role) || '' },
+          parcours: Array.isArray(parcours) ? parcours.map(s => ({ k:s.k, lbl:s.lbl })) : [],
+          timestamp: now.toLocaleString('fr-FR'),
+          heure: now.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})
+        },
+        nc_detectee: false,
+        date_controle: now.toISOString()
+      };
+      return await _insert(payload);
+    } catch(e){ console.warn('logJourneeDebut ex', e); return false; }
+  }
+
+  async function logJourneeFin({ operator, data, zones, enc, huiles, secuItems }){
+    try {
+      const now = new Date();
+      const pren = (operator && (operator.prenom || (operator.nom||'').split(' ')[0])) || readPrenom() || '';
+      const nom  = (operator && (operator.nom || '')) || readNom() || '';
+      const sig  = ((pren + ' ' + nom).trim()) || 'Opérateur';
+      const D    = data || {};
+      const detNet   = (zones  || []).map(z => ({ k:z.k, lbl:z.lbl, fait: !!(D.netZones && D.netZones[z.k]) }));
+      const detFroid = (enc    || []).map(e => ({ id:e.id, nom:e.nom, verdict: (D.froid  && D.froid[e.id]) || 'na' }));
+      const detHuile = (huiles || []).map(b => ({ id:b.id, nom:b.nom || '', verdict: (D.huiles && D.huiles[b.id]) || 'na' }));
+      const detSecu  = (secuItems || []).map(s => ({ k:s.k, lbl:s.lbl, fait: !!(D.secu && D.secu[s.k]) }));
+      const nbZonesOk = detNet.filter(x => x.fait).length;
+      const nbFroidKo = detFroid.filter(x => x.verdict === 'ko').length;
+      const nbHuileKo = detHuile.filter(x => x.verdict === 'ko').length;
+      const nbSecuOk  = detSecu.filter(x => x.fait).length;
+      const payload = {
+        module: 'Fin de journée',
+        contenu: {
+          auto:false, source:'cockpit', pageId:'journee-fin',
+          signe: sig, signataire: sig,
+          signaturePrenom: pren, signatureNom: nom,
+          operateur: { id: (operator && operator.id) || null, nom: sig, role: (operator && operator.role) || '' },
+          menage:   { total: detNet.length,   ok: nbZonesOk, detail: detNet },
+          froid:    { total: detFroid.length, ko: nbFroidKo, detail: detFroid },
+          huiles:   { total: detHuile.length, ko: nbHuileKo, detail: detHuile },
+          securite: { total: detSecu.length,  ok: nbSecuOk,  detail: detSecu },
+          timestamp: now.toLocaleString('fr-FR'),
+          heure: now.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})
+        },
+        nc_detectee: (nbFroidKo + nbHuileKo) > 0,
+        date_controle: now.toISOString()
+      };
+      return await _insert(payload);
+    } catch(e){ console.warn('logJourneeFin ex', e); return false; }
+  }
+
   /* Coffre-fort documents : stockage local via IndexedDB (fichiers PDF/images
      réels, pas des champs saisis). Les docs restent sur l'appareil ; ils sont
      consultables en inspection via un blob: URL. Compatible iOS/Android. */
@@ -10536,6 +10602,33 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
           state.jendFinished = true;
           state.jendSignedAt = Date.now();
           tachesSave();
+          /* Trace officielle en base : fin de journee avec recap complet. */
+          try {
+            const huilesCur = Array.isArray(state.huiles)    ? state.huiles    : [];
+            const encCur    = Array.isArray(state.enceintes) ? state.enceintes : [];
+            const zonesCur = [
+              { k:'sol',      lbl:'Sol de la cuisine' },
+              { k:'plan',     lbl:'Plans de travail' },
+              { k:'plonge',   lbl:'Plonge et éviers' },
+              { k:'poubelle', lbl:'Poubelles vidées' },
+              { k:'hotte',    lbl:'Filtres de hotte' },
+              { k:'salle',    lbl:'Salle de restaurant' }
+            ];
+            if (huilesCur.length) zonesCur.push({ k:'frit', lbl:'Friteuses filtrées' });
+            const secuItemsCur = [
+              { k:'gaz',    lbl:'Gaz coupé au compteur' },
+              { k:'ventil', lbl:'Ventilation éteinte' },
+              { k:'lum',    lbl:'Lumières et équipements' },
+              { k:'portes', lbl:'Portes et fenêtres' },
+              { k:'frigo',  lbl:'Portes frigo fermées' },
+              { k:'alarme', lbl:'Alarme enclenchée' }
+            ];
+            logJourneeFin({
+              operator: state.jendOperator,
+              data: state.jendData,
+              zones: zonesCur, enc: encCur, huiles: huilesCur, secuItems: secuItemsCur
+            });
+          } catch(_){}
           try { if (typeof toast === 'function') toast('Fermeture signée · bonne soirée'); } catch(_){}
         } else {
           state.jendStep = Math.min(5, state.jendStep + 1);
@@ -10620,6 +10713,8 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
         dateISO: new Date().toISOString().slice(0,10)
       };
       try { localStorage.setItem('hp_journee', JSON.stringify(state.journeeFlow)); } catch(_){}
+      /* Trace officielle en base : debut de journee, horodate et signe. */
+      logJourneeDebut({ kind, operator: state.journeeFlow.operator, parcours: steps });
       /* Pre-remplir les signatures des modules avec l operateur choisi. */
       try {
         applyOperatorToAllSigs(prenom, nom);
