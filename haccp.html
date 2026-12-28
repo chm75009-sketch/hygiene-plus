@@ -304,29 +304,50 @@ body.motion-reduced .alrt-bar{animation:none}
 body.density-compact .alrt-bar{padding:11px 14px;margin-bottom:12px}
 body.density-compact .alrt-h{font-size:13.5px}
 
-/* ===== Timer hygiene du jour, discret au-dessus de la CTA ===== */
-.hp-timer{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:12px;font-family:var(--font-body);font-size:13.5px;color:var(--ink-soft);line-height:1.4}
-.hp-timer b{color:var(--ink);font-weight:700}
-.hp-timer-dot{width:8px;height:8px;border-radius:50%;background:var(--warn);box-shadow:0 0 0 4px #fef3c7;flex-shrink:0}
-.hp-timer.done .hp-timer-dot{background:var(--primary);box-shadow:0 0 0 4px var(--primary-tint)}
-.hp-timer-t{flex:1;min-width:0}
-body.density-compact .hp-timer{padding:10px 14px;margin-bottom:10px;font-size:12.5px}
+/* ===== Topline Cockpit : prenom + date + timer en UNE ligne compacte ===== */
+.hp-topline{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.hp-topline-l{display:inline-flex;align-items:center;gap:10px;min-width:0}
+.hp-topline-eye{font-family:var(--font-mono);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--primary)}
+.hp-topline-dot{width:4px;height:4px;border-radius:50%;background:var(--line);flex-shrink:0}
+.hp-topline-dt{font-family:var(--font-mono);font-size:11px;font-weight:600;color:var(--ink-mute);letter-spacing:.06em;text-transform:uppercase}
+.hp-topline-r{display:inline-flex;align-items:center;gap:8px}
+.hp-timer-tag{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;background:var(--surface);border:1px solid var(--line);border-radius:999px;font-family:var(--font-mono);font-size:11px;font-weight:600;color:var(--ink-soft);letter-spacing:.02em}
+.hp-timer-tag b{color:var(--ink);font-weight:700}
+.hp-timer-tag.done{border-color:var(--primary-tint);background:var(--primary-soft);color:var(--primary-ink)}
+.hp-timer-dot{width:7px;height:7px;border-radius:50%;background:var(--warn);box-shadow:0 0 0 3px #fef3c7;flex-shrink:0}
+.hp-timer-tag.done .hp-timer-dot{background:var(--primary);box-shadow:0 0 0 3px var(--primary-tint)}
 
-/* ===== Journee CTA refondue, epuree Linear/Framer, plus de details inutiles ===== */
-.journee-cta{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;padding:20px 22px;background:var(--primary);color:#fff;border:none;border-radius:16px;margin-bottom:24px;text-align:left;cursor:pointer;transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s;box-shadow:0 1px 2px rgba(0,0,0,.06),0 8px 24px -8px oklch(0.5 0.1 170 / 45%)}
-.journee-cta:hover{transform:translateY(-1px);box-shadow:0 1px 2px rgba(0,0,0,.08),0 12px 32px -8px oklch(0.5 0.1 170 / 55%)}
-.journee-cta:active{transform:scale(.995)}
-.journee-cta-l{display:flex;align-items:center;gap:14px;min-width:0;flex:1}
-.journee-cta-ico{width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.18);color:#fff;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
-.journee-cta-ico svg{width:20px;height:20px;stroke-width:1.9}
-.journee-cta-txt{flex:1;min-width:0}
-.journee-cta-h{font-family:var(--font-display);font-size:18px;font-weight:700;letter-spacing:-.025em;line-height:1.2}
-.journee-cta-sub{font-family:var(--font-body);font-size:13px;color:rgba(255,255,255,.75);margin-top:3px;font-weight:500}
-.journee-cta-arr{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform .22s cubic-bezier(.22,1,.36,1),background .18s}
-.journee-cta:hover .journee-cta-arr{background:rgba(255,255,255,.22);transform:translateX(3px)}
-.journee-cta-arr svg{width:12px;height:12px;stroke-width:2.6;margin-left:2px}
-body.density-compact .journee-cta{padding:16px 18px;margin-bottom:18px}
-body.density-compact .journee-cta-h{font-size:16px}
+/* ===== Hero CTA massive : la star du Cockpit, inspiration Linear + Framer =====
+   Hauteur assumee, typo forte, un seul geste primaire visible. */
+.hero-cta{position:relative;width:100%;display:flex;flex-direction:column;justify-content:space-between;gap:18px;min-height:220px;padding:28px 30px;background:linear-gradient(140deg,oklch(0.42 0.08 170) 0%,var(--ink) 55%,#0d1b14 100%);color:#fff;border:none;border-radius:24px;margin-bottom:28px;text-align:left;cursor:pointer;transition:transform .25s cubic-bezier(.22,1,.36,1),box-shadow .25s;box-shadow:0 1px 2px rgba(0,0,0,.08),0 24px 48px -16px rgba(13,27,20,.45);overflow:hidden;isolation:isolate}
+.hero-cta::before{content:"";position:absolute;top:-40%;right:-10%;width:70%;height:200%;background:radial-gradient(circle at 70% 30%,oklch(0.6 0.14 170 / 55%) 0%,transparent 55%);pointer-events:none;z-index:-1}
+.hero-cta-grain{position:absolute;inset:0;background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.06) 1px,transparent 0);background-size:14px 14px;mask-image:linear-gradient(180deg,#000 0%,transparent 70%);-webkit-mask-image:linear-gradient(180deg,#000 0%,transparent 70%);pointer-events:none;opacity:.5}
+.hero-cta:hover{transform:translateY(-3px);box-shadow:0 1px 2px rgba(0,0,0,.1),0 32px 60px -16px rgba(13,27,20,.55)}
+.hero-cta:active{transform:translateY(-1px)}
+.hero-cta-top{display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:1}
+.hero-cta-eye{font-family:var(--font-mono);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:oklch(0.78 0.08 170)}
+.hero-cta-badge{display:inline-flex;align-items:center;padding:5px 10px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);border-radius:6px;font-family:var(--font-mono);font-size:10.5px;font-weight:600;letter-spacing:.04em;color:rgba(255,255,255,.85)}
+.hero-cta-mid{z-index:1;flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.hero-cta-h{font-family:var(--font-display);font-size:clamp(28px,4.4vw,38px);font-weight:700;letter-spacing:-.035em;line-height:1.05}
+.hero-cta-sub{font-family:var(--font-body);font-size:14.5px;color:rgba(255,255,255,.72);font-weight:500;line-height:1.4}
+.hero-cta-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;z-index:1}
+.hero-cta-dots{display:inline-flex;gap:6px}
+.hero-cta-dot{width:28px;height:4px;border-radius:2px;background:rgba(255,255,255,.2);transition:background .3s}
+.hero-cta:hover .hero-cta-dot:nth-child(1){background:var(--primary)}
+.hero-cta:hover .hero-cta-dot:nth-child(2){background:var(--primary);transition-delay:.08s}
+.hero-cta:hover .hero-cta-dot:nth-child(3){background:var(--primary);transition-delay:.16s}
+.hero-cta-go{display:inline-flex;align-items:center;gap:10px;padding:10px 10px 10px 18px;background:#fff;color:var(--ink);border-radius:999px;font-family:var(--font-display);font-size:13.5px;font-weight:700;letter-spacing:-.015em;transition:all .2s cubic-bezier(.22,1,.36,1);box-shadow:0 10px 24px -8px rgba(0,0,0,.25)}
+.hero-cta:hover .hero-cta-go{transform:translateX(3px);background:var(--primary);color:#fff}
+.hero-cta-play{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;transition:all .2s}
+.hero-cta:hover .hero-cta-play{background:#fff;color:var(--primary)}
+.hero-cta-play svg{width:10px;height:10px;stroke-width:2.6;margin-left:1px;fill:currentColor;stroke:currentColor}
+
+@media (max-width:640px){
+  .hero-cta{min-height:200px;padding:22px 22px;border-radius:20px}
+  .hero-cta-h{font-size:26px}
+}
+body.density-compact .hero-cta{min-height:180px;padding:22px 24px;margin-bottom:22px}
+body.density-compact .hero-cta-h{font-size:26px}
 
 /* Bannière de progression : plus discrète, pas en gradient, au ras du topbar. */
 .journee-bar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;padding:11px 16px;background:var(--ink);color:#fff;border-radius:12px;margin-bottom:16px;box-shadow:0 10px 24px -10px rgba(13,27,20,.3)}
@@ -470,7 +491,7 @@ body.motion-reduced *:focus-visible{transition:none}
 .next-card:hover{transform:translateY(-1px);box-shadow:var(--shadow-md)}
 .next-card::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 80% 20%,rgba(255,255,255,.15) 0%,transparent 50%);pointer-events:none}
 .next-eye{font-family:var(--font-mono);font-size:11px;font-weight:600;color:rgba(255,255,255,.75);letter-spacing:.14em;text-transform:uppercase;margin-bottom:10px;position:relative}
-.next-name{font-family:var(--font-display);font-size:clamp(22px,2.6vw,28px);font-weight:700;letter-spacing:-.03em;line-height:1.1;color:#fff;position:relative}
+.next-name{font-family:var(--font-display);font-size:clamp(16px,2vw,19px);font-weight:700;letter-spacing:-.025em;line-height:1.2;color:#fff;position:relative}
 .next-sub{font-family:var(--font-mono);font-size:12.5px;color:rgba(255,255,255,.88);margin-top:10px;letter-spacing:.02em;position:relative}
 .next-foot{display:flex;align-items:center;justify-content:space-between;margin-top:22px;position:relative}
 .next-cta{font-family:var(--font-display);font-size:14px;font-weight:700;color:#fff;letter-spacing:-.015em;display:inline-flex;align-items:center;gap:7px}
@@ -514,7 +535,7 @@ body.motion-reduced *:focus-visible{transition:none}
 
 .shortcuts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:32px}
 @media (min-width:720px){.shortcuts{grid-template-columns:repeat(4,1fr)}}
-.shortcut{background:var(--surface);border:1px solid var(--line);padding:18px;border-radius:14px;display:flex;flex-direction:column;align-items:flex-start;gap:14px;text-align:left;transition:all .18s;box-shadow:var(--shadow-xs);min-height:130px}
+.shortcut{background:var(--surface);border:1px solid var(--line);padding:14px;border-radius:12px;display:flex;flex-direction:column;align-items:flex-start;gap:10px;text-align:left;transition:all .18s;box-shadow:var(--shadow-xs);min-height:0}
 .shortcut:hover{transform:translateY(-2px);border-color:var(--primary-tint);box-shadow:var(--shadow-md)}
 .shortcut-ico{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .shortcut.brand .shortcut-ico{background:var(--primary);color:#fff;box-shadow:0 6px 14px -4px oklch(0.5 0.1 170 / 35%)}
@@ -573,7 +594,7 @@ body.motion-reduced .tab-ind{transition:none}
 .feed-h h3{font-family:var(--font-display);font-size:14px;font-weight:700;color:var(--ink);letter-spacing:-.02em}
 .feed-live{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:10px;font-weight:700;color:var(--primary);letter-spacing:.1em;text-transform:uppercase;padding:4px 9px;background:#fff;border-radius:9999px;border:1px solid var(--primary-tint)}
 .feed-live::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--primary);animation:pulse 2s ease-in-out infinite}
-.feed-row{display:flex;align-items:center;gap:14px;padding:14px 22px;border-bottom:1px solid var(--line-soft)}
+.feed-row{display:flex;align-items:center;gap:12px;padding:11px 18px;border-bottom:1px solid var(--line-soft)}
 .feed-row:last-child{border-bottom:none}
 .feed-ava{width:34px;height:34px;border-radius:50%;background:var(--surface-sunk);color:var(--ink);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:11.5px;font-weight:700;letter-spacing:-.02em;flex-shrink:0}
 .feed-ava.sarah{background:#fee2e2;color:#991b1b}
@@ -590,7 +611,7 @@ body.motion-reduced .tab-ind{transition:none}
 .feed-stat.ok{background:var(--primary-soft);color:var(--primary-ink);border:1px solid var(--primary-tint)}
 .feed-stat.warn{background:var(--warn-soft);color:var(--warn-ink);border:1px solid color-mix(in oklab,var(--warn) 25%,transparent)}
 
-.heat-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:24px;margin-bottom:16px;box-shadow:var(--shadow-xs)}
+.heat-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:14px;box-shadow:var(--shadow-xs)}
 .heat-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:12px;flex-wrap:wrap}
 .heat-ttl h3{font-family:var(--font-display);font-size:18px;font-weight:700;color:var(--ink);letter-spacing:-.025em}
 .heat-ttl em{font-style:normal;color:var(--ink-mute);font-weight:500}
@@ -2367,44 +2388,46 @@ button[style*="background:#b91c1c"]{color:#fff!important}
       ? [ { k:'nettoyage', lbl:'Nettoyage du matin' }, { k:'temperatures', lbl:'Températures' }, { k:'hygiene', lbl:"Hygiène de l'équipe" } ]
       : [ { k:'temperatures', lbl:'Températures' }, { k:'nettoyage', lbl:'Nettoyage du soir' }, { k:'fermeture', lbl:'Contrôle de fermeture' } ];
     const _parcoursTtl = _matin ? 'Routine du matin · 3 étapes' : 'Routine du soir · 3 étapes';
+    /* Timer hygiene du jour, calcule aussi dispo pour la hero-cta. */
+    const _slotsHyg = _matin ? ['net-ouv','temp','hyg'] : ['temp','net-ferm','ferm'];
+    const _resteHyg = _slotsHyg.filter(s => !state.taches[s]).length;
+    const _minHyg = _resteHyg * 4;
+    const _hygDone = _resteHyg === 0;
     return `
-      <div class="hero">
-        <div class="hero-left">
-          <span class="eye">${_greet}</span>
-          <h1 class="hero-h">${_etabLine}<br><em>en un coup d'œil.</em></h1>
-          <p class="hero-sub">${restants} contrôle${restants > 1 ? 's' : ''} ${restants > 1 ? 'restent' : 'reste'} à faire aujourd'hui. Environ ${restants * 4} min de travail.</p>
+      <div class="hp-topline">
+        <div class="hp-topline-l">
+          <span class="hp-topline-eye">${_greet}</span>
+          <span class="hp-topline-dot"></span>
+          <span class="hp-topline-dt">${_dt.dd} ${_dt.dm}</span>
         </div>
-        <div class="hero-date">
-          <div class="dn">${_dt.dn}</div>
-          <div class="dd">${_dt.dd}</div>
-          <div class="dm">${_dt.dm}</div>
+        <div class="hp-topline-r">
+          ${_hygDone
+            ? `<span class="hp-timer-tag done"><span class="hp-timer-dot"></span>Hygiène du jour OK</span>`
+            : `<span class="hp-timer-tag"><span class="hp-timer-dot"></span><b>${_minHyg} min</b> restantes</span>`}
         </div>
       </div>
 
       ${renderAlertesBanner()}
 
-      ${(() => {
-        /* Timer temps restant hygiene du jour. */
-        const _slotsHyg = _matin
-          ? ['net-ouv','temp','hyg']
-          : ['temp','net-ferm','ferm'];
-        const _resteHyg = _slotsHyg.filter(s => !state.taches[s]).length;
-        const _minHyg = _resteHyg * 4;
-        if (_resteHyg === 0){
-          return `<div class="hp-timer done"><span class="hp-timer-dot"></span><span class="hp-timer-t"><b>Hygiène du jour terminée.</b> Tout est à jour.</span></div>`;
-        }
-        return `<div class="hp-timer"><span class="hp-timer-dot"></span><span class="hp-timer-t"><b>${_minHyg} min</b> pour terminer l’hygiène du jour · ${_resteHyg} relevé${_resteHyg>1?'s':''}</span></div>`;
-      })()}
-
-      <button class="journee-cta" data-journee-start="${_matin?'matin':'soir'}" aria-label="Démarrer ma journée, ${_parcoursTtl}">
-        <div class="journee-cta-l">
-          <span class="journee-cta-ico">${_matin?ic.sunrise:ic.moon}</span>
-          <div class="journee-cta-txt">
-            <div class="journee-cta-h">Démarrer ma journée</div>
-            <div class="journee-cta-sub">${_parcours.length} étapes · ${_parcours.length * 4} min</div>
+      <button class="hero-cta" data-journee-start="${_matin?'matin':'soir'}" aria-label="Démarrer ma journée, ${_parcoursTtl}">
+        <div class="hero-cta-grain"></div>
+        <div class="hero-cta-top">
+          <span class="hero-cta-eye">${_parcoursTtl}</span>
+          <span class="hero-cta-badge">${_parcours.length} étapes · ${_parcours.length * 4} min</span>
+        </div>
+        <div class="hero-cta-mid">
+          <div class="hero-cta-h">Démarrer ma journée</div>
+          <div class="hero-cta-sub">${_parcours.map(s=>s.lbl).join(' › ')}</div>
+        </div>
+        <div class="hero-cta-foot">
+          <div class="hero-cta-dots">
+            ${_parcours.map((s,i) => `<span class="hero-cta-dot"></span>`).join('')}
+          </div>
+          <div class="hero-cta-go">
+            <span>Lancer</span>
+            <span class="hero-cta-play">${ic.play}</span>
           </div>
         </div>
-        <span class="journee-cta-arr">${ic.play}</span>
       </button>
 
       <div class="cockpit">
