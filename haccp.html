@@ -757,28 +757,46 @@ body.density-compact .block-ttl{font-size:14.5px}
 .rpt-photo{display:block;aspect-ratio:3/4;background:#000;border-radius:10px;overflow:hidden;position:relative;text-decoration:none}
 .rpt-photo img{width:100%;height:100%;object-fit:cover;display:block}
 .rpt-photo-cap{position:absolute;left:6px;right:6px;bottom:6px;padding:3px 7px;background:rgba(0,0,0,.6);color:#fff;border-radius:6px;font-family:var(--font-mono);font-size:10px;font-weight:600;letter-spacing:.03em}
+.rpt-actions{padding:6px 22px 14px;display:flex;justify-content:center}
+.rpt-btn-pdf{display:inline-flex;align-items:center;gap:10px;padding:13px 20px;background:var(--ink);color:#fff;border:none;border-radius:11px;cursor:pointer;font-family:var(--font-display);font-size:13.5px;font-weight:700;letter-spacing:-.015em;transition:all .18s;font-family:inherit}
+.rpt-btn-pdf:hover{background:var(--primary-deep);transform:translateY(-1px);box-shadow:0 8px 20px -6px oklch(0.5 0.1 170 / 40%)}
+.rpt-btn-pdf svg{width:17px;height:17px;flex-shrink:0}
 .rpt-meta{padding:14px 22px 20px;font-size:11.5px;color:var(--ink-mute);line-height:1.5;border-top:1px solid var(--line-soft);margin-top:4px}
 .rpt-meta b{color:var(--ink);font-weight:600}
 .rpt-meta-id{margin-top:4px;font-family:var(--font-mono);font-size:10.5px;letter-spacing:.02em;opacity:.75}
 @media(max-width:480px){.rpt-photos{grid-template-columns:repeat(2,1fr)}}
 
-/* Journal des journees signees : grouppage par jour + rows horodatees. */
-.jrn-list{display:flex;flex-direction:column;gap:14px}
-.jrn-day{}
-.jrn-day-h{font-family:var(--font-mono);font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-mute);margin-bottom:8px;padding-left:2px}
-.jrn-row{display:flex;align-items:center;gap:12px;padding:12px 14px;background:#fff;border:1px solid var(--line);border-radius:11px;margin-bottom:6px}
-.jrn-row:last-child{margin-bottom:0}
-.jrn-row-btn{width:100%;text-align:left;cursor:pointer;font-family:inherit;color:var(--ink);transition:all .18s}
-.jrn-row-btn:hover{border-color:var(--primary);background:var(--primary-soft);transform:translateY(-1px);box-shadow:0 4px 14px -6px oklch(0.5 0.1 170 / 25%)}
+/* Journal des journees signees : grille 2 colonnes Debut Fin, par jour. */
+.jrn-list{display:flex;flex-direction:column;gap:18px}
+.jrn-day-h{display:flex;align-items:center;justify-content:space-between;gap:10px;font-family:var(--font-mono);font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-mute);margin-bottom:8px;padding:0 2px}
+.jrn-day-h > span:first-child{letter-spacing:.07em}
+.jrn-pdf-btn{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;background:var(--ink);color:#fff;border:none;border-radius:7px;cursor:pointer;font-family:var(--font-mono);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;transition:all .15s}
+.jrn-pdf-btn:hover{background:var(--primary-deep);transform:translateY(-1px)}
+.jrn-pdf-btn svg{width:11px;height:11px;stroke-width:2.4;flex-shrink:0}
+.jrn-grid{display:flex;flex-direction:column;gap:8px}
+.jrn-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.jrn-cell{padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:11px;min-height:76px;display:flex;flex-direction:column;gap:4px;text-align:left;font-family:inherit;color:var(--ink)}
+.jrn-cell-btn{cursor:pointer;transition:all .18s;border-left-width:3px}
+.jrn-cell-btn.is-deb{border-left-color:var(--primary)}
+.jrn-cell-btn.is-fin{border-left-color:#3b82f6}
+.jrn-cell-btn:hover{transform:translateY(-1px);box-shadow:0 4px 12px -4px rgba(17,24,39,.12);border-color:var(--ink)}
+.jrn-cell-empty{background:var(--surface-soft);border-style:dashed;align-items:center;justify-content:center;color:var(--ink-mute);font-family:var(--font-mono);font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.jrn-cell-h{display:flex;align-items:center;gap:7px}
+.jrn-cell-ic{width:20px;height:20px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;background:var(--primary-soft);color:var(--primary-deep)}
+.jrn-cell-btn.is-fin .jrn-cell-ic{background:#eff6ff;color:#1e40af}
+.jrn-cell-h-lbl{font-family:var(--font-display);font-size:12px;font-weight:700;letter-spacing:-.015em;color:var(--ink);flex:1}
+.jrn-cell-hh{font-family:var(--font-mono);font-size:12px;font-weight:700;color:var(--ink);letter-spacing:.02em}
+.jrn-cell-who{font-size:12px;color:var(--ink);line-height:1.3;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jrn-cell-meta{display:flex;gap:4px;flex-wrap:wrap;margin-top:2px}
+.jrn-cell-chip{display:inline-flex;align-items:center;padding:2px 7px;background:var(--surface-soft);border:1px solid var(--line);border-radius:999px;font-family:var(--font-mono);font-size:9.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-mute)}
+.jrn-cell-chip.is-ok{background:var(--primary-soft);color:var(--primary-deep);border-color:var(--primary-tint)}
+.jrn-cell-chip.is-ko{background:#fef2f2;color:#991b1b;border-color:#fecaca}
 .jrn-arr{color:var(--ink-mute);font-size:20px;font-weight:700;flex-shrink:0;line-height:1}
+/* Petite retrocompat pour la jrn-ic utilisee dans le modal rpt */
 .jrn-ic{width:32px;height:32px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
 .jrn-ic.is-deb{background:var(--primary-soft);color:var(--primary-deep);border:1px solid var(--primary-tint)}
 .jrn-ic.is-fin{background:#eff6ff;color:#1e40af;border:1px solid #bfdbfe}
-.jrn-body{flex:1;min-width:0}
-.jrn-t{display:flex;align-items:baseline;gap:8px;font-family:var(--font-display);font-size:13.5px;letter-spacing:-.015em;color:var(--ink);line-height:1.2}
-.jrn-t b{font-weight:700}
-.jrn-h{font-family:var(--font-mono);font-size:11.5px;font-weight:700;color:var(--ink-mute);letter-spacing:.02em;margin-left:auto}
-.jrn-s{font-size:11.5px;color:var(--ink-mute);margin-top:2px;line-height:1.3}
+@media(max-width:480px){.jrn-pair{grid-template-columns:1fr}}
 
 /* Bouclier Inspection : chip avec couleur selon le vrai score. */
 .insp-badge{cursor:pointer;transition:all .22s var(--cal-ease)}
@@ -3118,6 +3136,187 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
     });
   }
 
+  /* PDF journee complete : prend un iso YYYY-MM-DD, trouve les signatures
+     Debut et Fin de ce jour pour le code client courant, et ouvre un
+     onglet HTML pre-rempli pour impression en PDF via window.print.
+     Mise en page A4, photos incluses en grand, signature texte, tableaux
+     clairs pour inspection DDPP. */
+  function genererPdfJournee(iso){
+    const esc = (s) => String(s==null?'':s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+    const all = Array.isArray(state.controlesMois) ? state.controlesMois : [];
+    const rows = all.filter(r => (r.date_controle||'').slice(0,10) === iso && (moduleToSlot(r.module) === 'jrn-deb' || moduleToSlot(r.module) === 'jrn-fin'));
+    if (!rows.length){ try { toast('Aucune signature ce jour-là.'); } catch(_){} return; }
+    const debRow = rows.find(r => moduleToSlot(r.module) === 'jrn-deb') || null;
+    const finRow = rows.find(r => moduleToSlot(r.module) === 'jrn-fin') || null;
+    const etabNom = (typeof readEtabNom === 'function' && readEtabNom()) || 'Mon établissement';
+    const d = new Date(iso + 'T00:00:00');
+    const dateLong = d.toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+    const dateCap = dateLong.charAt(0).toUpperCase() + dateLong.slice(1);
+
+    const hhOf = (r) => { const dt = new Date(r.date_controle); return String(dt.getHours()).padStart(2,'0')+':'+String(dt.getMinutes()).padStart(2,'0'); };
+    const whoOf = (c) => (c.operateur && c.operateur.nom) || c.signataire || c.signe || ((c.signaturePrenom||'')+' '+(c.signatureNom||'')).trim() || '—';
+
+    const blocDebut = debRow ? (() => {
+      const c = debRow.contenu || {};
+      const parcours = Array.isArray(c.parcours) ? c.parcours.map(p => p.lbl || p.k).filter(Boolean) : [];
+      return `
+        <section class="card">
+          <div class="card-h"><span class="card-h-ic ic-deb">▶</span><h2>Démarrage de la journée</h2><span class="card-h-hh">${esc(hhOf(debRow))}</span></div>
+          <table class="kv">
+            <tr><th>Opérateur</th><td>${esc(whoOf(c))}${c.operateur && c.operateur.role ? ' <small>('+esc(c.operateur.role)+')</small>' : ''}</td></tr>
+            <tr><th>Moment</th><td>${esc(c.kind === 'matin' ? 'Routine du matin' : (c.kind === 'soir' ? 'Routine du soir' : 'Démarrage'))}</td></tr>
+            <tr><th>Parcours choisi</th><td>${parcours.length ? parcours.map(p => '<span class="chip">'+esc(p)+'</span>').join('') : '<em>Aucun parcours tracé.</em>'}</td></tr>
+            <tr><th>Horodatage</th><td>${esc(new Date(debRow.date_controle).toLocaleString('fr-FR'))}</td></tr>
+          </table>
+        </section>`;
+    })() : `
+      <section class="card card-empty">
+        <div class="card-h"><span class="card-h-ic ic-deb">▶</span><h2>Démarrage de la journée</h2></div>
+        <p class="empty">Aucune signature de démarrage pour cette journée.</p>
+      </section>`;
+
+    const blocFin = finRow ? (() => {
+      const c = finRow.contenu || {};
+      const menage = c.menage || {};
+      const menageDet = Array.isArray(menage.detail) ? menage.detail : [];
+      const photos = Array.isArray(menage.photos) ? menage.photos : [];
+      const froid = c.froid || {};
+      const froidDet = Array.isArray(froid.detail) ? froid.detail : [];
+      const huiles = c.huiles || {};
+      const huilesDet = Array.isArray(huiles.detail) ? huiles.detail : [];
+      const secu = c.securite || {};
+      const secuDet = Array.isArray(secu.detail) ? secu.detail : [];
+      const okTag = (ok) => `<span class="tag ${ok?'tag-ok':'tag-ko'}">${ok?'FAIT':'NON FAIT'}</span>`;
+      const frTag = (v) => v === 'ok' ? '<span class="tag tag-ok">OK</span>' : v === 'ko' ? '<span class="tag tag-ko">PROBLÈME</span>' : '<span class="tag tag-wait">NON VÉRIFIÉ</span>';
+      const liListOk = (arr) => arr.length ? '<ul class="list">' + arr.map(x => `<li><span class="li-l">${esc(x.lbl||x.k||'—')}</span>${okTag(!!x.fait)}</li>`).join('') + '</ul>' : '<em>Non renseigné.</em>';
+      const liListVerdict = (arr) => arr.length ? '<ul class="list">' + arr.map(x => `<li><span class="li-l">${esc(x.nom||('Item '+(x.id||'')))}</span>${frTag(x.verdict)}</li>`).join('') + '</ul>' : '<em>Aucun contrôle.</em>';
+      const photoGrid = photos.length ? '<div class="photos">' + photos.map((p,i) => `
+          <figure>
+            <img src="${esc(p.url||'')}" alt="Preuve ${i+1}">
+            <figcaption>Photo ${i+1} · ${p.ts ? new Date(p.ts).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}) : '—'}</figcaption>
+          </figure>`).join('') + '</div>' : '<p class="empty">Aucune photo de preuve jointe.</p>';
+      return `
+        <section class="card">
+          <div class="card-h"><span class="card-h-ic ic-fin">■</span><h2>Fermeture de la journée</h2><span class="card-h-hh">${esc(hhOf(finRow))}</span></div>
+          <table class="kv">
+            <tr><th>Opérateur</th><td>${esc(whoOf(c))}${c.operateur && c.operateur.role ? ' <small>('+esc(c.operateur.role)+')</small>' : ''}</td></tr>
+            <tr><th>Verdict</th><td>${finRow.nc_detectee ? '<strong style="color:#b32424">Clôture avec non-conformité</strong>' : '<strong style="color:#166534">Journée bouclée sans écart</strong>'}</td></tr>
+            <tr><th>Horodatage</th><td>${esc(new Date(finRow.date_controle).toLocaleString('fr-FR'))}</td></tr>
+          </table>
+
+          <h3>Ménage · ${menage.ok||0} / ${menage.total||menageDet.length||0} zones faites</h3>
+          ${liListOk(menageDet)}
+
+          <h3>Photos de preuve · ${photos.length}</h3>
+          ${photoGrid}
+
+          <h3>Contrôle du froid · ${froid.ko||0} problème(s)</h3>
+          ${liListVerdict(froidDet)}
+
+          <h3>Huiles de friture · ${huiles.ko||0} problème(s)</h3>
+          ${liListVerdict(huilesDet)}
+
+          <h3>Sécurité fermeture · ${secu.ok||0} / ${secu.total||secuDet.length||0}</h3>
+          ${liListOk(secuDet)}
+        </section>`;
+    })() : `
+      <section class="card card-empty">
+        <div class="card-h"><span class="card-h-ic ic-fin">■</span><h2>Fermeture de la journée</h2></div>
+        <p class="empty">Aucune signature de fermeture pour cette journée.</p>
+      </section>`;
+
+    const html = `<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><title>Journée HACCP — ${esc(dateCap)} — ${esc(etabNom)}</title>
+<style>
+  *{box-sizing:border-box}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:#0d1b14;max-width:820px;margin:28px auto;padding:0 24px;line-height:1.55}
+  .top{padding:18px 20px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:14px;margin-bottom:22px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+  .top-l h1{font-size:22px;margin:0 0 4px;font-weight:700;letter-spacing:-.02em;color:#064e3b}
+  .top-l .sub{color:#166534;font-size:13.5px;font-weight:600;margin-bottom:2px}
+  .top-l .etab{color:#365846;font-size:12.5px}
+  .top-r{text-align:right;font-size:11.5px;color:#4a5c53;line-height:1.5}
+  .top-r .badge{display:inline-block;padding:4px 10px;background:#064e3b;color:#fff;border-radius:999px;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+  .card{border:1px solid #e5eae7;border-radius:12px;margin-bottom:18px;overflow:hidden;background:#fff;page-break-inside:avoid}
+  .card-empty{background:#fafbfa}
+  .card-h{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#f5f7f6;border-bottom:1px solid #e5eae7}
+  .card-h h2{margin:0;font-size:15px;font-weight:700;letter-spacing:-.015em;flex:1;color:#0d1b14}
+  .card-h-ic{width:24px;height:24px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff}
+  .card-h-ic.ic-deb{background:#0d8060}
+  .card-h-ic.ic-fin{background:#2563eb}
+  .card-h-hh{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,"Cascadia Mono",monospace;font-size:13px;font-weight:700;color:#0d1b14;background:#fff;padding:3px 10px;border-radius:7px;border:1px solid #e5eae7}
+  .kv{width:100%;border-collapse:collapse;font-size:13px}
+  .kv th{width:32%;text-align:left;padding:9px 16px;background:#fcfdfc;color:#4a5c53;font-weight:600;border-bottom:1px solid #eef1ef;vertical-align:top}
+  .kv td{padding:9px 16px;border-bottom:1px solid #eef1ef;vertical-align:top}
+  .kv tr:last-child th,.kv tr:last-child td{border-bottom:none}
+  .card h3{margin:14px 16px 6px;font-size:12.5px;font-weight:700;color:#0d8060;letter-spacing:.03em;text-transform:uppercase}
+  .list{list-style:none;padding:0 16px 10px;margin:0}
+  .list li{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #eef1ef;font-size:13px}
+  .list li:last-child{border-bottom:none}
+  .li-l{flex:1}
+  .tag{display:inline-block;padding:2px 8px;border-radius:6px;font-size:10.5px;font-weight:700;letter-spacing:.05em;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,monospace}
+  .tag-ok{background:#dcfce7;color:#166534}
+  .tag-ko{background:#fee2e2;color:#991b1b}
+  .tag-wait{background:#f1f5f9;color:#475569}
+  .chip{display:inline-block;padding:3px 9px;margin:2px 3px 2px 0;background:#f5f7f6;border:1px solid #e5eae7;border-radius:999px;font-size:11.5px;color:#0d1b14;font-weight:600}
+  .photos{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:0 16px 14px}
+  .photos figure{margin:0;border:1px solid #e5eae7;border-radius:10px;overflow:hidden;background:#000;page-break-inside:avoid}
+  .photos img{width:100%;height:auto;display:block;max-height:340px;object-fit:cover}
+  .photos figcaption{padding:5px 9px;background:#0d1b14;color:#fff;font-size:10.5px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,monospace;letter-spacing:.03em}
+  .empty{padding:14px 16px;font-size:12.5px;color:#7a8a82;font-style:italic;margin:0}
+  .footer{margin-top:24px;padding-top:14px;border-top:1px solid #e5eae7;font-size:10.5px;color:#7a8a82;line-height:1.5}
+  .footer b{color:#0d1b14}
+  .actions{position:sticky;bottom:12px;display:flex;justify-content:center;gap:10px;margin-top:20px}
+  .actions button{padding:12px 22px;border:none;border-radius:10px;cursor:pointer;font-size:14px;font-weight:700;font-family:inherit;letter-spacing:-.01em}
+  .btn-print{background:#0d8060;color:#fff}
+  .btn-close{background:#f5f7f6;color:#0d1b14}
+  @media print{
+    body{margin:0;padding:0 14mm}
+    .top{background:#fff;border:2px solid #0d8060}
+    .actions,.noprint{display:none !important}
+    .card{box-shadow:none;break-inside:avoid}
+    .photos img{max-height:260px}
+    h1{font-size:18px}
+  }
+</style></head><body>
+
+<div class="top">
+  <div class="top-l">
+    <span style="display:inline-block;padding:3px 9px;background:#0d8060;color:#fff;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px">Rapport HACCP · Journée</span>
+    <h1>${esc(dateCap)}</h1>
+    <div class="sub">${debRow && finRow ? 'Démarrage et fermeture signés' : (debRow ? 'Démarrage signé · fermeture en attente' : 'Fermeture signée · démarrage non tracé')}</div>
+    <div class="etab">${esc(etabNom)}</div>
+  </div>
+  <div class="top-r">
+    <span class="badge">Preuve DDPP</span>
+    <div>Document généré le ${esc(new Date().toLocaleDateString('fr-FR',{day:'2-digit',month:'long',year:'numeric'}))}</div>
+    <div>à ${esc(new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}))}</div>
+  </div>
+</div>
+
+${blocDebut}
+${blocFin}
+
+<div class="footer">
+  <b>Nomos Traça</b> — Rapport horodaté signé, destiné au contrôle officiel DDPP / DDETSPP.<br>
+  Les photos sont stockées dans le dossier isolé de l'établissement sur Supabase Storage et ne sont accessibles qu'au gérant.<br>
+  Pour une inspection : imprimez ce document en PDF ou présentez-le directement sur tablette.
+</div>
+
+<div class="actions noprint">
+  <button class="btn-print" onclick="window.print()">Imprimer / Enregistrer en PDF</button>
+  <button class="btn-close" onclick="window.close()">Fermer</button>
+</div>
+
+<script>window.addEventListener('load', () => setTimeout(() => { try { window.print(); } catch(_){} }, 400));</script>
+</body></html>`;
+
+    const w = window.open('', '_blank');
+    if (!w){ try { toast('Autorisez les pop-ups pour générer le PDF.'); } catch(_){} return; }
+    w.document.open();
+    w.document.write(html);
+    w.document.close();
+  }
+
   /* Rapport detaille d une signature Debut ou Fin de journee : affiche
      tout le contenu stocke dans la row controles_haccp (date, heure,
      operateur, parcours, zones menage, verdicts froid, huiles, items
@@ -3214,6 +3413,13 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
         ${!isDeb ? sect('Contrôle du froid · '+(froid.ko||0)+' problème'+((froid.ko||0)>1?'s':''), froidBody) : ''}
         ${!isDeb ? sect('Huiles de friture · '+(huiles.ko||0)+' problème'+((huiles.ko||0)>1?'s':''), huilesBody) : ''}
         ${!isDeb ? sect('Sécurité fermeture · '+(secu.ok||0)+' / '+(secu.total||secuDet.length||0), secuBody) : ''}
+
+        <div class="rpt-actions">
+          <button type="button" class="rpt-btn-pdf" data-jrn-pdf="${escH((row.date_controle||'').slice(0,10))}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Télécharger la journée complète en PDF</span>
+          </button>
+        </div>
 
         <div class="rpt-meta">
           <div>Enregistré en base le <b>${escH(dateCap)}</b> à <b>${escH(heureLbl)}</b>.</div>
@@ -6639,37 +6845,58 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
               ${isoList.map(iso => {
                 const d = new Date(iso + 'T00:00:00');
                 const lbl = d.toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' });
+                /* Groupage par type : Debut a gauche, Fin a droite. S il
+                   y a plusieurs Debut ou Fin le meme jour (rare), on les
+                   empile dans la colonne correspondante. */
+                const dayRows = byDay[iso];
+                const debs = dayRows.filter(r => moduleToSlot(r.module) === 'jrn-deb').sort((a,b)=>new Date(a.date_controle)-new Date(b.date_controle));
+                const fins = dayRows.filter(r => moduleToSlot(r.module) === 'jrn-fin').sort((a,b)=>new Date(a.date_controle)-new Date(b.date_controle));
+                const cell = (r) => {
+                  if (!r) return `<div class="jrn-cell jrn-cell-empty"><span>Non signée</span></div>`;
+                  const slot = moduleToSlot(r.module);
+                  const isDeb = slot === 'jrn-deb';
+                  const dt = new Date(r.date_controle);
+                  const hh = String(dt.getHours()).padStart(2,'0') + ':' + String(dt.getMinutes()).padStart(2,'0');
+                  const c = r.contenu || {};
+                  const who = (c.operateur && c.operateur.nom)
+                           || c.signataire
+                           || c.signe
+                           || ((c.signaturePrenom||'')+' '+(c.signatureNom||'')).trim()
+                           || '—';
+                  const nc = r.nc_detectee;
+                  const nbPhotos = (c.menage && Array.isArray(c.menage.photos)) ? c.menage.photos.length : 0;
+                  const rid = r.id || (r.date_controle + '|' + r.module);
+                  return `
+                    <button type="button" class="jrn-cell jrn-cell-btn ${isDeb?'is-deb':'is-fin'}" data-jrn-open="${escH(rid)}">
+                      <div class="jrn-cell-h">
+                        <span class="jrn-cell-ic">${isDeb?'▶':'■'}</span>
+                        <span class="jrn-cell-h-lbl">${isDeb?'Démarrage':'Fermeture'}</span>
+                        <span class="jrn-cell-hh">${hh}</span>
+                      </div>
+                      <div class="jrn-cell-who">${escH(who)}</div>
+                      <div class="jrn-cell-meta">
+                        ${nbPhotos ? `<span class="jrn-cell-chip">${nbPhotos} photo${nbPhotos>1?'s':''}</span>` : ''}
+                        ${nc ? `<span class="jrn-cell-chip is-ko">NC</span>` : `<span class="jrn-cell-chip is-ok">Signé</span>`}
+                      </div>
+                    </button>`;
+                };
+                /* On zippe les deux listes pour pouvoir empiler les
+                   eventuels extras (cas rare mais possible). */
+                const maxLen = Math.max(debs.length, fins.length, 1);
+                const pairs = Array.from({length: maxLen}, (_, i) => [debs[i], fins[i]]);
+                const canPdf = debs.length || fins.length;
                 return `
                   <div class="jrn-day">
-                    <div class="jrn-day-h">${escH(lbl.charAt(0).toUpperCase()+lbl.slice(1))}</div>
-                    ${byDay[iso].map(r => {
-                      const slot = moduleToSlot(r.module);
-                      const isDeb = slot === 'jrn-deb';
-                      const dt = new Date(r.date_controle);
-                      const hh = String(dt.getHours()).padStart(2,'0') + ':' + String(dt.getMinutes()).padStart(2,'0');
-                      const c = r.contenu || {};
-                      const who = (c.operateur && c.operateur.nom)
-                               || c.signataire
-                               || c.signe
-                               || ((c.signaturePrenom||'')+' '+(c.signatureNom||'')).trim()
-                               || '—';
-                      const parcoursLbl = Array.isArray(c.parcours)
-                        ? (c.parcours.map(s => s.lbl || s.k).filter(Boolean).join(' · ') || (isDeb ? 'Démarrage' : 'Fermeture'))
-                        : (c.kind || (isDeb ? 'Démarrage' : 'Fermeture'));
-                      const nc = r.nc_detectee;
-                      const rid = r.id || (r.date_controle + '|' + r.module);
-                      return `
-                        <button type="button" class="jrn-row jrn-row-btn" data-jrn-open="${escH(rid)}">
-                          <div class="jrn-ic ${isDeb?'is-deb':'is-fin'}">${isDeb?'▶':'■'}</div>
-                          <div class="jrn-body">
-                            <div class="jrn-t"><b>${isDeb?'Démarrer la journée':'Terminer la journée'}</b><span class="jrn-h">${hh}</span></div>
-                            <div class="jrn-s">${escH(who)} · ${escH(parcoursLbl)}</div>
-                          </div>
-                          ${nc ? `<span class="conform ko" style="flex-shrink:0">NC</span>` : `<span class="conform ok" style="flex-shrink:0">Signé</span>`}
-                          <span class="jrn-arr">›</span>
-                        </button>
-                      `;
-                    }).join('')}
+                    <div class="jrn-day-h">
+                      <span>${escH(lbl.charAt(0).toUpperCase()+lbl.slice(1))}</span>
+                      ${canPdf ? `<button type="button" class="jrn-pdf-btn" data-jrn-pdf="${escH(iso)}" title="Télécharger la journée en PDF">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        <span>PDF</span>
+                      </button>` : ''}
+                    </div>
+                    <div class="jrn-grid">
+                      ${pairs.map(([a,b]) => `<div class="jrn-pair">${cell(a)}${cell(b)}</div>`).join('')}
+                    </div>
                   </div>
                 `;
               }).join('')}
@@ -11400,10 +11627,22 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
        froid, huiles, securite, photos grand format). */
     const jrnOpen = e.target.closest('[data-jrn-open]');
     if (jrnOpen){
+      e.stopPropagation();
       const rid = jrnOpen.dataset.jrnOpen;
       const all = Array.isArray(state.controlesMois) ? state.controlesMois : [];
       const row = all.find(x => String(x.id || (x.date_controle + '|' + x.module)) === rid);
       if (row) openJourneeDetail(row);
+      return;
+    }
+    /* PDF journee complete : bouton par jour dans le Journal + bouton
+       dans le modal detail. Ouvre un onglet HTML pre-rempli et lance
+       l impression. */
+    const jrnPdf = e.target.closest('[data-jrn-pdf]');
+    if (jrnPdf){
+      e.stopPropagation();
+      e.preventDefault();
+      const iso = jrnPdf.dataset.jrnPdf;
+      genererPdfJournee(iso);
       return;
     }
     /* Bouclier Inspection : ouvre un modal plein ecran avec le detail du
