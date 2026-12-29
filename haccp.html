@@ -1804,6 +1804,51 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
 .jend-proof-del:hover{background:#dc2626}
 .jend-proof-busy{font-family:var(--font-mono);font-size:11px;color:var(--ink-mute);padding:8px 0;text-align:center}
 
+/* Etape Photos de preuve : vraie etape dediee, visuelle, guidante. */
+.photo-hero{display:flex;align-items:center;gap:14px;padding:16px;background:linear-gradient(135deg,#f0fdfa 0%,#fff 60%);border:1px solid var(--primary-tint);border-radius:14px;margin-bottom:18px;position:relative;overflow:hidden}
+.photo-hero.is-ok{background:linear-gradient(135deg,var(--primary-soft) 0%,#fff 60%)}
+.photo-hero-ic{width:44px;height:44px;border-radius:12px;background:var(--primary);color:#fff;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.photo-hero-ic svg{width:22px;height:22px}
+.photo-hero-t{flex:1;min-width:0}
+.photo-hero-ttl{font-family:var(--font-display);font-size:14.5px;font-weight:700;letter-spacing:-.02em;color:var(--ink);margin-bottom:3px}
+.photo-hero-sub{font-size:12px;color:var(--ink-mute);line-height:1.4}
+.photo-hero-sub b{color:var(--ink);font-weight:600}
+.photo-hero-counter{font-family:var(--font-mono);font-size:13.5px;font-weight:700;color:var(--primary-deep);background:#fff;padding:5px 11px;border-radius:8px;border:1px solid var(--primary-tint);flex-shrink:0;letter-spacing:.02em}
+
+.photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.photo-slot{position:relative;aspect-ratio:3/4;border-radius:13px;overflow:hidden;background:var(--surface-soft);border:2px dashed var(--line);padding:0;transition:all .2s var(--cal-ease);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;font-family:inherit;color:var(--ink-mute)}
+.photo-slot.is-empty:hover{border-color:var(--primary);background:var(--primary-soft);color:var(--primary-deep);transform:translateY(-2px)}
+.photo-slot.is-empty[disabled]{cursor:not-allowed;opacity:.5}
+.photo-slot.is-empty[disabled]:hover{transform:none;border-color:var(--line);background:var(--surface-soft);color:var(--ink-mute)}
+.photo-slot-badge{position:absolute;top:8px;left:8px;background:rgba(255,255,255,.9);color:var(--ink-mute);font-family:var(--font-mono);font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;letter-spacing:.04em;border:1px solid var(--line)}
+.photo-slot-ic{display:inline-flex;align-items:center;justify-content:center}
+.photo-slot-ic svg{width:28px;height:28px;stroke:currentColor;fill:none}
+.photo-slot-txt{font-family:var(--font-display);font-size:11.5px;font-weight:700;letter-spacing:.02em;text-align:center;padding:0 6px}
+.photo-slot.is-full{border:1px solid var(--line);background:#000}
+.photo-slot.is-full img{width:100%;height:100%;object-fit:cover;display:block}
+.photo-slot-info{position:absolute;bottom:0;left:0;right:0;padding:6px 8px;background:linear-gradient(0deg,rgba(0,0,0,.72) 0%,transparent 100%);display:flex;justify-content:space-between;align-items:center;color:#fff;font-family:var(--font-mono);font-size:10px;letter-spacing:.04em}
+.photo-slot-n{font-weight:700}
+.photo-slot-ts{opacity:.9}
+.photo-slot-del{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.65);border:none;color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;transition:background .15s}
+.photo-slot-del:hover{background:#dc2626}
+.photo-slot-del svg{width:12px;height:12px;stroke:currentColor;fill:none}
+
+.photo-cta{display:flex;align-items:center;gap:13px;width:100%;padding:14px 16px;background:#fff;color:var(--ink);border:1.5px solid var(--primary);border-radius:13px;cursor:pointer;font-family:inherit;letter-spacing:-.015em;transition:all .18s;margin-bottom:14px;text-align:left;box-shadow:0 4px 14px -6px oklch(0.5 0.1 170 / 35%)}
+.photo-cta:hover{background:var(--primary-soft);transform:translateY(-1px);box-shadow:0 8px 20px -6px oklch(0.5 0.1 170 / 40%)}
+.photo-cta-ic{width:40px;height:40px;border-radius:11px;background:var(--primary);color:#fff;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.photo-cta-ic svg{width:19px;height:19px}
+.photo-cta-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;line-height:1.2}
+.photo-cta-ttl{font-family:var(--font-display);font-size:14.5px;font-weight:700}
+.photo-cta-sub{font-family:var(--font-mono);font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute)}
+.photo-cta-arr{color:var(--primary);font-size:20px;font-weight:700;flex-shrink:0}
+
+.photo-full-note{padding:12px 14px;background:var(--surface-soft);border:1px solid var(--line);border-radius:11px;font-size:12px;color:var(--ink-mute);text-align:center;margin-bottom:14px;font-family:var(--font-mono);letter-spacing:.02em}
+
+.photo-rules{list-style:none;padding:12px 14px;margin:0;background:var(--surface-soft);border-radius:11px;border:1px solid var(--line)}
+.photo-rules li{font-size:12px;color:var(--ink-mute);line-height:1.5;padding-left:16px;position:relative}
+.photo-rules li::before{content:"·";position:absolute;left:4px;top:-2px;color:var(--primary);font-weight:700;font-size:16px}
+.photo-rules li + li{margin-top:4px}
+
 /* Overlay camera plein ecran : flux video live, bouton capture ronde
    en bas. Pas d input file : impossible de choisir une image existante. */
 .cam-overlay{position:fixed;inset:0;z-index:9999;background:#000;display:flex;flex-direction:column;animation:cam-in .2s ease-out}
@@ -3841,11 +3886,12 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
        Pas d enceintes -> on saute Froid. Pas de bac d huile -> on saute
        Huiles. L index state.jendStep s adapte automatiquement aux bornes. */
     const allSteps = [
-      { k:'op',     lbl:'Qui',    ttl:'Qui ferme ce soir ?',  sub:'Un tap sur ton nom pour commencer la routine de fermeture.', nextLbl:"C'est moi, on y va" },
-      { k:'menage', lbl:'Ménage', ttl:'Je nettoie',           sub:'Tout ce qui sert au service doit être propre pour demain.', nextLbl:"J'ai fini le ménage" },
-      { k:'froid',  lbl:'Froid',  ttl:'Je contrôle le froid', sub:'Dernier passage sur les enceintes avant de partir.', nextLbl:'Froid vérifié', skip: enc.length === 0 },
-      { k:'huiles', lbl:'Huiles', ttl:'Je vérifie les huiles',sub:'TPM et filtrage pour que vos friteuses durent.', nextLbl:'Huiles vérifiées', skip: huiles.length === 0 },
-      { k:'sign',   lbl:'Signer', ttl:'Je ferme et je signe', sub:'La sécurité de la cuisine et ta signature de clôture.', nextLbl:'Je signe ma fermeture' }
+      { k:'op',     lbl:'Qui',    ttl:'Qui ferme ce soir ?',       sub:'Un tap sur ton nom pour commencer la routine de fermeture.',                     nextLbl:"C'est moi, on y va" },
+      { k:'menage', lbl:'Ménage', ttl:'Je nettoie',                sub:'Tout ce qui sert au service doit être propre pour demain.',                      nextLbl:"J'ai fini le ménage" },
+      { k:'photos', lbl:'Photos', ttl:'Preuve en photo',           sub:'1 à 3 clichés pris en direct. Obligatoire pour attester la propreté auprès du contrôle DDPP.', nextLbl:'Photos prises' },
+      { k:'froid',  lbl:'Froid',  ttl:'Je contrôle le froid',      sub:'Dernier passage sur les enceintes avant de partir.',                             nextLbl:'Froid vérifié', skip: enc.length === 0 },
+      { k:'huiles', lbl:'Huiles', ttl:'Je vérifie les huiles',     sub:'TPM et filtrage pour que vos friteuses durent.',                                 nextLbl:'Huiles vérifiées', skip: huiles.length === 0 },
+      { k:'sign',   lbl:'Signer', ttl:'Je ferme et je signe',      sub:'La sécurité de la cuisine et ta signature de clôture.',                          nextLbl:'Je signe ma fermeture' }
     ];
     const steps = allSteps.filter(s => !s.skip);
     const totalSteps = steps.length;
@@ -3853,9 +3899,11 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
     const curr = steps[step-1];
     const pct = Math.round(step / totalSteps * 100);
 
+    const photosMenageCount = Array.isArray(D.photosMenage) ? D.photosMenage.length : 0;
     /* Peut-on passer a l etape suivante ? Par cle d etape courante. */
     const canNext = curr.k === 'op'     ? !!state.jendOperator
                   : curr.k === 'menage' ? true
+                  : curr.k === 'photos' ? photosMenageCount >= 1
                   : curr.k === 'froid'  ? enc.every(e => D.froid[e.id])
                   : curr.k === 'huiles' ? huiles.every(b => D.huiles[b.id])
                   :                       (nbSecuOk === secuItems.length);
@@ -3903,30 +3951,69 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
             <div class="jend-ck-t"><div class="jend-ck-lbl">${escH(z.lbl)}</div><div class="jend-ck-sub">${escH(z.sub)}</div></div>
           </button>`).join('')}
       </div>
-      <div class="jend-proof">
-        <div class="jend-proof-h">
-          <div class="jend-proof-ttl">Photos de preuve du ménage</div>
-          <div class="jend-proof-sub"><b>Obligatoire :</b> 1 à 3 photos prises en direct pour prouver que le ménage est fait. Pas de photos de la galerie.</div>
+    `;
+
+    /* Etape Photos : dediee, visuelle, guidante. 3 emplacements vides,
+       chaque emplacement devient une vignette une fois la photo prise.
+       Minimum 1 pour passer. Max 3 pour ne pas noyer le dossier DDPP. */
+    const MAX_PHOTOS = 3;
+    const MIN_PHOTOS = 1;
+    const slots = Array.from({ length: MAX_PHOTOS }, (_, i) => photosMenage[i] || null);
+    const nbPris = photosMenage.length;
+    const panePhotos = `
+      <div class="jend-sect-sub" style="margin:-10px 0 14px">Preuve de la propreté pour le dossier DDPP. <b>${Math.max(MIN_PHOTOS - nbPris, 0)} photo${(MIN_PHOTOS - nbPris)>1?'s':''} restante${(MIN_PHOTOS - nbPris)>1?'s':''}</b> ${nbPris >= MIN_PHOTOS ? '— vous pouvez continuer.' : 'avant de pouvoir continuer.'}</div>
+
+      <div class="photo-hero ${nbPris >= MIN_PHOTOS ? 'is-ok' : ''}">
+        <div class="photo-hero-ic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
         </div>
-        <button type="button" class="jend-proof-add" data-cam-open="menage-fin" data-cam-target="jend">
-          <span class="jend-proof-add-ic">
-            <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-          </span>
-          <span class="jend-proof-add-txt">
-            <span>${photosMenage.length ? 'Prendre une autre photo' : 'Prendre une photo en direct'}</span>
-            <span class="jend-proof-add-eye">${photosMenage.length ? photosMenage.length + ' déjà envoyée' + (photosMenage.length>1?'s':'') : 'Caméra uniquement, pas de galerie'}</span>
-          </span>
-          <span class="jend-proof-add-arr">›</span>
-        </button>
-        ${photosMenage.length ? `
-        <div class="jend-proof-grid">
-          ${photosMenage.map((p, i) => `
-            <div class="jend-proof-tile">
-              <img src="${escH(p.url)}" alt="Preuve ${i+1}">
-              <button type="button" class="jend-proof-del" data-jend-photo-del="menage:${i}" aria-label="Supprimer">×</button>
-            </div>`).join('')}
-        </div>` : ''}
+        <div class="photo-hero-t">
+          <div class="photo-hero-ttl">${nbPris >= MIN_PHOTOS ? 'Preuve constituée' : 'À quoi ça sert ?'}</div>
+          <div class="photo-hero-sub">${nbPris >= MIN_PHOTOS
+            ? `Vos ${nbPris} photo${nbPris>1?'s':''} ${nbPris>1?'sont stockées':'est stockée'} dans le dossier du restaurant, horodatée${nbPris>1?'s':''} et prête${nbPris>1?'s':''} pour l'inspection.`
+            : "Les photos ménage sont la preuve directe réclamée en inspection DDPP. Prises <b>en direct</b> dans la cuisine : pas de triche avec la galerie."}</div>
+        </div>
+        <span class="photo-hero-counter">${nbPris} / ${MAX_PHOTOS}</span>
       </div>
+
+      <div class="photo-grid">
+        ${slots.map((p, i) => p ? `
+          <div class="photo-slot is-full">
+            <img src="${escH(p.url)}" alt="Preuve ${i+1}">
+            <div class="photo-slot-info"><span class="photo-slot-n">#${i+1}</span><span class="photo-slot-ts">${p.ts ? new Date(p.ts).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}) : ''}</span></div>
+            <button type="button" class="photo-slot-del" data-jend-photo-del="menage:${i}" aria-label="Supprimer la photo">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+          </div>
+        ` : `
+          <button type="button" class="photo-slot is-empty" ${nbPris >= MAX_PHOTOS ? 'disabled' : `data-cam-open="menage-fin" data-cam-target="jend"`}>
+            <span class="photo-slot-badge">#${i+1}</span>
+            <span class="photo-slot-ic">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            </span>
+            <span class="photo-slot-txt">${i === 0 && nbPris === 0 ? 'Prendre la première' : i === nbPris ? 'Ajouter' : 'Vide'}</span>
+          </button>
+        `).join('')}
+      </div>
+
+      ${nbPris < MAX_PHOTOS ? `
+        <button type="button" class="photo-cta" data-cam-open="menage-fin" data-cam-target="jend">
+          <span class="photo-cta-ic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          </span>
+          <span class="photo-cta-t">
+            <span class="photo-cta-ttl">${nbPris === 0 ? "Prendre la première photo" : "Prendre une autre photo"}</span>
+            <span class="photo-cta-sub">Caméra en direct · pas de galerie</span>
+          </span>
+          <span class="photo-cta-arr">›</span>
+        </button>
+      ` : `<div class="photo-full-note">Maximum ${MAX_PHOTOS} photos atteint. Supprimez-en une pour en reprendre.</div>`}
+
+      <ul class="photo-rules">
+        <li>Zone nettoyée visible en entier (plan de travail, sol, plonge).</li>
+        <li>Pas de personne identifiable dans le cadre.</li>
+        <li>Lumière suffisante pour voir que c'est propre.</li>
+      </ul>
     `;
     const paneFroid = enc.length ? `
       <div class="jend-sect-sub" style="margin:-10px 0 14px">Pour chaque équipement, tapez <b>OK</b> si la T° est bonne, <b>Problème</b> sinon.</div>
@@ -4006,6 +4093,7 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
     `;
     const pane = curr.k === 'op'     ? paneOperator
               :  curr.k === 'menage' ? paneMenage
+              :  curr.k === 'photos' ? panePhotos
               :  curr.k === 'froid'  ? paneFroid
               :  curr.k === 'huiles' ? paneHuiles
               :                        paneSign;
@@ -5931,35 +6019,56 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
       ${ncPanel}
 
       ${(() => {
-        /* Preuves photo ménage stockées en ligne (bucket haccp-photos,
-           dossier etab_id). La source de vérité DDPP est ici, le
-           photoBlock legacy ci-dessous reste pour compat navigateur. */
+        /* Preuves photo menage : etape dediee et visuelle, meme design
+           que l etape Photos de Terminer ma journee. Stockage Supabase
+           Storage bucket haccp-photos, dossier etab_id. */
         const list = Array.isArray(state.netPhotos) ? state.netPhotos : [];
         const moment = soir ? 'menage-fin' : 'menage-debut';
+        const MAX = 3, MIN = 1;
+        const slots = Array.from({ length: MAX }, (_, i) => list[i] || null);
+        const n = list.length;
         return `
-          <div class="jend-proof" style="margin-top:12px">
-            <div class="jend-proof-h">
-              <div class="jend-proof-ttl">Preuves photo du ménage ${soir ? 'du soir' : 'du matin'}</div>
-              <div class="jend-proof-sub"><b>Obligatoire :</b> photos prises en direct depuis la cuisine, pas de photos de la galerie. Stockées dans le dossier du restaurant, visibles à l'inspection DDPP.</div>
+          <div style="margin-top:18px">
+            <div class="block-h"><span class="block-ttl">Étape · Photos de preuve</span><span class="num" style="color:var(--ink-mute);font-size:11px">${n} / ${MAX}</span></div>
+            <div class="photo-hero ${n >= MIN ? 'is-ok' : ''}" style="margin-top:6px">
+              <div class="photo-hero-ic">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              </div>
+              <div class="photo-hero-t">
+                <div class="photo-hero-ttl">${n >= MIN ? 'Preuve constituée' : 'Attestez la propreté'}</div>
+                <div class="photo-hero-sub">${n >= MIN
+                  ? `Vos ${n} photo${n>1?'s':''} ${n>1?'sont stockées':'est stockée'} dans le dossier du restaurant, horodatée${n>1?'s':''}.`
+                  : "Photos prises <b>en direct</b> dans la cuisine. Pas de triche avec la galerie."}</div>
+              </div>
+              <span class="photo-hero-counter">${n} / ${MAX}</span>
             </div>
-            <button type="button" class="jend-proof-add" data-cam-open="${moment}" data-cam-target="net">
-              <span class="jend-proof-add-ic">
-                <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-              </span>
-              <span class="jend-proof-add-txt">
-                <span>${list.length ? 'Prendre une autre photo' : 'Prendre une photo en direct'}</span>
-                <span class="jend-proof-add-eye">${list.length ? list.length + ' déjà envoyée' + (list.length>1?'s':'') : 'Caméra uniquement, pas de galerie'}</span>
-              </span>
-              <span class="jend-proof-add-arr">›</span>
-            </button>
-            ${list.length ? `
-            <div class="jend-proof-grid">
-              ${list.map((p, i) => `
-                <div class="jend-proof-tile">
+            <div class="photo-grid">
+              ${slots.map((p, i) => p ? `
+                <div class="photo-slot is-full">
                   <img src="${escH(p.url || '')}" alt="Preuve ${i+1}">
-                  <button type="button" class="jend-proof-del" data-jend-photo-del="net:${i}" aria-label="Supprimer">×</button>
-                </div>`).join('')}
-            </div>` : ''}
+                  <div class="photo-slot-info"><span class="photo-slot-n">#${i+1}</span><span class="photo-slot-ts">${p.ts ? new Date(p.ts).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}) : ''}</span></div>
+                  <button type="button" class="photo-slot-del" data-jend-photo-del="net:${i}" aria-label="Supprimer">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                  </button>
+                </div>
+              ` : `
+                <button type="button" class="photo-slot is-empty" ${n >= MAX ? 'disabled' : `data-cam-open="${moment}" data-cam-target="net"`}>
+                  <span class="photo-slot-badge">#${i+1}</span>
+                  <span class="photo-slot-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>
+                  <span class="photo-slot-txt">${i === 0 && n === 0 ? 'Prendre la première' : i === n ? 'Ajouter' : 'Vide'}</span>
+                </button>
+              `).join('')}
+            </div>
+            ${n < MAX ? `
+              <button type="button" class="photo-cta" data-cam-open="${moment}" data-cam-target="net">
+                <span class="photo-cta-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>
+                <span class="photo-cta-t">
+                  <span class="photo-cta-ttl">${n === 0 ? "Prendre la première photo" : "Prendre une autre photo"}</span>
+                  <span class="photo-cta-sub">Caméra en direct · pas de galerie</span>
+                </span>
+                <span class="photo-cta-arr">›</span>
+              </button>
+            ` : `<div class="photo-full-note">Maximum ${MAX} photos atteint.</div>`}
           </div>`;
       })()}
 
