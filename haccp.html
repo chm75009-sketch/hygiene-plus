@@ -12119,12 +12119,39 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
     }
     if (e.target.closest('#btnLogout')){
       e.stopPropagation();
-      try {
-        const supa = window.__NOMOS_SUPABASE__;
-        if (supa) supa.auth.signOut().catch(()=>{});
-      } catch(_){}
-      try { localStorage.setItem('haccp_deconnecte','1'); } catch(_){}
-      location.href = 'connexion.html';
+      /* Vraie deconnexion : on ATTEND signOut avant de rediriger,
+         puis on purge toutes les cles Supabase et nos cles locales,
+         puis on remet le flag haccp_deconnecte, puis on quitte avec
+         replace (pas de retour en arriere dans l historique). */
+      (async () => {
+        try {
+          const supa = window.__NOMOS_SUPABASE__;
+          if (supa && supa.auth){
+            try { await supa.auth.signOut({ scope: 'global' }); } catch(_){}
+          }
+        } catch(_){}
+        /* Purge toute session residuelle : cles sb-*-auth-token,
+           supabase.auth.token, et notre cache metier. Supabase stocke
+           la session sous un prefixe different selon la version, on
+           efface tout ce qui ressemble a une cle d auth. */
+        try {
+          const toRemove = [];
+          for (let i=0; i<localStorage.length; i++){
+            const k = localStorage.key(i);
+            if (!k) continue;
+            if (k.startsWith('sb-') || k.indexOf('supabase.auth') >= 0) toRemove.push(k);
+          }
+          toRemove.forEach(k => { try { localStorage.removeItem(k); } catch(_){} });
+        } catch(_){}
+        /* Cache metier Hygiene+ : on nettoie l etablissement actif, les
+           photos locales, les taches du jour et la session journee. */
+        ['haccp_etab_id','haccp_etab','haccp_equipe','haccp_etab_code',
+         'hp_taches','hp_journee','hp_journee_end','hp_net_photos']
+          .forEach(k => { try { localStorage.removeItem(k); } catch(_){} });
+        try { localStorage.setItem('haccp_deconnecte','1'); } catch(_){}
+        try { sessionStorage.clear(); } catch(_){}
+        location.replace('connexion.html');
+      })();
       return;
     }
 

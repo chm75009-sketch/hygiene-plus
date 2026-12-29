@@ -353,29 +353,44 @@
       }
     }, 200);
   };
-  window.pLogout = function() {
+  window.pLogout = async function() {
     if (!confirm('Se déconnecter ?')) return;
     var LS_KILL = [
       'haccp_etab','haccp_etab_id','haccp_last_code','haccp_trial_pwd',
       'haccp_offline_cred_v1','haccp_admin_ok','haccp_admin_k','_adm_pwd',
       'haccp_client_mode','haccp_multi_secteur','haccp_mode',
-      'haccp_session_fallback'
+      'haccp_session_fallback','haccp_equipe','haccp_etab_code',
+      'hp_taches','hp_journee','hp_journee_end','hp_net_photos'
       // hp_onboarded N'EST PAS purge a la deconnexion : l'onboarding est fait
       // une fois pour ce navigateur, on evite de le reproposer a chaque re-login.
       // La purge complete (incluant hp_onboarded) se fait quand l'abonnement
       // devient canceled/unpaid (voir clearHygienePlusSession).
     ];
+    // Deconnexion Supabase ATTENDUE avant la redirection, sinon la session
+    // reste active dans le localStorage et au retour l utilisateur est
+    // encore connecte. Si le module ne charge pas, on continue quand meme.
+    try {
+      var mod = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+      var sb = mod.createClient('https://kiknaxuzpovvivkjqzss.supabase.co','sb_publishable_hH7xvXyplV50Ob28-T1qBw_4jivVaN9');
+      try { await sb.auth.signOut({ scope: 'global' }); } catch(_){}
+    } catch(e){}
+    // Purge toute session residuelle : les cles sb-*-auth-token stockees
+    // par @supabase/supabase-js peuvent survivre a signOut si le module
+    // n a pas pu charger. On nettoie manuellement.
+    try {
+      var toRemove = [];
+      for (var k=0; k<localStorage.length; k++){
+        var key = localStorage.key(k);
+        if (!key) continue;
+        if (key.indexOf('sb-') === 0 || key.indexOf('supabase.auth') >= 0) toRemove.push(key);
+      }
+      toRemove.forEach(function(x){ try { localStorage.removeItem(x); } catch(_){} });
+    } catch(_){}
     try { for (var i=0;i<SESSION_KEYS.length;i++) { sessionStorage.removeItem(SESSION_KEYS[i]); localStorage.removeItem(SESSION_KEYS[i]); } } catch(e){}
     try { for (var j=0;j<LS_KILL.length;j++) { localStorage.removeItem(LS_KILL[j]); sessionStorage.removeItem(LS_KILL[j]); } } catch(e){}
     try { localStorage.setItem('haccp_deconnecte','1'); } catch(e){}
-    // Déconnexion Supabase également (compte Hygiène+)
-    try {
-      import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm').then(function(mod){
-        var sb = mod.createClient('https://kiknaxuzpovvivkjqzss.supabase.co','sb_publishable_hH7xvXyplV50Ob28-T1qBw_4jivVaN9');
-        sb.auth.signOut().catch(function(){});
-      });
-    } catch(e){}
-    window.location.href = 'accueil.html';
+    try { sessionStorage.clear(); } catch(_){}
+    window.location.replace('accueil.html');
   };
 
   var sess = getSession();
