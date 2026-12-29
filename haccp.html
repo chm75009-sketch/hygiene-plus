@@ -29,6 +29,44 @@
       }, 1500);
     }
   } catch(e){}
+  /* Garde membership : evite qu un compte Supabase nouvellement cree herite
+     du haccp_etab_id d un autre compte deja teste sur ce navigateur (ex.
+     localStorage residuel de BLU BLU ou local-RTH75). On verifie que l user
+     authentifie Supabase est bien membre de l etab_id stocke. Si non, on
+     purge et on renvoie au portail (qui redirigera vers onboarding si pas
+     d etablissement, ou activera le bon). Sessions legacy BLU BLU (code
+     acces, pas de token Supabase) ne sont pas touchees. */
+  (async function _membershipGuard(){
+    try {
+      var etabId = localStorage.getItem('haccp_etab_id');
+      if (!etabId) return;
+      if (etabId === 'local-RTH75') return;
+      var sbKey = null;
+      try {
+        for (var i=0;i<localStorage.length;i++){
+          var k = localStorage.key(i);
+          if (k && k.indexOf('sb-')===0 && k.indexOf('-auth-token')>0){ sbKey = k; break; }
+        }
+      } catch(_){}
+      if (!sbKey) return;
+      var sbRaw = localStorage.getItem(sbKey);
+      if (!sbRaw) return;
+      var tok=null, userId=null;
+      try { var j = JSON.parse(sbRaw); tok = j && j.access_token; userId = j && j.user && j.user.id; } catch(_){ return; }
+      if (!tok || !userId) return;
+      var SB = 'https://kiknaxuzpovvivkjqzss.supabase.co';
+      var ANON = 'sb_publishable_hH7xvXyplV50Ob28-T1qBw_4jivVaN9';
+      var url = SB + '/rest/v1/memberships?select=establishment_id&user_id=eq.' + encodeURIComponent(userId) + '&establishment_id=eq.' + encodeURIComponent(etabId) + '&limit=1';
+      var r = await fetch(url, { headers: { 'apikey': ANON, 'Authorization': 'Bearer ' + tok, 'Accept':'application/json' }});
+      if (!r.ok) return;
+      var rows = await r.json();
+      if (Array.isArray(rows) && rows.length > 0) return;
+      ['haccp_etab_id','haccp_etab','haccp_equipe','haccp_equipe_maj','haccp_last_code','haccp_etab_code','hp_journee','hp_journee_end','hp_net_photos','hp_taches'].forEach(function(k){
+        try { localStorage.removeItem(k); } catch(_){}
+      });
+      location.replace('portail.html');
+    } catch(_){}
+  })();
 })();
 </script>
 <meta charset="UTF-8">
@@ -3976,7 +4014,7 @@ ${blocFin}
 
   function navData(){
     const restants = SCORE_TOTAL - scoreOk();
-    const nbEq = (Array.isArray(state.equipe) && state.equipe.length) || 5;
+    const nbEq = (Array.isArray(state.equipe) && state.equipe.length) || 0;
     const all = Array.isArray(state.controlesMois) ? state.controlesMois : [];
     const d7 = new Date(); d7.setHours(0,0,0,0); d7.setDate(d7.getDate()-6);
     const ncOuv = all.filter(r => r.nc_detectee && new Date(r.date_controle) >= d7).length;
