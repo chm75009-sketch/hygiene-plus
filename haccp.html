@@ -723,12 +723,54 @@ body.density-compact .block-ttl{font-size:14.5px}
 .jauge-zone{position:absolute;top:0;bottom:0;background:var(--primary-tint);border-left:2px solid var(--primary);border-right:2px solid var(--primary)}
 .jauge-point{position:absolute;top:-4px;width:17px;height:17px;border-radius:50%;background:#fff;border:3px solid var(--primary);box-shadow:0 2px 8px oklch(0.5 0.1 170 / 40%);transition:left .4s cubic-bezier(.22,1,.36,1);margin-left:-8.5px}
 
+/* Rapport detail d une signature : modal plein ecran complet. */
+.rpt-hero{display:flex;align-items:center;gap:14px;padding:16px;border-radius:14px;margin:0 22px 18px;border:1px solid var(--line)}
+.rpt-hero.rpt-ok{background:linear-gradient(135deg,var(--primary-soft) 0%,#fff 70%);border-color:var(--primary-tint)}
+.rpt-hero.rpt-ko{background:linear-gradient(135deg,#fef2f2 0%,#fff 70%);border-color:#fecaca}
+.rpt-hero-ic{width:44px;height:44px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;flex-shrink:0;background:var(--ink);color:#fff}
+.rpt-ok .rpt-hero-ic{background:var(--primary)}
+.rpt-ko .rpt-hero-ic{background:#dc2626}
+.rpt-hero-t{flex:1;min-width:0}
+.rpt-hero-k{font-family:var(--font-mono);font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-mute);margin-bottom:3px}
+.rpt-hero-v{font-family:var(--font-display);font-size:15.5px;font-weight:700;letter-spacing:-.02em;color:var(--ink);line-height:1.2}
+.rpt-hero-badge{font-family:var(--font-mono);font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:5px 11px;border-radius:8px;flex-shrink:0}
+.rpt-hero-badge.rpt-ok{background:var(--primary);color:#fff}
+.rpt-hero-badge.rpt-ko{background:#dc2626;color:#fff}
+.rpt-sect{margin:0 22px 14px}
+.rpt-sect-h{font-family:var(--font-display);font-size:13px;font-weight:700;letter-spacing:-.02em;color:var(--ink);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.rpt-sect-h::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--primary)}
+.rpt-sect-b{background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 0;overflow:hidden}
+.rpt-chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px}
+.rpt-chip{display:inline-flex;align-items:center;padding:5px 10px;background:var(--surface-soft);border:1px solid var(--line);border-radius:999px;font-family:var(--font-mono);font-size:11px;font-weight:600;letter-spacing:.02em;color:var(--ink)}
+.rpt-row{display:flex;align-items:center;gap:11px;padding:10px 14px;border-bottom:1px solid var(--line-soft);font-size:13px;color:var(--ink)}
+.rpt-row:last-child{border-bottom:none}
+.rpt-row-ic{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0;background:var(--surface-sunk);color:var(--ink-mute);border:1px solid var(--line)}
+.rpt-row-ic.is-ok{background:var(--primary-soft);color:var(--primary-deep);border-color:var(--primary-tint)}
+.rpt-row-ic.is-ko{background:#fef2f2;color:#991b1b;border-color:#fecaca}
+.rpt-row-l{flex:1;min-width:0}
+.rpt-row-s{font-family:var(--font-mono);font-size:10.5px;font-weight:700;letter-spacing:.05em;padding:3px 8px;border-radius:6px;flex-shrink:0}
+.rpt-row-s.ok{background:var(--primary-soft);color:var(--primary-deep)}
+.rpt-row-s.ko{background:#fef2f2;color:#991b1b}
+.rpt-row-s.wait{background:var(--surface-soft);color:var(--ink-mute)}
+.rpt-empty{padding:12px 14px;font-size:12px;color:var(--ink-mute);font-style:italic}
+.rpt-photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px 12px}
+.rpt-photo{display:block;aspect-ratio:3/4;background:#000;border-radius:10px;overflow:hidden;position:relative;text-decoration:none}
+.rpt-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.rpt-photo-cap{position:absolute;left:6px;right:6px;bottom:6px;padding:3px 7px;background:rgba(0,0,0,.6);color:#fff;border-radius:6px;font-family:var(--font-mono);font-size:10px;font-weight:600;letter-spacing:.03em}
+.rpt-meta{padding:14px 22px 20px;font-size:11.5px;color:var(--ink-mute);line-height:1.5;border-top:1px solid var(--line-soft);margin-top:4px}
+.rpt-meta b{color:var(--ink);font-weight:600}
+.rpt-meta-id{margin-top:4px;font-family:var(--font-mono);font-size:10.5px;letter-spacing:.02em;opacity:.75}
+@media(max-width:480px){.rpt-photos{grid-template-columns:repeat(2,1fr)}}
+
 /* Journal des journees signees : grouppage par jour + rows horodatees. */
 .jrn-list{display:flex;flex-direction:column;gap:14px}
 .jrn-day{}
 .jrn-day-h{font-family:var(--font-mono);font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-mute);margin-bottom:8px;padding-left:2px}
 .jrn-row{display:flex;align-items:center;gap:12px;padding:12px 14px;background:#fff;border:1px solid var(--line);border-radius:11px;margin-bottom:6px}
 .jrn-row:last-child{margin-bottom:0}
+.jrn-row-btn{width:100%;text-align:left;cursor:pointer;font-family:inherit;color:var(--ink);transition:all .18s}
+.jrn-row-btn:hover{border-color:var(--primary);background:var(--primary-soft);transform:translateY(-1px);box-shadow:0 4px 14px -6px oklch(0.5 0.1 170 / 25%)}
+.jrn-arr{color:var(--ink-mute);font-size:20px;font-weight:700;flex-shrink:0;line-height:1}
 .jrn-ic{width:32px;height:32px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
 .jrn-ic.is-deb{background:var(--primary-soft);color:var(--primary-deep);border:1px solid var(--primary-tint)}
 .jrn-ic.is-fin{background:#eff6ff;color:#1e40af;border:1px solid #bfdbfe}
@@ -3073,6 +3115,117 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
       });
 
       startStream();
+    });
+  }
+
+  /* Rapport detaille d une signature Debut ou Fin de journee : affiche
+     tout le contenu stocke dans la row controles_haccp (date, heure,
+     operateur, parcours, zones menage, verdicts froid, huiles, items
+     securite, photos grand format). Les photos viennent de Supabase
+     Storage, url publique directement affichable. */
+  function openJourneeDetail(row){
+    if (!row) return;
+    const c = row.contenu || {};
+    const isDeb = /début de journée/i.test(row.module);
+    const dt = new Date(row.date_controle);
+    const dateLbl = dt.toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+    const dateCap = dateLbl.charAt(0).toUpperCase() + dateLbl.slice(1);
+    const heureLbl = String(dt.getHours()).padStart(2,'0')+':'+String(dt.getMinutes()).padStart(2,'0');
+    const op = c.operateur || {};
+    const who = op.nom || c.signataire || c.signe || ((c.signaturePrenom||'')+' '+(c.signatureNom||'')).trim() || '—';
+    const role = op.role || '';
+    const parcours = Array.isArray(c.parcours) ? c.parcours : [];
+    const menage = c.menage || {};
+    const menageDet = Array.isArray(menage.detail) ? menage.detail : [];
+    const photos = Array.isArray(menage.photos) ? menage.photos : [];
+    const froid = c.froid || {};
+    const froidDet = Array.isArray(froid.detail) ? froid.detail : [];
+    const huiles = c.huiles || {};
+    const huilesDet = Array.isArray(huiles.detail) ? huiles.detail : [];
+    const secu = c.securite || {};
+    const secuDet = Array.isArray(secu.detail) ? secu.detail : [];
+    const nc = row.nc_detectee;
+    const verdictColor = isDeb ? 'ok' : (nc ? 'ko' : 'ok');
+    const verdictLbl   = isDeb ? 'Journée lancée' : (nc ? 'Clôture avec NC' : 'Journée bouclée');
+
+    const sect = (title, body) => `
+      <div class="rpt-sect">
+        <div class="rpt-sect-h">${escH(title)}</div>
+        <div class="rpt-sect-b">${body}</div>
+      </div>`;
+    const kv = (k, v) => `<div class="rpt-kv"><span class="rpt-k">${escH(k)}</span><span class="rpt-v">${escH(v)}</span></div>`;
+    const rowOk = (lbl, ok) => `<div class="rpt-row"><span class="rpt-row-ic ${ok?'is-ok':'is-ko'}">${ok?'✓':'·'}</span><span class="rpt-row-l">${escH(lbl)}</span><span class="rpt-row-s ${ok?'ok':'ko'}">${ok?'Fait':'Non fait'}</span></div>`;
+    const rowFroid = (nom, verdict) => {
+      const ok = verdict === 'ok';
+      const ko = verdict === 'ko';
+      const cls = ok ? 'is-ok' : ko ? 'is-ko' : '';
+      const lbl = ok ? 'OK' : ko ? 'Problème' : 'Non vérifié';
+      return `<div class="rpt-row"><span class="rpt-row-ic ${cls}">${ok?'✓':ko?'×':'·'}</span><span class="rpt-row-l">${escH(nom)}</span><span class="rpt-row-s ${ok?'ok':ko?'ko':'wait'}">${lbl}</span></div>`;
+    };
+
+    const parcoursBody = parcours.length
+      ? `<div class="rpt-chips">${parcours.map(p => `<span class="rpt-chip">${escH(p.lbl || p.k || '—')}</span>`).join('')}</div>`
+      : `<div class="rpt-empty">Aucun parcours enregistré.</div>`;
+    const menageBody = menageDet.length
+      ? menageDet.map(z => rowOk(z.lbl || z.k || '—', !!z.fait)).join('')
+      : `<div class="rpt-empty">Pas de détail zones.</div>`;
+    const photosBody = photos.length
+      ? `<div class="rpt-photos">${photos.map((p, i) => `
+          <a class="rpt-photo" href="${escH(p.url || '#')}" target="_blank" rel="noopener">
+            <img src="${escH(p.url || '')}" alt="Preuve ${i+1}" loading="lazy">
+            <span class="rpt-photo-cap">#${i+1} · ${p.ts ? new Date(p.ts).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}) : '—'}</span>
+          </a>`).join('')}</div>`
+      : `<div class="rpt-empty">Aucune photo jointe.</div>`;
+    const froidBody = froidDet.length
+      ? froidDet.map(e => rowFroid(e.nom || ('Enceinte '+(e.id||'')), e.verdict)).join('')
+      : `<div class="rpt-empty">Aucune enceinte contrôlée.</div>`;
+    const huilesBody = huilesDet.length
+      ? huilesDet.map(h => rowFroid(h.nom || ('Bac '+(h.id||'')), h.verdict)).join('')
+      : `<div class="rpt-empty">Aucun bac à huile contrôlé.</div>`;
+    const secuBody = secuDet.length
+      ? secuDet.map(s => rowOk(s.lbl || s.k || '—', !!s.fait)).join('')
+      : `<div class="rpt-empty">Checklist sécurité non enregistrée.</div>`;
+
+    const sheet = document.createElement('div');
+    sheet.className = 'sheet open';
+    sheet.style.zIndex = '9998';
+    sheet.innerHTML = `
+      <div class="sheet-panel" style="max-width:640px">
+        <div class="sheet-head">
+          <div>
+            <div class="microlabel" style="color:${isDeb?'var(--primary)':'#1e40af'}">${isDeb?'Démarrer la journée':'Terminer la journée'}</div>
+            <div style="font-family:var(--font-display);font-size:17px;font-weight:700;letter-spacing:-.022em;margin-top:4px">${escH(dateCap)}</div>
+          </div>
+          <button class="sheet-x" data-jrn-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+        </div>
+
+        <div class="rpt-hero rpt-${verdictColor}">
+          <div class="rpt-hero-ic">${isDeb?'▶':'■'}</div>
+          <div class="rpt-hero-t">
+            <div class="rpt-hero-k">Signée à ${escH(heureLbl)}</div>
+            <div class="rpt-hero-v">${escH(who)}${role?' · '+escH(role):''}</div>
+          </div>
+          <span class="rpt-hero-badge rpt-${verdictColor}">${escH(verdictLbl)}</span>
+        </div>
+
+        ${sect('Parcours', parcoursBody)}
+        ${!isDeb ? sect('Ménage · '+(menage.ok||0)+' / '+(menage.total||menageDet.length||0)+' zones faites', menageBody) : ''}
+        ${!isDeb ? sect('Photos de preuve · '+photos.length, photosBody) : ''}
+        ${!isDeb ? sect('Contrôle du froid · '+(froid.ko||0)+' problème'+((froid.ko||0)>1?'s':''), froidBody) : ''}
+        ${!isDeb ? sect('Huiles de friture · '+(huiles.ko||0)+' problème'+((huiles.ko||0)>1?'s':''), huilesBody) : ''}
+        ${!isDeb ? sect('Sécurité fermeture · '+(secu.ok||0)+' / '+(secu.total||secuDet.length||0), secuBody) : ''}
+
+        <div class="rpt-meta">
+          <div>Enregistré en base le <b>${escH(dateCap)}</b> à <b>${escH(heureLbl)}</b>.</div>
+          <div class="rpt-meta-id">Réf. ${escH(row.id || '—')}</div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(sheet);
+    const close = () => { try { sheet.remove(); } catch(_){} };
+    sheet.addEventListener('click', ev => {
+      if (ev.target === sheet) close();
+      if (ev.target.closest('[data-jrn-close]')) close();
     });
   }
 
@@ -6495,18 +6648,26 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
                       const dt = new Date(r.date_controle);
                       const hh = String(dt.getHours()).padStart(2,'0') + ':' + String(dt.getMinutes()).padStart(2,'0');
                       const c = r.contenu || {};
-                      const who = c.operator || (c.signature && (c.signature.prenom||'') + ' ' + (c.signature.nom||'')).trim() || '—';
-                      const parcours = c.parcours || c.kind || (isDeb ? 'Démarrage' : 'Fermeture');
+                      const who = (c.operateur && c.operateur.nom)
+                               || c.signataire
+                               || c.signe
+                               || ((c.signaturePrenom||'')+' '+(c.signatureNom||'')).trim()
+                               || '—';
+                      const parcoursLbl = Array.isArray(c.parcours)
+                        ? (c.parcours.map(s => s.lbl || s.k).filter(Boolean).join(' · ') || (isDeb ? 'Démarrage' : 'Fermeture'))
+                        : (c.kind || (isDeb ? 'Démarrage' : 'Fermeture'));
                       const nc = r.nc_detectee;
+                      const rid = r.id || (r.date_controle + '|' + r.module);
                       return `
-                        <div class="jrn-row">
+                        <button type="button" class="jrn-row jrn-row-btn" data-jrn-open="${escH(rid)}">
                           <div class="jrn-ic ${isDeb?'is-deb':'is-fin'}">${isDeb?'▶':'■'}</div>
                           <div class="jrn-body">
                             <div class="jrn-t"><b>${isDeb?'Démarrer la journée':'Terminer la journée'}</b><span class="jrn-h">${hh}</span></div>
-                            <div class="jrn-s">${escH(who)} · ${escH(parcours)}</div>
+                            <div class="jrn-s">${escH(who)} · ${escH(parcoursLbl)}</div>
                           </div>
                           ${nc ? `<span class="conform ko" style="flex-shrink:0">NC</span>` : `<span class="conform ok" style="flex-shrink:0">Signé</span>`}
-                        </div>
+                          <span class="jrn-arr">›</span>
+                        </button>
                       `;
                     }).join('')}
                   </div>
@@ -11234,6 +11395,17 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
        entre sur journeeEnd aujourd hui, jendLoad() a deja remis a zero
        (dateISO change). Pour un re-clic en journee signee du jour, on
        laisse le screen afficher le message bouclee. */
+    /* Journal des journees signees : chaque row du Pack DDPP ouvre le
+       rapport detail complet (date, heure, operateur, parcours, zones,
+       froid, huiles, securite, photos grand format). */
+    const jrnOpen = e.target.closest('[data-jrn-open]');
+    if (jrnOpen){
+      const rid = jrnOpen.dataset.jrnOpen;
+      const all = Array.isArray(state.controlesMois) ? state.controlesMois : [];
+      const row = all.find(x => String(x.id || (x.date_controle + '|' + x.module)) === rid);
+      if (row) openJourneeDetail(row);
+      return;
+    }
     /* Bouclier Inspection : ouvre un modal plein ecran avec le detail du
        calcul. Montre chaque critere, les points perdus et comment les
        recuperer. Pas de bluff : chaque chiffre est calcule depuis
