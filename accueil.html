@@ -534,7 +534,7 @@ svg{display:inline-block;vertical-align:middle;flex-shrink:0}
     </nav>
     <div class="header-actions">
       <a href="connexion.html" class="btn btn-ghost sm hide-sm">Se connecter</a>
-      <a href="haccp.html?essai=1" class="btn btn-brand sm">Essai gratuit</a>
+      <a href="#tarifs" class="btn btn-brand sm">Je me lance</a>
       <button type="button" class="btn btn-ghost icon hide-lg" id="menu-ouvrir" aria-label="Ouvrir le menu">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
       </button>
@@ -560,13 +560,13 @@ svg{display:inline-block;vertical-align:middle;flex-shrink:0}
         Nomos Audit pour savoir où vous en êtes. Nomos Traça pour piloter au quotidien et sortir votre Pack DDPP en 60 s. Restaurateurs, boulangers, bouchers, traiteurs.
       </p>
       <div class="hero-ctas animate-rise" style="--delai:240ms">
-        <a href="haccp.html?essai=1" class="btn btn-brand lg">
-          Essai gratuit 10 jours
+        <a href="#tarifs" class="btn btn-brand lg">
+          Je me lance
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
         </a>
       </div>
       <ul class="hero-atouts animate-rise" style="--delai:320ms">
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Sans carte bancaire</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Sans engagement</li>
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Prêt en 10 minutes</li>
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Pensé pour le téléphone</li>
       </ul>
@@ -607,11 +607,11 @@ svg{display:inline-block;vertical-align:middle;flex-shrink:0}
       </div>
       <div class="produits-grid">
 
-        <a href="haccp.html?essai=1" class="carte">
+        <a href="#tarifs" class="carte">
           <div class="carte-head">
             <img src="img/logo-traca.png?v=732" alt="" loading="lazy">
             <h3>Nomos Traça</h3>
-            <span class="tag">10 j · sans CB</span>
+            <span class="tag">Dès 24 €/mois</span>
           </div>
           <p class="carte-pitch">Pilotez l'hygiène au quotidien, sans y penser.</p>
           <ul class="carte-modules">
@@ -622,7 +622,7 @@ svg{display:inline-block;vertical-align:middle;flex-shrink:0}
           </ul>
           <p class="carte-desc">Relevés, traçabilité, Pack DDPP prêt en 60 s.</p>
           <span class="carte-foot">
-            Démarrer l'essai
+            Je me lance
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
           </span>
         </a>
@@ -753,7 +753,7 @@ svg{display:inline-block;vertical-align:middle;flex-shrink:0}
               <li>Codes partagés, accès mobile + web</li>
               <li>Autres modules verrouillés (évolutif Pro)</li>
             </ul>
-            <a href="haccp.html?essai=1" class="btn btn-default">Démarrer l'essai</a>
+            <a href="connexion.html?formule=essentiel" class="btn btn-default">Je me lance</a>
           </article>
 
           <article class="formule pop">
@@ -770,7 +770,7 @@ svg{display:inline-block;vertical-align:middle;flex-shrink:0}
               <li>Tableau de bord + suivi non-conformités</li>
               <li>Export mensuel automatique par mail</li>
             </ul>
-            <a href="haccp.html?essai=1" class="btn btn-brand">Démarrer l'essai</a>
+            <a href="connexion.html?formule=pro" class="btn btn-brand">Je me lance</a>
           </article>
 
           <article class="formule">
@@ -786,17 +786,17 @@ svg{display:inline-block;vertical-align:middle;flex-shrink:0}
               <li>Adresse premium@nomos-haccp.fr dédiée</li>
               <li>Priorité sur les nouvelles fonctions en bêta</li>
             </ul>
-            <a href="haccp.html?essai=1" class="btn btn-default">Démarrer l'essai</a>
+            <a href="connexion.html?formule=business" class="btn btn-default">Je me lance</a>
           </article>
 
         </div>
 
         <div class="essai-bloc">
           <div>
-            <strong>Essai gratuit 10 jours.</strong>
-            Toutes les fonctions de la formule Pro, sans carte bancaire.
+            <strong>Sans engagement.</strong>
+            Résiliez à tout moment depuis votre portail, aucun frais caché.
           </div>
-          <a href="haccp.html?essai=1" class="btn btn-brand">Commencer l'essai</a>
+          <a href="#tarifs" class="btn btn-brand" onclick="document.getElementById('tarifs').scrollIntoView({behavior:'smooth',block:'start'});return false;">Voir les offres</a>
         </div>
 
         <div class="tarifs-complement">
@@ -921,7 +921,7 @@ svg{display:inline-block;vertical-align:middle;flex-shrink:0}
         </details>
         <details class="question">
           <summary>Combien de temps pour démarrer ?</summary>
-          <div class="question-body">Dix minutes. Création du compte, ajout de votre établissement, premier relevé. Vous gardez 10 jours d'essai, sans carte bancaire.</div>
+          <div class="question-body">Dix minutes. Création du compte, ajout de votre établissement, premier relevé. Abonnement mensuel sans engagement, résiliable à tout moment depuis votre portail.</div>
         </details>
         <details class="question">
           <summary>Mes données sont-elles en sécurité ?</summary>
@@ -964,7 +964,7 @@ svg{display:inline-block;vertical-align:middle;flex-shrink:0}
     </div>
     <div class="footer-col">
       <p class="titre">Produits</p>
-      <a href="haccp.html?essai=1">Nomos Traça</a>
+      <a href="#tarifs">Nomos Traça</a>
       <a href="audit/index.html">Nomos Audit</a>
       <a href="#tarifs">Tarifs</a>
     </div>
@@ -1008,7 +1008,7 @@ svg{display:inline-block;vertical-align:middle;flex-shrink:0}
   </div>
   <div class="sheet-section">
     <p class="titre">Produits</p>
-    <a href="haccp.html?essai=1" class="sheet-link">Nomos Traça</a>
+    <a href="#tarifs" class="sheet-link">Nomos Traça</a>
     <a href="audit/index.html" class="sheet-link">Nomos Audit</a>
     <a href="#tarifs" class="sheet-link">Tarifs</a>
   </div>
@@ -1089,7 +1089,7 @@ svg{display:inline-block;vertical-align:middle;flex-shrink:0}
     {valeur:'19',label:'modules métier'},
     {valeur:'5',label:'secteurs couverts'},
     {valeur:'60 s',label:'pour sortir le Pack DDPP'},
-    {valeur:"10 j",label:"d'essai, sans carte"}
+    {valeur:'0 €',label:"d'installation ou activation"}
   ];
   var rail=document.getElementById('chiffres-rail');
   var html='';
@@ -1499,7 +1499,7 @@ function fermerDemo(){
             '<div style="height:.375rem;overflow:hidden;border-radius:9999px;background:oklch(1 0 0 / 15%)"><div style="height:100%;border-radius:9999px;background:var(--gold);width:'+pack+'%;transition:width .3s ease-out"></div></div>'+
             '<div style="margin-top:.75rem">'+
               (pack>=100
-                ? '<a href="haccp.html?essai=1" class="btn btn-brand">Obtenir le mien '+svg('arrow')+'</a>'
+                ? '<a href="#tarifs" class="btn btn-brand">Choisir mon offre '+svg('arrow')+'</a>'
                 : '<button type="button" class="btn btn-brand" id="gen-pack" '+(generation?'disabled':'')+'>'+(generation?'<span class="spin" style="display:inline-flex">'+svg('loader')+'</span>':svg('file'))+' Générer le Pack DDPP</button>'
               )+
             '</div>'+
