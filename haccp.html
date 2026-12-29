@@ -3136,11 +3136,26 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
     });
   }
 
+  /* Charge html2pdf a la volee. Librairie autonome (jsPDF + html2canvas)
+     qui permet de generer un vrai fichier PDF telecharge, pas une boite
+     d impression. Chargee une seule fois, mise en cache navigateur. */
+  function ensureHtml2Pdf(){
+    if (window.html2pdf) return Promise.resolve(window.html2pdf);
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js';
+      s.onload = () => resolve(window.html2pdf);
+      s.onerror = () => reject(new Error('html2pdf load'));
+      document.head.appendChild(s);
+    });
+  }
+
   /* PDF journee complete : prend un iso YYYY-MM-DD, trouve les signatures
-     Debut et Fin de ce jour pour le code client courant, et ouvre un
-     onglet HTML pre-rempli pour impression en PDF via window.print.
-     Mise en page A4, photos incluses en grand, signature texte, tableaux
-     clairs pour inspection DDPP. */
+     Debut et Fin de ce jour pour le code client courant, et TELECHARGE
+     un vrai fichier PDF nomme Journee-YYYY-MM-DD.pdf. Les photos sont
+     embarquees en base64 via html2canvas (useCORS:true parce que Supabase
+     Storage public autorise le CORS). Mise en page A4, photos en grand,
+     tableaux clairs, pret pour inspection DDPP. */
   function genererPdfJournee(iso){
     const esc = (s) => String(s==null?'':s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
     const all = Array.isArray(state.controlesMois) ? state.controlesMois : [];
@@ -3229,7 +3244,7 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
 <html lang="fr"><head><meta charset="UTF-8"><title>Journée HACCP — ${esc(dateCap)} — ${esc(etabNom)}</title>
 <style>
   *{box-sizing:border-box}
-  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:#0d1b14;max-width:820px;margin:28px auto;padding:0 24px;line-height:1.55}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:#0d1b14;width:794px;margin:0;padding:24px;line-height:1.55;background:#fff}
   .top{padding:18px 20px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:14px;margin-bottom:22px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
   .top-l h1{font-size:22px;margin:0 0 4px;font-weight:700;letter-spacing:-.02em;color:#064e3b}
   .top-l .sub{color:#166534;font-size:13.5px;font-weight:600;margin-bottom:2px}
@@ -3302,19 +3317,34 @@ ${blocFin}
   Pour une inspection : imprimez ce document en PDF ou présentez-le directement sur tablette.
 </div>
 
-<div class="actions noprint">
-  <button class="btn-print" onclick="window.print()">Imprimer / Enregistrer en PDF</button>
-  <button class="btn-close" onclick="window.close()">Fermer</button>
-</div>
-
-<` + `script>window.addEventListener('load', () => setTimeout(() => { try { window.print(); } catch(_){} }, 400));</` + `script>
 </body></html>`;
 
-    const w = window.open('', '_blank');
-    if (!w){ try { toast('Autorisez les pop-ups pour générer le PDF.'); } catch(_){} return; }
-    w.document.open();
-    w.document.write(html);
-    w.document.close();
+    try { toast('Préparation du PDF...'); } catch(_){}
+    ensureHtml2Pdf().then(html2pdf => {
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'position:fixed;left:-99999px;top:0;width:794px;background:#fff';
+      wrap.innerHTML = html.replace(/^[\s\S]*<body[^>]*>/, '').replace(/<\/body>[\s\S]*$/, '');
+      document.body.appendChild(wrap);
+      const opt = {
+        margin: [10, 10, 12, 10],
+        filename: 'Journee-' + iso + '.pdf',
+        image: { type: 'jpeg', quality: 0.92 },
+        html2canvas: { scale: 2, useCORS: true, allowTaint: false, backgroundColor: '#ffffff' },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+      };
+      html2pdf().set(opt).from(wrap).save().then(() => {
+        try { wrap.remove(); } catch(_){}
+        try { toast('PDF téléchargé'); } catch(_){}
+      }).catch(err => {
+        console.warn('pdf err', err);
+        try { wrap.remove(); } catch(_){}
+        try { toast('Erreur génération PDF'); } catch(_){}
+      });
+    }).catch(err => {
+      console.warn('html2pdf load err', err);
+      try { toast("Impossible de charger l'outil PDF (vérifiez la connexion)"); } catch(_){}
+    });
   }
 
   /* Rapport detaille d une signature Debut ou Fin de journee : affiche
@@ -11783,6 +11813,18 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
           state.jendFinished = true;
           state.jendSignedAt = Date.now();
           tachesSave();
+          /* Retour automatique au Cockpit apres signature : le hero
+             "Journee bouclee" prend le relais du Bravo. Delai court
+             pour que le toast de confirmation soit visible avant la
+             transition. */
+          try {
+            setTimeout(() => {
+              state.ecran = 'home';
+              state.jendStep = 1;
+              try { render(); } catch(_){}
+              try { window.scrollTo({ top:0, behavior:'smooth' }); } catch(_){}
+            }, 900);
+          } catch(_){}
           /* Trace officielle en base : fin de journee avec recap complet. */
           try {
             const huilesCur = Array.isArray(state.huiles)    ? state.huiles    : [];
