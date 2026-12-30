@@ -197,9 +197,36 @@
     btn.disabled = true; btn.textContent = 'Activation…';
 
     try {
-      const etabId = uuidLight();
       const codeType = PLAN_TO_CODETYPE[CURRENT_SUB.plan_key] || 'traca';
 
+      // Appelle l edge function provision-establishment qui cree l etab et le
+      // membership cote serveur (service_role bypass RLS). Idempotent : si le
+      // user a deja un etab, renvoie l existant.
+      const { data: { session: sbSess } } = await supabase.auth.getSession();
+      const accessToken = sbSess && sbSess.access_token;
+      if (!accessToken) throw new Error('Session expirée, reconnectez-vous.');
+
+      const resProv = await fetch(SUPABASE_URL + '/functions/v1/provision-establishment', {
+        method: 'POST',
+        headers: {
+          'Authorization': 'Bearer ' + accessToken,
+          'apikey': SUPABASE_ANON,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          nom: etabNom,
+          secteur: secteur,
+          siret: siret || '',
+          adresse: adresse || '',
+          code_type: codeType
+        })
+      });
+      const bodyProv = await resProv.json().catch(() => ({}));
+      if (!resProv.ok || !bodyProv.etab_id) {
+        throw new Error(bodyProv.error || ('Erreur serveur (' + resProv.status + ')'));
+      }
+
+      const etabId = bodyProv.etab_id;
       const etab = {
         id: etabId,
         nom: etabNom,
@@ -232,7 +259,7 @@
       try { localStorage.removeItem('haccp_deconnecte'); } catch(e){}
       try { localStorage.setItem('hp_onboarded', '1'); } catch(e){}
 
-      ok.textContent = 'Espace activé. Redirection…';
+      ok.textContent = bodyProv.created ? 'Espace activé. Redirection…' : 'Espace déjà actif. Redirection…';
       ok.style.display = 'block';
 
       setTimeout(() => {

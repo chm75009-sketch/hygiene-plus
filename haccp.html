@@ -29,44 +29,6 @@
       }, 1500);
     }
   } catch(e){}
-  /* Garde membership : evite qu un compte Supabase nouvellement cree herite
-     du haccp_etab_id d un autre compte deja teste sur ce navigateur (ex.
-     localStorage residuel de BLU BLU ou local-RTH75). On verifie que l user
-     authentifie Supabase est bien membre de l etab_id stocke. Si non, on
-     purge et on renvoie au portail (qui redirigera vers onboarding si pas
-     d etablissement, ou activera le bon). Sessions legacy BLU BLU (code
-     acces, pas de token Supabase) ne sont pas touchees. */
-  (async function _membershipGuard(){
-    try {
-      var etabId = localStorage.getItem('haccp_etab_id');
-      if (!etabId) return;
-      if (etabId === 'local-RTH75') return;
-      var sbKey = null;
-      try {
-        for (var i=0;i<localStorage.length;i++){
-          var k = localStorage.key(i);
-          if (k && k.indexOf('sb-')===0 && k.indexOf('-auth-token')>0){ sbKey = k; break; }
-        }
-      } catch(_){}
-      if (!sbKey) return;
-      var sbRaw = localStorage.getItem(sbKey);
-      if (!sbRaw) return;
-      var tok=null, userId=null;
-      try { var j = JSON.parse(sbRaw); tok = j && j.access_token; userId = j && j.user && j.user.id; } catch(_){ return; }
-      if (!tok || !userId) return;
-      var SB = 'https://kiknaxuzpovvivkjqzss.supabase.co';
-      var ANON = 'sb_publishable_hH7xvXyplV50Ob28-T1qBw_4jivVaN9';
-      var url = SB + '/rest/v1/memberships?select=establishment_id&user_id=eq.' + encodeURIComponent(userId) + '&establishment_id=eq.' + encodeURIComponent(etabId) + '&limit=1';
-      var r = await fetch(url, { headers: { 'apikey': ANON, 'Authorization': 'Bearer ' + tok, 'Accept':'application/json' }});
-      if (!r.ok) return;
-      var rows = await r.json();
-      if (Array.isArray(rows) && rows.length > 0) return;
-      ['haccp_etab_id','haccp_etab','haccp_equipe','haccp_equipe_maj','haccp_last_code','haccp_etab_code','hp_journee','hp_journee_end','hp_net_photos','hp_taches'].forEach(function(k){
-        try { localStorage.removeItem(k); } catch(_){}
-      });
-      location.replace('portail.html');
-    } catch(_){}
-  })();
 })();
 </script>
 <meta charset="UTF-8">
@@ -2145,7 +2107,7 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
   const state = {
     ecran: 'home',
     modeDetaille: true,
-    modeGuide:    true,
+    modeGuide:    false,
     taches: { 'temp': false, 'hyg': false, 'net-ouv': true, 'rec': false, 'cuis': false, 'huiles': false, 'etiq': false, 'net-ferm': false, 'docs': false },
     temps: { 'f1': 4, 'f2': 6, 'f3': -18 },
     hygieneEq: { 'alex': false, 'sarah': false, 'marc': false, 'lea': false, 'tom': false },
@@ -13357,6 +13319,68 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
               if (u.email && !sess.userEmail) sess.userEmail = u.email;
               try { localStorage.setItem("haccp_session_v10", JSON.stringify(sess)); } catch(_){}
               try { window.dispatchEvent(new Event("nomos:session")); } catch(_){}
+              /* Backfill etab_id : si le user a un membership owner mais que
+                 son haccp_etab_id localStorage ne correspond pas (ou est
+                 absent), on resynchronise depuis provision-establishment
+                 (idempotent). Evite que des releves soient inseres avec un
+                 code_client qui n existe pas en base et que les RLS
+                 rejettent silencieusement. */
+              (async function _backfillEtab(){
+                try {
+                  var tok = r.data.session.access_token;
+                  if (!tok) return;
+                  var localEtab = localStorage.getItem("haccp_etab_id") || "";
+                  var SB = "https://kiknaxuzpovvivkjqzss.supabase.co";
+                  var ANON = "sb_publishable_hH7xvXyplV50Ob28-T1qBw_4jivVaN9";
+                  var mr = await fetch(SB + "/rest/v1/memberships?select=establishment_id,role&user_id=eq." + encodeURIComponent(u.id) + "&limit=1", {
+                    headers: { "apikey": ANON, "Authorization": "Bearer " + tok, "Accept": "application/json" }
+                  });
+                  if (!mr.ok) return;
+                  var rows = await mr.json();
+                  if (Array.isArray(rows) && rows.length > 0){
+                    var realEtab = String(rows[0].establishment_id || "");
+                    if (realEtab && realEtab !== localEtab){
+                      try { localStorage.setItem("haccp_etab_id", realEtab); } catch(_){}
+                      try {
+                        var se = JSON.parse(localStorage.getItem("haccp_session_v10") || "{}");
+                        se.etabId = realEtab;
+                        localStorage.setItem("haccp_session_v10", JSON.stringify(se));
+                      } catch(_){}
+                      /* Reload pour recharger les donnees avec le bon etab. */
+                      location.reload();
+                    }
+                    return;
+                  }
+                  /* Pas de membership : si pas d etab en localStorage non plus,
+                     il faut onboarder. On redirige vers le portail qui
+                     orientera. Si un etab localStorage existe mais pas de
+                     membership, on provision avec les infos qu on a. */
+                  if (!localEtab){
+                    location.replace("portail.html");
+                    return;
+                  }
+                  var etabNom = "";
+                  try { etabNom = (JSON.parse(localStorage.getItem("haccp_etab") || "{}").nom) || ""; } catch(_){}
+                  try { if (!etabNom){ var se2 = JSON.parse(localStorage.getItem("haccp_session_v10") || "{}"); etabNom = se2.etabNom || ""; } } catch(_){}
+                  if (!etabNom){ location.replace("portail.html"); return; }
+                  var pv = await fetch(SB + "/functions/v1/provision-establishment", {
+                    method: "POST",
+                    headers: { "apikey": ANON, "Authorization": "Bearer " + tok, "Content-Type": "application/json" },
+                    body: JSON.stringify({ nom: etabNom })
+                  });
+                  if (!pv.ok) return;
+                  var pb = await pv.json();
+                  if (pb && pb.etab_id && pb.etab_id !== localEtab){
+                    try { localStorage.setItem("haccp_etab_id", pb.etab_id); } catch(_){}
+                    try {
+                      var se3 = JSON.parse(localStorage.getItem("haccp_session_v10") || "{}");
+                      se3.etabId = pb.etab_id;
+                      localStorage.setItem("haccp_session_v10", JSON.stringify(se3));
+                    } catch(_){}
+                    location.reload();
+                  }
+                } catch(_){}
+              })();
             } catch(e){}
           }
         });
