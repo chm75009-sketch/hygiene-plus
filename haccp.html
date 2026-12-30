@@ -13703,50 +13703,27 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
               if (u.email && !sess.userEmail) sess.userEmail = u.email;
               try { localStorage.setItem("haccp_session_v10", JSON.stringify(sess)); } catch(_){}
               try { window.dispatchEvent(new Event("nomos:session")); } catch(_){}
-              /* Backfill etab_id : si le user a un membership owner mais que
-                 son haccp_etab_id localStorage ne correspond pas (ou est
-                 absent), on resynchronise depuis provision-establishment
-                 (idempotent). Evite que des releves soient inseres avec un
-                 code_client qui n existe pas en base et que les RLS
-                 rejettent silencieusement. */
+              /* Synchro etab_id automatique au boot. On appelle
+                 systematiquement provision-establishment qui est
+                 idempotent cote serveur : s il existe deja un membership
+                 pour ce user, il renvoie l etab_id en base ; sinon il le
+                 cree et le renvoie. L etab_id renvoye est le PK (donc le
+                 bon code_client pour controles_haccp). On ecrit en
+                 localStorage et on recharge si c etait different. Evite
+                 tout bricolage manuel dans la console : l app repare
+                 d elle-meme un localStorage pointant vers un code bidon
+                 qui n existe pas en base. */
               (async function _backfillEtab(){
                 try {
                   var tok = r.data.session.access_token;
                   if (!tok) return;
                   var localEtab = localStorage.getItem("haccp_etab_id") || "";
-                  var SB = "https://kiknaxuzpovvivkjqzss.supabase.co";
-                  var ANON = "sb_publishable_hH7xvXyplV50Ob28-T1qBw_4jivVaN9";
-                  var mr = await fetch(SB + "/rest/v1/memberships?select=establishment_id,role&user_id=eq." + encodeURIComponent(u.id) + "&limit=1", {
-                    headers: { "apikey": ANON, "Authorization": "Bearer " + tok, "Accept": "application/json" }
-                  });
-                  if (!mr.ok) return;
-                  var rows = await mr.json();
-                  if (Array.isArray(rows) && rows.length > 0){
-                    var realEtab = String(rows[0].establishment_id || "");
-                    if (realEtab && realEtab !== localEtab){
-                      try { localStorage.setItem("haccp_etab_id", realEtab); } catch(_){}
-                      try {
-                        var se = JSON.parse(localStorage.getItem("haccp_session_v10") || "{}");
-                        se.etabId = realEtab;
-                        localStorage.setItem("haccp_session_v10", JSON.stringify(se));
-                      } catch(_){}
-                      /* Reload pour recharger les donnees avec le bon etab. */
-                      location.reload();
-                    }
-                    return;
-                  }
-                  /* Pas de membership : si pas d etab en localStorage non plus,
-                     il faut onboarder. On redirige vers le portail qui
-                     orientera. Si un etab localStorage existe mais pas de
-                     membership, on provision avec les infos qu on a. */
-                  if (!localEtab){
-                    location.replace("portail.html");
-                    return;
-                  }
                   var etabNom = "";
                   try { etabNom = (JSON.parse(localStorage.getItem("haccp_etab") || "{}").nom) || ""; } catch(_){}
                   try { if (!etabNom){ var se2 = JSON.parse(localStorage.getItem("haccp_session_v10") || "{}"); etabNom = se2.etabNom || ""; } } catch(_){}
                   if (!etabNom){ etabNom = "Mon établissement"; }
+                  var SB = "https://kiknaxuzpovvivkjqzss.supabase.co";
+                  var ANON = "sb_publishable_hH7xvXyplV50Ob28-T1qBw_4jivVaN9";
                   var pv = await fetch(SB + "/functions/v1/provision-establishment", {
                     method: "POST",
                     headers: { "apikey": ANON, "Authorization": "Bearer " + tok, "Content-Type": "application/json" },
@@ -13754,15 +13731,30 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
                   });
                   if (!pv.ok) return;
                   var pb = await pv.json();
-                  if (pb && pb.etab_id && pb.etab_id !== localEtab){
-                    try { localStorage.setItem("haccp_etab_id", pb.etab_id); } catch(_){}
-                    try {
-                      var se3 = JSON.parse(localStorage.getItem("haccp_session_v10") || "{}");
-                      se3.etabId = pb.etab_id;
-                      localStorage.setItem("haccp_session_v10", JSON.stringify(se3));
-                    } catch(_){}
-                    location.reload();
-                  }
+                  if (!pb || !pb.etab_id) return;
+                  var realEtab = String(pb.etab_id);
+                  if (realEtab === localEtab) return;
+                  try { localStorage.setItem("haccp_etab_id", realEtab); } catch(_){}
+                  try {
+                    var etabObj = (pb.etab && typeof pb.etab === "object") ? pb.etab : {};
+                    var localEtabObj = {};
+                    try { localEtabObj = JSON.parse(localStorage.getItem("haccp_etab") || "{}"); } catch(_){}
+                    var merged = Object.assign({}, localEtabObj, {
+                      id: realEtab,
+                      nom: etabObj.nom || localEtabObj.nom || etabNom
+                    });
+                    localStorage.setItem("haccp_etab", JSON.stringify(merged));
+                  } catch(_){}
+                  try {
+                    var se3 = JSON.parse(localStorage.getItem("haccp_session_v10") || "{}");
+                    se3.etabId = realEtab;
+                    if (!se3.etabNom) se3.etabNom = etabNom;
+                    localStorage.setItem("haccp_session_v10", JSON.stringify(se3));
+                  } catch(_){}
+                  /* Reload pour recharger les donnees avec le bon
+                     code_client. Sans ca, les requetes deja parties
+                     continueraient sur l ancien code bidon. */
+                  location.reload();
                 } catch(_){}
               })();
             } catch(e){}
