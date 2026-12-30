@@ -237,12 +237,14 @@ function buildNavbar(activePage) {
   var authAction = sess ? 'logoutAndRedirect()' : "window.location.href='audit.html'";
 
   var pages = [
-    { href: '../accueil.html',            label: 'Accueil',          id: 'home' },
-    { href: 'index.html',                 label: 'Audit',            id: 'audit-home' },
-    { href: 'documents.html',             label: 'Documents',        id: 'documents' },
-    { href: 'controles.html',             label: 'Contrôles DDPP',   id: 'controles' },
-    { href: 'sanctions.html',             label: 'Sanctions',        id: 'sanctions' },
-    { href: 'tarifs.html',                label: 'Tarifs',           id: 'tarifs' }
+    { href: '../accueil.html',               label: 'Accueil',          id: 'home' },
+    { href: 'index.html',                    label: 'Audit',            id: 'audit-home' },
+    { href: 'documents.html',                label: 'Documents',        id: 'documents' },
+    { href: 'controles.html',                label: 'Contrôles DDPP',   id: 'controles' },
+    { href: 'sanctions.html',                label: 'Sanctions',        id: 'sanctions' },
+    { href: 'tarifs.html',                   label: 'Tarifs',           id: 'tarifs' },
+    { href: '../accueil.html#demonstration', label: 'Contact',          id: 'contact' },
+    { href: '../accueil.html#questions',     label: 'FAQ',              id: 'faq' }
   ];
 
   var desktopLinks = pages.map(function(p) {

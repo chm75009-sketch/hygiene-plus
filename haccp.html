@@ -11192,6 +11192,27 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
     /* Badge offline queue : repeint apres chaque render pour qu il reste
        visible et a jour quel que soit l ecran. */
     try { paintQueueBadge(); } catch(_){}
+    /* Bandeau de responsabilite reglementaire : rappel du cadre
+       Reglement CE 852/2004 inséré automatiquement avant chaque bouton
+       data-valider. Repris de Nomos pour la couverture juridique au
+       moment de la signature. Mode expert force, donc pas de toggle
+       champs facultatifs : tout est visible par defaut. */
+    try {
+      el.querySelectorAll('button[data-valider]').forEach(function(btn){
+        var prev = btn.previousElementSibling;
+        if (prev && prev.classList && prev.classList.contains('bandeau-responsabilite')) return;
+        var b = document.createElement('div');
+        b.className = 'bandeau-responsabilite';
+        b.style.cssText = 'background:oklch(0.97 0.035 85);border:1px solid oklch(0.82 0.11 80);border-radius:11px;padding:12px 14px;margin:14px 0 8px;color:oklch(0.35 0.11 55);font-size:12px;line-height:1.55';
+        b.innerHTML =
+          '<div style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:12.5px;color:oklch(0.4 0.14 55);margin-bottom:6px">' +
+            '<span style="font-size:14px">⚠️</span>Avant de valider' +
+          '</div>' +
+          '<div style="margin-bottom:6px">Les cases marquées d\u2019un astérisque rouge <strong style="color:#dc2626">\u2605</strong> doivent être renseignées. À défaut, le rapport sera considéré comme <strong>non conforme</strong> et pourra être rejeté lors d\u2019un contrôle DDPP.</div>' +
+          '<div style="font-size:11px;font-style:italic;color:oklch(0.4 0.14 55)">Validation sous votre seule responsabilité, conformément à votre Plan de Maîtrise Sanitaire (Règlement CE 852/2004).</div>';
+        btn.parentNode.insertBefore(b, btn);
+      });
+    } catch(_){}
     /* Retour : sur toute page sauf la home, on garantit un bouton retour en haut. */
     if (state.ecran !== 'home'){
       el.querySelectorAll('.scene').forEach(sc => {
