@@ -2144,7 +2144,7 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
 (function(){
   const state = {
     ecran: 'home',
-    modeDetaille: (function(){ try { return localStorage.getItem('hp_mode_detaille') === '1'; } catch(_){ return false; } })(),
+    modeDetaille: true,
     modeGuide:    (function(){ try { return localStorage.getItem('hp_mode_guide') === '1'; } catch(_){ return false; } })(),
     taches: { 'temp': false, 'hyg': false, 'net-ouv': true, 'rec': false, 'cuis': false, 'huiles': false, 'etiq': false, 'net-ferm': false, 'docs': false },
     temps: { 'f1': 4, 'f2': 6, 'f3': -18 },
@@ -6017,7 +6017,7 @@ ${blocFin}
           <span class="tgrp-ico">${ic.thermo}</span>
           <div class="tgrp-t">
             <div class="tgrp-ttl">3. Relever les T° du camion</div>
-            <div class="tgrp-sub">${state.modeDetaille?'Un compartiment par zone (positif, négatif, chaud, sec)':'Activez le mode détaillé pour plusieurs compartiments'}</div>
+            <div class="tgrp-sub">Un compartiment par zone (positif, négatif, chaud, sec)</div>
           </div>
           ${state.modeDetaille ? `<button class="btn-ghost" id="btnRecCompAdd" style="padding:7px 12px;font-size:12px">${ic.add}Compartiment</button>` : ''}
         </div>
@@ -7479,14 +7479,6 @@ ${blocFin}
         </button>
       </div>
       <div class="set-grp">
-        <button class="set-row" id="btnToggleDetaille" style="width:100%">
-          <span class="set-ico">${ic.cog}</span>
-          <span class="set-body">
-            <div class="set-ttl">Mode détaillé</div>
-            <div class="set-sub">${state.modeDetaille ? 'Activé : tous les champs facultatifs affichés' : 'Désactivé : seuls les champs essentiels affichés'}</div>
-          </span>
-          <span class="conform ${state.modeDetaille?'ok':''}" style="${state.modeDetaille?'':'opacity:.5'}">${state.modeDetaille?'Activé':'Désactivé'}</span>
-        </button>
         <button class="set-row" id="${state.modeGuide?'btnModeExpert':'btnModeGuide'}" style="width:100%">
           <span class="set-ico">${ic.grid}</span>
           <span class="set-body">
@@ -12692,14 +12684,6 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
     if (e.target.closest('#btnCapSync')){
       e.stopPropagation();
       pullSondesCloud();
-      return;
-    }
-    if (e.target.closest('#btnToggleDetaille')){
-      e.stopPropagation();
-      state.modeDetaille = !state.modeDetaille;
-      try { localStorage.setItem('hp_mode_detaille', state.modeDetaille ? '1' : '0'); } catch(_){}
-      toast(state.modeDetaille ? 'Mode détaillé activé' : 'Mode détaillé désactivé');
-      render();
       return;
     }
     if (e.target.closest('#btnSauvExport')){
