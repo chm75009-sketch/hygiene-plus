@@ -13746,7 +13746,7 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
                   var etabNom = "";
                   try { etabNom = (JSON.parse(localStorage.getItem("haccp_etab") || "{}").nom) || ""; } catch(_){}
                   try { if (!etabNom){ var se2 = JSON.parse(localStorage.getItem("haccp_session_v10") || "{}"); etabNom = se2.etabNom || ""; } } catch(_){}
-                  if (!etabNom){ location.replace("portail.html"); return; }
+                  if (!etabNom){ etabNom = "Mon établissement"; }
                   var pv = await fetch(SB + "/functions/v1/provision-establishment", {
                     method: "POST",
                     headers: { "apikey": ANON, "Authorization": "Bearer " + tok, "Content-Type": "application/json" },
