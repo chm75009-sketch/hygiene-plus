@@ -3148,13 +3148,137 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
     const nom  = (state_[key] && state_[key].nom) || readNom() || '';
     return { pren, nom, sig: (pren + ' ' + nom).trim() || 'Responsable' };
   }
+  /* File d attente offline : tout releve qui ne part pas en base (session
+     perdue, reseau coupe, serveur qui refuse) est stocke dans
+     localStorage sous hp_insert_queue et re-pousse automatiquement :
+     - au prochain chargement de l app une fois la session Supabase
+       recuperee et le code_client synchronise,
+     - des que le navigateur declenche l event online,
+     - et toutes les 60 secondes tant qu il reste des elements.
+     Plus de donnee perdue meme en cas de coupure brutale. */
+  const INSERT_QUEUE_KEY = 'hp_insert_queue';
+  function _queueRead(){
+    try { return JSON.parse(localStorage.getItem(INSERT_QUEUE_KEY) || '[]') || []; }
+    catch(_){ return []; }
+  }
+  function _queueWrite(arr){
+    try { localStorage.setItem(INSERT_QUEUE_KEY, JSON.stringify(Array.isArray(arr)?arr:[])); } catch(_){}
+    try { paintQueueBadge(); } catch(_){}
+  }
+  function _queuePush(payload){
+    const q = _queueRead();
+    q.push({ id: 'q_' + Date.now() + '_' + Math.random().toString(36).slice(2,8),
+             payload, savedAt: Date.now(), tries: 0 });
+    _queueWrite(q);
+  }
+  async function _drainInsertQueue(){
+    const supa = window.__NOMOS_SUPABASE__;
+    const etabId = localStorage.getItem('haccp_etab_id');
+    if (!supa || !etabId) return { done:0, left: _queueRead().length };
+    if (_drainInsertQueue._running) return { done:0, left: _queueRead().length };
+    _drainInsertQueue._running = true;
+    try {
+      let q = _queueRead();
+      if (!q.length) return { done:0, left:0 };
+      let done = 0;
+      const remaining = [];
+      for (let i = 0; i < q.length; i++){
+        const item = q[i];
+        const p = Object.assign({}, item.payload || {}, { code_client: String(etabId) });
+        try {
+          const { error } = await supa.from('controles_haccp').insert([p]);
+          if (error){
+            item.tries = (item.tries||0) + 1;
+            item.lastError = String(error.message||error.code||'');
+            remaining.push(item);
+          } else {
+            done++;
+            try {
+              if (!Array.isArray(state.controlesMois)) state.controlesMois = [];
+              state.controlesMois.unshift(p);
+            } catch(_){}
+          }
+        } catch(ex){
+          item.tries = (item.tries||0) + 1;
+          item.lastError = String(ex && ex.message || ex);
+          remaining.push(item);
+        }
+      }
+      _queueWrite(remaining);
+      if (done > 0){
+        try { paintInspectionBadge(); } catch(_){}
+        try { if (typeof render === 'function') render(); } catch(_){}
+        try { if (typeof toast === 'function') toast(done + ' relevé' + (done>1?'s':'') + ' en attente envoyé' + (done>1?'s':'') + ' en base'); } catch(_){}
+      }
+      return { done, left: remaining.length };
+    } finally {
+      _drainInsertQueue._running = false;
+    }
+  }
+  /* Indicateur visible dans le cockpit. Met a jour un badge .hp-queue-pill
+     si present dans le DOM (injecte par le header mobile). Silencieux si
+     rien dans la file. */
+  function paintQueueBadge(){
+    try {
+      const n = _queueRead().length;
+      const els = document.querySelectorAll('.hp-queue-pill');
+      els.forEach(el => {
+        if (n > 0){
+          el.textContent = n + ' en attente de synchro';
+          el.style.display = '';
+        } else {
+          el.style.display = 'none';
+        }
+      });
+    } catch(_){}
+  }
+  /* Drain automatique : au boot (apres synchro etab_id), sur event online,
+     et toutes les 60 secondes. Pas d appels simultanés grace au flag
+     _running. */
+  (function _installQueueDrain(){
+    try {
+      window.addEventListener('online', () => { _drainInsertQueue(); });
+      setInterval(() => { try { _drainInsertQueue(); } catch(_){} }, 60000);
+    } catch(_){}
+  })();
+
   async function _insert(payload){
     const supa = window.__NOMOS_SUPABASE__;
     const etabId = localStorage.getItem('haccp_etab_id');
-    if (!supa || !etabId) return false;
+    if (!supa || !etabId) {
+      /* Session ou code_client manquant au moment de la validation : on
+         stocke en queue pour reemission automatique des que l identite
+         est reparee au boot suivant. Jamais de releve dans le vide. */
+      _queuePush(payload);
+      try {
+        if (!Array.isArray(state.controlesMois)) state.controlesMois = [];
+        state.controlesMois.unshift(Object.assign({}, payload, { _queued:true }));
+        try { paintInspectionBadge(); } catch(_){}
+        if (typeof render === 'function') render();
+      } catch(_){}
+      return true;
+    }
     payload.code_client = String(etabId);
-    const { error } = await supa.from('controles_haccp').insert([payload]);
-    if (error) { console.warn('insert', error); return false; }
+    let error = null;
+    try {
+      const r = await supa.from('controles_haccp').insert([payload]);
+      error = r.error;
+    } catch(ex){
+      error = { message: String(ex && ex.message || ex) };
+    }
+    if (error) {
+      console.warn('insert', error);
+      /* Echec reseau, RLS ou serveur : on garde la trace locale et on
+         retentera automatiquement. */
+      _queuePush(payload);
+      try {
+        if (!Array.isArray(state.controlesMois)) state.controlesMois = [];
+        state.controlesMois.unshift(Object.assign({}, payload, { _queued:true }));
+        try { paintInspectionBadge(); } catch(_){}
+        if (typeof render === 'function') render();
+      } catch(_){}
+      return true;
+    }
     /* Hot reload local : la row vient d etre acceptee en base.
        On la pousse tout de suite dans state.controlesMois pour que
        le Pack DDPP, le score Inspection et le Journal des journees
@@ -3165,6 +3289,9 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
       try { paintInspectionBadge(); } catch(_){}
       if (typeof render === 'function') render();
     } catch(_){}
+    /* Opportuniste : si l insert passe, la session est bonne, on tente
+       de vider ce qui etait reste en attente. */
+    try { _drainInsertQueue(); } catch(_){}
     return true;
   }
 
@@ -5287,6 +5414,8 @@ ${blocFin}
             : `<span class="hp-timer-tag"><span class="hp-timer-dot"></span><b>${_minHyg} min</b> restantes</span>`}
         </div>
       </div>
+
+      <div class="hp-queue-pill" style="display:none;margin:6px 0 10px;padding:9px 12px;background:oklch(0.97 0.025 70);border:1px solid oklch(0.85 0.09 70);border-radius:10px;color:oklch(0.35 0.11 55);font-size:12.5px;font-weight:600"></div>
 
       ${renderAlertesBanner()}
 
@@ -11060,6 +11189,9 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
     /* Mode Guidé : home remplacé par le parcours tuiles. */
     const screenFn = (state.ecran === 'home' && state.modeGuide) ? screenGuide : (SCREENS[state.ecran] || screenHome);
     el.innerHTML = screenFn();
+    /* Badge offline queue : repeint apres chaque render pour qu il reste
+       visible et a jour quel que soit l ecran. */
+    try { paintQueueBadge(); } catch(_){}
     /* Retour : sur toute page sauf la home, on garantit un bouton retour en haut. */
     if (state.ecran !== 'home'){
       el.querySelectorAll('.scene').forEach(sc => {
@@ -13733,7 +13865,12 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
                   var pb = await pv.json();
                   if (!pb || !pb.etab_id) return;
                   var realEtab = String(pb.etab_id);
-                  if (realEtab === localEtab) return;
+                  if (realEtab === localEtab) {
+                    /* Meme id : on tente de vider la file offline tout de
+                       suite, puisque la session est bonne. */
+                    try { _drainInsertQueue(); } catch(_){}
+                    return;
+                  }
                   try { localStorage.setItem("haccp_etab_id", realEtab); } catch(_){}
                   try {
                     var etabObj = (pb.etab && typeof pb.etab === "object") ? pb.etab : {};
