@@ -2282,6 +2282,115 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
   const scoreOk = () => Object.values(state.taches).filter(v => v).length;
   const scorePct = () => Math.round(scoreOk() * 100 / SCORE_TOTAL);
 
+  /* Retourne la liste des enceintes hors seuil sans action corrective
+     renseignee. Centralise pour etre reutilisee par les modules et par le
+     parcours Terminer la journee. */
+  function enceintesHorsSeuilSansAction(){
+    const out = [];
+    (state.enceintes||[]).forEach(e => {
+      const raw = state.temps[e.id];
+      const v = (raw===undefined || raw===null || raw==='') ? NaN : parseFloat(String(raw).replace(',', '.'));
+      if (isNaN(v)) return;
+      const seuil = (typeof e.seuil === 'number') ? e.seuil : 4;
+      const koHaut = (seuil >= 0) && (v > seuil);
+      const koBas  = (seuil <  0) && (v > seuil);
+      if (koHaut || koBas){
+        const nc = (state.tempNC && state.tempNC[e.id]) || {};
+        const act = String(nc.action||'').trim();
+        if (act.length < 3) out.push(e.nom || e.id);
+      }
+    });
+    return out;
+  }
+
+  /* Garde-fou : refuse la validation d un module si une non-conformite
+     detectee n a pas d action corrective renseignee. Retourne
+     { ok:true } ou { ok:false, msg:'...', scrollTo:'#selecteur-cible' }. */
+  function ncRequireAction(slot){
+    if (slot === 'temp'){
+      const bads = enceintesHorsSeuilSansAction();
+      if (bads.length){
+        return {
+          ok: false,
+          msg: 'Enceinte(s) hors seuil sans action corrective : ' + bads.join(', ') + '. Impossible de valider tant que la non-conformité n\'est pas tracée.',
+          scrollTo: '[data-tnc-focus]'
+        };
+      }
+    }
+    if (slot === 'net-ouv' || slot === 'net-ferm'){
+      const bads = [];
+      Object.keys(state.netStatut || {}).forEach(z => {
+        if (state.netStatut[z] === 'bad'){
+          const nc = (state.netNC || {})[z] || {};
+          const act = String(nc.action||'').trim();
+          if (act.length < 3) bads.push(z);
+        }
+      });
+      if (bads.length){
+        return {
+          ok: false,
+          msg: 'Zone(s) non conforme(s) sans action corrective : ' + bads.join(', ') + '. Indiquez ce que vous avez fait avant de valider.',
+          scrollTo: '[data-netnc-focus]'
+        };
+      }
+    }
+    if (slot === 'rec'){
+      const r = state.reception || {};
+      const prods = Array.isArray(r.produits) ? r.produits : [];
+      const bads = [];
+      prods.forEach((p, i) => {
+        const nc = !!(p && p.nc);
+        const act = String((p && p.action) || '').trim();
+        if (nc && act.length < 3) bads.push('Ligne ' + (i+1) + (p.nom?' ('+p.nom+')':''));
+      });
+      /* Vehicule hors norme : attend r.vehAction si r.veh.tempRespect === 'non'. */
+      if (r.veh && r.veh.tempRespect === 'non'){
+        const va = String(r.vehAction||'').trim();
+        if (va.length < 3) bads.push('Camion hors temperature');
+      }
+      if (bads.length){
+        return { ok:false, msg:'Action corrective manquante sur : ' + bads.join(' · ') + '.' };
+      }
+    }
+    if (slot === 'cuis'){
+      const plats = (state.cuisson && state.cuisson.plats) || [];
+      const bads = [];
+      plats.forEach((p, i) => {
+        const t = parseFloat(String(p && p.tCoeur).replace(',', '.'));
+        if (!isNaN(t) && t < 63){
+          const act = String((p && p.action) || '').trim();
+          if (act.length < 3) bads.push('Plat ' + (i+1) + (p.nom?' ('+p.nom+')':''));
+        }
+      });
+      if (bads.length){
+        return { ok:false, msg:'Cuisson sous 63 °C sans action corrective : ' + bads.join(' · ') + '.' };
+      }
+    }
+    if (slot === 'huiles'){
+      const bads = [];
+      (state.huiles || []).forEach(h => {
+        const tpm = parseFloat(String(h && h.tpm).replace(',', '.'));
+        if (!isNaN(tpm) && tpm >= 24){
+          const act = String((h && h.action) || '').trim();
+          if (act.length < 3) bads.push(h.nom || 'bain');
+        }
+      });
+      if (bads.length){
+        return { ok:false, msg:'Huile en composés polaires ≥ 24 % sans action corrective : ' + bads.join(', ') + '.' };
+      }
+    }
+    if (slot === 'hyg'){
+      if (state.hygR && state.hygR.sante && state.hygR.sante.gastro){
+        const g = state.hygGastroAction || {};
+        const act = String(g.action||'').trim();
+        if (act.length < 3){
+          return { ok:false, msg:'Cas de gastro déclaré : indiquez l\'action corrective (éviction, remplacement) avant de valider.' };
+        }
+      }
+    }
+    return { ok:true };
+  }
+
   /* ---- Score Inspection-ready : vrai calcul concret, pas du bluff.
      Cible d utilisation : savoir si un controle DDPP demain se passerait
      bien. 4 criteres mesurables, ponderes :
@@ -4293,8 +4402,24 @@ ${blocFin}
     const canNext = curr.k === 'op'     ? !!state.jendOperator
                   : curr.k === 'menage' ? true
                   : curr.k === 'photos' ? photosMenageCount >= 1
-                  : curr.k === 'froid'  ? enc.every(e => D.froid[e.id])
-                  : curr.k === 'huiles' ? huiles.every(b => D.huiles[b.id])
+                  : curr.k === 'froid'  ? enc.every(e => {
+                      const st = D.froid[e.id];
+                      if (!st) return false;
+                      if (st === 'ko'){
+                        const act = String(((D.froidAction||{})[e.id])||'').trim();
+                        return act.length >= 3;
+                      }
+                      return true;
+                    })
+                  : curr.k === 'huiles' ? huiles.every(b => {
+                      const st = D.huiles[b.id];
+                      if (!st) return false;
+                      if (st === 'ko'){
+                        const act = String(((D.huilesAction||{})[b.id])||'').trim();
+                        return act.length >= 3;
+                      }
+                      return true;
+                    })
                   :                       (nbSecuOk === secuItems.length);
 
     const nextLbl = step < totalSteps
@@ -4414,14 +4539,21 @@ ${blocFin}
           const seuilTxt = (e.seuil < 0 ? '≤ ' : '≤ +') + (typeof e.seuil === 'number' ? e.seuil : (neg?-18:4)) + ' °C';
           const state1 = D.froid[e.id];
           const stClass = state1 === 'ok' ? 'has-ok' : state1 === 'ko' ? 'has-ko' : '';
+          const actVal = ((D.froidAction||{})[e.id]) || '';
+          const actBlock = state1 === 'ko' ? `
+            <div style="margin:10px 0 0;padding:12px;background:oklch(0.97 0.012 20);border:1px solid oklch(0.88 0.03 20);border-radius:10px">
+              <div style="font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#991b1b;margin-bottom:6px">Action corrective obligatoire</div>
+              <textarea class="jend-ko-act" rows="2" maxlength="300" placeholder="Ex. produits transférés dans frigo voisin, technicien appelé, température suivie toutes les 30 min" data-jend-ko-act="froid:${e.id}" style="width:100%;padding:10px;border:1.5px solid #fca5a5;border-radius:8px;font-size:13.5px;font-family:inherit;background:#fff;box-sizing:border-box;resize:vertical">${escH(actVal)}</textarea>
+            </div>` : '';
           return `
-            <div class="jend-eq-r ${stClass}">
+            <div class="jend-eq-r ${stClass}" style="flex-wrap:wrap">
               <span class="jend-eq-ic ${neg?'neg':''}">${neg ? ic2.snow : ic2.thermo}</span>
               <div class="jend-eq-t"><div class="jend-eq-n">${escH(e.nom)}</div><div class="jend-eq-s">${vTxt} °C · cible ${seuilTxt}</div></div>
               <span class="jend-eq-btns">
                 <button type="button" class="jend-eq-btn ${state1==='ok'?'on-ok':''}" data-jend-eq="froid:${e.id}:ok">OK</button>
                 <button type="button" class="jend-eq-btn ${state1==='ko'?'on-ko':''}" data-jend-eq="froid:${e.id}:ko">Problème</button>
               </span>
+              <div style="flex-basis:100%">${actBlock}</div>
             </div>`;
         }).join('')}
       </div>` : `
@@ -4435,14 +4567,21 @@ ${blocFin}
           const nom  = (b.nom || ('Bac n°' + (i+1))).trim();
           const state2 = D.huiles[b.id];
           const stClass = state2 === 'ok' ? 'has-ok' : state2 === 'ko' ? 'has-ko' : '';
+          const actVal2 = ((D.huilesAction||{})[b.id]) || '';
+          const actBlock2 = state2 === 'ko' ? `
+            <div style="margin:10px 0 0;padding:12px;background:oklch(0.97 0.012 20);border:1px solid oklch(0.88 0.03 20);border-radius:10px">
+              <div style="font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#991b1b;margin-bottom:6px">Action corrective obligatoire</div>
+              <textarea class="jend-ko-act" rows="2" maxlength="300" placeholder="Ex. huile changée ce soir, bain rempli à neuf, filtration effectuée" data-jend-ko-act="huiles:${b.id}" style="width:100%;padding:10px;border:1.5px solid #fca5a5;border-radius:8px;font-size:13.5px;font-family:inherit;background:#fff;box-sizing:border-box;resize:vertical">${escH(actVal2)}</textarea>
+            </div>` : '';
           return `
-            <div class="jend-eq-r ${stClass}">
+            <div class="jend-eq-r ${stClass}" style="flex-wrap:wrap">
               <span class="jend-eq-ic huile">${ic2.drop}</span>
               <div class="jend-eq-t"><div class="jend-eq-n">${escH(nom)}</div><div class="jend-eq-s">TPM ${pTxt} % · seuil 24 %</div></div>
               <span class="jend-eq-btns">
                 <button type="button" class="jend-eq-btn ${state2==='ok'?'on-ok':''}" data-jend-eq="huiles:${b.id}:ok">OK</button>
                 <button type="button" class="jend-eq-btn ${state2==='ko'?'on-ko':''}" data-jend-eq="huiles:${b.id}:ko">À changer</button>
               </span>
+              <div style="flex-basis:100%">${actBlock2}</div>
             </div>`;
         }).join('')}
       </div>` : `
@@ -5039,9 +5178,15 @@ ${blocFin}
     const arcDash = arcLen - (arcLen * pct / 100);
     const nextModule = Object.keys(state.taches).find(k => !state.taches[k]);
     const nextName = ({
-      'temp': 'Température des enceintes', 'hyg': "Hygiène de l'équipe", 'net-ouv': 'Nettoyage du matin',
-      'rec': 'Réception livraison', 'cuis': 'Cuisson plat', 'huiles': 'Huiles de friture',
-      'etiq': 'Étiquettes & DLC', 'net-ferm': 'Nettoyage du soir', 'docs': 'Documents à vérifier'
+      'temp': 'Je relève les températures',
+      'hyg':  "Je contrôle l'hygiène de l'équipe",
+      'net-ouv': "Je fais le nettoyage d'ouverture",
+      'rec':  'Je reçois une livraison',
+      'cuis': 'Je cuisine un plat',
+      'huiles':"Je vérifie l'huile de friture",
+      'etiq': "J'étiquette une préparation",
+      'net-ferm': 'Je fais le nettoyage de fermeture',
+      'docs': 'Je vérifie mes documents'
     })[nextModule] || 'Tous les contrôles sont faits';
     const _nbEncSub = (state.enceintes||[]).length;
     const _nbEqSub  = (state.equipe||[]).length;
@@ -5532,30 +5677,30 @@ ${blocFin}
     const h = new Date().getHours();
     const netSlot = h < 14 ? 'net-ouv' : 'net-ferm';
     const mods = [
-      { k:'temperatures', slot:'temp',    n:'Températures', s:((state.enceintes||[]).length? (state.enceintes||[]).length+' enceinte(s)':'À configurer'), i:ic.thermo, g:'quot' },
-      { k:'hygiene',      slot:'hyg',     n:'Hygiène équipe', s:((state.equipe||[]).length? (state.equipe||[]).length+' personne(s)':'Équipe à ajouter'), i:ic.hand, g:'quot' },
-      { k:'nettoyage',    slot:netSlot,   n:'Nettoyage', s:'Matin + soir · 14 zones', i:ic.spray, g:'quot' },
-      { k:'receptions',   slot:'rec',     n:'Réceptions', s:'Fournisseur · BL · photo', i:ic.package, g:'act' },
-      { k:'cuisson',      slot:'cuis',    n:'Cuissons', s:'Sonde · ≥ 63 °C', i:ic.flame, g:'act' },
-      { k:'huiles',       slot:'huiles',  n:'Huiles friture', s:'T° + TPM', i:ic.droplet, g:'act' },
-      { k:'etiquetage',   slot:'etiq',    n:'Étiquettes & DLC', s:'Internes + DLC', i:ic.tag, g:'act' },
-      { k:'refroid',      slot:null,      n:'Refroidissement', s:'63 °C → ≤ 10 °C en 2 h', i:ic.thermo, g:'act' },
-      { k:'platTemoin',   slot:null,      n:'Plats témoins', s:'≥ 100 g · 5 jours à +3 °C', i:ic.flame, g:'act' },
-      { k:'liaison',      slot:null,      n:'Liaison chaude/froide', s:'T° sortie & consommation', i:ic.flame, g:'act' },
-      { k:'convives',     slot:null,      n:'Registre convives', s:'Menus + allergènes', i:ic.users, g:'pil' },
-      { k:'pertes',       slot:null,      n:'Pertes & invendus', s:'Registre quotidien', i:ic.warn, g:'pil' },
-      { k:'dechets',      slot:null,      n:'Déchets & biodéchets', s:'Tri + collecteurs agréés', i:ic.file, g:'pil' },
-      { k:'nuisibles',    slot:null,      n:'Nuisibles', s:'Contrat 3D + contrôles', i:ic.shield, g:'pil' },
-      { k:'microbio',     slot:null,      n:'Analyses microbio', s:'Semestriel · prestataire', i:ic.file, g:'pil' },
-      { k:'allergenes',   slot:null,      n:'Matrice allergènes', s:'INCO · 14 allergènes', i:ic.warn, g:'pil' },
-      { k:'affichage',    slot:null,      n:'Affichage réglementaire', s:'Menus · allergènes · origines', i:ic.file, g:'pil' },
-      { k:'audits',       slot:null,      n:'Audits internes', s:'Auto-évaluations + écarts', i:ic.shield, g:'pil' },
-      { k:'documents',    slot:'docs',    n:'Documents', s:'DUER · PMS · formations', i:ic.file, g:'pil' },
-      { k:'fermeture',    slot:'ferm',    n:'Contrôle de fermeture', s:'Check-list fin de service', i:ic.lock, g:'quot' },
-      { k:'formation',    slot:null,      n:'Formation personnel', s:'HACCP 14 h + validité', i:ic.users, g:'pil' },
-      { k:'etalonnage',   slot:null,      n:'Étalonnage sondes', s:'Glace 0 °C · ébullition 100 °C', i:ic.thermo, g:'pil' },
-      { k:'fournisseurs', slot:null,      n:'Fournisseurs', s:'Annuaire + agréments', i:ic.package, g:'pil' },
-      { k:'nc',           slot:null,      n:'Non-conformités', s:(state.ncJour>0?state.ncJour+' NC aujourd\'hui':'Suivi + actions'), i:ic.warn, g:'pil' }
+      { k:'temperatures', slot:'temp',    n:'Je relève les températures', s:((state.enceintes||[]).length? 'Frigos et congélateurs · '+(state.enceintes||[]).length+' enceinte(s)':'Configurer vos enceintes dans Paramètres'), i:ic.thermo, g:'quot' },
+      { k:'hygiene',      slot:'hyg',     n:"Je contrôle l'hygiène de l'équipe", s:((state.equipe||[]).length? 'Tenue, mains, santé · '+(state.equipe||[]).length+' personne(s)':'Ajouter l\'équipe dans Paramètres'), i:ic.hand, g:'quot' },
+      { k:'nettoyage',    slot:netSlot,   n:'Je fais le ménage', s:'Ouverture ou fermeture, zones par zone', i:ic.spray, g:'quot' },
+      { k:'receptions',   slot:'rec',     n:'Je reçois une livraison', s:'Fournisseur, bon de livraison, températures', i:ic.package, g:'act' },
+      { k:'cuisson',      slot:'cuis',    n:'Je cuisine un plat', s:'Cuisson à cœur et plat témoin', i:ic.flame, g:'act' },
+      { k:'huiles',       slot:'huiles',  n:"Je vérifie l'huile de friture", s:'Composés polaires et changement du bain', i:ic.droplet, g:'act' },
+      { k:'etiquetage',   slot:'etiq',    n:"J'étiquette une préparation", s:'DLC interne, lot, allergènes', i:ic.tag, g:'act' },
+      { k:'refroid',      slot:null,      n:'Je refroidis un plat', s:'De plus de 63 °C à moins de 10 °C en moins de 2 h', i:ic.thermo, g:'act' },
+      { k:'platTemoin',   slot:null,      n:'Je conserve un plat témoin', s:'Au moins 100 g, 5 jours à +3 °C', i:ic.flame, g:'act' },
+      { k:'liaison',      slot:null,      n:'Je trace la liaison chaude et froide', s:'Température en sortie et à la consommation', i:ic.flame, g:'act' },
+      { k:'convives',     slot:null,      n:'Je tiens le registre des convives', s:'Menus et allergènes servis', i:ic.users, g:'pil' },
+      { k:'pertes',       slot:null,      n:'Je note les pertes et invendus', s:'Registre quotidien', i:ic.warn, g:'pil' },
+      { k:'dechets',      slot:null,      n:'Je gère les déchets', s:'Tri et collecteurs agréés', i:ic.file, g:'pil' },
+      { k:'nuisibles',    slot:null,      n:'Je surveille les nuisibles', s:'Contrat 3D et contrôles', i:ic.shield, g:'pil' },
+      { k:'microbio',     slot:null,      n:"Je lance une analyse microbiologique", s:'Semestriel, prestataire externe', i:ic.file, g:'pil' },
+      { k:'allergenes',   slot:null,      n:"Je mets à jour la matrice allergènes", s:'INCO, 14 allergènes', i:ic.warn, g:'pil' },
+      { k:'affichage',    slot:null,      n:"Je vérifie l'affichage obligatoire", s:'Menus, allergènes, origines des viandes', i:ic.file, g:'pil' },
+      { k:'audits',       slot:null,      n:"Je fais mon autocontrôle", s:'Auto-évaluations et écarts', i:ic.shield, g:'pil' },
+      { k:'documents',    slot:'docs',    n:'Je range mes documents', s:'DUER, PMS, formations', i:ic.file, g:'pil' },
+      { k:'fermeture',    slot:'ferm',    n:'Je ferme le service', s:'Check-list de fin de service', i:ic.lock, g:'quot' },
+      { k:'formation',    slot:null,      n:'Je mets à jour les formations', s:'HACCP 14 h et date de validité', i:ic.users, g:'pil' },
+      { k:'etalonnage',   slot:null,      n:'Je vérifie mes sondes', s:'Test glace 0 °C, test ébullition 100 °C', i:ic.thermo, g:'pil' },
+      { k:'fournisseurs', slot:null,      n:'Je gère mes fournisseurs', s:'Annuaire et agréments sanitaires', i:ic.package, g:'pil' },
+      { k:'nc',           slot:null,      n:'Je signale un problème', s:(state.ncJour>0?state.ncJour+' non-conformité(s) aujourd\'hui':'Non-conformités et actions correctives'), i:ic.warn, g:'pil' }
     ];
     const tile = (m, variant) => {
       const fait = m.slot && state.taches[m.slot];
@@ -7853,18 +7998,55 @@ ${blocFin}
       return '';
     }
     const sig = stGet(sigPath) || {};
-    if (!sig.prenom){ sig.prenom = readPrenom() || ''; stSet(sigPath, sig); }
-    if (!sig.nom){ const n = readNom(); if (n){ sig.nom = n; stSet(sigPath, sig); } }
+    const equipe = Array.isArray(state.equipe) ? state.equipe : [];
+    const hasEquipe = equipe.length > 0;
+    /* Si l equipe est renseignee, la signature doit etre choisie dans la
+       liste : fini la saisie libre qui pollue les relevés avec des noms
+       aleatoires. Prefill : si prenom existant match un membre, on le
+       preselectionne ; sinon on ne force rien. */
+    const currentFull = ((sig.prenom||'') + ' ' + (sig.nom||'')).trim().toLowerCase();
+    const currentId = (function(){
+      const m = equipe.find(x => (x.nom||'').trim().toLowerCase() === currentFull);
+      return m ? m.id : '';
+    })();
     const hasImg = !!sig.image;
     const hasIdent = sig.prenom && sig.nom;
     const ready = hasImg && hasIdent;
+    const identBlock = hasEquipe ? `
+          <div class="sign-section sign-ident" style="grid-template-columns:1fr">
+            <div class="sign-ident-f">
+              <div class="microlabel sign-lbl">Qui signe ?</div>
+              <select class="sign-inp" data-g-sig-mem="${sigPath}" style="width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-size:15px;font-family:inherit">
+                <option value="">— Choisir dans l'équipe —</option>
+                ${equipe.map(m => {
+                  const nmFull = (m.nom||'').trim();
+                  const role = m.role && m.role !== '—' ? ' · ' + m.role : '';
+                  return `<option value="${escH(m.id)}" ${currentId===m.id?'selected':''}>${escH(nmFull)}${escH(role)}</option>`;
+                }).join('')}
+              </select>
+              <div class="field-hint" style="margin-top:6px">${ sig.prenom && sig.nom ? 'Sélection actuelle : <b>'+escH((sig.prenom+' '+sig.nom).trim())+'</b>' : 'Un membre non listé ? Ajoutez-le d\'abord dans <b>Mon équipe</b>.' }</div>
+            </div>
+          </div>
+        ` : `
+          <div class="sign-section sign-ident">
+            <div class="sign-ident-f">
+              <div class="microlabel sign-lbl">Prénom</div>
+              <input type="text" class="sign-inp" value="${escH(sig.prenom||'')}" data-g-sig="${sigPath}.prenom" placeholder="Prénom">
+            </div>
+            <div class="sign-ident-f">
+              <div class="microlabel sign-lbl">Nom</div>
+              <input type="text" class="sign-inp" value="${escH(sig.nom||'')}" data-g-sig="${sigPath}.nom" placeholder="Nom de famille">
+            </div>
+          </div>
+          <div class="field-hint" style="margin-top:-6px;padding:0 14px 10px">Pour la suite, ajoutez votre équipe dans <b>Mon équipe</b> : vous choisirez le signataire d'un clic.</div>
+        `;
     return `
       <div class="sign-panel ${ready?'is-ready':''}" style="margin-top:22px">
         <div class="sign-head">
           <span class="sign-ico">${ready ? ic.chk : (ic.chk)}</span>
           <div class="sign-head-t">
             <div class="sign-ttl">${ready ? 'Prêt à valider' : 'Signer pour valider'}</div>
-            <div class="sign-sub">${ready ? 'Toutes les informations sont renseignées' : 'Observations libres, puis signature au doigt et identité'}</div>
+            <div class="sign-sub">${ready ? 'Toutes les informations sont renseignées' : (hasEquipe ? 'Signature au doigt + choix du signataire dans l\'équipe' : 'Observations libres, puis signature au doigt et identité')}</div>
           </div>
           <span class="sign-pill ${ready?'ok':''}">${ready ? 'OK' : 'Étape finale'}</span>
         </div>
@@ -7892,16 +8074,7 @@ ${blocFin}
           </div>
         </div>
 
-        <div class="sign-section sign-ident">
-          <div class="sign-ident-f">
-            <div class="microlabel sign-lbl">Prénom</div>
-            <input type="text" class="sign-inp" value="${escH(sig.prenom||'')}" data-g-sig="${sigPath}.prenom" placeholder="Prénom">
-          </div>
-          <div class="sign-ident-f">
-            <div class="microlabel sign-lbl">Nom</div>
-            <input type="text" class="sign-inp" value="${escH(sig.nom||'')}" data-g-sig="${sigPath}.nom" placeholder="Nom de famille">
-          </div>
-        </div>
+        ${identBlock}
       </div>
     `;
   }
@@ -11763,9 +11936,16 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
       if (cat === 'froid'){
         state.jendData.froid = state.jendData.froid || {};
         state.jendData.froid[id] = (state.jendData.froid[id] === val) ? null : val;
+        /* Si on repasse en OK, on peut vider l action corrective. */
+        if (state.jendData.froid[id] !== 'ko' && state.jendData.froidAction){
+          delete state.jendData.froidAction[id];
+        }
       } else if (cat === 'huiles'){
         state.jendData.huiles = state.jendData.huiles || {};
         state.jendData.huiles[id] = (state.jendData.huiles[id] === val) ? null : val;
+        if (state.jendData.huiles[id] !== 'ko' && state.jendData.huilesAction){
+          delete state.jendData.huilesAction[id];
+        }
       }
       jendSave();
       render();
@@ -12637,6 +12817,16 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
     if (valider){
       e.stopPropagation();
       const slot = valider.dataset.valider;
+      /* Garde non-conformite : toute NC detectee dans le module doit avoir
+         une action corrective avant la validation. On bloque sinon. */
+      const _ncGuard = ncRequireAction(slot);
+      if (!_ncGuard.ok){
+        toast(_ncGuard.msg);
+        if (_ncGuard.scrollTo){
+          try { document.querySelector(_ncGuard.scrollTo)?.scrollIntoView({behavior:'smooth', block:'center'}); } catch(_){}
+        }
+        return;
+      }
       state.taches[slot] = true;
       tachesSave();
       journalLog('VALIDER', slot);
@@ -12962,6 +13152,30 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
   /* Historique + FAQ : recherche live debouncée (sans render → garde le focus). */
   let _histSTimer = null;
   document.addEventListener('input', e => {
+    /* Terminer la journee : action corrective ecrite sur une enceinte ou un
+       bain d huile marque Probleme. Pas de render pour garder le focus. */
+    const jendKoAct = e.target.closest('[data-jend-ko-act]');
+    if (jendKoAct){
+      const [cat, id] = (jendKoAct.getAttribute('data-jend-ko-act') || '').split(':');
+      state.jendData = state.jendData || {};
+      if (cat === 'froid'){
+        state.jendData.froidAction = state.jendData.froidAction || {};
+        state.jendData.froidAction[id] = jendKoAct.value;
+      } else if (cat === 'huiles'){
+        state.jendData.huilesAction = state.jendData.huilesAction || {};
+        state.jendData.huilesAction[id] = jendKoAct.value;
+      }
+      jendSave();
+      /* MAJ ciblee du bouton Suivant sans re-render (preserve le focus). */
+      try {
+        const next = document.querySelector('[data-jend-nav="next"]');
+        if (next){
+          const val = String(jendKoAct.value||'').trim();
+          if (val.length >= 3) next.removeAttribute('disabled');
+        }
+      } catch(_){}
+      return;
+    }
     /* Capteurs : mapping + créneaux. */
     const capNb = e.target.closest('[data-cap-nb]');
     if (capNb){
@@ -13060,6 +13274,24 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
     }
     const gSg = e.target.closest('[data-g-sig]');
     if (gSg){ stSet(gSg.dataset.gSig, gSg.value); }
+    const gSgMem = e.target.closest('[data-g-sig-mem]');
+    if (gSgMem){
+      const sigPath = gSgMem.dataset.gSigMem;
+      const memId = gSgMem.value;
+      const member = (state.equipe||[]).find(x => x.id === memId);
+      const sigObj = stGet(sigPath) || {};
+      if (member){
+        const parts = String(member.nom||'').trim().split(/\s+/);
+        sigObj.prenom = parts[0] || '';
+        sigObj.nom = parts.slice(1).join(' ') || parts[0] || '';
+        sigObj.role = member.role || '';
+        sigObj.memberId = member.id;
+      } else {
+        sigObj.prenom = ''; sigObj.nom = ''; sigObj.memberId = '';
+      }
+      stSet(sigPath, sigObj);
+      render();
+    }
     /* Refroidissement rapide. */
     const refL = e.target.closest('[data-ref-lot]');
     if (refL){
