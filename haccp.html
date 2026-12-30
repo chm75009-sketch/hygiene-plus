@@ -2162,8 +2162,101 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
     currentOperator: (function(){
       try { return JSON.parse(sessionStorage.getItem('hp_current_operator') || 'null'); } catch(_){ return null; }
     })(),
-    pendingTarget: null
+    pendingTarget: null,
+    /* Profil de l etablissement : conditionne les modules optionnels
+       affiches. commercial par defaut. Modifiable dans Reglages, ou
+       chaque module optionnel reste activable individuellement.
+       Persiste en localStorage et pousse en base via __profil_etab__. */
+    profilEtab: (function(){
+      try { return localStorage.getItem('hp_profil_etab') || 'commercial'; } catch(_){ return 'commercial'; }
+    })(),
+    modulesActifs: (function(){
+      try { return JSON.parse(localStorage.getItem('hp_modules_actifs') || '{}') || {}; } catch(_){ return {}; }
+    })()
   };
+
+  /* Les 5 modules dont la pertinence depend du type d etablissement.
+     Les autres (temperatures, hygiene, nettoyage, receptions, cuisson,
+     huiles, etiquetage, documents, fermeture, pertes, dechets,
+     nuisibles, affichage, allergenes, audits, formation, etalonnage,
+     fournisseurs, nc, tiac) sont des obligations universelles ou
+     declencheurs qui restent toujours visibles. */
+  const OPTIONAL_MODULES = ['platTemoin','liaison','convives','microbio','refroid'];
+
+  /* Mapping profil -> modules optionnels actifs par defaut. Base
+     reglementaire :
+     - commercial : restaurant classique service a la carte. Aucun des
+       5 optionnels n est obligatoire par defaut.
+     - collective : cantines, EHPAD, hopitaux, portage. Plat temoin
+       (arrete 29/09/1997) et registre des convives obligatoires.
+     - traiteur : production ailleurs puis transport. Plat temoin,
+       liaison chaude/froide et refroidissement obligatoires.
+     - centrale : cuisine centrale, preparation en amont. Liaison,
+       refroidissement et plat temoin.
+     - mixte : tout activable, les 5 actifs par defaut. */
+  const PROFIL_DEFAULTS = {
+    commercial: [],
+    collective: ['platTemoin','convives'],
+    traiteur:   ['platTemoin','liaison','refroid'],
+    centrale:   ['refroid','liaison','platTemoin'],
+    mixte:      ['platTemoin','liaison','convives','microbio','refroid']
+  };
+
+  const PROFILS_ETAB = [
+    { k:'commercial', lbl:'Restaurant commercial',   sub:'Service à la carte sur place' },
+    { k:'collective', lbl:'Restauration collective', sub:'Cantine, EHPAD, hôpital, crèche' },
+    { k:'traiteur',   lbl:'Traiteur / Livraison',    sub:'Préparation puis transport ou portage' },
+    { k:'centrale',   lbl:'Cuisine centrale',        sub:'Production en amont pour satellites' },
+    { k:'mixte',      lbl:'Mixte',                   sub:'Plusieurs activités combinées' }
+  ];
+
+  function isModuleActif(k){
+    if (!OPTIONAL_MODULES.includes(k)) return true;
+    /* Override manuel : si le user a explicitement active ou desactive
+       le module dans Reglages, son choix prime sur le defaut profil. */
+    const m = state.modulesActifs || {};
+    if (Object.prototype.hasOwnProperty.call(m, k)) return !!m[k];
+    const def = PROFIL_DEFAULTS[state.profilEtab] || [];
+    return def.includes(k);
+  }
+
+  function setProfilEtab(profil){
+    if (!PROFIL_DEFAULTS[profil]) return;
+    state.profilEtab = profil;
+    /* Changer de profil efface les overrides manuels : on repart sur
+       les defauts du nouveau profil. Un toast rappelle qu on peut
+       toujours activer manuellement dans Reglages. */
+    state.modulesActifs = {};
+    try { localStorage.setItem('hp_profil_etab', profil); } catch(_){}
+    try { localStorage.setItem('hp_modules_actifs', '{}'); } catch(_){}
+    /* Persistance base. Ecriture best effort : on n attend pas. */
+    try {
+      const supa = window.__NOMOS_SUPABASE__;
+      const etabId = localStorage.getItem('haccp_etab_id');
+      if (supa && etabId){
+        supa.from('controles_haccp').insert([{
+          code_client: String(etabId),
+          module: '__profil_etab__',
+          contenu: { profil, defauts: PROFIL_DEFAULTS[profil] },
+          nc_detectee: false,
+          date_controle: new Date().toISOString()
+        }]).then(() => {}, () => {});
+      }
+    } catch(_){}
+  }
+
+  function toggleModuleOptionnel(k){
+    if (!OPTIONAL_MODULES.includes(k)) return;
+    const m = state.modulesActifs || {};
+    const def = (PROFIL_DEFAULTS[state.profilEtab] || []).includes(k);
+    /* Si on n a pas d override et que le defaut est OFF, on le force
+       ON. Si c est ON, on le force OFF. Toujours stocker l override
+       explicite pour que le choix survive meme sur reload. */
+    const current = Object.prototype.hasOwnProperty.call(m, k) ? m[k] : def;
+    m[k] = !current;
+    state.modulesActifs = m;
+    try { localStorage.setItem('hp_modules_actifs', JSON.stringify(m)); } catch(_){}
+  }
 
   const LISTE_ALLERGENES = [
     'Gluten','Crustacés','Œufs','Poissons','Arachides','Soja','Lait','Fruits à coque',
@@ -5861,13 +5954,18 @@ ${blocFin}
         : (m.slot ? '<span style="display:inline-flex;align-items:center;gap:4px;font-family:var(--font-mono);font-size:10px;font-weight:700;color:var(--ink-mute);letter-spacing:.06em;text-transform:uppercase;margin-top:4px">À faire</span>' : '');
       return `<button class="shortcut ${variant}" data-go="${m.k}"><span class="shortcut-ico">${m.i}</span><div class="shortcut-txt"><div class="shortcut-lbl">${m.n}</div><div class="shortcut-sub">${m.s}</div>${badge}</div></button>`;
     };
+    /* Filtre : les 5 modules optionnels platTemoin, liaison, convives,
+       microbio, refroid ne s affichent que si actifs pour le profil
+       d etablissement courant (ou actives manuellement dans Reglages).
+       Les autres sont des obligations universelles, toujours visibles. */
+    const modsVis = mods.filter(m => isModuleActif(m.k));
     return sh('Section', 'Tous les modules') + `
       <div class="group-head"><span class="group-dot"></span><span class="group-ttl">Quotidien</span></div>
-      <div class="shortcuts">${mods.filter(m => m.g==='quot').map(m => tile(m,'brand')).join('')}</div>
+      <div class="shortcuts">${modsVis.filter(m => m.g==='quot').map(m => tile(m,'brand')).join('')}</div>
       <div class="group-head"><span class="group-dot gold"></span><span class="group-ttl">Selon l'activité</span></div>
-      <div class="shortcuts">${mods.filter(m => m.g==='act').map(m => tile(m,'plain')).join('')}</div>
+      <div class="shortcuts">${modsVis.filter(m => m.g==='act').map(m => tile(m,'plain')).join('')}</div>
       <div class="group-head"><span class="group-dot"></span><span class="group-ttl">Pilotage</span></div>
-      <div class="shortcuts">${mods.filter(m => m.g==='pil').map(m => tile(m,'plain')).join('')}</div>
+      <div class="shortcuts">${modsVis.filter(m => m.g==='pil').map(m => tile(m,'plain')).join('')}</div>
     `;
   }
 
@@ -7711,6 +7809,15 @@ ${blocFin}
           <span class="set-body"><div class="set-ttl">Établissement</div><div class="set-sub">${escH(etabSub)}</div></span>
           <span class="set-arr">${ic.arrR}</span>
         </button>
+        ${(() => {
+          const profilCur = PROFILS_ETAB.find(p => p.k === state.profilEtab) || PROFILS_ETAB[0];
+          const nbOpt = OPTIONAL_MODULES.filter(k => isModuleActif(k)).length;
+          return `<button class="set-row" data-go-profil>
+            <span class="set-ico">${ic.brief}</span>
+            <span class="set-body"><div class="set-ttl">Profil de l'établissement</div><div class="set-sub">${escH(profilCur.lbl)} · ${nbOpt} module${nbOpt>1?'s':''} spécifique${nbOpt>1?'s':''} activé${nbOpt>1?'s':''}</div></span>
+            <span class="set-arr">${ic.arrR}</span>
+          </button>`;
+        })()}
         ${setRow(ic.users, 'Mon équipe', nbEquipe ? nbEquipe + ' membre' + (nbEquipe>1?'s':'') + ' · gestion des rôles' : 'Aucun membre enregistré', 'equipe')}
         ${setRow(ic.thermo, 'Enceintes', nbEnceintes ? nbEnceintes + ' enceinte' + (nbEnceintes>1?'s':'') + ' configurée' + (nbEnceintes>1?'s':'') : 'Aucune enceinte configurée', 'temperatures')}
         ${setRow(ic.bolt, 'Capteurs connectés', nbCapteurs ? nbCapteurs + ' capteur' + (nbCapteurs>1?'s':'') + ' actif' + (nbCapteurs>1?'s':'') : 'Aucun capteur · brancher UbiBot', 'capteurs')}
@@ -10718,10 +10825,14 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
       { k:'nc',        lbl:'Je signale un problème',              sub:'Non-conformité, intoxication suspectée, suivi',   go:'nc',           ic:ic.warn,    col:'#b91c1c' },
       { k:'pack',      lbl:'Je prépare un contrôle sanitaire',    sub:'Dossier PDF signé, 7 à 30 derniers jours',        go:'pack',         ic:ic.file,    col:'#0d1b14' }
     ];
+    /* Carte go="refroid" masquee si le profil d etablissement ne
+       pratique pas de refroidissement differe. La tuile reste
+       accessible via Reglages ou en activant le module manuellement. */
+    const CARDS_VIS = CARDS.filter(c => isModuleActif(c.go));
     return sh('Bonjour', 'Que voulez-vous faire maintenant ?') + `
       <div class="field-hint" style="margin-bottom:14px">Choisissez une action. Tout est enregistré et signé pour votre dossier DDPP.</div>
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px">
-        ${CARDS.map(c => `
+        ${CARDS_VIS.map(c => `
           <button data-go="${c.go}" style="text-align:left;padding:18px 16px;background:#fff;border:1px solid var(--line);border-radius:14px;cursor:pointer;display:flex;flex-direction:column;gap:10px;transition:transform .15s">
             <span style="width:40px;height:40px;border-radius:10px;background:${c.col}15;color:${c.col};display:flex;align-items:center;justify-content:center">${c.ic}</span>
             <span style="font-weight:700;font-size:15px;color:var(--ink)">${c.lbl}</span>
@@ -10971,6 +11082,48 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
     `;
   }
 
+  function screenProfilEtab(){
+    const optMeta = {
+      platTemoin: { lbl:'Plats témoins',           sub:'100 g conservés 5 jours à +3 °C',          obl:'Obligatoire en restauration collective (arrêté 29/09/1997)' },
+      liaison:    { lbl:'Liaison chaude et froide', sub:'Température en sortie et à la consommation', obl:'Obligatoire si plats préparés ailleurs puis transportés' },
+      convives:   { lbl:'Registre des convives',   sub:'Menus servis et allergènes identifiés',      obl:'Obligatoire en collectivité servant des régimes spéciaux' },
+      microbio:   { lbl:'Analyses microbiologiques', sub:'Prélèvements semestriels, prestataire externe', obl:'Recommandé si produits à risque (tartare, œufs crus)' },
+      refroid:    { lbl:'Refroidissement',         sub:'De plus de 63 °C à moins de 10 °C en 2 h',   obl:'Obligatoire si cuisson à l\'avance (arrêté 21/12/2009)' }
+    };
+    const profTiles = PROFILS_ETAB.map(p => {
+      const actif = state.profilEtab === p.k;
+      return `
+        <button type="button" data-set-profil="${p.k}" style="text-align:left;padding:16px;background:${actif?'var(--primary-soft)':'#fff'};border:2px solid ${actif?'var(--primary)':'var(--line)'};border-radius:14px;cursor:pointer;display:flex;flex-direction:column;gap:6px;transition:all .15s;font-family:inherit">
+          <span style="font-weight:800;font-size:15px;color:var(--ink);letter-spacing:-.01em">${escH(p.lbl)}</span>
+          <span class="field-hint" style="margin:0;font-size:12px">${escH(p.sub)}</span>
+          ${actif ? `<span style="font-family:var(--font-mono);font-size:10.5px;font-weight:700;color:var(--primary-deep);letter-spacing:.07em;text-transform:uppercase;margin-top:4px">✓ Profil actuel</span>` : ''}
+        </button>`;
+    }).join('');
+    const optRows = OPTIONAL_MODULES.map(k => {
+      const m = optMeta[k];
+      const on = isModuleActif(k);
+      const defOn = (PROFIL_DEFAULTS[state.profilEtab] || []).includes(k);
+      return `
+        <div style="display:flex;align-items:center;gap:12px;padding:14px;background:#fff;border:1px solid var(--line);border-radius:12px">
+          <div style="flex:1;min-width:0">
+            <div style="font-weight:700;font-size:14.5px;color:var(--ink);letter-spacing:-.01em">${escH(m.lbl)}</div>
+            <div class="field-hint" style="margin:3px 0 0;font-size:12px">${escH(m.sub)}</div>
+            <div style="font-family:var(--font-mono);font-size:10.5px;font-weight:700;color:var(--ink-mute);letter-spacing:.06em;text-transform:uppercase;margin-top:5px">${escH(m.obl)}</div>
+          </div>
+          <button type="button" data-toggle-mod="${k}" aria-pressed="${on}" style="flex-shrink:0;width:52px;height:30px;border-radius:999px;border:none;cursor:pointer;background:${on?'var(--primary)':'oklch(0.85 0.01 180)'};position:relative;transition:all .15s">
+            <span style="position:absolute;top:3px;left:${on?'25':'3'}px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:left .15s"></span>
+          </button>
+        </div>`;
+    }).join('');
+    return sh('Réglages', 'Profil de l\'établissement') + `
+      <div class="field-hint" style="margin-bottom:14px">Choisissez l'activité principale pour adapter la liste des modules proposés. Certains contrôles sont obligatoires uniquement pour certains types d'établissement.</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-bottom:22px">${profTiles}</div>
+      <div class="group-head"><span class="group-dot gold"></span><span class="group-ttl">Modules spécifiques</span></div>
+      <div class="field-hint" style="margin-bottom:12px">Activés automatiquement selon votre profil. Vous pouvez quand même les forcer manuellement si votre activité le justifie.</div>
+      <div style="display:flex;flex-direction:column;gap:8px">${optRows}</div>
+    `;
+  }
+
   const SCREENS = {
     home: screenHome, setup: screenSetup, journeeStart: screenJourneeStart, journeeEnd: screenJourneeEnd, modules: screenModules,
     temperatures: screenTemperatures, receptions: screenReceptions,
@@ -10984,7 +11137,8 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
     platTemoin: screenPlatTemoin, liaison: screenLiaison, convives: screenConvives,
     microbio: screenMicrobio, affichage: screenAffichage, audits: screenAudits, allergenes: screenAllergenes,
     fermeture: screenFermeture, formation: screenFormation, etalonnage: screenEtalonnage, fournisseurs: screenFournisseurs,
-    'operator-pick': screenOperatorPicker
+    'operator-pick': screenOperatorPicker,
+    profil: screenProfilEtab
   };
 
   /* Fabrice point 3 : "Copier d'hier" sur Cuisson, Liaison, Plat témoin, Nettoyage. */
@@ -13221,6 +13375,29 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
     if (cfView){ e.stopPropagation(); coffreView(parseInt(cfView.dataset.coffreView, 10)); return; }
     const cfDel = e.target.closest('[data-coffre-del]');
     if (cfDel){ e.stopPropagation(); if (confirm('Supprimer ce document du coffre-fort ?')) coffreDel(parseInt(cfDel.dataset.coffreDel, 10)); return; }
+    const profilGo = e.target.closest('[data-go-profil]');
+    if (profilGo){
+      e.stopPropagation();
+      go('profil');
+      return;
+    }
+    const setPro = e.target.closest('[data-set-profil]');
+    if (setPro){
+      e.stopPropagation();
+      const k = setPro.getAttribute('data-set-profil');
+      setProfilEtab(k);
+      try { toast('Profil mis à jour · modules réadaptés'); } catch(_){}
+      render();
+      return;
+    }
+    const togMod = e.target.closest('[data-toggle-mod]');
+    if (togMod){
+      e.stopPropagation();
+      const k = togMod.getAttribute('data-toggle-mod');
+      toggleModuleOptionnel(k);
+      render();
+      return;
+    }
     const opBtn = e.target.closest('[data-op-choose]');
     if (opBtn){
       e.stopPropagation();
