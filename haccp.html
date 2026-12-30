@@ -2145,7 +2145,7 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
   const state = {
     ecran: 'home',
     modeDetaille: true,
-    modeGuide:    (function(){ try { return localStorage.getItem('hp_mode_guide') === '1'; } catch(_){ return false; } })(),
+    modeGuide:    true,
     taches: { 'temp': false, 'hyg': false, 'net-ouv': true, 'rec': false, 'cuis': false, 'huiles': false, 'etiq': false, 'net-ferm': false, 'docs': false },
     temps: { 'f1': 4, 'f2': 6, 'f3': -18 },
     hygieneEq: { 'alex': false, 'sarah': false, 'marc': false, 'lea': false, 'tom': false },
@@ -7479,16 +7479,6 @@ ${blocFin}
         </button>
       </div>
       <div class="set-grp">
-        <button class="set-row" id="${state.modeGuide?'btnModeExpert':'btnModeGuide'}" style="width:100%">
-          <span class="set-ico">${ic.grid}</span>
-          <span class="set-body">
-            <div class="set-ttl">Accueil guidé</div>
-            <div class="set-sub">${state.modeGuide ? 'Activé : home avec tuiles Que voulez-vous faire ?' : 'Désactivé : home cockpit complet (mode expert)'}</div>
-          </span>
-          <span class="conform ${state.modeGuide?'ok':''}" style="${state.modeGuide?'':'opacity:.5'}">${state.modeGuide?'Guidé':'Expert'}</span>
-        </button>
-      </div>
-      <div class="set-grp">
         <button class="set-row" id="btnSauvExport" style="width:100%">
           <span class="set-ico">${ic.dl}</span>
           <span class="set-body">
@@ -10423,17 +10413,19 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
      4 tuiles grand format orientées action, en complément du tableau de bord. */
   function screenGuide(){
     const CARDS = [
-      { k:'livraison', lbl:'Je reçois une livraison',       sub:'BL, températures, photos',        go:'receptions', ic:ic.package, col:'#0d9488' },
-      { k:'temp',      lbl:'Je relève les températures',    sub:'Enceintes froid + congélateur',    go:'temperatures', ic:ic.thermo, col:'#2563eb' },
-      { k:'cuis',      lbl:'Je cuisine un plat',            sub:'Cuisson ≥ 63 °C + plat témoin',    go:'cuisson', ic:ic.flame, col:'#dc2626' },
-      { k:'net',       lbl:'Je nettoie une zone',           sub:'Ouverture / fermeture · check-list', go:'nettoyage', ic:ic.spray, col:'#7c3aed' },
-      { k:'hyg',       lbl:'J\'enregistre l\'équipe du jour', sub:'Lavage mains, tenue, santé',    go:'hygiene', ic:ic.hand, col:'#f59e0b' },
-      { k:'etiq',      lbl:'J\'étiquette une préparation',   sub:'DLC interne, lot, allergènes',    go:'etiquetage', ic:ic.tag, col:'#059669' },
-      { k:'nc',        lbl:'Je déclare une non-conformité',  sub:'TIAC, NC manuelle, suivi',       go:'nc', ic:ic.warn, col:'#b91c1c' },
-      { k:'pack',      lbl:'Je prépare mon dossier DDPP',    sub:'PDF signés 7 à 30 jours',        go:'pack', ic:ic.file, col:'#0d1b14' }
+      { k:'livraison', lbl:'Je reçois une livraison',             sub:'Bon de livraison, températures, photos',         go:'receptions',   ic:ic.package, col:'#0d9488' },
+      { k:'temp',      lbl:'Je relève les températures',          sub:'Frigos, congélateurs, chambres froides',          go:'temperatures', ic:ic.thermo,  col:'#2563eb' },
+      { k:'cuis',      lbl:'Je cuisine un plat',                  sub:'Cuisson à cœur et plat témoin conservé',          go:'cuisson',      ic:ic.flame,   col:'#dc2626' },
+      { k:'refroid',   lbl:'Je refroidis un plat',                sub:'De plus de 63 °C à moins de 10 °C en moins de 2 h', go:'refroid', ic:ic.snow, col:'#0ea5e9' },
+      { k:'net',       lbl:'Je fais le ménage',                   sub:'Ouverture, fermeture, zones par zone',            go:'nettoyage',    ic:ic.spray,   col:'#7c3aed' },
+      { k:'hyg',       lbl:'Je contrôle l\'hygiène de l\'équipe', sub:'Lavage des mains, tenue, état de santé',          go:'hygiene',      ic:ic.hand,    col:'#f59e0b' },
+      { k:'etiq',      lbl:'J\'étiquette une préparation',        sub:'Date limite interne, lot, allergènes',            go:'etiquetage',   ic:ic.tag,     col:'#059669' },
+      { k:'huiles',    lbl:'Je vérifie l\'huile de friture',      sub:'Composés polaires et date de changement',         go:'huiles',       ic:ic.flame,   col:'#ea580c' },
+      { k:'nc',        lbl:'Je signale un problème',              sub:'Non-conformité, intoxication suspectée, suivi',   go:'nc',           ic:ic.warn,    col:'#b91c1c' },
+      { k:'pack',      lbl:'Je prépare un contrôle sanitaire',    sub:'Dossier PDF signé, 7 à 30 derniers jours',        go:'pack',         ic:ic.file,    col:'#0d1b14' }
     ];
-    return sh('Mode Guidé', 'Que voulez-vous faire ?') + `
-      <div class="field-hint" style="margin-bottom:14px">Choisissez l'action à réaliser maintenant. Le mode expert (cockpit complet) reste accessible en haut à droite.</div>
+    return sh('Bonjour', 'Que voulez-vous faire maintenant ?') + `
+      <div class="field-hint" style="margin-bottom:14px">Choisissez une action. Tout est enregistré et signé pour votre dossier DDPP.</div>
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px">
         ${CARDS.map(c => `
           <button data-go="${c.go}" style="text-align:left;padding:18px 16px;background:#fff;border:1px solid var(--line);border-radius:14px;cursor:pointer;display:flex;flex-direction:column;gap:10px;transition:transform .15s">
@@ -10442,9 +10434,6 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
             <span class="field-hint" style="margin:0;font-size:12px">${c.sub}</span>
           </button>
         `).join('')}
-      </div>
-      <div style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap">
-        <button class="btn-ghost" id="btnModeExpert" style="padding:10px 14px">${ic.chart} Passer en mode expert</button>
       </div>
     `;
   }
@@ -12041,14 +12030,6 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
     if (e.target.closest('#btnAlPrint')){ e.stopPropagation(); imprimerMatriceAllergenes(); return; }
     if (e.target.closest('#btnTiacPrint')){ e.stopPropagation(); imprimerFicheTIAC(); return; }
     if (e.target.closest('#btnJournalExport')){ e.stopPropagation(); journalExportCSV(); return; }
-    if (e.target.closest('#btnModeExpert')){ e.stopPropagation();
-      state.modeGuide = false; try { localStorage.setItem('hp_mode_guide', '0'); } catch(_){}
-      toast('Mode expert activé'); render(); return;
-    }
-    if (e.target.closest('#btnModeGuide')){ e.stopPropagation();
-      state.modeGuide = true; try { localStorage.setItem('hp_mode_guide', '1'); } catch(_){}
-      toast('Mode guidé activé'); render(); return;
-    }
     if (e.target.closest('#btnJournalClear')){ e.stopPropagation();
       if (confirm('Effacer définitivement toutes les entrées du journal ?')){ journalClear(); render(); toast('Journal effacé'); }
       return;
