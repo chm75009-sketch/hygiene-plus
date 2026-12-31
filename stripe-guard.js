@@ -39,11 +39,15 @@
       var o = JSON.parse(raw);
       if (!o || !o.at) return null;
       if (Date.now() - o.at > CACHE_TTL_MS) return null;
-      return { status: o.status || null, audit_active: !!o.audit_active };
+      return { status: o.status || null, audit_active: !!o.audit_active, plan_key: o.plan_key || null };
     } catch(e) { return null; }
   }
-  function writeCache(status, auditActive) {
-    try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ status: status, audit_active: !!auditActive, at: Date.now() })); } catch(e){}
+  function writeCache(status, auditActive, planKey) {
+    try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ status: status, audit_active: !!auditActive, plan_key: planKey || null, at: Date.now() })); } catch(e){}
+    /* Expose le plan dans localStorage pour que haccp.html puisse
+       verrouiller les modules hors offre sans refaire l appel. Partage
+       la meme source de verite que le cache session. */
+    try { if (planKey) localStorage.setItem('hp_plan_key', String(planKey)); } catch(e){}
   }
 
   // Synchronise le codeType de la session legacy avec l'état admin de l'Audit :
@@ -110,7 +114,8 @@
         var sub = data && data.subscription;
         var status = sub ? sub.status : 'none';
         var auditActive = !!(data && data.audit_active);
-        writeCache(status, auditActive);
+        var planKey = sub ? (sub.plan_key || null) : null;
+        writeCache(status, auditActive, planKey);
         if (!sub || status === 'canceled' || status === 'unpaid' || status === 'incomplete' || status === 'incomplete_expired') {
           purgeAndRedirect(status);
           return;

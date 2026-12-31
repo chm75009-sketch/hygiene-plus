@@ -2220,6 +2220,30 @@ a:not(.chip):not(.btn-primary):not(.btn-ghost):not([class*="btn"]):hover{
     return def.includes(k);
   }
 
+  /* Modules inclus dans l offre Essentiel (9,90 euros HT/mois). Pour
+     Pro et Business, tous les modules sont ouverts. Base : promesse
+     tarifs.html Essentiel = Temperatures, Receptions, Huiles. */
+  const ESSENTIEL_MODULES = new Set(['temperatures','receptions','huiles']);
+
+  function getPlanKey(){
+    /* Source de verite : stripe-guard.js ecrit hp_plan_key dans
+       localStorage apres appel my-subscription. BLU BLU (JWT legacy)
+       n a pas de plan_key : on considere tout ouvert. */
+    try {
+      const p = localStorage.getItem('hp_plan_key');
+      if (p && (p === 'essentiel' || p === 'pro' || p === 'business')) return p;
+    } catch(_){}
+    return null;
+  }
+
+  function isModuleAutorise(k){
+    const plan = getPlanKey();
+    if (!plan) return true;
+    if (plan === 'pro' || plan === 'business') return true;
+    if (plan === 'essentiel') return ESSENTIEL_MODULES.has(k);
+    return true;
+  }
+
   function setProfilEtab(profil){
     if (!PROFIL_DEFAULTS[profil]) return;
     state.profilEtab = profil;
@@ -5949,10 +5973,14 @@ ${blocFin}
     ];
     const tile = (m, variant) => {
       const fait = m.slot && state.taches[m.slot];
-      const badge = fait
-        ? '<span style="display:inline-flex;align-items:center;gap:4px;font-family:var(--font-mono);font-size:10px;font-weight:700;color:var(--primary);letter-spacing:.06em;text-transform:uppercase;margin-top:4px">✓ Fait aujourd\'hui</span>'
-        : (m.slot ? '<span style="display:inline-flex;align-items:center;gap:4px;font-family:var(--font-mono);font-size:10px;font-weight:700;color:var(--ink-mute);letter-spacing:.06em;text-transform:uppercase;margin-top:4px">À faire</span>' : '');
-      return `<button class="shortcut ${variant}" data-go="${m.k}"><span class="shortcut-ico">${m.i}</span><div class="shortcut-txt"><div class="shortcut-lbl">${m.n}</div><div class="shortcut-sub">${m.s}</div>${badge}</div></button>`;
+      const verrou = !isModuleAutorise(m.k);
+      const badge = verrou
+        ? '<span style="display:inline-flex;align-items:center;gap:4px;font-family:var(--font-mono);font-size:10px;font-weight:700;color:var(--ink-mute);letter-spacing:.06em;text-transform:uppercase;margin-top:4px">🔒 Offre Pro</span>'
+        : (fait
+          ? '<span style="display:inline-flex;align-items:center;gap:4px;font-family:var(--font-mono);font-size:10px;font-weight:700;color:var(--primary);letter-spacing:.06em;text-transform:uppercase;margin-top:4px">✓ Fait aujourd\'hui</span>'
+          : (m.slot ? '<span style="display:inline-flex;align-items:center;gap:4px;font-family:var(--font-mono);font-size:10px;font-weight:700;color:var(--ink-mute);letter-spacing:.06em;text-transform:uppercase;margin-top:4px">À faire</span>' : ''));
+      const dim = verrou ? ';opacity:.72' : '';
+      return `<button class="shortcut ${variant}" data-go="${m.k}" style="position:relative${dim}"><span class="shortcut-ico">${m.i}</span><div class="shortcut-txt"><div class="shortcut-lbl">${m.n}</div><div class="shortcut-sub">${m.s}</div>${badge}</div></button>`;
     };
     /* Filtre : les 5 modules optionnels platTemoin, liaison, convives,
        microbio, refroid ne s affichent que si actifs pour le profil
@@ -11082,6 +11110,33 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
     `;
   }
 
+  function screenPaywall(){
+    const target = state.pendingTarget || '';
+    const lbl = ({
+      hygiene:"l'hygiène de l'équipe", nettoyage:'le ménage', cuisson:'les cuissons',
+      etiquetage:"l'étiquetage", refroid:'les refroidissements', platTemoin:'les plats témoins',
+      liaison:'la liaison chaude/froide', convives:'le registre des convives',
+      pertes:'les pertes et invendus', dechets:'les déchets', nuisibles:'les nuisibles',
+      microbio:'les analyses microbiologiques', allergenes:'la matrice allergènes',
+      affichage:"l'affichage obligatoire", audits:"l'autocontrôle",
+      documents:'les documents', fermeture:'la fermeture de service',
+      formation:'les formations', etalonnage:"l'étalonnage des sondes",
+      fournisseurs:'les fournisseurs', nc:'les non-conformités', tiac:'la procédure TIAC'
+    })[target] || 'ce module';
+    return sh('Offre', 'Ce module est réservé à l\'offre Pro') + `
+      <div class="field-hint" style="margin-bottom:16px">Votre offre <strong>Essentiel</strong> couvre les relevés de températures, les réceptions et les huiles de friture. Pour tenir aussi ${escH(lbl)}, passez à l'offre Pro (44 € HT/mois engagée ou 54 € sans engagement).</div>
+      <div style="padding:18px;background:var(--primary-soft);border:1px solid var(--primary-tint);border-radius:14px;margin-bottom:18px">
+        <div style="font-family:var(--font-mono);font-size:10.5px;font-weight:700;color:var(--primary-deep);letter-spacing:.07em;text-transform:uppercase;margin-bottom:6px">Offre Pro</div>
+        <div style="font-weight:800;font-size:17px;color:var(--ink);letter-spacing:-.015em;margin-bottom:8px">Tous les modules HACCP + Pack DDPP illimité</div>
+        <div style="font-size:13px;color:var(--ink-mute);line-height:1.5">Nettoyage, cuisson, refroidissement, DLC, pertes, déchets, nuisibles, allergènes INCO, check-lists, tableau de bord, export mensuel automatique.</div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a href="tarifs.html#pro" class="btn-primary" style="text-decoration:none">Passer à l'offre Pro</a>
+        <button class="btn-ghost" data-back>Retour</button>
+      </div>
+    `;
+  }
+
   function screenProfilEtab(){
     const optMeta = {
       platTemoin: { lbl:'Plats témoins',           sub:'100 g conservés 5 jours à +3 °C',          obl:'Obligatoire en restauration collective (arrêté 29/09/1997)' },
@@ -11138,7 +11193,8 @@ ${t.obs ? `<h2>Observations complémentaires</h2><div class="obs">${esc(t.obs)}<
     microbio: screenMicrobio, affichage: screenAffichage, audits: screenAudits, allergenes: screenAllergenes,
     fermeture: screenFermeture, formation: screenFormation, etalonnage: screenEtalonnage, fournisseurs: screenFournisseurs,
     'operator-pick': screenOperatorPicker,
-    profil: screenProfilEtab
+    profil: screenProfilEtab,
+    paywall: screenPaywall
   };
 
   /* Fabrice point 3 : "Copier d'hier" sur Cuisson, Liaison, Plat témoin, Nettoyage. */
@@ -13432,6 +13488,16 @@ ${photos.length ? `<h3 style="margin-top:30px">Photos de preuve</h3><div class="
     if (goBtn){
       e.stopPropagation();
       const target = goBtn.dataset.go;
+      /* Garde paywall : plan Essentiel verrouille tout ce qui n est pas
+         Temperatures, Receptions ou Huiles. Au lieu d ouvrir le module,
+         on affiche un ecran paywall avec un CTA vers tarifs.html. */
+      try {
+        if (!isModuleAutorise(target)){
+          state.pendingTarget = target;
+          go('paywall');
+          return;
+        }
+      } catch(_){}
       /* Garde operateur : avant d entrer dans un module de saisie, on
          exige de savoir qui remplit. Le module n ouvre pas tant que
          l operateur du poste n a pas ete choisi parmi les membres de
